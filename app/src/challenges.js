@@ -63,6 +63,7 @@ export const CHALLENGES = [
       he: "שני שקפים שנראים כמו רעש. רק כשמניחים אותם אחד על השני מופיע המסר.",
       en: "Two transparencies that look like noise. Only stacked together do they show the message.",
     },
+    component: defineAsyncComponent(() => import("./tools/overlay/OverlayTool.vue")),
   },
   {
     id: "slider",
