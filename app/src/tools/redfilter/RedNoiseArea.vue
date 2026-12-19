@@ -2,7 +2,8 @@
 // A rectangle (mm) with text in blue under red noise. With `filtered`, the
 // screen shows roughly what red cellophane shows: only the red channel.
 import { computed } from "vue";
-import { fitMessage, makeNoise } from "./redfilter.js";
+import { makeNoise } from "./redfilter.js";
+import { fitMessage } from "../../print/fitText.js";
 
 const props = defineProps({
   width: { type: Number, required: true },
