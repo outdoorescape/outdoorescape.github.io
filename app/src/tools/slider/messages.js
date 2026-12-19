@@ -4,7 +4,7 @@ addMessages({
   he: {
     "slider.title": "מחוון חלונות",
     "slider.intro":
-      "כל תו מצויר מקווים כמו בשעון דיגיטלי ומחולק לשניים: חלק על הכרטיס וחלק על המחוון. רק כשהמחוון במקום הנכון התווים נשלמים למסר.",
+      "כל תו מחולק לשניים: חלק על הכרטיס וחלק על המחוון (בקווים כמו שעון דיגיטלי, בשברי אותיות או בחצאי אותיות). רק כשהמחוון במקום הנכון התווים נשלמים למסר.",
     "slider.message": "המסר",
     "slider.messageHint": "מספרים, עברית או אנגלית. קצר עובד הכי טוב (קוד או מילה)",
     "slider.variant": "סוג",
@@ -22,6 +22,11 @@ addMessages({
     "slider.fontLatin": "16 קווים, אנגלית",
     "slider.fontHebrew": "16 קווים, עברית",
     "slider.fontHalves": "חצאי אותיות",
+    "slider.fontFragments": "שברי אותיות",
+    "slider.look": "צורת התווים",
+    "slider.lookAuto": "אוטומטי (עברית: שברי אותיות, אחרת: קווים)",
+    "slider.lookSegments": "קווים, כמו שעון דיגיטלי",
+    "slider.lookFragments": "אותיות אמיתיות חתוכות לשברים",
     "slider.printTipOverlay": "מדפיסים את הכרטיס על נייר ואת המחוון על שקף, שניהם בקנה מידה 100%.",
     "slider.printTipWindow":
       "מדפיסים על בריסטול. בשרוול גוזרים את החלון המקווקו בסכין יפנית, מקפלים את שתי הלשוניות לאחור ומדביקים אותן זו לזו, כך שהרצועה תחליק בפנים. על השרוול מודפס החצי העליון של כל תו, ועל הרצועה החצי התחתון.",
@@ -44,7 +49,7 @@ addMessages({
   en: {
     "slider.title": "Slider decoder",
     "slider.intro":
-      "Each character is drawn from segments like a digital clock and split in two: part on the card, part on the slider. Only with the slider in the right place do the characters complete the message.",
+      "Each character is split in two: part on the card, part on the slider (as clock segments, letter fragments or half letters). Only with the slider in the right place do the characters complete the message.",
     "slider.message": "Message",
     "slider.messageHint": "Digits, English or Hebrew. Short works best (a code or a word)",
     "slider.variant": "Type",
@@ -62,6 +67,11 @@ addMessages({
     "slider.fontLatin": "16 segments, English",
     "slider.fontHebrew": "16 segments, Hebrew",
     "slider.fontHalves": "half letters",
+    "slider.fontFragments": "letter fragments",
+    "slider.look": "Character style",
+    "slider.lookAuto": "Automatic (Hebrew: letter fragments, otherwise segments)",
+    "slider.lookSegments": "Segments, like a digital clock",
+    "slider.lookFragments": "Real letters cut into fragments",
     "slider.printTipOverlay": "Print the card on paper and the slider on a transparency, both at 100% scale.",
     "slider.printTipWindow":
       "Print on card stock. Cut out the dashed window in the sleeve with a craft knife, fold both flaps back and glue them to each other, so the strip slides inside. The sleeve carries the top half of each character, the strip the bottom half.",

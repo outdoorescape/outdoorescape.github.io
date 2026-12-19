@@ -4,17 +4,19 @@ import "./messages.js";
 import PrintSheet from "../../components/PrintSheet.vue";
 import SegmentRow from "./SegmentRow.vue";
 import HalfRow from "./HalfRow.vue";
+import FragmentRow from "./FragmentRow.vue";
 import { halfGeometry } from "./halves.js";
 import { useToolSettings } from "../../composables/useToolSettings.js";
 import { lang, t, tIn } from "../../i18n.js";
 import { mm, PAPER, sheetGeometry, usePageSize } from "../../print/paper.js";
-import { planHalves, planSlider, seenAt } from "./slider.js";
+import { fontFor, planFragments, planHalves, planSlider, seenAt } from "./slider.js";
 
 const DEFAULTS = { he: { message: "4721" }, en: { message: "4721" } };
 
 const { s, input, reset, flush } = useToolSettings("outdoorescape.slider.v1", () => ({
   ...DEFAULTS[lang.value],
   variant: "overlay",
+  look: "auto",
   extra: 6,
   size: "",
   paper: "A4",
@@ -26,12 +28,18 @@ const { s, input, reset, flush } = useToolSettings("outdoorescape.slider.v1", ()
 // Sliders are long: landscape pages.
 usePageSize(() => s.paper, () => true);
 
-// Overlay: segments split at random between card and transparency.
+// Overlay: segments, or fragments of real letters, split at random between
+// card and transparency. Hebrew letters don't fit a segment display, so
+// "auto" cuts them into fragments.
 // Window: real letters split into top halves (sleeve) and bottom halves (strip).
 const isWindow = computed(() => input.variant === "window");
+const isFragments = computed(
+  () => !isWindow.value && (input.look === "fragments" || (input.look === "auto" && fontFor(input.message.trim()) === "hebrew")),
+);
 const plan = computed(() => {
   const opts = { ...input, seed: Math.max(1, parseInt(input.seed, 10) || 1) };
-  return isWindow.value ? planHalves(opts) : planSlider(opts);
+  if (isWindow.value) return planHalves(opts);
+  return isFragments.value ? planFragments(opts) : planSlider(opts);
 });
 const ok = computed(() => !plan.value.problems.some((p) => p.level === "error"));
 const frame = computed(() => sheetGeometry(input.paper, true));
@@ -39,6 +47,7 @@ const frame = computed(() => sheetGeometry(input.paper, true));
 const PAD = 5;
 const PITCH = 1.6; // place spacing, in character widths
 const NUM_H = 5;
+const FRAG_PITCH = 1.0; // fragments: place spacing, in font sizes
 const geo = computed(() => {
   const n = plan.value.slots.length;
   const places = (plan.value.slider || plan.value.strip).length;
@@ -50,6 +59,13 @@ const geo = computed(() => {
     const fitH = ((frame.value.frameH - 2 * frame.value.mark - 20) / 2.1 - 5.5) / 1.56;
     const fontMm = Math.min(parseFloat(input.size) || Math.min(30, fitH), fitW, fitH);
     return { n, places, fontMm, charW: fontMm * 0.8, half: halfGeometry(fontMm) };
+  }
+  if (isFragments.value) {
+    // One font size per place, the card a little higher than the row.
+    const fitW = (avail - 2 * PAD) / (FRAG_PITCH * places);
+    const fitH = (frame.value.frameH - 2 * frame.value.mark - 20) / 2.5;
+    const fontMm = Math.min(parseFloat(input.size) || Math.min(32, fitH), fitW);
+    return { n, places, fontMm, charW: fontMm * 0.84, pitch: fontMm * FRAG_PITCH, vpad: fontMm * 0.3 };
   }
   // The slider is the longest piece: fit it to the page width, and the
   // sleeve (panel plus two flaps, about 6 character widths high) to the height.
@@ -74,19 +90,25 @@ const sheetT = (key, params) => tIn(rtl.value ? "he" : "en", key, params);
 const fontLabel = computed(() =>
   isWindow.value
     ? t("slider.fontHalves")
+    : isFragments.value
+    ? t("slider.fontFragments")
     : t({ digits: "slider.fontDigits", latin: "slider.fontLatin", hebrew: "slider.fontHebrew" }[plan.value.font]),
 );
 
 const card = computed(() => plan.value.slots.map((sl) => sl.card));
+const fragCard = computed(() => plan.value.slots.map((sl) => ({ char: sl.char, pieces: sl.card })));
 const slider = computed(() => plan.value.slider);
-const assembled = computed(() => (isWindow.value ? null : seenAt(plan.value, plan.value.offset)));
+const assembled = computed(() => (isWindow.value || isFragments.value ? null : seenAt(plan.value, plan.value.offset)));
 
 // Heights (mm) of the pieces, to stack them on the page.
-const stripH = computed(() => 2 * geo.value.charW + 2 * geo.value.vpad + (input.numbers ? NUM_H : 0));
+const stripH = computed(
+  () => (isFragments.value ? 1.05 * geo.value.fontMm : 2 * geo.value.charW) + 2 * geo.value.vpad + (input.numbers ? NUM_H : 0),
+);
 // The sleeve's front panel is the strip's height plus 1 mm of play on each side.
 const panelH = computed(() => (isWindow.value ? geo.value.half.panelH : stripH.value + 2));
 const flapH = computed(() => panelH.value * 0.55);
-const rowW = (count) => count * geo.value.pitch + 2 * PAD - (geo.value.pitch - geo.value.charW);
+const rowW = (count) =>
+  isFragments.value ? count * geo.value.pitch + 2 * PAD : count * geo.value.pitch + 2 * PAD - (geo.value.pitch - geo.value.charW);
 const centerX = (w) => mm((frame.value.frameW - w) / 2);
 const titleMm = computed(() => frame.value.titlePt * 0.3528 * 1.9);
 
@@ -115,6 +137,15 @@ function print() {
         <select id="sl-variant" v-model="s.variant">
           <option value="overlay">{{ t("slider.overlay") }}</option>
           <option value="window">{{ t("slider.window") }}</option>
+        </select>
+      </div>
+
+      <div v-if="s.variant === 'overlay'">
+        <label for="sl-look">{{ t("slider.look") }}</label>
+        <select id="sl-look" v-model="s.look">
+          <option value="auto">{{ t("slider.lookAuto") }}</option>
+          <option value="segments">{{ t("slider.lookSegments") }}</option>
+          <option value="fragments">{{ t("slider.lookFragments") }}</option>
         </select>
       </div>
 
@@ -162,7 +193,13 @@ function print() {
       <PrintSheet v-if="input.variant === 'overlay'" :geo="frame" :dir="sheetDir" :label="t('slider.pageCard')">
         <div class="rails" :style="{ top: mm(frame.frameH / 2 - stripH / 2), height: mm(stripH), left: mm(frame.mark), right: mm(frame.mark) }" />
         <div class="piece" :style="{ left: centerX(rowW(geo.n)), top: mm(frame.frameH / 2 - stripH / 2) }">
+          <FragmentRow
+            v-if="isFragments"
+            :places="fragCard" :font-mm="geo.fontMm" :pitch="geo.pitch"
+            :pad="PAD" :vpad="geo.vpad" :vpad-bottom="geo.vpad + (input.numbers ? NUM_H : 0)" :rtl="rtl" :edge="false"
+          />
           <SegmentRow
+            v-else
             :display="plan.display" :ink="card" :count="geo.n" :char-w="geo.charW" :pitch="geo.pitch"
             :pad="PAD" :vpad="geo.vpad" :vpad-bottom="geo.vpad + (input.numbers ? NUM_H : 0)" :rtl="rtl" :edge="false"
           />
@@ -196,7 +233,13 @@ function print() {
       <!-- Overlay: the transparency -->
       <PrintSheet v-else :geo="frame" :dir="sheetDir" :label="t('slider.pageStripOverlay')">
         <div class="piece" :style="{ left: centerX(rowW(geo.places)), top: mm(frame.frameH / 2 - stripH / 2) }">
+          <FragmentRow
+            v-if="isFragments"
+            :places="plan.strip" :font-mm="geo.fontMm" :pitch="geo.pitch"
+            :pad="PAD" :vpad="geo.vpad" :rtl="rtl" :numbers="input.numbers"
+          />
           <SegmentRow
+            v-else
             :display="plan.display" :ink="slider" :count="geo.places" :char-w="geo.charW" :pitch="geo.pitch"
             :pad="PAD" :vpad="geo.vpad" :rtl="rtl" :numbers="input.numbers"
           />
@@ -213,6 +256,11 @@ function print() {
           <p>{{ sheetT("slider.sheet.position", { n: plan.offset + 1 }) }}</p>
           <p>{{ sheetT("slider.sheet.assembled") }}</p>
           <HalfRow v-if="isWindow" :chars="plan.slots" :font-mm="Math.min(geo.fontMm, 18)" :pad="PAD" :rtl="rtl" />
+          <FragmentRow
+            v-else-if="isFragments"
+            :places="plan.slots.map((sl) => ({ char: sl.char, pieces: [...sl.card, ...sl.slider] }))"
+            :font-mm="Math.min(geo.fontMm, 18)" :pitch="Math.min(geo.fontMm, 18)" :pad="PAD" :vpad="3" :rtl="rtl"
+          />
           <SegmentRow
             v-else
             :display="plan.display" :ink="assembled" :count="geo.n" :char-w="Math.min(geo.charW, 14)"

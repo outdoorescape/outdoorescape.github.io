@@ -197,3 +197,98 @@ export function planHalves({ message = "", extra = 6, seed = 1 }) {
   }
   return { problems: [], font, rtl: font === "hebrew", slots: chars, strip, offset, text };
 }
+
+// ---------------------------------------------------------------------------
+// Fragments (overlay slider, any script): each character in the regular font
+// is cut into random polygon pieces inside its box; the card shows some
+// pieces, the transparency the others. Boxes are unit squares (0..1).
+
+/** Split a convex polygon by the line through p with direction d. */
+export function splitPolygon(poly, p, d) {
+  const side = (q) => d[0] * (q[1] - p[1]) - d[1] * (q[0] - p[0]);
+  const a = [];
+  const b = [];
+  for (let i = 0; i < poly.length; i++) {
+    const q = poly[i];
+    const r = poly[(i + 1) % poly.length];
+    const sq = side(q);
+    const sr = side(r);
+    (sq >= 0 ? a : b).push(q);
+    if ((sq > 0 && sr < 0) || (sq < 0 && sr > 0)) {
+      const t = sq / (sq - sr);
+      const x = [q[0] + t * (r[0] - q[0]), q[1] + t * (r[1] - q[1])];
+      a.push(x);
+      b.push(x);
+    }
+  }
+  return [a, b].filter((pl) => pl.length >= 3);
+}
+
+export function polygonArea(poly) {
+  let s = 0;
+  for (let i = 0; i < poly.length; i++) {
+    const [x1, y1] = poly[i];
+    const [x2, y2] = poly[(i + 1) % poly.length];
+    s += x1 * y2 - x2 * y1;
+  }
+  return Math.abs(s) / 2;
+}
+
+/** Cut the unit square into `count` pieces with random straight cuts. */
+export function makePieces(rng, count = 6) {
+  let pieces = [[[0, 0], [1, 0], [1, 1], [0, 1]]];
+  while (pieces.length < count) {
+    // Cut the largest piece through a point near its middle, so pieces stay even.
+    pieces.sort((x, y) => polygonArea(y) - polygonArea(x));
+    const big = pieces.shift();
+    const cx = big.reduce((s, q) => s + q[0], 0) / big.length;
+    const cy = big.reduce((s, q) => s + q[1], 0) / big.length;
+    const ang = rng() * Math.PI;
+    const p = [cx + (rng() - 0.5) * 0.15, cy + (rng() - 0.5) * 0.15];
+    const parts = splitPolygon(big, p, [Math.cos(ang), Math.sin(ang)]);
+    pieces.push(...(parts.length === 2 ? parts : [big]));
+  }
+  return pieces;
+}
+
+/** Deal pieces to the card and the slider: about half the area each, never all to one side. */
+function dealPieces(rng, pieces) {
+  const order = pieces.map((_, i) => i).sort(() => rng() - 0.5);
+  const card = [];
+  const slider = [];
+  let cardArea = 0;
+  for (const i of order) {
+    const area = polygonArea(pieces[i]);
+    if (cardArea + area / 2 <= 0.5 && card.length < pieces.length - 1) {
+      card.push(pieces[i]);
+      cardArea += area;
+    } else slider.push(pieces[i]);
+  }
+  if (!card.length) card.push(slider.pop());
+  return { card, slider };
+}
+
+export function planFragments({ message = "", extra = 6, seed = 1, pieces = 6 }) {
+  const text = message.trim().replace(/\s+/g, " ");
+  if (!text) return { problems: [{ level: "error", code: "no-message" }] };
+  const font = fontFor(text);
+  const rng = mulberry32(seed * 7919);
+  const chars = [...text];
+  const split = (char) => (char === " " ? { char, card: [], slider: [] } : { char, ...dealPieces(rng, makePieces(rng, pieces)) });
+  const slots = chars.map(split);
+
+  const pool = [...new Set([...HALF_ALPHABETS[font], ...chars.filter((c) => c !== " ")])];
+  const extraSlots = Math.max(1, parseInt(extra, 10) || 0);
+  const offset = Math.floor(rng() * (extraSlots + 1));
+  const strip = [];
+  for (let i = 0; i < chars.length + extraSlots; i++) {
+    if (i >= offset && i < offset + chars.length) {
+      const s = slots[i - offset];
+      strip.push({ char: s.char, pieces: s.slider });
+    } else {
+      const decoy = split(pool[Math.floor(rng() * pool.length)]);
+      strip.push({ char: decoy.char, pieces: decoy.slider });
+    }
+  }
+  return { problems: [], mode: "fragments", font, rtl: font === "hebrew", slots, strip, offset, text };
+}

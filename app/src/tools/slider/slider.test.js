@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DISPLAYS, FONTS, fontFor, planHalves, planSlider, readGlyph, seenAt } from "./slider.js";
+import { DISPLAYS, FONTS, fontFor, planFragments, planHalves, planSlider, polygonArea, readGlyph, seenAt, splitPolygon } from "./slider.js";
 
 describe("fonts", () => {
   for (const [name, font] of Object.entries(FONTS)) {
@@ -62,5 +62,33 @@ describe("planHalves", () => {
   it("fills the rest with characters of the same kind", () => {
     const plan = planHalves({ message: "4721", extra: 8, seed: 1 });
     for (const c of plan.strip) expect(c).toMatch(/[0-9]/);
+  });
+});
+
+describe("planFragments", () => {
+  const sumArea = (polys) => polys.reduce((s, p) => s + polygonArea(p), 0);
+
+  it("cuts each letter into pieces that cover the whole box, split between card and slider", () => {
+    const plan = planFragments({ message: "המפתח", seed: 2 });
+    for (const s of plan.slots) {
+      expect(sumArea(s.card) + sumArea(s.slider)).toBeCloseTo(1, 6);
+      expect(s.card.length).toBeGreaterThan(0);
+      expect(s.slider.length).toBeGreaterThan(0);
+      expect(sumArea(s.card)).toBeGreaterThan(0.2);
+      expect(sumArea(s.card)).toBeLessThan(0.8);
+    }
+  });
+
+  it("puts the message's slider pieces at the winning offset, decoys elsewhere", () => {
+    const plan = planFragments({ message: "שלום", extra: 5, seed: 4 });
+    const at = plan.strip.slice(plan.offset, plan.offset + 4);
+    expect(at.map((x) => x.char).join("")).toBe("שלום");
+    at.forEach((x, i) => expect(x.pieces).toBe(plan.slots[i].slider));
+    expect(plan.strip).toHaveLength(9);
+  });
+
+  it("splits a square into two pieces along a line", () => {
+    const parts = splitPolygon([[0, 0], [1, 0], [1, 1], [0, 1]], [0.5, 0.5], [0, 1]);
+    expect(parts.map(polygonArea)).toEqual([0.5, 0.5]);
   });
 });
