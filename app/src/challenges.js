@@ -93,6 +93,7 @@ export const CHALLENGES = [
       he: "מוצאים את המילים ברשימה, והאותיות שנשארות יוצרות את המסר.",
       en: "Find the listed words; the leftover letters spell the message.",
     },
+    component: defineAsyncComponent(() => import("./tools/wordsearch/WordSearchTool.vue")),
   },
   {
     id: "crossword",
