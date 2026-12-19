@@ -54,6 +54,45 @@ function cutLines(L, size) {
   return cuts;
 }
 
+// --- Building A4 pages from the document's sheets ---------------------------
+
+/** The sheets that will print, in order (not the preview's copies). */
+export function printedSheets(root = document) {
+  return [...root.querySelectorAll("section.sheet")].filter(
+    (el) => el.getClientRects().length > 0 && !el.closest(".imposed-page, .impose-preview"),
+  );
+}
+
+export function planFor(sheets) {
+  const rtl = sheets.length > 0 && sheets[0].getAttribute("dir") === "rtl";
+  return planImposition(
+    sheets.map((el) => el.style.page),
+    { rtl },
+  );
+}
+
+/** One A4 page element holding a plan page's sheets; put(sheet, cell) places each. */
+export function buildPage(p, sheets, put) {
+  const page = document.createElement("section");
+  page.className = "imposed-page";
+  Object.assign(page.style, { width: `${p.w}mm`, height: `${p.h - 0.5}mm`, page: p.page });
+  for (const slot of p.slots) {
+    const cell = document.createElement("div");
+    cell.className = "imposed-cell";
+    Object.assign(cell.style, { left: `${slot.x}mm`, top: `${slot.y}mm` });
+    put(sheets[slot.index], cell);
+    page.append(cell);
+  }
+  for (const c of p.cuts) {
+    const line = document.createElement("div");
+    line.className = `imposed-cut ${c.x1 === c.x2 ? "v" : "h"}`;
+    Object.assign(line.style, { left: `${c.x1}mm`, top: `${c.y1}mm` });
+    line.innerHTML = '<span class="a">✂</span><span class="m">✂</span><span class="b">✂</span>';
+    page.append(line);
+  }
+  return page;
+}
+
 // --- Rearranging the printed document ---------------------------------------
 // The sheets themselves are moved (not copied, so their SVG ids and pictures
 // keep working) into A4 pages just before printing, and put back afterwards.
@@ -62,46 +101,24 @@ let undo = null;
 
 function arrange() {
   if (!imposeOn.value || undo) return;
-  const sheets = [...document.querySelectorAll("section.sheet")].filter(
-    (el) => el.getClientRects().length > 0 && !el.closest(".imposed-page"),
-  );
-  const rtl = sheets.length > 0 && sheets[0].getAttribute("dir") === "rtl";
-  const { pages } = planImposition(
-    sheets.map((el) => el.style.page),
-    { rtl },
-  );
+  const sheets = printedSheets();
+  const { pages } = planFor(sheets);
   if (!pages.length) return;
   const moved = [];
   const added = [];
   for (const p of pages) {
-    const page = document.createElement("section");
-    page.className = "imposed-page";
-    Object.assign(page.style, { width: `${p.w}mm`, height: `${p.h - 0.5}mm`, page: p.page });
-    sheets[p.first].before(page);
-    added.push(page);
-    for (const slot of p.slots) {
-      const sheet = sheets[slot.index];
+    const page = buildPage(p, sheets, (sheet, cell) => {
       const mark = document.createComment("imposed sheet");
       sheet.before(mark);
       moved.push({ sheet, mark });
-      const cell = document.createElement("div");
-      cell.className = "imposed-cell";
-      Object.assign(cell.style, { left: `${slot.x}mm`, top: `${slot.y}mm` });
       cell.append(sheet);
-      page.append(cell);
-    }
-    for (const c of p.cuts) {
-      const line = document.createElement("div");
-      line.className = `imposed-cut ${c.x1 === c.x2 ? "v" : "h"}`;
-      Object.assign(line.style, { left: `${c.x1}mm`, top: `${c.y1}mm` });
-      line.innerHTML = '<span class="a">✂</span><span class="m">✂</span><span class="b">✂</span>';
-      page.append(line);
-    }
+    });
+    const firstMark = moved.find((m) => m.sheet === sheets[p.first]).mark;
+    firstMark.before(page);
+    added.push(page);
   }
   undo = () => {
-    for (const { sheet, mark } of moved) {
-      mark.replaceWith(sheet);
-    }
+    for (const { sheet, mark } of moved) mark.replaceWith(sheet);
     for (const page of added) page.remove();
     undo = null;
   };

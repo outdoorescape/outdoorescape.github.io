@@ -9,6 +9,7 @@ import StationView from "./events/StationView.vue";
 import EventPrint from "./events/EventPrint.vue";
 import { challengeOf, findEvent } from "./events/events.js";
 import { imposeOn } from "./print/impose.js";
+import ImposePreview from "./components/ImposePreview.vue";
 
 // Hash routing: studio.html is the hub, studio.html#/<id> opens a challenge.
 const route = ref(location.hash.replace(/^#\/?/, ""));
@@ -141,6 +142,7 @@ onBeforeUnmount(() => {
       </div>
     </section>
   </main>
+  <ImposePreview />
 </template>
 
 <style scoped>

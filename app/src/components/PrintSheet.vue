@@ -3,8 +3,6 @@
 // of the safe frame so stacked sheets can be lined up.
 import { computed, inject } from "vue";
 import { PT_TO_MM } from "../print/paper.js";
-import { imposeOn, LAYOUTS } from "../print/impose.js";
-import { t } from "../i18n.js";
 
 const props = defineProps({
   geo: { type: Object, required: true },
@@ -19,12 +17,6 @@ const stationTag = inject("stationTag", "");
 
 // The sheet's named page (see style.css), so mixed sizes print correctly.
 const pageName = computed(() => `${props.geo.paper || "A4"}-${props.geo.landscape ? "landscape" : "portrait"}`);
-
-// On screen: say that a small sheet will share an A4 page when printed.
-const imposeNote = computed(() => {
-  const L = imposeOn.value && LAYOUTS[pageName.value];
-  return L ? t("print.imposeNote", { n: L.cols * L.rows }) : "";
-});
 
 const mm = (v) => `${v.toFixed(2)}mm`;
 
@@ -52,9 +44,7 @@ const titleStyle = computed(() => ({
 </script>
 
 <template>
-  <div class="page-label" v-if="label || imposeNote" :data-role="role">
-    {{ label }}<span v-if="imposeNote" class="impose-note">✂ {{ imposeNote }}</span>
-  </div>
+  <div class="page-label" v-if="label" :data-role="role">{{ label }}</div>
   <section class="sheet" :dir="dir" :data-role="role" :style="{ width: mm(geo.w), height: mm(geo.h - 0.5), page: pageName }">
     <div
       class="safe-frame"
@@ -74,11 +64,6 @@ const titleStyle = computed(() => ({
   color: var(--muted);
   font-weight: 600;
   margin-bottom: -12px;
-}
-.impose-note {
-  margin-inline-start: 10px;
-  font-weight: 400;
-  color: #8a5a2b;
 }
 .sheet {
   position: relative;
