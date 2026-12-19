@@ -65,9 +65,10 @@ function pickImage(e) {
   reader.readAsDataURL(file);
 }
 
-// source: text | image | both (a picture with the message on top)
+// source: text | image. A picture may carry the message too: it is printed
+// on top whenever one is typed. ("both" is from an earlier version.)
 const usingImage = computed(() => input.source !== "text");
-const usingText = computed(() => input.source !== "image");
+const usingText = computed(() => !usingImage.value || !!text.value);
 const frame = computed(() => sheetGeometry(input.paper, input.landscape));
 const text = computed(() => input.message.trim().replace(/\s+/g, " "));
 const rtl = computed(() => (usingText.value && text.value ? /[\u0590-\u05FF]/.test(text.value) : lang.value === "he"));
@@ -90,7 +91,7 @@ const area = computed(() => {
 // the top or bottom, so the rest of the picture stays clear.
 const textBox = computed(() => {
   const h = area.value.h;
-  if (input.source !== "both" || input.textPos === "center") return { y: 0, h };
+  if (!usingImage.value || input.textPos === "center") return { y: 0, h };
   return { y: input.textPos === "top" ? 0 : h * 0.7, h: h * 0.3 };
 });
 const fitted = computed(() => {
@@ -140,7 +141,7 @@ const art = computed(() => ({
   plan: plan.value,
   lines: fitted.value.lines,
   textBox: textBox.value,
-  halo: input.source === "both",
+  halo: usingImage.value,
   fontMm: fitted.value.size,
   rtl: rtl.value,
   image: usingImage.value ? image.value : "",
@@ -165,12 +166,11 @@ function print() {
         <select id="jg-source" v-model="s.source">
           <option value="text">{{ t("jigsaw.sourceText") }}</option>
           <option value="image">{{ t("jigsaw.sourceImage") }}</option>
-          <option value="both">{{ t("jigsaw.sourceBoth") }}</option>
         </select>
       </div>
 
-      <div v-if="s.source !== 'image'">
-        <label for="jg-msg">{{ t("jigsaw.message") }}</label>
+      <div>
+        <label for="jg-msg">{{ t(s.source === "text" ? "jigsaw.message" : "jigsaw.messageOnImage") }}</label>
         <textarea id="jg-msg" v-model="s.message" dir="auto" class="short" />
       </div>
       <div v-if="s.source !== 'text'">
@@ -179,7 +179,7 @@ function print() {
         <p class="hint">{{ t("jigsaw.imageHint") }}</p>
       </div>
 
-      <div v-if="s.source === 'both'">
+      <div v-if="s.source !== 'text' && s.message.trim()">
         <label for="jg-pos">{{ t("jigsaw.textPos") }}</label>
         <select id="jg-pos" v-model="s.textPos">
           <option value="center">{{ t("jigsaw.posCenter") }}</option>
@@ -224,7 +224,7 @@ function print() {
             <option v-for="(_, name) in PAPER" :key="name" :value="name">{{ name }}</option>
           </select>
         </div>
-        <div v-if="s.source !== 'image'">
+        <div v-if="s.source === 'text' || s.message.trim()">
           <label for="jg-font">{{ t("jigsaw.font") }}</label>
           <input id="jg-font" type="number" min="10" max="300" step="2" :placeholder="t('grille.auto')" v-model="s.fontPt" />
         </div>

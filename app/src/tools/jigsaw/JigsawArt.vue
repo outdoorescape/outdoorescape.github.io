@@ -52,7 +52,7 @@ const labelR = computed(() => Math.min(props.plan.pieceW, props.plan.pieceH) * 0
       :direction="rtl ? 'rtl' : 'ltr'"
       text-anchor="middle"
       :class="['msg', { halo }]"
-      :stroke-width="halo ? fontMm * 0.14 : undefined"
+      :stroke-width="halo ? fontMm * 0.05 : undefined"
     >{{ line }}</text>
 
     <g :class="['cuts', cutStyle]" :transform="mirror ? `translate(${width},0) scale(-1,1)` : undefined">
