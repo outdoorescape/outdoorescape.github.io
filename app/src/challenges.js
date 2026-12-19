@@ -73,6 +73,7 @@ export const CHALLENGES = [
       he: "אותיות שמודפס רק חלק מהקווים שלהן. מזיזים רצועה בחלון או שקף מעל הכרטיס, ורק במקום הנכון הן נשלמות למילה או לקוד.",
       en: "Letters printed with only some of their strokes. Slide a strip in a window, or a transparency over the card, and only at the right spot do they complete a word or code.",
     },
+    component: defineAsyncComponent(() => import("./tools/slider/SliderTool.vue")),
   },
   {
     id: "jigsaw",

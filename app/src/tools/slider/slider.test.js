@@ -1,0 +1,66 @@
+import { describe, expect, it } from "vitest";
+import { DISPLAYS, FONTS, fontFor, planHalves, planSlider, readGlyph, seenAt } from "./slider.js";
+
+describe("fonts", () => {
+  for (const [name, font] of Object.entries(FONTS)) {
+    it(`${name}: every character has its own shape, made of known segments`, () => {
+      const segs = Object.keys(DISPLAYS[font.display]);
+      const shapes = Object.entries(font.glyphs).map(([c, s]) => {
+        for (const x of s) expect(segs, `${c} uses ${x}`).toContain(x);
+        return [...s].sort().join(" ");
+      });
+      const dupes = shapes.filter((s, i) => shapes.indexOf(s) !== i);
+      expect(dupes).toEqual([]);
+    });
+  }
+
+  it("picks the font from the message", () => {
+    expect(fontFor("4721")).toBe("digits");
+    expect(fontFor("קוד 13")).toBe("hebrew");
+    expect(fontFor("CODE 13")).toBe("latin");
+  });
+});
+
+describe("planSlider", () => {
+  for (const message of ["4721", "המפתח", "OPEN 13"]) {
+    it(`completes "${message}" only at the right position`, () => {
+      const plan = planSlider({ message, extra: 6, seed: 2 });
+      expect(plan.problems).toEqual([]);
+      const read = (off) => seenAt(plan, off).map((segs, i) => (plan.slots[i].char === " " ? " " : readGlyph(plan, segs) ?? "?")).join("");
+      expect(read(plan.offset)).toBe([...message].map((c) => c.toUpperCase()).join(""));
+      for (let off = 0; off < plan.slider.length - plan.slots.length + 1; off++) {
+        if (off !== plan.offset) expect(read(off)).not.toBe(read(plan.offset));
+      }
+    });
+  }
+
+  it("never gives a whole character to one side", () => {
+    const plan = planSlider({ message: "0123456789", seed: 5 });
+    for (const s of plan.slots) {
+      expect(s.card.length).toBeGreaterThan(0);
+      expect(s.slider.length).toBeGreaterThan(0);
+    }
+  });
+
+  it("maps Hebrew final letters to regular ones", () => {
+    expect(planSlider({ message: "שלום" }).slots[3].char).toBe("מ");
+  });
+
+  it("reports characters the display can't show", () => {
+    expect(planSlider({ message: "A+B" }).problems[0].code).toBe("unsupported");
+  });
+});
+
+describe("planHalves", () => {
+  it("puts the message's bottom halves on the strip at the winning offset", () => {
+    const plan = planHalves({ message: "המפתח 13", extra: 5, seed: 3 });
+    expect(plan.strip.slice(plan.offset, plan.offset + plan.slots.length).join("")).toBe("המפתח 13");
+    expect(plan.strip).toHaveLength(plan.slots.length + 5);
+    expect(plan.rtl).toBe(true);
+  });
+
+  it("fills the rest with characters of the same kind", () => {
+    const plan = planHalves({ message: "4721", extra: 8, seed: 1 });
+    for (const c of plan.strip) expect(c).toMatch(/[0-9]/);
+  });
+});
