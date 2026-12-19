@@ -103,6 +103,7 @@ export const CHALLENGES = [
       he: "תשבץ שהאותיות במשבצות המסומנות בו נותנות קוד או מילה.",
       en: "A crossword whose marked squares give a code or a word.",
     },
+    component: defineAsyncComponent(() => import("./tools/crossword/CrosswordTool.vue")),
   },
   {
     id: "codes",
