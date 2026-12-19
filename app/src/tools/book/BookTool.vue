@@ -5,11 +5,14 @@ import PrintSheet from "../../components/PrintSheet.vue";
 import { useToolSettings } from "../../composables/useToolSettings.js";
 import { lang, t, tIn } from "../../i18n.js";
 import { mm, PAPER, PT_TO_MM, sheetGeometry, usePageSize } from "../../print/paper.js";
-import { layoutText, planBookCipher, tokenize } from "./book.js";
+import { bookPages, layoutText, planBookCipher, tokenize } from "./book.js";
+import BookPagesInput from "./BookPagesInput.vue";
 import { SAMPLES } from "./defaults.js";
 
 const { s, input, reset, flush } = useToolSettings("outdoorescape.book.v1", () => ({
   ...SAMPLES[lang.value],
+  source: "print",
+  bookEntries: [{ number: "", text: "" }],
   unit: "words",
   refBy: "line",
   lineNumbers: "five",
@@ -55,8 +58,11 @@ const textBox = computed(() => {
   return { top, width, lines };
 });
 
+// print: the tool prints the text; book: the user's real book, page by page.
+const isBook = computed(() => input.source === "book");
+const refBy = computed(() => (isBook.value ? "line" : input.refBy));
 const paragraphs = computed(() => tokenize(input.text));
-const pages = computed(() => {
+const printedPages = computed(() => {
   fontsReady.value; // measure again once the font has loaded
   const F = fontMm.value;
   return layoutText(paragraphs.value, {
@@ -66,25 +72,31 @@ const pages = computed(() => {
     linesPerPage: textBox.value.lines,
   });
 });
+const bookEntries = computed(() => input.bookEntries.filter((e) => e.text.trim()));
+const pages = computed(() => (isBook.value ? bookPages(bookEntries.value) : printedPages.value));
 const plan = computed(() =>
   planBookCipher({
     pages: pages.value,
     message: input.message,
     unit: input.unit,
-    refBy: input.refBy,
+    refBy: refBy.value,
     seed: Math.max(1, parseInt(input.seed, 10) || 1),
+    pageNumbers: isBook.value ? bookEntries.value.map((e, i) => parseInt(e.number, 10) || i + 1) : null,
   }),
 );
 const problems = computed(() => {
   const list = [...plan.value.problems];
-  if (!paragraphs.value.length) list.unshift({ level: "error", code: "book-no-text" });
+  if (isBook.value) {
+    if (!bookEntries.value.length) list.unshift({ level: "error", code: "book-no-pages" });
+    else if (bookEntries.value.some((e) => !parseInt(e.number, 10))) list.push({ level: "warning", code: "book-page-numbers" });
+  } else if (!paragraphs.value.length) list.unshift({ level: "error", code: "book-no-text" });
   return list;
 });
 const ok = computed(() => !problems.value.some((p) => p.level === "error"));
 
 // What each number in a clue means, for the clue sheet's legend.
 const legendKey = computed(() => {
-  const parts = input.refBy === "paragraph" ? ["paragraph", "word"] : plan.value.onePage ? ["line", "word"] : ["page", "line", "word"];
+  const parts = refBy.value === "paragraph" ? ["paragraph", "word"] : plan.value.onePage ? ["line", "word"] : ["page", "line", "word"];
   if (input.unit === "letters") parts.push("letter");
   return parts;
 });
@@ -110,9 +122,22 @@ function print() {
       </div>
 
       <div>
+        <label for="bk-source">{{ t("book.source") }}</label>
+        <select id="bk-source" v-model="s.source">
+          <option value="print">{{ t("book.sourcePrint") }}</option>
+          <option value="book">{{ t("book.sourceBook") }}</option>
+        </select>
+      </div>
+
+      <div v-if="s.source === 'print'">
         <label for="bk-text">{{ t("book.text") }}</label>
         <textarea id="bk-text" v-model="s.text" dir="auto" />
         <p class="hint">{{ t("book.textHint") }}</p>
+      </div>
+      <div v-else>
+        <label>{{ t("book.bookPages") }}</label>
+        <p class="hint first">{{ t("book.bookPagesHint") }}</p>
+        <BookPagesInput v-model="s.bookEntries" />
       </div>
 
       <div>
@@ -129,7 +154,7 @@ function print() {
             <option value="letters">{{ t("book.unitLetters") }}</option>
           </select>
         </div>
-        <div>
+        <div v-if="s.source === 'print'">
           <label for="bk-ref">{{ t("book.refBy") }}</label>
           <select id="bk-ref" v-model="s.refBy">
             <option value="line">{{ t("book.refLine") }}</option>
@@ -138,7 +163,7 @@ function print() {
         </div>
       </div>
 
-      <div class="row">
+      <div class="row" v-if="s.source === 'print'">
         <div v-if="s.refBy === 'line'">
           <label for="bk-nums">{{ t("book.lineNumbers") }}</label>
           <select id="bk-nums" v-model="s.lineNumbers">
@@ -157,10 +182,16 @@ function print() {
 
       <div class="row">
         <div>
-          <label for="bk-title">{{ t("book.bookTitle") }}</label>
+          <label for="bk-title">{{ t(s.source === "book" ? "book.bookName" : "book.bookTitle") }}</label>
           <input id="bk-title" type="text" dir="auto" v-model="s.bookTitle" :placeholder="t('book.bookTitleHint')" />
         </div>
-        <div>
+        <div v-if="s.source === 'book'">
+          <label for="bk-paper2">{{ t("book.paper") }}</label>
+          <select id="bk-paper2" v-model="s.paper">
+            <option v-for="(_, name) in PAPER" :key="name" :value="name">{{ name }}</option>
+          </select>
+        </div>
+        <div v-else>
           <label for="bk-font">{{ t("book.font") }}</label>
           <input id="bk-font" type="number" min="6" max="24" step="0.5" :placeholder="String(DEFAULT_PT[s.paper])" v-model="s.fontPt" />
         </div>
@@ -178,17 +209,19 @@ function print() {
       </div>
 
       <div class="status" :class="!ok ? 'err' : problems.length ? 'warn' : 'ok'">
-        <p v-if="ok">{{ t("book.summary", { pages: pages.length, clues: plan.clues.flat().length }) }}</p>
+        <p v-if="ok">
+          {{ t(isBook ? "book.summaryBook" : "book.summary", { pages: pages.length, clues: plan.clues.flat().length }) }}
+        </p>
         <p v-for="(p, i) in problems" :key="i">{{ t("problem." + p.code, p) }}</p>
       </div>
 
-      <p class="print-tip">{{ t("book.printTip") }}</p>
+      <p class="print-tip">{{ t(isBook ? "book.printTipBook" : "book.printTip") }}</p>
     </aside>
 
     <main class="pages" v-if="ok">
       <!-- The text, page by page -->
       <PrintSheet
-        v-for="(page, pg) in pages"
+        v-for="(page, pg) in isBook ? [] : pages"
         :key="pg"
         :geo="frame" :dir="sheetDir" :label="t('book.pageText', { n: pg + 1 })"
       >
@@ -207,6 +240,7 @@ function print() {
       <!-- The clues -->
       <PrintSheet :geo="frame" :dir="sheetDir" :title="sheetT('book.sheet.cluesTitle')" :label="t('book.pageClues')">
         <div class="clues-wrap" :style="{ top: mm(titleMm + frame.mark + 3), left: mm(frame.mark), right: mm(frame.mark) }">
+          <p v-if="isBook && input.bookTitle.trim()" class="legend">{{ sheetT("book.sheet.fromBook", { name: input.bookTitle.trim() }) }}</p>
           <p class="legend">{{ legendKey.map((k) => sheetT("book.sheet.part." + k)).join(" – ") }}</p>
           <div class="clues">
             <template v-for="(word, w) in plan.clues" :key="w">
@@ -245,6 +279,9 @@ function print() {
 <style scoped>
 .hint {
   margin-top: 4px;
+}
+.hint.first {
+  margin: 0 0 8px;
 }
 .text,
 .running-head,

@@ -75,13 +75,35 @@ export function layoutText(paragraphs, { measure, space, lineWidth, linesPerPage
   return pages;
 }
 
+/**
+ * Pages of a real book, as the user copied them: [{ number, text }], each
+ * non-empty line of the text being one line of the book's page.
+ * Returns pages shaped like layoutText's, for planBookCipher.
+ */
+export function bookPages(entries) {
+  return entries.map((entry) =>
+    entry.text
+      .split("\n")
+      .map((l) => l.trim())
+      .filter(Boolean)
+      .map((l) => {
+        let k = 0;
+        const words = l.split(/\s+/).map((w) => {
+          const ls = letters(w);
+          return { text: w, letters: ls, n: 0, inLine: ls.length ? ++k : 0 };
+        });
+        return { paragraph: 0, first: false, words };
+      }),
+  );
+}
+
 /** Every counted word with its references. */
-function wordIndex(pages) {
+function wordIndex(pages, pageNumbers) {
   const list = [];
   pages.forEach((page, pg) =>
     page.forEach((line, ln) =>
       line.words.forEach((w) => {
-        if (w.inLine) list.push({ ...w, page: pg + 1, line: ln + 1, paragraph: line.paragraph });
+        if (w.inLine) list.push({ ...w, page: pageNumbers?.[pg] ?? pg + 1, line: ln + 1, paragraph: line.paragraph });
       }),
     ),
   );
@@ -92,16 +114,18 @@ function wordIndex(pages) {
  * Plan the clues.
  * unit: words (each message word is a word of the text), first (each letter
  * is the first letter of a word) or letters (each letter is a letter in a word).
- * refBy: line (page–line–word, without the page when there is one page) or paragraph (paragraph–word).
+ * refBy: line (page–line–word, without the page when there is one printed page) or paragraph (paragraph–word).
+ * pageNumbers: the real book's page numbers, one per page.
  * Returns { clues: [[{ ref: [numbers], answer, target }]], problems, onePage }.
  */
-export function planBookCipher({ pages, message, unit = "words", refBy = "line", seed = 1 }) {
+export function planBookCipher({ pages, message, unit = "words", refBy = "line", seed = 1, pageNumbers = null }) {
   const problems = [];
   const msgWords = message.trim().split(/\s+/).filter((w) => letters(w).length);
   if (!msgWords.length) return { clues: [], problems: [{ level: "error", code: "no-message" }] };
   const rng = mulberry32(seed * 7919);
-  const index = wordIndex(pages);
-  const onePage = pages.length <= 1;
+  const index = wordIndex(pages, pageNumbers);
+  // A real book always needs its page number; a printed single page doesn't.
+  const onePage = pages.length <= 1 && !pageNumbers;
   const used = new Set();
   const refOf = (w, letter) => {
     const base = refBy === "paragraph" ? [w.paragraph, w.n] : onePage ? [w.line, w.inLine] : [w.page, w.line, w.inLine];

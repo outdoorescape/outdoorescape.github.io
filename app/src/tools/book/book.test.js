@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { layoutText, letters, planBookCipher, tokenize } from "./book.js";
+import { bookPages, layoutText, letters, planBookCipher, tokenize } from "./book.js";
 
 const opts = (lineWidth, linesPerPage = 100) => ({ measure: (t) => t.length, space: 1, lineWidth, linesPerPage });
 const TEXT = "The old well stood by the road.\n\nUnder the stone - by the well - lay the key, and it is still there.";
@@ -62,5 +62,17 @@ describe("planBookCipher", () => {
     const pages = layoutText(tokenize(TEXT), opts(20));
     expect(planBookCipher({ pages, message: "the camel" }).problems[0]).toMatchObject({ code: "book-missing-words", items: "camel" });
     expect(planBookCipher({ pages, message: "zx", unit: "first" }).problems[0].code).toBe("book-missing-letters");
+  });
+});
+
+describe("a real book", () => {
+  it("keeps the book's own lines and page numbers", () => {
+    const pages = bookPages([
+      { number: 41, text: "The camels rested by the well,\n\nand the night was cold.\n" },
+      { number: 42, text: "Under the stone lay a key." },
+    ]);
+    expect(pages[0]).toHaveLength(2);
+    const { clues } = planBookCipher({ pages, message: "key night", pageNumbers: [41, 42] });
+    expect(clues.map((w) => w[0].ref)).toEqual([[42, 1, 6], [41, 2, 3]]);
   });
 });
