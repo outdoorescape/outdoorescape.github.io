@@ -1,9 +1,10 @@
 <script setup>
-import { computed, ref, watch } from "vue";
+import { computed } from "vue";
 import "./messages.js";
 import PrintSheet from "../../components/PrintSheet.vue";
 import JigsawArt from "./JigsawArt.vue";
 import { useToolSettings } from "../../composables/useToolSettings.js";
+import { fitPicture, usePicture } from "../../composables/usePicture.js";
 import { lang, t, tIn } from "../../i18n.js";
 import { mm, PAPER, sheetGeometry, usePageSize } from "../../print/paper.js";
 import { fitMessage } from "../../print/fitText.js";
@@ -33,38 +34,7 @@ const { s, input, reset, flush } = useToolSettings("outdoorescape.jigsaw.v1", ()
 
 usePageSize(() => s.paper, () => s.landscape);
 
-// The picture is kept in the browser apart from the settings, as it can be large.
-const IMAGE_KEY = "outdoorescape.jigsaw.image";
-const image = ref(localStorage.getItem(IMAGE_KEY) || "");
-const imageSize = ref(null);
-const imageNotSaved = ref(false);
-watch(
-  image,
-  (src) => {
-    imageSize.value = null;
-    if (!src) return;
-    const img = new Image();
-    img.onload = () => (imageSize.value = { w: img.naturalWidth, h: img.naturalHeight });
-    img.src = src;
-  },
-  { immediate: true },
-);
-function pickImage(e) {
-  const file = e.target.files?.[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = () => {
-    image.value = reader.result;
-    try {
-      localStorage.setItem(IMAGE_KEY, reader.result);
-      imageNotSaved.value = false;
-    } catch {
-      localStorage.removeItem(IMAGE_KEY);
-      imageNotSaved.value = true;
-    }
-  };
-  reader.readAsDataURL(file);
-}
+const { image, size: imageSize, notSaved: imageNotSaved, pick: pickImage } = usePicture("outdoorescape.jigsaw.image");
 
 // source: text | image. A picture may carry the message too: it is printed
 // on top whenever one is typed. ("both" is from an earlier version.)
@@ -80,11 +50,7 @@ const area = computed(() => {
   const m = frame.value.mark;
   let w = frame.value.frameW - 2 * m;
   let h = frame.value.frameH - 2 * m;
-  if (usingImage.value && imageSize.value) {
-    const k = Math.min(w / imageSize.value.w, h / imageSize.value.h);
-    w = imageSize.value.w * k;
-    h = imageSize.value.h * k;
-  }
+  if (usingImage.value) ({ w, h } = fitPicture(imageSize.value, w, h));
   return { x: (frame.value.frameW - w) / 2, y: (frame.value.frameH - h) / 2, w, h };
 });
 
