@@ -87,3 +87,12 @@ button:disabled {
   -webkit-print-color-adjust: exact;
   print-color-adjust: exact;
 }
+
+/* Named pages: every sheet asks for its own paper size and orientation, so
+   one print job can mix them (an event's pages come from many tools). */
+@page A4-portrait { size: A4 portrait; margin: 0; }
+@page A4-landscape { size: A4 landscape; margin: 0; }
+@page A5-portrait { size: A5 portrait; margin: 0; }
+@page A5-landscape { size: A5 landscape; margin: 0; }
+@page A6-portrait { size: A6 portrait; margin: 0; }
+@page A6-landscape { size: A6 landscape; margin: 0; }

@@ -11,6 +11,9 @@ const props = defineProps({
   dir: { type: String, default: "rtl" }, // direction of the printed content
 });
 
+// The sheet's named page (see style.css), so mixed sizes print correctly.
+const pageName = computed(() => `${props.geo.paper || "A4"}-${props.geo.landscape ? "landscape" : "portrait"}`);
+
 const mm = (v) => `${v.toFixed(2)}mm`;
 
 const corners = [
@@ -38,7 +41,7 @@ const titleStyle = computed(() => ({
 
 <template>
   <div class="page-label" v-if="label">{{ label }}</div>
-  <section class="sheet" :dir="dir" :style="{ width: mm(geo.w), height: mm(geo.h - 0.5) }">
+  <section class="sheet" :dir="dir" :style="{ width: mm(geo.w), height: mm(geo.h - 0.5), page: pageName }">
     <div
       class="safe-frame"
       :style="{ top: mm(geo.marginY), left: mm(geo.marginX), width: mm(geo.frameW), height: mm(geo.frameH) }"
