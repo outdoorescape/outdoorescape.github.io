@@ -27,6 +27,7 @@ const messages = {
     "hub.lead": "כלים ליצירת אתגרים מודפסים לחדרי בריחה, בבית ובשטח. בוחרים אתגר, ממלאים את התוכן ומדפיסים.",
     "hub.planned": "בקרוב",
     "hub.soon": "עוד לא זמין",
+    "nav.all": "כל האתגרים",
 
     "grille.intro":
       "כותבים טקסט כיסוי ומסר סודי, ומקבלים דף טקסט ודף סורג לגזירה. מניחים את הסורג על הטקסט, והחלונות חושפים את המסר לפי סדר הקריאה.",
@@ -97,6 +98,7 @@ const messages = {
     "hub.lead": "Tools for making printed escape-room challenges, indoors and out. Pick a challenge, fill in your content and print.",
     "hub.planned": "Coming soon",
     "hub.soon": "Not available yet",
+    "nav.all": "All challenges",
 
     "grille.intro":
       "Write a cover text and a secret message to get a text page and a grille to cut out. Lay the grille over the text and its windows reveal the message in reading order.",

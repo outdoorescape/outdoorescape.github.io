@@ -12,16 +12,50 @@ onBeforeUnmount(() => window.removeEventListener("hashchange", onHash));
 const current = computed(() => CHALLENGES.find((c) => c.id === route.value && c.component) || null);
 const ready = CHALLENGES.filter((c) => c.component);
 const planned = CHALLENGES.filter((c) => !c.component);
+
+// The challenge menu: a button in the top bar opens the list.
+const menuOpen = ref(false);
+const menu = ref(null);
+const onDocClick = (e) => {
+  if (menuOpen.value && menu.value && !menu.value.contains(e.target)) menuOpen.value = false;
+};
+const onKey = (e) => {
+  if (e.key === "Escape") menuOpen.value = false;
+};
+document.addEventListener("click", onDocClick);
+document.addEventListener("keydown", onKey);
+window.addEventListener("hashchange", () => (menuOpen.value = false));
+onBeforeUnmount(() => {
+  document.removeEventListener("click", onDocClick);
+  document.removeEventListener("keydown", onKey);
+});
 </script>
 
 <template>
   <header class="topbar">
     <a class="brand" href="#/">{{ t("app.title") }}</a>
-    <nav>
-      <a v-for="c in ready" :key="c.id" :href="`#/${c.id}`" :class="{ active: current?.id === c.id }">
-        {{ c.name[lang] }}
-      </a>
+    <nav class="crumbs">
+      <template v-if="current">
+        <span class="sep">›</span>
+        <span class="here">{{ current.name[lang] }}</span>
+      </template>
     </nav>
+    <div class="menu" ref="menu">
+      <button class="menu-btn" :aria-expanded="menuOpen" @click="menuOpen = !menuOpen">
+        {{ t("nav.all") }} <span class="caret">▾</span>
+      </button>
+      <div v-if="menuOpen" class="menu-list" role="menu">
+        <a
+          v-for="c in ready"
+          :key="c.id"
+          :href="`#/${c.id}`"
+          role="menuitem"
+          :class="{ active: current?.id === c.id }"
+        >
+          <span class="icon">{{ c.icon }}</span>{{ c.name[lang] }}
+        </a>
+      </div>
+    </div>
     <div class="lang">
       <button
         v-for="(info, code) in LANGS"
@@ -77,21 +111,76 @@ const planned = CHALLENGES.filter((c) => !c.component);
   color: #fff;
   text-decoration: none;
 }
-nav {
+.crumbs {
   display: flex;
-  gap: 6px;
+  align-items: center;
+  gap: 10px;
   flex: 1;
+  min-width: 0;
+  font-size: 15px;
 }
-nav a {
+.crumbs .sep {
   color: #e9d8c8;
-  text-decoration: none;
-  font-weight: 600;
-  font-size: 14px;
-  padding: 7px 12px;
-  border-radius: 6px;
+  opacity: 0.7;
 }
-nav a.active {
+.crumbs .here {
+  color: #fff;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.menu {
+  position: relative;
+}
+.menu-btn {
+  background: #fff2;
+  color: #fff;
+  padding: 6px 12px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.menu-btn .caret {
+  font-size: 11px;
+  margin-inline-start: 4px;
+}
+.menu-list {
+  position: absolute;
+  top: calc(100% + 6px);
+  inset-inline-end: 0;
+  min-width: 300px;
+  background: #fffdfb;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+}
+.menu-list a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  color: var(--rock);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+}
+.menu-list a:hover {
+  background: #f3e6da;
+}
+.menu-list a.active {
   background: var(--copper);
+  color: #fff;
+}
+.menu-list .icon {
+  width: 20px;
+  text-align: center;
+  color: var(--copper);
+}
+.menu-list a.active .icon {
   color: #fff;
 }
 .lang {
