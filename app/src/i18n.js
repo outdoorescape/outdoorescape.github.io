@@ -155,6 +155,11 @@ export const printed = {
   en: { answerKey: "Answer key", message: "Message:" },
 };
 
+/** Let a tool bring its own strings: addMessages({ he: {...}, en: {...} }). */
+export function addMessages(byLang) {
+  for (const [code, entries] of Object.entries(byLang)) Object.assign(messages[code], entries);
+}
+
 export function t(key, params = {}) {
   const m = messages[lang.value][key] ?? messages.en[key] ?? key;
   return typeof m === "function" ? m(params) : m;

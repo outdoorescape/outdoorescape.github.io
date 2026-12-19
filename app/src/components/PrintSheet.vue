@@ -2,7 +2,7 @@
 // One printable page at true size (mm), with registration marks in the corners
 // of the safe frame so stacked sheets can be lined up.
 import { computed } from "vue";
-import { PT_TO_MM } from "../tools/grille/grille.js";
+import { PT_TO_MM } from "../print/paper.js";
 
 const props = defineProps({
   geo: { type: Object, required: true },

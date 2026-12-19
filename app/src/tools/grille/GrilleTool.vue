@@ -1,36 +1,17 @@
 <script setup>
-import { computed, nextTick, reactive, ref, shallowRef, watch, watchEffect } from "vue";
+import { computed, nextTick, ref, shallowRef, watch } from "vue";
 import PrintSheet from "../../components/PrintSheet.vue";
 import FlowText from "./FlowText.vue";
 import GrilleLayer from "./GrilleLayer.vue";
 import { gridLayout, MIN_PT, PAPER, placeWindows, prepare } from "./grille.js";
 import { measureFlow } from "./flowMeasure.js";
+import { useToolSettings } from "../../composables/useToolSettings.js";
+import { usePageSize } from "../../print/paper.js";
 import { defaultsFor } from "./defaults.js";
 import { lang, printed, t } from "../../i18n.js";
 
-const STORAGE_KEY = "outdoorescape.grille.v1";
-
-function load() {
-  try {
-    return { ...defaultsFor(lang.value), ...(JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}) };
-  } catch {
-    return { ...defaultsFor(lang.value) };
-  }
-}
-
-const s = reactive(load());
-watch(s, () => localStorage.setItem(STORAGE_KEY, JSON.stringify(s)), { deep: true });
-
-// Debounce the heavy inputs (typing in the text boxes) a little.
-const input = reactive({ ...s });
-let timer;
-watch(
-  s,
-  () => {
-    clearTimeout(timer);
-    timer = setTimeout(() => Object.assign(input, s), 250);
-  },
-  { deep: true },
+const { s, input, reset: resetDefaults, flush } = useToolSettings("outdoorescape.grille.v1", () =>
+  defaultsFor(lang.value),
 );
 
 const prep = computed(() => prepare(input));
@@ -73,11 +54,7 @@ const result = computed(() => {
   return { ...placed, layout: layout.value, rtl: prep.value.rtl };
 });
 
-// Keep the printer's paper size in step with the chosen size.
-watchEffect(() => {
-  const tag = document.getElementById("page-size-style");
-  if (tag) tag.textContent = `@page { size: ${s.paper} portrait; margin: 0; }`;
-});
+usePageSize(() => s.paper);
 
 const errors = computed(() => result.value.problems.filter((p) => p.level === "error"));
 const warnings = computed(() => result.value.problems.filter((p) => p.level === "warning"));
@@ -108,12 +85,8 @@ function reshuffle() {
 }
 
 function print() {
-  Object.assign(input, s); // don't print a stale, still-debouncing state
+  flush(); // don't print a stale, still-debouncing state
   setTimeout(() => window.print(), 50);
-}
-
-function resetDefaults() {
-  Object.assign(s, defaultsFor(lang.value));
 }
 
 // Labels printed on the sheets follow the cover text's language, not the interface's.
@@ -261,74 +234,6 @@ const sheetDir = computed(() => (prep.value.rtl ? "rtl" : "ltr"));
 </template>
 
 <style scoped>
-.tool {
-  display: grid;
-  grid-template-columns: 380px 1fr;
-  min-height: calc(100vh - 52px);
-}
-.panel {
-  background: #fffdfb;
-  border-inline-end: 1px solid var(--border);
-  padding: 18px;
-  position: sticky;
-  top: 52px;
-  height: calc(100vh - 52px);
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-h2 {
-  font-size: 20px;
-}
-.sub {
-  font-size: 13px;
-  color: var(--muted);
-  margin-top: 4px;
-  line-height: 1.5;
-}
-textarea {
-  min-height: 200px;
-  resize: vertical;
-  line-height: 1.45;
-}
-.row {
-  display: flex;
-  gap: 10px;
-}
-.row > div {
-  flex: 1;
-}
-.checks {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  font-size: 13px;
-}
-.checks label {
-  font-weight: 400;
-  display: flex;
-  gap: 6px;
-  align-items: center;
-  margin: 0;
-}
-.buttons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.status {
-  font-size: 13px;
-  border-radius: 6px;
-  padding: 9px 11px;
-  line-height: 1.5;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.status.ok { background: #e8f5ee; color: var(--ok); }
-.status.err { background: #fdecec; color: var(--err); }
-.status.warn { background: #fff7e6; color: var(--warn); }
 .missing {
   margin-top: 6px;
   border-collapse: collapse;
@@ -343,19 +248,6 @@ textarea {
 .missing td.ch {
   font-weight: 700;
   font-size: 15px;
-}
-.print-tip {
-  font-size: 12px;
-  color: var(--muted);
-  line-height: 1.5;
-}
-.pages {
-  padding: 24px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 20px;
-  overflow-x: auto;
 }
 .screen-highlight-only {
   display: contents;
@@ -373,18 +265,11 @@ textarea {
   border-top: 1pt solid #222;
   padding-top: 1.5mm;
 }
+#g-cover {
+  min-height: 200px;
+}
 
 @media print {
-  .tool {
-    display: block;
-  }
-  .panel {
-    display: none;
-  }
-  .pages {
-    display: block;
-    padding: 0;
-  }
   .measure-box {
     display: none;
   }

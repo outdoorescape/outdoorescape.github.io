@@ -9,14 +9,11 @@
 //   grid: every character in a fixed-size cell, typewriter style (pure,
 //         computed here).
 
-export const PAPER = {
-  A4: { w: 210, h: 297, marginX: 16, marginY: 14, mark: 6, titlePt: 18, maxPt: 15 },
-  A5: { w: 148, h: 210, marginX: 11, marginY: 10, mark: 5, titlePt: 14, maxPt: 12 },
-  A6: { w: 105, h: 148, marginX: 7, marginY: 7, mark: 4, titlePt: 10, maxPt: 9 },
-};
+import { PAPER, PT_TO_MM, sheetGeometry } from "../../print/paper.js";
+
+export { PAPER, PT_TO_MM };
 
 export const MIN_PT = 5;
-export const PT_TO_MM = 0.3528;
 export const MIN_COMFORT_WINDOW_MM = 2.4; // narrower windows are hard to cut by hand
 
 // grid mode: cell geometry relative to font size (13.5pt font in 3.55 x 7mm cells)
@@ -116,14 +113,13 @@ export function visualColumns(chars, rtl) {
 // ------------------------------------------------------------ geometry
 
 export function frameGeometry(paper, hasTitle) {
-  const p = PAPER[paper] || PAPER.A4;
-  const frameW = p.w - 2 * p.marginX;
-  const frameH = p.h - 2 * p.marginY;
+  const p = sheetGeometry(paper);
+  const { frameW, frameH } = p;
   const titleMm = hasTitle ? p.titlePt * PT_TO_MM * 1.9 : 0;
   const gridTop = p.mark + 1 + titleMm;
   const gridH = frameH - gridTop - p.mark - 1;
   const gridW = frameW - p.mark; // half a mark of padding on each side
-  return { ...p, paper, frameW, frameH, titleMm, gridTop, gridH, gridW };
+  return { ...p, titleMm, gridTop, gridH, gridW };
 }
 
 /**
