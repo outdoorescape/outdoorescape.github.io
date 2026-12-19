@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildGrille, makeNormalizer, visualColumns, wrapParagraph, PAPER } from "./grille.js";
+import { buildGrille, makeNormalizer, revealOrder, visualColumns, wrapParagraph, PAPER } from "./grille.js";
 import { DEFAULTS } from "./defaults.js";
 
 function revealed(result) {
@@ -31,7 +31,7 @@ describe("buildGrille", () => {
       const r = buildGrille({ ...DEFAULTS, paper });
       expect(r.problems.filter((p) => p.level === "error")).toEqual([]);
       const norm = makeNormalizer(DEFAULTS);
-      const want = [...DEFAULTS.secret.replace(/\s/g, "")].map(norm).join("");
+      const want = revealOrder(DEFAULTS.secret, true).map(norm).join("");
       expect([...revealed(r)].map(norm).join("")).toBe(want);
       for (let i = 1; i < r.solution.length; i++) {
         expect(r.solution[i].id).toBeGreaterThan(r.solution[i - 1].id);
@@ -99,5 +99,37 @@ describe("visualColumns", () => {
 
   it("mirrors Hebrew inside English text", () => {
     expect(visualColumns([..."go שלום!"], false)).toEqual([0, 1, 2, 6, 5, 4, 3, 7]);
+  });
+});
+
+describe("numbers in a Hebrew secret", () => {
+  // A player reads the windows right to left and writes each letter down the
+  // same way, so on paper the digits must come out as the number in the secret.
+  const cover = Array(6).fill("אבג דהו זחט 13 יכל מנס 31 עפצ קרש 2026 תאב גדה וזח טיכ למנ").join(" ");
+
+  it("orders the secret as the player meets it on the page", () => {
+    expect(revealOrder("א 13", true)).toEqual(["א", "3", "1"]);
+    expect(revealOrder("שנה 2026!", true)).toEqual(["ש", "נ", "ה", "6", "2", "0", "2", "!"]);
+    expect(revealOrder("go 13", false)).toEqual(["g", "o", "1", "3"]);
+  });
+
+  for (const spread of [true, false]) {
+    it(`puts the 1 to the left of the 3 for "13" (spread ${spread})`, () => {
+      const r = buildGrille({ cover, secret: "א 13", paper: "A4", spread });
+      expect(r.problems.filter((p) => p.level === "error")).toEqual([]);
+      const [, three, one] = r.solution;
+      expect([three.char, one.char]).toEqual(["3", "1"]);
+      // Read in order: same line further left, or a later line.
+      expect(one.row > three.row || (one.row === three.row && one.x < three.x)).toBe(true);
+    });
+  }
+
+  it("lists the windows in reading order: top to bottom, right to left", () => {
+    const r = buildGrille({ cover, secret: "אב 2026 גד", paper: "A5" });
+    for (let i = 1; i < r.solution.length; i++) {
+      const a = r.solution[i - 1];
+      const b = r.solution[i];
+      expect(b.row > a.row || (b.row === a.row && b.x < a.x)).toBe(true);
+    }
   });
 });

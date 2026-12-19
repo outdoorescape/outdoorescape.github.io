@@ -68,5 +68,5 @@ export function measureFlow(el, prep) {
   el.style.fontSize = `${fontPt}pt`;
   const height = el.getBoundingClientRect().height / pxPerMm(el, geo.gridW);
   const boxes = measureBoxes(el, geo.gridW);
-  return flowLayoutFromBoxes(boxes, { fontPt, width: geo.gridW, height, maxHeight: geo.gridH });
+  return flowLayoutFromBoxes(boxes, { fontPt, width: geo.gridW, height, maxHeight: geo.gridH, rtl: prep.rtl });
 }

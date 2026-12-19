@@ -126,11 +126,38 @@ export function frameGeometry(paper, hasTitle) {
   return { ...p, paper, frameW, frameH, titleMm, gridTop, gridH, gridW };
 }
 
+/**
+ * The secret's characters in the order a player meets them when reading the
+ * windows (right to left in RTL text). A number inside a Hebrew secret is
+ * written left to right, so its digits are met last-digit-first: for "13"
+ * the "3" window comes first and the "1" window sits to its left.
+ */
+export function revealOrder(secret, rtl) {
+  const chars = [...secret];
+  const cols = visualColumns(chars, rtl);
+  const out = new Array(chars.length);
+  chars.forEach((ch, i) => (out[cols[i]] = ch));
+  return out.filter((ch) => !/\s/.test(ch));
+}
+
+/**
+ * Sort cells into the order a player reads the windows: lines top to bottom,
+ * and within a line from the start side (right in RTL text). This differs from
+ * the text's stored order wherever a number or a foreign word sits in a line.
+ */
+export function sortReadingOrder(cells, rtl) {
+  const mid = (c) => c.x + c.w / 2;
+  cells.sort((a, b) => a.row - b.row || (rtl ? mid(b) - mid(a) : mid(a) - mid(b)));
+  cells.forEach((c, i) => (c.id = i));
+  return cells;
+}
+
 /** Everything both layouts need from the settings. */
 export function prepare(settings) {
   const paragraphs = splitParagraphs(settings.cover || "");
   const norm = makeNormalizer(settings);
-  const target = [...(settings.secret || "")].filter((ch) => !/\s/.test(ch)).map(norm);
+  const rtl = isRtl(settings.cover || "");
+  const target = revealOrder(settings.secret || "", rtl).map(norm);
   const problems = [];
   if (!paragraphs.length) problems.push({ level: "error", code: "no-cover" });
   if (!target.length) problems.push({ level: "error", code: "no-secret" });
@@ -139,7 +166,7 @@ export function prepare(settings) {
     norm,
     target,
     problems,
-    rtl: isRtl(settings.cover || ""),
+    rtl,
     geo: frameGeometry(settings.paper, !!(settings.title || "").trim()),
     fixedPt: parseFloat(settings.fontPt) || null,
     bold: !!settings.bold, // bold letters are wider, so flowing text must be re-measured
@@ -162,11 +189,12 @@ function median(values) {
 }
 
 /**
- * Turn measured letter boxes (in reading order) into a layout. Rows are
- * found from the boxes' vertical positions.
+ * Turn measured letter boxes (in the text's stored order) into a layout.
+ * Rows are found from the boxes' vertical positions, then the cells are put
+ * in the order players read them.
  * boxes: [{ char, pIdx, x, y, w, h }] in mm, relative to the text block.
  */
-export function flowLayoutFromBoxes(boxes, { fontPt, width, height, maxHeight }) {
+export function flowLayoutFromBoxes(boxes, { fontPt, width, height, maxHeight, rtl = true }) {
   const fontMm = fontPt * PT_TO_MM;
   const lineH = fontMm * FLOW_LINE_HEIGHT;
   let row = -1;
@@ -179,6 +207,7 @@ export function flowLayoutFromBoxes(boxes, { fontPt, width, height, maxHeight })
     }
     return { id, row, char: b.char, pIdx: b.pIdx, x: b.x, y: b.y, w: b.w, h: b.h, win: flowWindow(b, fontMm) };
   });
+  sortReadingOrder(cells, rtl);
   return {
     mode: "flow",
     fontPt,
@@ -223,6 +252,7 @@ export function gridLayoutAt(paragraphs, fontPt, geo, rtl = true) {
       y += rowH;
     }
   });
+  sortReadingOrder(cells, rtl);
   return { mode: "grid", fontPt, cellW, rowH, cols, cells, height: y, rows: row, width, charW: cellW, lineH: rowH };
 }
 
