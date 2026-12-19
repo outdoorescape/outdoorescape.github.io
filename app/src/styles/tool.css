@@ -97,5 +97,8 @@
   .pages {
     display: block;
     padding: 0;
+    /* A screen-only scroll box would add a scrollbar strip under the sheets
+       and push the next sheet onto a page of its own. */
+    overflow: visible;
   }
 }
