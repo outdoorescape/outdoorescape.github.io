@@ -112,6 +112,7 @@ export const CHALLENGES = [
       he: "מסר בקוד מורס, ברייל או קוד הקשה, עם דף מפתח לפי הצורך.",
       en: "A message in Morse, Braille or tap code, with a key sheet if wanted.",
     },
+    component: defineAsyncComponent(() => import("./tools/codes/CodesTool.vue")),
   },
   {
     id: "map",
