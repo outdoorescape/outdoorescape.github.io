@@ -28,6 +28,8 @@ const messages = {
     "hub.planned": "בקרוב",
     "hub.soon": "עוד לא זמין",
     "nav.all": "כל האתגרים",
+    "nav.impose": "A5/A6 על דף A4",
+    "nav.imposeHint": "בהדפסה, דפים בגודל A5 או A6 מסודרים יחד על דפי A4 (2 או 4 בדף) עם קווי גזירה, כדי לחסוך בנייר.",
 
     "grille.intro":
       "כותבים טקסט כיסוי ומסר סודי, ומקבלים דף טקסט ודף סורג לגזירה. מניחים את הסורג על הטקסט, והחלונות חושפים את המסר לפי סדר הקריאה.",
@@ -99,6 +101,8 @@ const messages = {
     "hub.planned": "Coming soon",
     "hub.soon": "Not available yet",
     "nav.all": "All challenges",
+    "nav.impose": "A5/A6 on A4",
+    "nav.imposeHint": "When printing, A5 and A6 sheets are put together on A4 paper (2 or 4 a page) with lines where to cut, to save paper.",
 
     "grille.intro":
       "Write a cover text and a secret message to get a text page and a grille to cut out. Lay the grille over the text and its windows reveal the message in reading order.",

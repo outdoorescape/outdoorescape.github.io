@@ -96,3 +96,50 @@ button:disabled {
 @page A5-landscape { size: A5 landscape; margin: 0; }
 @page A6-portrait { size: A6 portrait; margin: 0; }
 @page A6-landscape { size: A6 landscape; margin: 0; }
+
+/* Small sheets gathered onto A4 paper for printing (see print/impose.js). */
+.imposed-page {
+  position: relative;
+  overflow: hidden;
+  background: #fff;
+  break-after: page;
+}
+.imposed-cell {
+  position: absolute;
+}
+.imposed-page .sheet {
+  page: auto !important;
+  break-after: auto !important;
+  box-shadow: none !important;
+}
+.imposed-cut {
+  position: absolute;
+  color: #777;
+  font: 10pt Arial, sans-serif;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.imposed-cut.v {
+  height: 100%;
+  border-left: 0.25mm dashed #888;
+}
+.imposed-cut.h {
+  width: 100%;
+  border-top: 0.25mm dashed #888;
+}
+.imposed-cut span {
+  position: absolute;
+  line-height: 1;
+}
+.imposed-cut.v span {
+  left: 0;
+  transform: translateX(-50%) rotate(90deg);
+}
+.imposed-cut.v .a { top: 7mm; }
+.imposed-cut.v .b { bottom: 7mm; }
+.imposed-cut.h span {
+  top: 0;
+  transform: translateY(-55%);
+}
+.imposed-cut.h .a { left: 7mm; }
+.imposed-cut.h .b { right: 7mm; }

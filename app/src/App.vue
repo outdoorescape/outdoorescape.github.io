@@ -8,6 +8,7 @@ import EventPage from "./events/EventPage.vue";
 import StationView from "./events/StationView.vue";
 import EventPrint from "./events/EventPrint.vue";
 import { challengeOf, findEvent } from "./events/events.js";
+import { imposeOn } from "./print/impose.js";
 
 // Hash routing: studio.html is the hub, studio.html#/<id> opens a challenge.
 const route = ref(location.hash.replace(/^#\/?/, ""));
@@ -72,6 +73,9 @@ onBeforeUnmount(() => {
         <span v-else class="here">{{ c.label }}</span>
       </template>
     </nav>
+    <label class="impose" :title="t('nav.imposeHint')">
+      <input type="checkbox" v-model="imposeOn" /> {{ t("nav.impose") }}
+    </label>
     <a class="events-btn" href="#/events">{{ t("ev.nav") }}</a>
     <div class="menu" ref="menu">
       <button class="menu-btn" :aria-expanded="menuOpen" @click="menuOpen = !menuOpen">
@@ -177,6 +181,18 @@ onBeforeUnmount(() => {
 }
 .crumbs .link:hover {
   color: #fff;
+}
+.impose {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: #e9d8c8;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.impose input {
+  margin: 0;
 }
 .events-btn {
   color: #fff;
