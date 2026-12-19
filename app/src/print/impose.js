@@ -94,7 +94,7 @@ function arrange() {
       const line = document.createElement("div");
       line.className = `imposed-cut ${c.x1 === c.x2 ? "v" : "h"}`;
       Object.assign(line.style, { left: `${c.x1}mm`, top: `${c.y1}mm` });
-      line.innerHTML = '<span class="a">✂</span><span class="b">✂</span>';
+      line.innerHTML = '<span class="a">✂</span><span class="m">✂</span><span class="b">✂</span>';
       page.append(line);
     }
   }

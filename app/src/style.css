@@ -114,18 +114,18 @@ button:disabled {
 }
 .imposed-cut {
   position: absolute;
-  color: #777;
-  font: 10pt Arial, sans-serif;
+  color: #222;
+  font: 15pt Arial, sans-serif;
   -webkit-print-color-adjust: exact;
   print-color-adjust: exact;
 }
 .imposed-cut.v {
   height: 100%;
-  border-left: 0.25mm dashed #888;
+  border-left: 0.4mm dashed #444;
 }
 .imposed-cut.h {
   width: 100%;
-  border-top: 0.25mm dashed #888;
+  border-top: 0.4mm dashed #444;
 }
 .imposed-cut span {
   position: absolute;
@@ -135,11 +135,17 @@ button:disabled {
   left: 0;
   transform: translateX(-50%) rotate(90deg);
 }
+.imposed-cut span {
+  background: #fff;
+  padding: 0.5mm;
+}
 .imposed-cut.v .a { top: 7mm; }
+.imposed-cut.v .m { top: 50%; }
 .imposed-cut.v .b { bottom: 7mm; }
 .imposed-cut.h span {
   top: 0;
   transform: translateY(-55%);
 }
 .imposed-cut.h .a { left: 7mm; }
+.imposed-cut.h .m { left: 50%; }
 .imposed-cut.h .b { right: 7mm; }
