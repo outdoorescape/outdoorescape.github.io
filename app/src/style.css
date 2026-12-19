@@ -1,0 +1,89 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --sand: #f7ece1;
+  --rock: #26201d;
+  --copper: #c86d44;
+  --border: #e2c9b5;
+  --muted: #6b574c;
+  --ok: #1e7e52;
+  --err: #c62828;
+  --warn: #b45309;
+}
+
+body {
+  background: var(--sand);
+  color: var(--rock);
+  font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+}
+
+label {
+  font-size: 13px;
+  font-weight: 600;
+  display: block;
+  margin-bottom: 4px;
+}
+
+.hint {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 400;
+}
+
+input[type="text"],
+input[type="number"],
+textarea,
+select {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 7px 9px;
+  font: inherit;
+  font-size: 14px;
+  background: #fff;
+}
+
+button {
+  border: none;
+  border-radius: 6px;
+  padding: 9px 14px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  background: #efe0d1;
+  color: var(--rock);
+}
+button.primary {
+  background: var(--rock);
+  color: #fff;
+}
+button:hover:not(:disabled) {
+  filter: brightness(0.95);
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+@media print {
+  body {
+    background: #fff;
+  }
+  /* The on-screen check highlight must not reach the players' text page. */
+  .screen-highlight-only .hl-mark {
+    display: none !important;
+  }
+}
+
+/* Browsers drop background colours when printing unless told otherwise;
+   the grille's grey windows and the answer key's highlights need them. */
+.sheet,
+.sheet * {
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
