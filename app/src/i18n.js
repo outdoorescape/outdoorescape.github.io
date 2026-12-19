@@ -160,9 +160,14 @@ export function addMessages(byLang) {
   for (const [code, entries] of Object.entries(byLang)) Object.assign(messages[code], entries);
 }
 
-export function t(key, params = {}) {
-  const m = messages[lang.value][key] ?? messages.en[key] ?? key;
+/** Translate into a given language, e.g. for labels printed in the content's language. */
+export function tIn(code, key, params = {}) {
+  const m = messages[code]?.[key] ?? messages.en[key] ?? key;
   return typeof m === "function" ? m(params) : m;
+}
+
+export function t(key, params = {}) {
+  return tIn(lang.value, key, params);
 }
 
 // After `messages`, since it runs immediately.

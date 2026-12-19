@@ -23,6 +23,7 @@ export const CHALLENGES = [
       he: "רצועת נייר עם אותיות מבולבלות. כורכים אותה על מקל בעובי הנכון והמסר מסתדר בשורה.",
       en: "A paper strip of jumbled letters. Wind it round a stick of the right thickness and the message lines up.",
     },
+    component: defineAsyncComponent(() => import("./tools/scytale/ScytaleTool.vue")),
   },
   {
     id: "wheel",
