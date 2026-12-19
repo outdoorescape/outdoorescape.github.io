@@ -17,7 +17,8 @@ const { s, input, reset, flush } = useToolSettings("outdoorescape.scytale.v1", (
   rodD: 30,
   stripW: 12,
   fontPt: 14,
-  lettersPerTurn: "",
+  perTurnAuto: true,
+  lettersPerTurn: 10,
   filler: "random",
   keepSpaces: false,
   markStart: true,
@@ -29,7 +30,18 @@ const { s, input, reset, flush } = useToolSettings("outdoorescape.scytale.v1", (
 
 usePageSize(() => s.paper);
 
-const plan = computed(() => planScytale({ ...input, seed: Math.max(1, parseInt(input.seed, 10) || 1) }));
+const plan = computed(() =>
+  planScytale({
+    ...input,
+    lettersPerTurn: input.perTurnAuto ? 0 : input.lettersPerTurn,
+    seed: Math.max(1, parseInt(input.seed, 10) || 1),
+  }),
+);
+
+// Switching "auto" off starts from the number auto had chosen.
+function toggleAuto() {
+  if (!s.perTurnAuto && plan.value.perTurn) s.lettersPerTurn = plan.value.perTurn;
+}
 const frame = computed(() => sheetGeometry(input.paper));
 const ok = computed(() => !plan.value.problems.some((p) => p.level === "error"));
 const layout = computed(() => (ok.value ? layoutStrip(plan.value, frame.value) : null));
@@ -95,8 +107,17 @@ function print() {
           <input id="sc-font" type="number" min="6" max="30" step="1" v-model.number="s.fontPt" />
         </div>
         <div>
-          <label for="sc-per">{{ t("scytale.perTurn") }}</label>
-          <input id="sc-per" type="number" min="1" max="60" step="1" :placeholder="t('scytale.auto')" v-model="s.lettersPerTurn" />
+          <label for="sc-per" class="per-turn-label">
+            {{ t("scytale.perTurn") }}
+            <span class="auto-check">
+              <input type="checkbox" v-model="s.perTurnAuto" @change="toggleAuto" /> {{ t("scytale.auto") }}
+            </span>
+          </label>
+          <input
+            v-if="s.perTurnAuto"
+            id="sc-per" type="number" disabled :value="plan.perTurn || ''"
+          />
+          <input v-else id="sc-per" type="number" min="1" max="60" step="1" v-model.number="s.lettersPerTurn" />
         </div>
       </div>
 
@@ -244,6 +265,22 @@ function print() {
 }
 .hint {
   margin-top: -8px;
+}
+.per-turn-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.auto-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 400;
+  font-size: 12px;
+}
+input:disabled {
+  background: #f5efe9;
+  color: var(--muted);
 }
 .strip,
 .piece-label,
