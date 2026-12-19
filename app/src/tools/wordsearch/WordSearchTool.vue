@@ -167,7 +167,7 @@ function print() {
       </PrintSheet>
 
       <PrintSheet
-        v-if="input.answerKey"
+        v-if="input.answerKey" role="key"
         :geo="frame" :dir="sheetDir" :title="sheetT('ws.sheet.keyTitle')" :label="t('ws.pageKey')"
       >
         <div class="body" :style="{ top: mm(layout.top), left: mm(frame.mark), right: mm(frame.mark), fontSize: `${layout.textPt}pt` }">

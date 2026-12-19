@@ -9,6 +9,7 @@ const props = defineProps({
   title: { type: String, default: "" },
   label: { type: String, default: "" },
   dir: { type: String, default: "rtl" }, // direction of the printed content
+  role: { type: String, default: "puzzle" }, // puzzle | key (for the game master); an event prints them apart
 });
 
 // The sheet's named page (see style.css), so mixed sizes print correctly.
@@ -40,8 +41,8 @@ const titleStyle = computed(() => ({
 </script>
 
 <template>
-  <div class="page-label" v-if="label">{{ label }}</div>
-  <section class="sheet" :dir="dir" :style="{ width: mm(geo.w), height: mm(geo.h - 0.5), page: pageName }">
+  <div class="page-label" v-if="label" :data-role="role">{{ label }}</div>
+  <section class="sheet" :dir="dir" :data-role="role" :style="{ width: mm(geo.w), height: mm(geo.h - 0.5), page: pageName }">
     <div
       class="safe-frame"
       :style="{ top: mm(geo.marginY), left: mm(geo.marginX), width: mm(geo.frameW), height: mm(geo.frameH) }"

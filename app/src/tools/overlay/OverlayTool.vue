@@ -152,7 +152,7 @@ function print() {
       </PrintSheet>
 
       <PrintSheet
-        v-if="input.answerKey"
+        v-if="input.answerKey" role="key"
         :geo="frame" :dir="sheetDir" :title="sheetT('overlay.sheet.keyTitle')" :label="t('overlay.pageKey')"
       >
         <div class="key" :style="{ top: mm(titleMm + frame.mark + 4) }">

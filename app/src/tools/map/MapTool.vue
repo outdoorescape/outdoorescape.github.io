@@ -204,7 +204,7 @@ function print() {
       </PrintSheet>
 
       <PrintSheet
-        v-if="input.answerKey"
+        v-if="input.answerKey" role="key"
         :geo="frame" :dir="sheetDir" :title="sheetT('map.sheet.keyTitle')" :label="t('map.pageKey')"
       >
         <div class="key" :style="{ top: mm(titleMm + frame.mark + 3), left: mm(frame.mark), right: mm(frame.mark), fontSize: `${textPt}pt` }">

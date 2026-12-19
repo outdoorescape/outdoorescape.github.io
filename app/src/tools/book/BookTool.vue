@@ -258,7 +258,7 @@ function print() {
 
       <!-- Answer key -->
       <PrintSheet
-        v-if="input.answerKey"
+        v-if="input.answerKey" role="key"
         :geo="frame" :dir="sheetDir" :title="sheetT('book.sheet.keyTitle')" :label="t('book.pageKey')"
       >
         <div class="key" :style="{ top: mm(titleMm + frame.mark + 3), left: mm(frame.mark), right: mm(frame.mark) }">

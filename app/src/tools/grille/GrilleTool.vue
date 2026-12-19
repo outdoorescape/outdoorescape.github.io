@@ -206,7 +206,7 @@ const sheetDir = computed(() => (prep.value.rtl ? "rtl" : "ltr"));
       </PrintSheet>
 
       <PrintSheet
-        v-if="input.answerKey && result.solution.length"
+        v-if="input.answerKey && result.solution.length" role="key"
         :geo="geo" :dir="sheetDir" :title="(title ? title + ' – ' : '') + sheetLang.answerKey" :label="t('grille.page3')"
       >
         <GrilleLayer

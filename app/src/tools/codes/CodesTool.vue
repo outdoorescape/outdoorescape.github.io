@@ -222,7 +222,7 @@ function print() {
 
       <!-- Answer key -->
       <PrintSheet
-        v-if="input.answerKey"
+        v-if="input.answerKey" role="key"
         :geo="frame" :dir="sheetDir" :title="sheetT('codes.sheet.answerTitle')" :label="t('codes.pageAnswer')"
       >
         <div class="key" :style="{ top: mm(titleMm + frame.mark + 4), left: mm(frame.mark), right: mm(frame.mark), fontSize: `${textPt}pt` }">

@@ -129,7 +129,7 @@ function print() {
       </PrintSheet>
 
       <PrintSheet
-        v-if="input.answerKey"
+        v-if="input.answerKey" role="key"
         :geo="frame" :dir="sheetDir" :title="sheetT('wheel.sheet.keyTitle')" :label="t('wheel.pageKey')"
       >
         <div class="card key" :style="{ top: mm(titleMm + frame.mark + 6) }">

@@ -233,7 +233,7 @@ function print() {
 
       <!-- Answer key -->
       <PrintSheet
-        v-if="input.answerKey"
+        v-if="input.answerKey" role="key"
         :geo="frame"
         :dir="sheetDir"
         :title="sheetT('scytale.sheet.keyTitle')"
