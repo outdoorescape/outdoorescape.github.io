@@ -5,7 +5,7 @@ import PrintSheet from "../../components/PrintSheet.vue";
 import JigsawArt from "./JigsawArt.vue";
 import { useToolSettings } from "../../composables/useToolSettings.js";
 import { lang, t, tIn } from "../../i18n.js";
-import { mm, PAPER, PT_TO_MM, sheetGeometry, usePageSize } from "../../print/paper.js";
+import { mm, PAPER, sheetGeometry, usePageSize } from "../../print/paper.js";
 import { fitMessage } from "../../print/fitText.js";
 import { planJigsaw } from "./jigsaw.js";
 
@@ -23,7 +23,8 @@ const { s, input, reset, flush } = useToolSettings("outdoorescape.jigsaw.v1", ()
   tabs: true,
   labels: "none",
   cutStyle: "solid",
-  fontPt: "",
+  textSize: 100,
+  textAngle: 0,
   paper: "A4",
   landscape: false,
   answerKey: true,
@@ -94,13 +95,29 @@ const textBox = computed(() => {
   if (!usingImage.value || input.textPos === "center") return { y: 0, h };
   return { y: input.textPos === "top" ? 0 : h * 0.7, h: h * 0.3 };
 });
+// The largest message that fits its box at the chosen angle, then scaled
+// down by the size setting. Lines are wrapped for the box as it is, or for
+// the box turned on its side when the message is steep.
+const CHAR_W = 0.62;
+const LINE_H = 1.25;
 const fitted = computed(() => {
   if (!usingText.value || !text.value) return { lines: [], size: 0 };
   const pad = Math.min(area.value.w, textBox.value.h) * 0.06;
-  const fit = fitMessage(text.value, area.value.w - 2 * pad, textBox.value.h - 2 * pad);
-  const pt = parseFloat(input.fontPt);
-  if (!pt) return fit;
-  return { ...fitMessage(text.value, area.value.w - 2 * pad, 1e6), size: pt * PT_TO_MM };
+  const W = area.value.w - 2 * pad;
+  const H = textBox.value.h - 2 * pad;
+  const a = ((parseFloat(input.textAngle) || 0) * Math.PI) / 180;
+  const cos = Math.abs(Math.cos(a));
+  const sin = Math.abs(Math.sin(a));
+  let best = { lines: [], size: 0 };
+  for (const [w, h] of [[W, H], [H, W]]) {
+    const fit = fitMessage(text.value, w, h, { charW: CHAR_W, lineH: LINE_H });
+    const bw = Math.max(...fit.lines.map((l) => [...l].length)) * CHAR_W * fit.size;
+    const bh = fit.lines.length * LINE_H * fit.size;
+    const k = Math.min(1, W / (bw * cos + bh * sin), H / (bw * sin + bh * cos));
+    if (fit.size * k > best.size) best = { lines: fit.lines, size: fit.size * k };
+  }
+  const scale = Math.min(100, Math.max(10, parseFloat(input.textSize) || 100)) / 100;
+  return { ...best, size: best.size * scale };
 });
 
 const plan = computed(() =>
@@ -142,6 +159,7 @@ const art = computed(() => ({
   lines: fitted.value.lines,
   textBox: textBox.value,
   halo: usingImage.value,
+  angle: parseFloat(input.textAngle) || 0,
   fontMm: fitted.value.size,
   rtl: rtl.value,
   image: usingImage.value ? image.value : "",
@@ -224,9 +242,16 @@ function print() {
             <option v-for="(_, name) in PAPER" :key="name" :value="name">{{ name }}</option>
           </select>
         </div>
-        <div v-if="s.source === 'text' || s.message.trim()">
-          <label for="jg-font">{{ t("jigsaw.font") }}</label>
-          <input id="jg-font" type="number" min="10" max="300" step="2" :placeholder="t('grille.auto')" v-model="s.fontPt" />
+      </div>
+
+      <div class="row" v-if="s.source === 'text' || s.message.trim()">
+        <div>
+          <label for="jg-size">{{ t("jigsaw.textSize") }} <span class="hint">{{ s.textSize }}%</span></label>
+          <input id="jg-size" type="range" min="10" max="100" step="5" v-model.number="s.textSize" />
+        </div>
+        <div>
+          <label for="jg-angle">{{ t("jigsaw.textAngle") }} <span class="hint">{{ s.textAngle }}°</span></label>
+          <input id="jg-angle" type="range" min="-90" max="90" step="5" v-model.number="s.textAngle" @dblclick="s.textAngle = 0" />
         </div>
       </div>
 

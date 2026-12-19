@@ -10,7 +10,8 @@ const props = defineProps({
   plan: { type: Object, required: true },
   lines: { type: Array, default: () => [] }, // message lines, already fitted
   textBox: { type: Object, default: null }, // { y, h }: the band the message is centred in; null = all
-  halo: { type: Boolean, default: false }, // white outline, to read the message over a picture
+  halo: { type: Boolean, default: false },
+  angle: { type: Number, default: 0 }, // degrees, clockwise, about the message's centre // white outline, to read the message over a picture
   fontMm: { type: Number, default: 10 },
   rtl: { type: Boolean, default: false },
   image: { type: String, default: "" },
@@ -21,6 +22,10 @@ const props = defineProps({
 });
 
 const LINE_H = 1.25;
+const textCenter = computed(() => {
+  const box = props.textBox || { y: 0, h: props.height };
+  return `${props.width / 2},${box.y + box.h / 2}`;
+});
 const textY = computed(() => {
   const block = props.lines.length * LINE_H * props.fontMm;
   const box = props.textBox || { y: 0, h: props.height };
@@ -43,6 +48,7 @@ const labelR = computed(() => Math.min(props.plan.pieceW, props.plan.pieceH) * 0
     :viewBox="`0 0 ${width} ${height}`"
   >
     <image v-if="image" :href="image" x="0" y="0" :width="width" :height="height" preserveAspectRatio="xMidYMid slice" />
+    <g :transform="angle ? `rotate(${angle},${textCenter})` : undefined">
     <text
       v-for="(line, i) in lines"
       :key="i"
@@ -54,6 +60,7 @@ const labelR = computed(() => Math.min(props.plan.pieceW, props.plan.pieceH) * 0
       :class="['msg', { halo }]"
       :stroke-width="halo ? fontMm * 0.05 : undefined"
     >{{ line }}</text>
+    </g>
 
     <g :class="['cuts', cutStyle]" :transform="mirror ? `translate(${width},0) scale(-1,1)` : undefined">
       <rect x="0" y="0" :width="width" :height="height" />
