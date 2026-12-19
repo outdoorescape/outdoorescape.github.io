@@ -3,7 +3,17 @@
 import { ref } from "vue";
 import "./messages.js";
 import { t } from "../i18n.js";
-import { createEvent, deleteEvent, events } from "./events.js";
+import {
+  clashes,
+  createEvent,
+  deleteEvent,
+  downloadJson,
+  events,
+  exportEvents,
+  exportFileName,
+  importEvents,
+  readEventsFile,
+} from "./events.js";
 
 const name = ref("");
 function create() {
@@ -11,6 +21,30 @@ function create() {
   const event = createEvent(name.value);
   name.value = "";
   location.hash = `#/event/${event.id}`;
+}
+// Sharing: a backup of every event, or events from someone else's file.
+const fileInput = ref(null);
+const notice = ref(null); // { ok, text }
+function backup() {
+  downloadJson(exportEvents(), exportFileName(null));
+}
+async function importFile(e) {
+  const file = e.target.files[0];
+  e.target.value = "";
+  if (!file) return;
+  let list;
+  try {
+    list = readEventsFile(JSON.parse(await file.text()));
+  } catch {
+    notice.value = { ok: false, text: t("ev.importBad") };
+    return;
+  }
+  const same = clashes(list);
+  const replace = same.length > 0 && confirm(t("ev.importClash", { n: same.length }));
+  const r = importEvents(list, { replace });
+  let text = t("ev.imported", { n: r.added + r.replaced });
+  if (r.imagesDropped) text += " " + t("ev.importNoRoom", { n: r.imagesDropped });
+  notice.value = { ok: !r.imagesDropped, text };
 }
 function remove(event) {
   if (confirm(t("ev.confirmDelete", { name: event.name }))) deleteEvent(event.id);
@@ -29,6 +63,14 @@ function remove(event) {
         <button class="primary" type="submit" :disabled="!name.trim()">{{ t("ev.create") }}</button>
       </div>
     </form>
+
+    <div class="share">
+      <button @click="fileInput.click()">📂 {{ t("ev.import") }}</button>
+      <button @click="backup" :disabled="!events.length">💾 {{ t("ev.backup") }}</button>
+      <input ref="fileInput" type="file" accept=".json,application/json" hidden @change="importFile" />
+      <span class="share-hint">{{ t("ev.shareHint") }}</span>
+    </div>
+    <p v-if="notice" :class="['notice', notice.ok ? 'ok' : 'bad']">{{ notice.text }}</p>
 
     <p v-if="!events.length" class="none">{{ t("ev.none") }}</p>
     <ul v-else class="list">
@@ -72,6 +114,32 @@ h1 {
 }
 .none {
   color: var(--muted);
+}
+.share {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.share-hint {
+  color: var(--muted);
+  font-size: 13px;
+  flex-basis: 100%;
+}
+.notice {
+  margin: 0 0 16px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 14px;
+}
+.notice.ok {
+  background: #e3f1e8;
+  color: var(--ok);
+}
+.notice.bad {
+  background: #fdecea;
+  color: var(--err);
 }
 .list {
   list-style: none;

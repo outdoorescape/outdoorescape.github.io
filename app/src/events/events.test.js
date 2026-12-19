@@ -47,3 +47,48 @@ describe("events", () => {
     expect(store.has(ev.stationKey(event.id, st.id))).toBe(false);
   });
 });
+
+describe("sharing events", () => {
+  it("exports an event with its stations' settings and pictures, and imports it back", () => {
+    const event = ev.createEvent("Shared");
+    const st = ev.addStation(event, "jigsaw");
+    st.location = "Big rock";
+    const key = ev.stationKey(event.id, st.id);
+    store.set(key, '{"message":"meet at noon"}');
+    store.set(`${key}.image`, "data:image/png;base64,BBB");
+
+    const file = JSON.parse(JSON.stringify(ev.exportEvents([event.id])));
+    expect(file.format).toBe(ev.FILE_FORMAT);
+    expect(file.events).toHaveLength(1);
+    expect(file.events[0].stations[0]).toMatchObject({ location: "Big rock", settings: { message: "meet at noon" }, image: "data:image/png;base64,BBB" });
+
+    const list = ev.readEventsFile(file);
+    expect(ev.clashes(list)).toEqual([event.id]);
+
+    // Kept beside the original: new ids, own copies of the settings.
+    const before = ev.events.length;
+    expect(ev.importEvents(list)).toMatchObject({ added: 1, replaced: 0 });
+    expect(ev.events).toHaveLength(before + 1);
+    const copy = ev.events.at(-1);
+    expect(copy.id).not.toBe(event.id);
+    expect(copy.name).toBe("Shared");
+    const copyKey = ev.stationKey(copy.id, copy.stations[0].id);
+    expect(JSON.parse(store.get(copyKey))).toEqual({ message: "meet at noon" });
+    expect(store.get(`${copyKey}.image`)).toBe("data:image/png;base64,BBB");
+
+    // Replacing: same id, the file's version wins.
+    list[0].name = "Shared v2";
+    list[0].stations[0].settings = { message: "changed" };
+    expect(ev.importEvents(list, { replace: true })).toMatchObject({ added: 0, replaced: 1 });
+    const again = ev.findEvent(event.id);
+    expect(again.name).toBe("Shared v2");
+    expect(JSON.parse(store.get(ev.stationKey(event.id, st.id)))).toEqual({ message: "changed" });
+    expect(ev.events.filter((e) => e.id === event.id)).toHaveLength(1);
+  });
+
+  it("refuses files that aren't events", () => {
+    expect(() => ev.readEventsFile({ hello: 1 })).toThrow();
+    expect(() => ev.readEventsFile({ format: ev.FILE_FORMAT, events: [{ id: 1 }] })).toThrow();
+    expect(ev.exportFileName({ name: 'Desert: day/1' })).toBe("Desert- day-1.escape.json");
+  });
+});

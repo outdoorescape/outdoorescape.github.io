@@ -4,7 +4,17 @@ import { computed, ref } from "vue";
 import "./messages.js";
 import { CHALLENGES } from "../challenges.js";
 import { lang, t } from "../i18n.js";
-import { addStation, challengeOf, deleteEvent, findEvent, moveStation, removeStation } from "./events.js";
+import {
+  addStation,
+  challengeOf,
+  deleteEvent,
+  downloadJson,
+  exportEvents,
+  exportFileName,
+  findEvent,
+  moveStation,
+  removeStation,
+} from "./events.js";
 
 const props = defineProps({ eventId: { type: String, required: true } });
 const event = computed(() => findEvent(props.eventId));
@@ -16,6 +26,9 @@ function add() {
 }
 function remove(st, i) {
   if (confirm(t("ev.confirmRemove", { n: i + 1 }))) removeStation(event.value, st.id);
+}
+function share() {
+  downloadJson(exportEvents([event.value.id]), exportFileName(event.value));
 }
 function removeEvent() {
   if (!confirm(t("ev.confirmDelete", { name: event.value.name }))) return;
@@ -90,6 +103,12 @@ function removeEvent() {
             🖨 {{ t("ev.printGm") }}
           </a>
         </div>
+      </section>
+
+      <section class="share">
+        <h2>{{ t("ev.share") }}</h2>
+        <p class="hint">{{ t("ev.shareEventHint") }}</p>
+        <div><button @click="share">💾 {{ t("ev.shareButton") }}</button></div>
       </section>
 
       <button class="delete-event" @click="removeEvent">{{ t("ev.delete") }}</button>
