@@ -1,7 +1,7 @@
 <script setup>
 // One printable page at true size (mm), with registration marks in the corners
 // of the safe frame so stacked sheets can be lined up.
-import { computed } from "vue";
+import { computed, inject } from "vue";
 import { PT_TO_MM } from "../print/paper.js";
 
 const props = defineProps({
@@ -11,6 +11,9 @@ const props = defineProps({
   dir: { type: String, default: "rtl" }, // direction of the printed content
   role: { type: String, default: "puzzle" }, // puzzle | key (for the game master); an event prints them apart
 });
+
+// In an event's print packet: the station's number, for a corner of the page.
+const stationTag = inject("stationTag", "");
 
 // The sheet's named page (see style.css), so mixed sizes print correctly.
 const pageName = computed(() => `${props.geo.paper || "A4"}-${props.geo.landscape ? "landscape" : "portrait"}`);
@@ -51,6 +54,7 @@ const titleStyle = computed(() => ({
       <div v-if="title" class="sheet-title" :style="titleStyle">{{ title }}</div>
       <slot />
     </div>
+    <div v-if="stationTag" class="station-tag" :style="{ bottom: mm(Math.max(2, geo.marginY / 2 - 1.5)) }">{{ stationTag }}</div>
   </section>
 </template>
 
@@ -71,6 +75,13 @@ const titleStyle = computed(() => ({
 }
 .safe-frame {
   position: absolute;
+}
+.station-tag {
+  position: absolute;
+  inset-inline-end: 6mm;
+  font-family: Arial, sans-serif;
+  font-size: 7pt;
+  color: #888;
 }
 .reg-mark {
   position: absolute;

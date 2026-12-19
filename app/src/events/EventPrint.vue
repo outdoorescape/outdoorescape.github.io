@@ -1,0 +1,133 @@
+<script setup>
+// An event's print packet. players: every station's puzzle pages in order.
+// gm: the station list, then every station's answer key.
+import { computed } from "vue";
+import "./messages.js";
+import PrintSheet from "../components/PrintSheet.vue";
+import StationFrame from "./StationFrame.vue";
+import { lang, t } from "../i18n.js";
+import { mm, PT_TO_MM, sheetGeometry, usePageSize } from "../print/paper.js";
+import { challengeOf, findEvent, stationKey } from "./events.js";
+
+const props = defineProps({
+  eventId: { type: String, required: true },
+  kind: { type: String, required: true }, // players | gm
+});
+const event = computed(() => findEvent(props.eventId));
+const stations = computed(() =>
+  (event.value?.stations || [])
+    .map((st, i) => ({ st, n: i + 1, challenge: challengeOf(st) }))
+    .filter((x) => x.challenge?.component),
+);
+const listGeo = sheetGeometry("A4");
+usePageSize(() => "A4");
+const dir = computed(() => (lang.value === "he" ? "rtl" : "ltr"));
+const titleMm = listGeo.titlePt * PT_TO_MM * 1.9;
+const printNow = () => window.print();
+</script>
+
+<template>
+  <p v-if="!event" class="missing">{{ t("ev.notFound") }} <a href="#/events">{{ t("ev.backToEvents") }}</a></p>
+  <div v-else class="bundle">
+    <div class="bar">
+      <a :href="`#/event/${event.id}`">← {{ t("ev.back", { name: event.name }) }}</a>
+      <strong>{{ t(kind === "gm" ? "ev.gmTitle" : "ev.playersTitle", { name: event.name }) }}</strong>
+      <span class="wait">{{ t("ev.printWait") }}</span>
+      <button class="primary" @click="printNow">🖨 {{ t("ev.printNow") }}</button>
+    </div>
+
+    <!-- Game master: the station list first -->
+    <div v-if="kind === 'gm'" class="pages list-page">
+      <PrintSheet :geo="listGeo" :dir="dir" :title="t('ev.sheet.list', { name: event.name })" role="key">
+        <table class="station-list" :style="{ top: mm(titleMm + listGeo.mark + 4), left: mm(listGeo.mark), right: mm(listGeo.mark) }">
+          <thead>
+            <tr>
+              <th>{{ t("ev.sheet.no") }}</th>
+              <th>{{ t("ev.sheet.challenge") }}</th>
+              <th>{{ t("ev.sheet.title") }}</th>
+              <th>{{ t("ev.sheet.location") }}</th>
+              <th>{{ t("ev.sheet.opens") }}</th>
+              <th>{{ t("ev.sheet.placed") }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="x in stations" :key="x.st.id">
+              <td class="no">{{ x.n }}</td>
+              <td>{{ x.challenge.name[lang] }}</td>
+              <td>{{ x.st.title }}</td>
+              <td>{{ x.st.location }}</td>
+              <td>{{ x.st.opens }}</td>
+              <td class="box">☐</td>
+            </tr>
+          </tbody>
+        </table>
+      </PrintSheet>
+    </div>
+
+    <StationFrame
+      v-for="x in stations"
+      :key="x.st.id"
+      :number="x.n"
+      :component="x.challenge.component"
+      :settings-key="stationKey(event.id, x.st.id)"
+      :tag="kind === 'gm' || event.stationTags !== false"
+      :role="kind === 'gm' ? 'key' : 'puzzle'"
+    />
+  </div>
+</template>
+
+<style scoped>
+.bar {
+  position: sticky;
+  top: 52px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 18px;
+  background: #efe3d6;
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+}
+.bar a {
+  color: var(--rock);
+  font-weight: 600;
+  text-decoration: none;
+}
+.wait {
+  color: var(--muted);
+  flex: 1;
+}
+.list-page {
+  padding-bottom: 0;
+}
+.station-list {
+  position: absolute;
+  border-collapse: collapse;
+  font-family: "Frank Ruhl Libre", "David", serif;
+  font-size: 11pt;
+}
+.station-list th,
+.station-list td {
+  border: 0.3mm solid #999;
+  padding: 2mm 2.5mm;
+  text-align: start;
+  vertical-align: top;
+}
+.station-list th {
+  background: #eee;
+}
+.station-list .no,
+.station-list .box {
+  text-align: center;
+  width: 8mm;
+}
+.missing {
+  padding: 40px;
+}
+@media print {
+  .bar {
+    display: none;
+  }
+}
+</style>

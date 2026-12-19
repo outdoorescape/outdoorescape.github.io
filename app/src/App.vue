@@ -2,6 +2,12 @@
 import { computed, onBeforeUnmount, ref } from "vue";
 import { CHALLENGES } from "./challenges.js";
 import { lang, LANGS, t } from "./i18n.js";
+import "./events/messages.js";
+import EventsHome from "./events/EventsHome.vue";
+import EventPage from "./events/EventPage.vue";
+import StationView from "./events/StationView.vue";
+import EventPrint from "./events/EventPrint.vue";
+import { challengeOf, findEvent } from "./events/events.js";
 
 // Hash routing: studio.html is the hub, studio.html#/<id> opens a challenge.
 const route = ref(location.hash.replace(/^#\/?/, ""));
@@ -10,6 +16,31 @@ window.addEventListener("hashchange", onHash);
 onBeforeUnmount(() => window.removeEventListener("hashchange", onHash));
 
 const current = computed(() => CHALLENGES.find((c) => c.id === route.value && c.component) || null);
+
+// Event pages: #/events, #/event/<id>, #/event/<id>/station/<sid>, #/event/<id>/print/<players|gm>
+const eventRoute = computed(() => {
+  if (route.value === "events") return { view: "list" };
+  const m = route.value.match(/^event\/([^/]+)(?:\/(station|print)\/([^/]+))?$/);
+  if (!m) return null;
+  if (!m[2]) return { view: "event", eventId: m[1] };
+  if (m[2] === "station") return { view: "station", eventId: m[1], stationId: m[3] };
+  return { view: "print", eventId: m[1], kind: m[3] === "gm" ? "gm" : "players" };
+});
+// The breadcrumb after the studio's name.
+const crumbs = computed(() => {
+  const r = eventRoute.value;
+  if (current.value) return [{ label: current.value.name[lang.value] }];
+  if (!r) return [];
+  const list = [{ label: t("ev.nav"), href: r.view === "list" ? null : "#/events" }];
+  const event = r.eventId ? findEvent(r.eventId) : null;
+  if (event) list.push({ label: event.name, href: r.view === "event" ? null : `#/event/${event.id}` });
+  if (event && r.view === "station") {
+    const i = event.stations.findIndex((s) => s.id === r.stationId);
+    if (i >= 0) list.push({ label: `${t("ev.station", { n: i + 1 })} · ${challengeOf(event.stations[i])?.name[lang.value] || ""}` });
+  }
+  if (event && r.view === "print") list.push({ label: t(r.kind === "gm" ? "ev.printGm" : "ev.printPlayers") });
+  return list;
+});
 const ready = CHALLENGES.filter((c) => c.component);
 const planned = CHALLENGES.filter((c) => !c.component);
 
@@ -35,11 +66,13 @@ onBeforeUnmount(() => {
   <header class="topbar">
     <a class="brand" href="#/">{{ t("app.title") }}</a>
     <nav class="crumbs">
-      <template v-if="current">
+      <template v-for="(c, i) in crumbs" :key="i">
         <span class="sep">›</span>
-        <span class="here">{{ current.name[lang] }}</span>
+        <a v-if="c.href" :href="c.href" class="link">{{ c.label }}</a>
+        <span v-else class="here">{{ c.label }}</span>
       </template>
     </nav>
+    <a class="events-btn" href="#/events">{{ t("ev.nav") }}</a>
     <div class="menu" ref="menu">
       <button class="menu-btn" :aria-expanded="menuOpen" @click="menuOpen = !menuOpen">
         {{ t("nav.all") }} <span class="caret">▾</span>
@@ -67,10 +100,24 @@ onBeforeUnmount(() => {
   </header>
 
   <component v-if="current" :is="current.component" />
+  <EventsHome v-else-if="eventRoute?.view === 'list'" />
+  <EventPage v-else-if="eventRoute?.view === 'event'" :event-id="eventRoute.eventId" />
+  <StationView
+    v-else-if="eventRoute?.view === 'station'"
+    :key="eventRoute.stationId"
+    :event-id="eventRoute.eventId"
+    :station-id="eventRoute.stationId"
+  />
+  <EventPrint v-else-if="eventRoute?.view === 'print'" :key="eventRoute.kind" :event-id="eventRoute.eventId" :kind="eventRoute.kind" />
 
   <main v-else class="hub">
     <h1>{{ t("hub.heading") }}</h1>
     <p class="lead">{{ t("hub.lead") }}</p>
+
+    <a class="events-banner" href="#/events">
+      <strong>{{ t("ev.heading") }} →</strong>
+      <span>{{ t("ev.lead") }}</span>
+    </a>
 
     <section class="cards">
       <a v-for="c in ready" :key="c.id" class="card" :href="`#/${c.id}`">
@@ -122,6 +169,43 @@ onBeforeUnmount(() => {
 .crumbs .sep {
   color: #e9d8c8;
   opacity: 0.7;
+}
+.crumbs .link {
+  color: #e9d8c8;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.crumbs .link:hover {
+  color: #fff;
+}
+.events-btn {
+  color: #fff;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 14px;
+  padding: 6px 12px;
+  border-radius: 6px;
+  background: #fff2;
+}
+.events-banner {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0 0 28px;
+  padding: 14px 18px;
+  border-radius: 10px;
+  background: #efe3d6;
+  border: 1px solid var(--border);
+  color: var(--rock);
+  text-decoration: none;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.events-banner strong {
+  font-size: 16px;
+}
+.events-banner:hover {
+  border-color: var(--copper);
 }
 .crumbs .here {
   color: #fff;
