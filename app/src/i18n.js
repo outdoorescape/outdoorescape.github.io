@@ -19,6 +19,10 @@ const messages = {
   he: {
     "app.title": "סטודיו לחדרי בריחה",
     "tool.grille": "צופן סורג",
+    "common.print": "הדפסה",
+    "common.reshuffle": "סידור אחר",
+    "common.reset": "ברירת מחדל",
+    "problem.no-message": "צריך מסר.",
     "hub.heading": "אתגרים להדפסה",
     "hub.lead": "כלים ליצירת אתגרים מודפסים לחדרי בריחה, בבית ובשטח. בוחרים אתגר, ממלאים את התוכן ומדפיסים.",
     "hub.planned": "בקרוב",
@@ -85,6 +89,10 @@ const messages = {
   en: {
     "app.title": "Escape Room Studio",
     "tool.grille": "Grille cipher",
+    "common.print": "Print",
+    "common.reshuffle": "Another arrangement",
+    "common.reset": "Defaults",
+    "problem.no-message": "Enter a message.",
     "hub.heading": "Printable challenges",
     "hub.lead": "Tools for making printed escape-room challenges, indoors and out. Pick a challenge, fill in your content and print.",
     "hub.planned": "Coming soon",

@@ -47,7 +47,6 @@ addMessages({
       "איך כורכים: מחזיקים את המקל לרוחב. מניחים את תחילת הרצועה על הקצה השמאלי של המקל, כשהאותיות זקופות מול העיניים. כורכים את הרצועה סביב המקל, כל סיבוב צמוד לקודם ומתקדם ימינה, בלי רווחים ובלי חפיפה. אחר כך מסובבים את המקל וקוראים כל שורה משמאל לימין.",
     "scytale.sheet.grid": "המסר על המקל (שורה = סיבוב של המקל, אותיות אפורות = השלמה):",
 
-    "problem.no-message": "צריך מסר.",
     "problem.bad-rod": "צריך קוטר מקל.",
     "problem.bad-strip": "צריך רוחב רצועה.",
     "problem.strip-too-wide": ({ maxW }) =>
@@ -107,7 +106,6 @@ addMessages({
       "How to wind: hold the stick level. Put the start of the strip on the stick's left end, letters upright and facing you. Wind the strip around the stick, each turn tight against the last and moving right, with no gaps or overlaps. Then turn the stick and read each row from left to right.",
     "scytale.sheet.grid": "The message on the stick (one line per row around the stick, grey = filler):",
 
-    "problem.no-message": "Enter a message.",
     "problem.bad-rod": "Enter the stick's diameter.",
     "problem.bad-strip": "Enter the strip width.",
     "problem.strip-too-wide": ({ maxW }) =>

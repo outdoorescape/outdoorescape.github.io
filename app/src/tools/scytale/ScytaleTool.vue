@@ -145,11 +145,11 @@ function print() {
       </div>
 
       <div class="buttons">
-        <button class="primary" @click="print" :disabled="errors.length > 0">{{ t("grille.print") }}</button>
+        <button class="primary" @click="print" :disabled="errors.length > 0">{{ t("common.print") }}</button>
         <button @click="s.seed = (parseInt(s.seed, 10) || 1) + 1" v-if="s.filler === 'random'">
-          {{ t("grille.reshuffle") }}
+          {{ t("common.reshuffle") }}
         </button>
-        <button @click="reset">{{ t("grille.reset") }}</button>
+        <button @click="reset">{{ t("common.reset") }}</button>
       </div>
 
       <div class="status" :class="statusKind">
