@@ -122,6 +122,7 @@ export const CHALLENGES = [
       he: "מפת רשת שבה רמזים כמו C4 מובילים למקומות או לאותיות.",
       en: "A grid map where clues like C4 lead to places or letters.",
     },
+    component: defineAsyncComponent(() => import("./tools/map/MapTool.vue")),
   },
   {
     id: "book-cipher",
