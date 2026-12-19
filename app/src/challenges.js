@@ -53,6 +53,7 @@ export const CHALLENGES = [
       he: "מסר שמוסתר ברעש צבעוני ונקרא רק דרך צלופן אדום.",
       en: "A message hidden in coloured noise that can only be read through red cellophane.",
     },
+    component: defineAsyncComponent(() => import("./tools/redfilter/RedFilterTool.vue")),
   },
   {
     id: "overlay",
