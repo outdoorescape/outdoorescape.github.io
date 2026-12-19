@@ -1,0 +1,117 @@
+// Every challenge the studio offers. The hub (studio.html) lists these, and
+// each one with a component opens at studio.html#/<id>.
+// To add a challenge: build its component under src/tools/<id>/ and set
+// `component` here.
+import { defineAsyncComponent } from "vue";
+
+export const CHALLENGES = [
+  {
+    id: "grille",
+    icon: "▦",
+    name: { he: "צופן סורג", en: "Grille cipher" },
+    desc: {
+      he: "דף טקסט ודף עם חלונות לגזירה. מניחים אחד על השני והמסר הסודי נחשף.",
+      en: "A text page and a sheet with windows to cut. Lay one over the other to reveal the secret.",
+    },
+    component: defineAsyncComponent(() => import("./tools/grille/GrilleTool.vue")),
+  },
+  {
+    id: "scytale",
+    icon: "⟟",
+    name: { he: "סקיטלה (רצועה על מקל)", en: "Scytale strip" },
+    desc: {
+      he: "רצועת נייר עם אותיות מבולבלות. כורכים אותה על מקל בעובי הנכון והמסר מסתדר בשורה.",
+      en: "A paper strip of jumbled letters. Wind it round a stick of the right thickness and the message lines up.",
+    },
+  },
+  {
+    id: "wheel",
+    icon: "◎",
+    name: { he: "גלגל צופן", en: "Cipher wheel" },
+    desc: {
+      he: "שני עיגולים לגזירה ולחיבור בסיכה, עם מסר מוצפן בהזזה (צופן קיסר) ורמז להיסט.",
+      en: "Two discs to cut out and pin together, with a shifted (Caesar) message and a clue to the shift.",
+    },
+  },
+  {
+    id: "symbols",
+    icon: "⌗",
+    name: { he: "צופן סמלים", en: "Symbol cipher" },
+    desc: {
+      he: "כל אות מוחלפת בסמל (למשל סמלי מדבר או צופן הדיר). דף מסר ודף מפתח שמסתירים בנפרד.",
+      en: "Each letter becomes a symbol (desert icons or pigpen). A message page and a key page to hide separately.",
+    },
+  },
+  {
+    id: "red-filter",
+    icon: "◐",
+    name: { he: "מסר מתחת למסנן אדום", en: "Red filter message" },
+    desc: {
+      he: "מסר שמוסתר ברעש צבעוני ונקרא רק דרך צלופן אדום.",
+      en: "A message hidden in coloured noise that can only be read through red cellophane.",
+    },
+  },
+  {
+    id: "overlay",
+    icon: "◫",
+    name: { he: "שני שקפים", en: "Two transparencies" },
+    desc: {
+      he: "שני שקפים שנראים כמו רעש. רק כשמניחים אותם אחד על השני מופיע המסר.",
+      en: "Two transparencies that look like noise. Only stacked together do they show the message.",
+    },
+  },
+  {
+    id: "jigsaw",
+    icon: "✂",
+    name: { he: "פאזל מסר", en: "Message jigsaw" },
+    desc: {
+      he: "מסר או מפה שנחתכים לחלקים ממוספרים, לפיזור בין תחנות.",
+      en: "A message or map cut into numbered pieces, to spread across stations.",
+    },
+  },
+  {
+    id: "word-search",
+    icon: "⌕",
+    name: { he: "תפזורת עם מסר", en: "Word search with a message" },
+    desc: {
+      he: "מוצאים את המילים ברשימה, והאותיות שנשארות יוצרות את המסר.",
+      en: "Find the listed words; the leftover letters spell the message.",
+    },
+  },
+  {
+    id: "crossword",
+    icon: "▤",
+    name: { he: "תשבץ עם משבצות מסומנות", en: "Crossword with marked squares" },
+    desc: {
+      he: "תשבץ שהאותיות במשבצות המסומנות בו נותנות קוד או מילה.",
+      en: "A crossword whose marked squares give a code or a word.",
+    },
+  },
+  {
+    id: "codes",
+    icon: "⋯",
+    name: { he: "מורס, ברייל וקוד הקשה", en: "Morse, Braille and tap code" },
+    desc: {
+      he: "מסר בקוד מורס, ברייל או קוד הקשה, עם דף מפתח לפי הצורך.",
+      en: "A message in Morse, Braille or tap code, with a key sheet if wanted.",
+    },
+  },
+  {
+    id: "map",
+    icon: "⌖",
+    name: { he: "מפה עם קואורדינטות", en: "Coordinate map" },
+    desc: {
+      he: "מפת רשת שבה רמזים כמו C4 מובילים למקומות או לאותיות.",
+      en: "A grid map where clues like C4 lead to places or letters.",
+    },
+  },
+  {
+    id: "book-cipher",
+    icon: "❡",
+    name: { he: "צופן ספר", en: "Book cipher" },
+    desc: {
+      he: "רשימת מספרים (פסקה, שורה, מילה) שמצביעה על מילים בטקסט מודפס.",
+      en: "Number triples (paragraph, line, word) that point to words in a printed text.",
+    },
+  },
+];
