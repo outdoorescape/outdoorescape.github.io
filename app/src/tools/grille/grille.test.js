@@ -1,0 +1,103 @@
+import { describe, expect, it } from "vitest";
+import { buildGrille, makeNormalizer, visualColumns, wrapParagraph, PAPER } from "./grille.js";
+import { DEFAULTS } from "./defaults.js";
+
+function revealed(result) {
+  return result.solution.map((c) => c.char).join("");
+}
+
+function noTouching(solution) {
+  for (let i = 0; i < solution.length; i++) {
+    for (let j = i + 1; j < solution.length; j++) {
+      const a = solution[i];
+      const b = solution[j];
+      if (Math.abs(a.row - b.row) <= 1 && Math.abs(a.col - b.col) <= 1) return false;
+    }
+  }
+  return true;
+}
+
+describe("wrapParagraph", () => {
+  it("keeps lines within the column count and hard-breaks long words", () => {
+    const lines = wrapParagraph("אבגדהוזחטיכלמנ קצר", 5);
+    for (const l of lines) expect([...l].length).toBeLessThanOrEqual(5);
+    expect(lines.join("")).toBe("אבגדהוזחטיכלמנקצר");
+  });
+});
+
+describe("buildGrille", () => {
+  for (const paper of Object.keys(PAPER)) {
+    it(`reveals the secret in reading order on ${paper}`, () => {
+      const r = buildGrille({ ...DEFAULTS, paper });
+      expect(r.problems.filter((p) => p.level === "error")).toEqual([]);
+      const norm = makeNormalizer(DEFAULTS);
+      const want = [...DEFAULTS.secret.replace(/\s/g, "")].map(norm).join("");
+      expect([...revealed(r)].map(norm).join("")).toBe(want);
+      for (let i = 1; i < r.solution.length; i++) {
+        expect(r.solution[i].id).toBeGreaterThan(r.solution[i - 1].id);
+      }
+      expect(noTouching(r.solution)).toBe(true);
+      expect(r.layout.fits).toBe(true);
+    });
+  }
+
+  it("gives different arrangements for different seeds", () => {
+    const a = buildGrille({ ...DEFAULTS, seed: 1 }).solution.map((c) => c.id);
+    const b = buildGrille({ ...DEFAULTS, seed: 2 }).solution.map((c) => c.id);
+    expect(a).not.toEqual(b);
+  });
+
+  it("reports characters the text does not have", () => {
+    const r = buildGrille({ ...DEFAULTS, secret: "שלום xyz" });
+    const p = r.problems.find((x) => x.code === "missing-chars");
+    expect(p).toBeTruthy();
+    expect(p.missing.map((m) => m.ch).sort()).toEqual(["x", "y", "z"]);
+    expect(r.solution).toEqual([]);
+  });
+
+  it("reports letters that exist but not in the needed order", () => {
+    const r = buildGrille({ ...DEFAULTS, cover: "אב גד", secret: "דא" });
+    expect(r.problems.map((p) => p.code)).toContain("wrong-order");
+  });
+
+  it("treats final letters as regular ones only when asked", () => {
+    const cover = "שלום רב לכם";
+    expect(buildGrille({ ...DEFAULTS, cover, secret: "ם", finals: true }).solution).toHaveLength(1);
+    expect(buildGrille({ ...DEFAULTS, cover: "מים", secret: "ןן", finals: false }).problems[0].code).toBe(
+      "missing-chars",
+    );
+  });
+
+  it("reports text that does not fit the page", () => {
+    const cover = Array(40).fill(DEFAULTS.cover).join("\n\n");
+    const r = buildGrille({ ...DEFAULTS, cover, paper: "A6" });
+    expect(r.problems.map((p) => p.code)).toContain("too-long");
+  });
+
+  it("warns when the text is barely longer than the secret", () => {
+    const r = buildGrille({ ...DEFAULTS, cover: "אבגד הוזח טיכל מנסע", secret: "אהט" });
+    expect(r.problems.map((p) => p.code)).toContain("dense");
+  });
+
+  it("requires both texts", () => {
+    expect(buildGrille({ ...DEFAULTS, cover: " " }).problems[0].code).toBe("no-cover");
+    expect(buildGrille({ ...DEFAULTS, secret: " " }).problems[0].code).toBe("no-secret");
+  });
+});
+
+describe("visualColumns", () => {
+  it("mirrors numbers inside Hebrew so they read left to right", () => {
+    const chars = [..."כ-61 קמ"];
+    const cols = visualColumns(chars, true);
+    // "6" and "1" swap places; everything else keeps its column.
+    expect(cols).toEqual([0, 1, 3, 2, 4, 5, 6]);
+  });
+
+  it("keeps a decimal point inside the number", () => {
+    expect(visualColumns([..."א 3.14"], true)).toEqual([0, 1, 5, 4, 3, 2]);
+  });
+
+  it("mirrors Hebrew inside English text", () => {
+    expect(visualColumns([..."go שלום!"], false)).toEqual([0, 1, 2, 6, 5, 4, 3, 7]);
+  });
+});
