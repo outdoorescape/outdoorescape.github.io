@@ -1,0 +1,307 @@
+<script setup>
+import { computed, ref, watch } from "vue";
+import "./messages.js";
+import PrintSheet from "../../components/PrintSheet.vue";
+import JigsawArt from "./JigsawArt.vue";
+import { useToolSettings } from "../../composables/useToolSettings.js";
+import { lang, t, tIn } from "../../i18n.js";
+import { mm, PAPER, PT_TO_MM, sheetGeometry, usePageSize } from "../../print/paper.js";
+import { fitMessage } from "../../print/fitText.js";
+import { planJigsaw } from "./jigsaw.js";
+
+const DEFAULTS = {
+  he: { message: "הקוד לתיבה הוא 4721" },
+  en: { message: "The code for the box is 4721" },
+};
+
+const { s, input, reset, flush } = useToolSettings("outdoorescape.jigsaw.v1", () => ({
+  ...DEFAULTS[lang.value],
+  source: "text",
+  textPos: "center",
+  rows: 4,
+  cols: 3,
+  tabs: true,
+  labels: "none",
+  cutStyle: "solid",
+  fontPt: "",
+  paper: "A4",
+  landscape: false,
+  answerKey: true,
+  seed: 1,
+}));
+
+usePageSize(() => s.paper, () => s.landscape);
+
+// The picture is kept in the browser apart from the settings, as it can be large.
+const IMAGE_KEY = "outdoorescape.jigsaw.image";
+const image = ref(localStorage.getItem(IMAGE_KEY) || "");
+const imageSize = ref(null);
+const imageNotSaved = ref(false);
+watch(
+  image,
+  (src) => {
+    imageSize.value = null;
+    if (!src) return;
+    const img = new Image();
+    img.onload = () => (imageSize.value = { w: img.naturalWidth, h: img.naturalHeight });
+    img.src = src;
+  },
+  { immediate: true },
+);
+function pickImage(e) {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    image.value = reader.result;
+    try {
+      localStorage.setItem(IMAGE_KEY, reader.result);
+      imageNotSaved.value = false;
+    } catch {
+      localStorage.removeItem(IMAGE_KEY);
+      imageNotSaved.value = true;
+    }
+  };
+  reader.readAsDataURL(file);
+}
+
+// source: text | image | both (a picture with the message on top)
+const usingImage = computed(() => input.source !== "text");
+const usingText = computed(() => input.source !== "image");
+const frame = computed(() => sheetGeometry(input.paper, input.landscape));
+const text = computed(() => input.message.trim().replace(/\s+/g, " "));
+const rtl = computed(() => (usingText.value && text.value ? /[\u0590-\u05FF]/.test(text.value) : lang.value === "he"));
+
+// The puzzle fills the safe frame inside the corner marks; a picture keeps
+// its proportions, so the puzzle takes its shape.
+const area = computed(() => {
+  const m = frame.value.mark;
+  let w = frame.value.frameW - 2 * m;
+  let h = frame.value.frameH - 2 * m;
+  if (usingImage.value && imageSize.value) {
+    const k = Math.min(w / imageSize.value.w, h / imageSize.value.h);
+    w = imageSize.value.w * k;
+    h = imageSize.value.h * k;
+  }
+  return { x: (frame.value.frameW - w) / 2, y: (frame.value.frameH - h) / 2, w, h };
+});
+
+// Where the message goes: the whole puzzle, or over a picture a band at
+// the top or bottom, so the rest of the picture stays clear.
+const textBox = computed(() => {
+  const h = area.value.h;
+  if (input.source !== "both" || input.textPos === "center") return { y: 0, h };
+  return { y: input.textPos === "top" ? 0 : h * 0.7, h: h * 0.3 };
+});
+const fitted = computed(() => {
+  if (!usingText.value || !text.value) return { lines: [], size: 0 };
+  const pad = Math.min(area.value.w, textBox.value.h) * 0.06;
+  const fit = fitMessage(text.value, area.value.w - 2 * pad, textBox.value.h - 2 * pad);
+  const pt = parseFloat(input.fontPt);
+  if (!pt) return fit;
+  return { ...fitMessage(text.value, area.value.w - 2 * pad, 1e6), size: pt * PT_TO_MM };
+});
+
+const plan = computed(() =>
+  planJigsaw({
+    width: area.value.w,
+    height: area.value.h,
+    rows: input.rows,
+    cols: input.cols,
+    tabs: input.tabs,
+    seed: Math.max(1, parseInt(input.seed, 10) || 1),
+  }),
+);
+
+const problems = computed(() => {
+  const list = [];
+  if (usingImage.value && !image.value) list.push({ level: "error", code: "jigsaw-no-image" });
+  if (usingText.value && !text.value) list.push({ level: "error", code: "no-message" });
+  list.push(...plan.value.problems);
+  if (usingImage.value && imageNotSaved.value) list.push({ level: "warning", code: "jigsaw-image-not-saved" });
+  return list;
+});
+const ok = computed(() => !problems.value.some((p) => p.level === "error"));
+
+const sheetDir = computed(() => (rtl.value ? "rtl" : "ltr"));
+const sheetT = (key, params) => tIn(rtl.value ? "he" : "en", key, params);
+const titleMm = computed(() => frame.value.titlePt * 0.3528 * 1.9);
+const frontLabels = computed(() => (input.labels === "front" ? "small" : "none"));
+// The answer key's picture: as large as fits below the title and notes.
+const keyScale = computed(() => {
+  const w = frame.value.frameW - 2 * frame.value.mark;
+  const h = frame.value.frameH - titleMm.value - frame.value.mark - 55;
+  return Math.min(1, w / area.value.w, h / area.value.h);
+});
+
+const art = computed(() => ({
+  width: area.value.w,
+  height: area.value.h,
+  plan: plan.value,
+  lines: fitted.value.lines,
+  textBox: textBox.value,
+  halo: input.source === "both",
+  fontMm: fitted.value.size,
+  rtl: rtl.value,
+  image: usingImage.value ? image.value : "",
+}));
+
+function print() {
+  flush();
+  setTimeout(() => window.print(), 50);
+}
+</script>
+
+<template>
+  <div class="tool">
+    <aside class="panel">
+      <div>
+        <h2>{{ t("jigsaw.title") }}</h2>
+        <p class="sub">{{ t("jigsaw.intro") }}</p>
+      </div>
+
+      <div>
+        <label for="jg-source">{{ t("jigsaw.source") }}</label>
+        <select id="jg-source" v-model="s.source">
+          <option value="text">{{ t("jigsaw.sourceText") }}</option>
+          <option value="image">{{ t("jigsaw.sourceImage") }}</option>
+          <option value="both">{{ t("jigsaw.sourceBoth") }}</option>
+        </select>
+      </div>
+
+      <div v-if="s.source !== 'image'">
+        <label for="jg-msg">{{ t("jigsaw.message") }}</label>
+        <textarea id="jg-msg" v-model="s.message" dir="auto" class="short" />
+      </div>
+      <div v-if="s.source !== 'text'">
+        <label for="jg-image">{{ t("jigsaw.image") }}</label>
+        <input id="jg-image" type="file" accept="image/*" @change="pickImage" />
+        <p class="hint">{{ t("jigsaw.imageHint") }}</p>
+      </div>
+
+      <div v-if="s.source === 'both'">
+        <label for="jg-pos">{{ t("jigsaw.textPos") }}</label>
+        <select id="jg-pos" v-model="s.textPos">
+          <option value="center">{{ t("jigsaw.posCenter") }}</option>
+          <option value="top">{{ t("jigsaw.posTop") }}</option>
+          <option value="bottom">{{ t("jigsaw.posBottom") }}</option>
+        </select>
+      </div>
+
+      <div class="row">
+        <div>
+          <label for="jg-rows">{{ t("jigsaw.rows") }}</label>
+          <input id="jg-rows" type="number" min="1" max="12" step="1" v-model.number="s.rows" />
+        </div>
+        <div>
+          <label for="jg-cols">{{ t("jigsaw.cols") }}</label>
+          <input id="jg-cols" type="number" min="1" max="12" step="1" v-model.number="s.cols" />
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label for="jg-labels">{{ t("jigsaw.labels") }}</label>
+          <select id="jg-labels" v-model="s.labels">
+            <option value="none">{{ t("jigsaw.labelsNone") }}</option>
+            <option value="front">{{ t("jigsaw.labelsFront") }}</option>
+            <option value="back">{{ t("jigsaw.labelsBack") }}</option>
+          </select>
+        </div>
+        <div>
+          <label for="jg-cut">{{ t("jigsaw.cutStyle") }}</label>
+          <select id="jg-cut" v-model="s.cutStyle">
+            <option value="solid">{{ t("jigsaw.cutSolid") }}</option>
+            <option value="light">{{ t("jigsaw.cutLight") }}</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label for="jg-paper">{{ t("jigsaw.paper") }}</label>
+          <select id="jg-paper" v-model="s.paper">
+            <option v-for="(_, name) in PAPER" :key="name" :value="name">{{ name }}</option>
+          </select>
+        </div>
+        <div v-if="s.source !== 'image'">
+          <label for="jg-font">{{ t("jigsaw.font") }}</label>
+          <input id="jg-font" type="number" min="10" max="300" step="2" :placeholder="t('grille.auto')" v-model="s.fontPt" />
+        </div>
+      </div>
+
+      <div class="checks">
+        <label><input type="checkbox" v-model="s.tabs" /> {{ t("jigsaw.tabs") }}</label>
+        <label><input type="checkbox" v-model="s.landscape" /> {{ t("jigsaw.landscape") }}</label>
+        <label><input type="checkbox" v-model="s.answerKey" /> {{ t("jigsaw.answerKey") }}</label>
+      </div>
+
+      <div class="buttons">
+        <button class="primary" @click="print" :disabled="!ok">{{ t("common.print") }}</button>
+        <button @click="s.seed = (parseInt(s.seed, 10) || 1) + 1">{{ t("common.reshuffle") }}</button>
+        <button @click="reset">{{ t("common.reset") }}</button>
+      </div>
+
+      <div class="status" :class="!ok ? 'err' : problems.length ? 'warn' : 'ok'">
+        <p v-if="ok">
+          {{ t("jigsaw.summary", { n: plan.pieces.length, w: plan.pieceW.toFixed(0), h: plan.pieceH.toFixed(0) }) }}
+        </p>
+        <p v-for="(p, i) in problems" :key="i">{{ t("problem." + p.code, p) }}</p>
+      </div>
+
+      <p class="print-tip">{{ t(s.labels === "back" ? "jigsaw.printTipBack" : "jigsaw.printTip") }}</p>
+    </aside>
+
+    <main class="pages" v-if="ok">
+      <PrintSheet :geo="frame" :dir="sheetDir" :label="t('jigsaw.pagePuzzle')">
+        <div class="place" :style="{ left: mm(area.x), top: mm(area.y) }">
+          <JigsawArt v-bind="art" :labels="frontLabels" :cut-style="input.cutStyle" />
+        </div>
+      </PrintSheet>
+
+      <!-- The back of the puzzle sheet: labels where each piece will be, seen from behind -->
+      <PrintSheet v-if="input.labels === 'back'" :geo="frame" :dir="sheetDir" :label="t('jigsaw.pageBack')">
+        <div class="place" :style="{ left: mm(frame.frameW - area.x - area.w), top: mm(area.y) }">
+          <JigsawArt v-bind="art" :lines="[]" image="" labels="big" cut-style="light" mirror />
+        </div>
+      </PrintSheet>
+
+      <PrintSheet
+        v-if="input.answerKey"
+        :geo="frame" :dir="sheetDir" :title="sheetT('jigsaw.sheet.keyTitle')" :label="t('jigsaw.pageKey')"
+      >
+        <div class="key" :style="{ top: mm(titleMm + frame.mark + 3), left: mm(frame.mark), right: mm(frame.mark) }">
+          <p v-if="usingText"><strong>{{ sheetT("jigsaw.sheet.message") }}</strong> {{ text }}</p>
+          <p>{{ sheetT("jigsaw.sheet.pieces", { n: plan.pieces.length, rows: plan.rows, cols: plan.cols }) }}</p>
+          <p v-if="input.labels !== 'none'">{{ sheetT("jigsaw.sheet.labels") }}</p>
+          <JigsawArt v-bind="art" :labels="input.labels === 'none' ? 'none' : 'big'" cut-style="solid" :scale="keyScale" class="key-art" />
+        </div>
+      </PrintSheet>
+    </main>
+  </div>
+</template>
+
+<style scoped>
+.place,
+.key {
+  position: absolute;
+}
+.key {
+  display: flex;
+  flex-direction: column;
+  gap: 2mm;
+  font-family: "Frank Ruhl Libre", "David", serif;
+  font-size: 11pt;
+}
+.key-art {
+  align-self: center;
+  margin-top: 2mm;
+}
+.key-art :deep(.msg),
+.key-art :deep(image) {
+  opacity: 0.35;
+}
+.hint {
+  margin-top: 4px;
+}
+</style>

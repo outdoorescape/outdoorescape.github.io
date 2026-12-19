@@ -83,6 +83,7 @@ export const CHALLENGES = [
       he: "מסר או מפה שנחתכים לחלקים ממוספרים, לפיזור בין תחנות.",
       en: "A message or map cut into numbered pieces, to spread across stations.",
     },
+    component: defineAsyncComponent(() => import("./tools/jigsaw/JigsawTool.vue")),
   },
   {
     id: "word-search",
