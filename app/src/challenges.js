@@ -33,6 +33,7 @@ export const CHALLENGES = [
       he: "שני עיגולים לגזירה ולחיבור בסיכה, עם מסר מוצפן בהזזה (צופן קיסר) ורמז להיסט.",
       en: "Two discs to cut out and pin together, with a shifted (Caesar) message and a clue to the shift.",
     },
+    component: defineAsyncComponent(() => import("./tools/wheel/WheelTool.vue")),
   },
   {
     id: "symbols",
