@@ -1,0 +1,184 @@
+<script setup>
+import { computed } from "vue";
+import "./messages.js";
+import "../wheel/messages.js"; // shares the "off-wheel" warning text
+import PrintSheet from "../../components/PrintSheet.vue";
+import SymbolGlyph from "./SymbolGlyph.vue";
+import { useToolSettings } from "../../composables/useToolSettings.js";
+import { lang, t, tIn } from "../../i18n.js";
+import { mm, PAPER, sheetGeometry, usePageSize } from "../../print/paper.js";
+import { planSymbols } from "./symbols.js";
+
+const DEFAULTS = {
+  he: { message: "המפתח מתחת לסלע הפטרייה", title: "" },
+  en: { message: "The key is under the mushroom rock", title: "" },
+};
+
+const { s, input, reset, flush } = useToolSettings("outdoorescape.symbols.v1", () => ({
+  ...DEFAULTS[lang.value],
+  set: "pigpen",
+  shuffle: false,
+  size: 12,
+  paper: "A4",
+  answerKey: true,
+  seed: 1,
+}));
+
+usePageSize(() => s.paper);
+
+const plan = computed(() => planSymbols({ ...input, seed: Math.max(1, parseInt(input.seed, 10) || 1) }));
+const frame = computed(() => sheetGeometry(input.paper));
+const ok = computed(() => !plan.value.problems.some((p) => p.level === "error"));
+const statusKind = computed(() => (!ok.value ? "err" : plan.value.problems.length ? "warn" : "ok"));
+
+const sheetDir = computed(() => (plan.value.rtl ? "rtl" : "ltr"));
+const sheetT = (key, params) => tIn(plan.value.rtl ? "he" : "en", key, params);
+const titleMm = computed(() => frame.value.titlePt * 0.3528 * 1.9);
+const size = computed(() => Math.max(4, +input.size || 12));
+const keySize = computed(() => Math.min(size.value, 9));
+
+const count = computed(() => (ok.value ? plan.value.words.flat().filter((tk) => tk.symbol).length : 0));
+
+function print() {
+  flush();
+  setTimeout(() => window.print(), 50);
+}
+</script>
+
+<template>
+  <div class="tool">
+    <aside class="panel">
+      <div>
+        <h2>{{ t("symbols.title") }}</h2>
+        <p class="sub">{{ t("symbols.intro") }}</p>
+      </div>
+
+      <div>
+        <label for="sy-msg">{{ t("symbols.message") }}</label>
+        <textarea id="sy-msg" v-model="s.message" dir="auto" class="short" />
+      </div>
+
+      <div>
+        <label for="sy-title">{{ t("symbols.title2") }} <span class="hint">{{ t("grille.optional") }}</span></label>
+        <input id="sy-title" type="text" dir="auto" v-model="s.title" />
+      </div>
+
+      <div>
+        <label for="sy-set">{{ t("symbols.set") }}</label>
+        <select id="sy-set" v-model="s.set">
+          <option value="pigpen">{{ t("symbols.setPigpen") }}</option>
+          <option value="shapes">{{ t("symbols.setShapes") }}</option>
+        </select>
+      </div>
+
+      <div class="row">
+        <div>
+          <label for="sy-size">{{ t("symbols.size") }}</label>
+          <input id="sy-size" type="number" min="4" max="40" step="1" v-model.number="s.size" />
+        </div>
+        <div>
+          <label for="sy-paper">{{ t("symbols.paper") }}</label>
+          <select id="sy-paper" v-model="s.paper">
+            <option v-for="(_, name) in PAPER" :key="name" :value="name">{{ name }}</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="checks">
+        <label><input type="checkbox" v-model="s.shuffle" /> {{ t("symbols.shuffle") }}</label>
+        <label><input type="checkbox" v-model="s.answerKey" /> {{ t("symbols.answerKey") }}</label>
+      </div>
+
+      <div class="buttons">
+        <button class="primary" @click="print" :disabled="!ok">{{ t("common.print") }}</button>
+        <button v-if="s.shuffle" @click="s.seed = (parseInt(s.seed, 10) || 1) + 1">{{ t("common.reshuffle") }}</button>
+        <button @click="reset">{{ t("common.reset") }}</button>
+      </div>
+
+      <div class="status" :class="statusKind">
+        <p v-if="ok">{{ t("symbols.summary", { symbols: count, words: plan.words.length }) }}</p>
+        <p v-for="(p, i) in plan.problems" :key="i">{{ t("problem." + p.code, p) }}</p>
+      </div>
+
+      <p class="print-tip">{{ t("symbols.printTip") }}</p>
+    </aside>
+
+    <main class="pages" v-if="ok">
+      <PrintSheet :geo="frame" :dir="sheetDir" :title="input.title.trim()" :label="t('symbols.pageMessage')">
+        <div class="area" :style="{ top: mm(input.title.trim() ? titleMm + frame.mark + 4 : frame.mark + 4) }">
+          <div class="words" :style="{ gap: `${size * 0.35}mm ${size * 0.9}mm` }">
+            <span v-for="(word, wi) in plan.words" :key="wi" class="word">
+              <template v-for="(tk, i) in word" :key="i">
+                <SymbolGlyph v-if="tk.symbol" :symbol="tk.symbol" :size="size" />
+                <span v-else class="plain" :style="{ fontSize: `${size * 0.7}mm` }">{{ tk.char }}</span>
+              </template>
+            </span>
+          </div>
+        </div>
+      </PrintSheet>
+
+      <PrintSheet :geo="frame" :dir="sheetDir" :title="sheetT('symbols.sheet.keyTitle')" :label="t('symbols.pageKey')">
+        <div class="area" :style="{ top: mm(titleMm + frame.mark + 4) }">
+          <div class="key" :style="{ gridTemplateColumns: `repeat(auto-fill, minmax(${keySize * 2.4}mm, 1fr))` }">
+            <div v-for="k in plan.key" :key="k.letter" class="key-cell">
+              <SymbolGlyph :symbol="k.symbol" :size="keySize" />
+              <span :style="{ fontSize: `${keySize * 0.75}mm` }">{{ k.letter }}</span>
+            </div>
+          </div>
+        </div>
+      </PrintSheet>
+
+      <PrintSheet
+        v-if="input.answerKey"
+        :geo="frame" :dir="sheetDir" :title="sheetT('symbols.sheet.answerTitle')" :label="t('symbols.pageAnswer')"
+      >
+        <div class="area answer" :style="{ top: mm(titleMm + frame.mark + 4) }">
+          <p><strong>{{ sheetT("symbols.sheet.message") }}</strong> {{ input.message.trim() }}</p>
+        </div>
+      </PrintSheet>
+    </main>
+  </div>
+</template>
+
+<style scoped>
+.short {
+  min-height: 70px !important;
+}
+.area {
+  position: absolute;
+  left: 6mm;
+  right: 6mm;
+}
+.words {
+  display: flex;
+  flex-wrap: wrap;
+}
+.word {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+}
+.plain {
+  font-family: "Frank Ruhl Libre", "David", serif;
+  font-weight: 700;
+  padding: 0 0.6mm;
+}
+.key {
+  display: grid;
+  gap: 3mm;
+}
+.key-cell {
+  display: flex;
+  align-items: center;
+  gap: 2mm;
+  border: 0.4pt solid #bbb;
+  border-radius: 1.5mm;
+  padding: 1.5mm 2mm;
+  font-family: "Frank Ruhl Libre", "David", serif;
+  font-weight: 700;
+}
+.answer {
+  font-family: "Frank Ruhl Libre", "David", serif;
+  font-size: 12pt;
+}
+</style>

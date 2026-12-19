@@ -1,0 +1,48 @@
+import { addMessages } from "../../i18n.js";
+
+addMessages({
+  he: {
+    "symbols.title": "צופן סמלים",
+    "symbols.intro":
+      "כל אות מוחלפת בסמל. מדפיסים דף מסר ודף מפתח, ומחביאים את המפתח במקום אחר כדי שהשחקנים יצטרכו למצוא אותו.",
+    "symbols.message": "המסר",
+    "symbols.set": "סוג הסמלים",
+    "symbols.setPigpen": "צופן החזיר (רשת ו-X)",
+    "symbols.setShapes": "צורות עם סימנים",
+    "symbols.shuffle": "לערבב את הסמלים (אי אפשר לפתור בלי המפתח)",
+    "symbols.size": "גודל סמל (מ\"מ)",
+    "symbols.paper": "גודל נייר",
+    "symbols.title2": "כותרת לדף המסר",
+    "symbols.answerKey": "להוסיף דף פתרון למנחה",
+    "symbols.summary": ({ symbols, words }) => `${symbols} סמלים ב-${words} מילים.`,
+    "symbols.printTip": "את דף המפתח מחביאים בתחנה אחרת, או גוזרים לחלקים ומפזרים.",
+    "symbols.pageMessage": "דף המסר",
+    "symbols.pageKey": "דף המפתח",
+    "symbols.pageAnswer": "פתרון למנחה",
+    "symbols.sheet.keyTitle": "מפתח",
+    "symbols.sheet.answerTitle": "צופן סמלים – פתרון",
+    "symbols.sheet.message": "המסר:",
+  },
+  en: {
+    "symbols.title": "Symbol cipher",
+    "symbols.intro":
+      "Each letter becomes a symbol. Print a message page and a key page, and hide the key somewhere else so players have to find it.",
+    "symbols.message": "Message",
+    "symbols.set": "Symbols",
+    "symbols.setPigpen": "Pigpen (grid and X)",
+    "symbols.setShapes": "Shapes with marks",
+    "symbols.shuffle": "Shuffle the symbols (unsolvable without the key)",
+    "symbols.size": "Symbol size (mm)",
+    "symbols.paper": "Paper size",
+    "symbols.title2": "Message page title",
+    "symbols.answerKey": "Add an answer key for the game master",
+    "symbols.summary": ({ symbols, words }) => `${symbols} symbols in ${words} words.`,
+    "symbols.printTip": "Hide the key page at another station, or cut it into parts and spread them out.",
+    "symbols.pageMessage": "Message page",
+    "symbols.pageKey": "Key page",
+    "symbols.pageAnswer": "Answer key",
+    "symbols.sheet.keyTitle": "Key",
+    "symbols.sheet.answerTitle": "Symbol cipher – answer key",
+    "symbols.sheet.message": "Message:",
+  },
+});

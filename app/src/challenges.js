@@ -40,9 +40,10 @@ export const CHALLENGES = [
     icon: "⌗",
     name: { he: "צופן סמלים", en: "Symbol cipher" },
     desc: {
-      he: "כל אות מוחלפת בסמל (למשל סמלי מדבר או צופן הדיר). דף מסר ודף מפתח שמסתירים בנפרד.",
-      en: "Each letter becomes a symbol (desert icons or pigpen). A message page and a key page to hide separately.",
+      he: "כל אות מוחלפת בסמל (צופן החזיר או צורות). דף מסר ודף מפתח שמסתירים בנפרד.",
+      en: "Each letter becomes a symbol (pigpen or shapes). A message page and a key page to hide separately.",
     },
+    component: defineAsyncComponent(() => import("./tools/symbols/SymbolsTool.vue")),
   },
   {
     id: "red-filter",

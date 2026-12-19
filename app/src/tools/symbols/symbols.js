@@ -1,0 +1,105 @@
+// Symbol cipher: every letter is drawn as a symbol. Symbols are described in
+// a unit square (0..1) so they can be drawn at any size.
+import { ALPHABETS, alphabetFor } from "../wheel/wheel.js";
+
+const FINALS = { ך: "כ", ם: "מ", ן: "נ", ף: "פ", ץ: "צ" };
+
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/**
+ * Pigpen: a tic-tac-toe grid (9 cells), the same with dots (9), an X
+ * (4 parts) and the X with dots (4) — 26 symbols. Each symbol is the outline
+ * of its cell. Hebrew uses the first 22.
+ */
+export function pigpen() {
+  const out = [];
+  for (const dot of [false, true]) {
+    for (let r = 0; r < 3; r++) {
+      for (let c = 0; c < 3; c++) {
+        const lines = [];
+        if (r > 0) lines.push([0, 0, 1, 0]);
+        if (r < 2) lines.push([0, 1, 1, 1]);
+        if (c > 0) lines.push([0, 0, 0, 1]);
+        if (c < 2) lines.push([1, 0, 1, 1]);
+        out.push({ lines, dot });
+      }
+    }
+  }
+  // X parts: the two lines that meet at the centre around each wedge.
+  const wedges = [
+    [[0, 0, 0.5, 0.5], [0.5, 0.5, 1, 0]], // top
+    [[1, 0, 0.5, 0.5], [0.5, 0.5, 1, 1]], // right
+    [[0, 1, 0.5, 0.5], [0.5, 0.5, 1, 1]], // bottom
+    [[0, 0, 0.5, 0.5], [0.5, 0.5, 0, 1]], // left
+  ];
+  // The dot sits inside the wedge, away from the point.
+  const wedgeDots = [[0.5, 0.2], [0.8, 0.5], [0.5, 0.8], [0.2, 0.5]];
+  for (const dot of [false, true]) {
+    wedges.forEach((lines, i) => out.push({ lines, dot, dotAt: wedgeDots[i] }));
+  }
+  return out;
+}
+
+/** Shapes: an outline (circle, triangle, square, diamond, hexagon) with a mark inside. */
+export function shapes() {
+  const outlines = ["circle", "triangle", "square", "diamond", "hexagon"];
+  const marks = ["none", "dot", "bar", "cross", "fill", "ring"];
+  const out = [];
+  for (const mark of marks) for (const outline of outlines) out.push({ outline, mark });
+  return out;
+}
+
+export const SETS = { pigpen, shapes };
+
+/**
+ * Letter → symbol mapping. With shuffle, symbols are dealt to letters in a
+ * random (seeded) order so the code can't be read from general knowledge.
+ */
+export function makeKey(name, set, shuffle, seed) {
+  const letters = ALPHABETS[name];
+  const symbols = SETS[set]().slice(0, letters.length);
+  const order = symbols.map((_, i) => i);
+  if (shuffle) {
+    const rng = mulberry32(seed * 7919);
+    for (let i = order.length - 1; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1));
+      [order[i], order[j]] = [order[j], order[i]];
+    }
+  }
+  return letters.map((letter, i) => ({ letter, symbol: symbols[order[i]] }));
+}
+
+/** The message as words of tokens: { symbol, letter } or { char } for anything not in the key. */
+export function encodeMessage(text, key, name) {
+  const byLetter = new Map(key.map((k) => [k.letter, k.symbol]));
+  return text
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((word) =>
+      [...word].map((ch) => {
+        let c = name === "he" ? FINALS[ch] || ch : ch.toUpperCase();
+        return byLetter.has(c) ? { letter: c, symbol: byLetter.get(c) } : { char: ch };
+      }),
+    );
+}
+
+export function planSymbols({ message = "", set = "pigpen", shuffle = false, seed = 1 }) {
+  const text = message.trim();
+  if (!text) return { problems: [{ level: "error", code: "no-message" }] };
+  const name = alphabetFor(text);
+  const key = makeKey(name, set, shuffle, seed);
+  const words = encodeMessage(text, key, name);
+  const plain = [...new Set(words.flat().filter((tk) => tk.char && /\p{L}/u.test(tk.char)).map((tk) => tk.char))];
+  const problems = plain.length ? [{ level: "warning", code: "off-wheel", chars: plain.join(" ") }] : [];
+  return { problems, name, rtl: name === "he", key, words };
+}
