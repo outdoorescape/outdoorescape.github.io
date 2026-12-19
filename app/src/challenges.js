@@ -129,8 +129,9 @@ export const CHALLENGES = [
     icon: "❡",
     name: { he: "צופן ספר", en: "Book cipher" },
     desc: {
-      he: "רשימת מספרים (פסקה, שורה, מילה) שמצביעה על מילים בטקסט מודפס.",
-      en: "Number triples (paragraph, line, word) that point to words in a printed text.",
+      he: "קבוצות מספרים (עמוד, שורה, מילה) שמצביעות על מילים או אותיות בטקסט מודפס.",
+      en: "Number groups (page, line, word) that point to words or letters in a printed text.",
     },
+    component: defineAsyncComponent(() => import("./tools/book/BookTool.vue")),
   },
 ];
