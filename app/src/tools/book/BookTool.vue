@@ -9,7 +9,10 @@ import { bookPages, layoutText, planBookCipher, tokenize } from "./book.js";
 import BookPagesInput from "./BookPagesInput.vue";
 import { SAMPLES } from "./defaults.js";
 
-const { s, input, reset, flush } = useToolSettings("outdoorescape.book.v1", () => ({
+// In an event, each station keeps its own settings under its own key.
+const props = defineProps({ settingsKey: { type: String, default: "" } });
+
+const { s, input, reset, flush } = useToolSettings(props.settingsKey || "outdoorescape.book.v1", () => ({
   ...SAMPLES[lang.value],
   source: "print",
   bookEntries: [{ number: "", text: "" }],

@@ -1,12 +1,15 @@
 // Every challenge the studio offers. The hub (studio.html) lists these, and
 // each one with a component opens at studio.html#/<id>.
 // To add a challenge: build its component under src/tools/<id>/ and set
-// `component` here.
+// `component` here. storageKey (and imageKey) name where the tool keeps its
+// settings (and picture) when used on its own; a new event station starts
+// from them.
 import { defineAsyncComponent } from "vue";
 
 export const CHALLENGES = [
   {
     id: "grille",
+    storageKey: "outdoorescape.grille.v1",
     icon: "▦",
     name: { he: "צופן סורג", en: "Grille cipher" },
     desc: {
@@ -17,6 +20,7 @@ export const CHALLENGES = [
   },
   {
     id: "scytale",
+    storageKey: "outdoorescape.scytale.v1",
     icon: "⟟",
     name: { he: "סקיטלה (רצועה על מקל)", en: "Scytale strip" },
     desc: {
@@ -27,6 +31,7 @@ export const CHALLENGES = [
   },
   {
     id: "wheel",
+    storageKey: "outdoorescape.wheel.v1",
     icon: "◎",
     name: { he: "גלגל צופן", en: "Cipher wheel" },
     desc: {
@@ -37,6 +42,7 @@ export const CHALLENGES = [
   },
   {
     id: "symbols",
+    storageKey: "outdoorescape.symbols.v1",
     icon: "⌗",
     name: { he: "צופן סמלים", en: "Symbol cipher" },
     desc: {
@@ -47,6 +53,7 @@ export const CHALLENGES = [
   },
   {
     id: "red-filter",
+    storageKey: "outdoorescape.redfilter.v1",
     icon: "◐",
     name: { he: "מסר מתחת למסנן אדום", en: "Red filter message" },
     desc: {
@@ -57,6 +64,7 @@ export const CHALLENGES = [
   },
   {
     id: "overlay",
+    storageKey: "outdoorescape.overlay.v1",
     icon: "◫",
     name: { he: "שני שקפים", en: "Two transparencies" },
     desc: {
@@ -67,6 +75,7 @@ export const CHALLENGES = [
   },
   {
     id: "slider",
+    storageKey: "outdoorescape.slider.v1",
     icon: "⇔",
     name: { he: "מחוון חלונות", en: "Slider decoder" },
     desc: {
@@ -77,6 +86,8 @@ export const CHALLENGES = [
   },
   {
     id: "jigsaw",
+    storageKey: "outdoorescape.jigsaw.v1",
+    imageKey: "outdoorescape.jigsaw.image",
     icon: "✂",
     name: { he: "פאזל מסר", en: "Message jigsaw" },
     desc: {
@@ -87,6 +98,7 @@ export const CHALLENGES = [
   },
   {
     id: "word-search",
+    storageKey: "outdoorescape.wordsearch.v1",
     icon: "⌕",
     name: { he: "תפזורת עם מסר", en: "Word search with a message" },
     desc: {
@@ -97,6 +109,7 @@ export const CHALLENGES = [
   },
   {
     id: "crossword",
+    storageKey: "outdoorescape.crossword.v1",
     icon: "▤",
     name: { he: "תשבץ עם משבצות מסומנות", en: "Crossword with marked squares" },
     desc: {
@@ -107,6 +120,7 @@ export const CHALLENGES = [
   },
   {
     id: "codes",
+    storageKey: "outdoorescape.codes.v1",
     icon: "⋯",
     name: { he: "מורס, ברייל וקוד הקשה", en: "Morse, Braille and tap code" },
     desc: {
@@ -117,6 +131,8 @@ export const CHALLENGES = [
   },
   {
     id: "map",
+    storageKey: "outdoorescape.map.v1",
+    imageKey: "outdoorescape.map.image",
     icon: "⌖",
     name: { he: "מפה עם קואורדינטות", en: "Coordinate map" },
     desc: {
@@ -127,6 +143,7 @@ export const CHALLENGES = [
   },
   {
     id: "book-cipher",
+    storageKey: "outdoorescape.book.v1",
     icon: "❡",
     name: { he: "צופן ספר", en: "Book cipher" },
     desc: {

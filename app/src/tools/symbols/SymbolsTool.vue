@@ -9,12 +9,15 @@ import { lang, t, tIn } from "../../i18n.js";
 import { mm, PAPER, sheetGeometry, usePageSize } from "../../print/paper.js";
 import { planSymbols } from "./symbols.js";
 
+// In an event, each station keeps its own settings under its own key.
+const props = defineProps({ settingsKey: { type: String, default: "" } });
+
 const DEFAULTS = {
   he: { message: "המפתח מתחת לסלע הפטרייה", title: "" },
   en: { message: "The key is under the mushroom rock", title: "" },
 };
 
-const { s, input, reset, flush } = useToolSettings("outdoorescape.symbols.v1", () => ({
+const { s, input, reset, flush } = useToolSettings(props.settingsKey || "outdoorescape.symbols.v1", () => ({
   ...DEFAULTS[lang.value],
   set: "pigpen",
   shuffle: false,

@@ -10,12 +10,15 @@ import { mm, PAPER, sheetGeometry, usePageSize } from "../../print/paper.js";
 import { fitMessage } from "../../print/fitText.js";
 import { planJigsaw } from "./jigsaw.js";
 
+// In an event, each station keeps its own settings under its own key.
+const props = defineProps({ settingsKey: { type: String, default: "" } });
+
 const DEFAULTS = {
   he: { message: "הקוד לתיבה הוא 4721" },
   en: { message: "The code for the box is 4721" },
 };
 
-const { s, input, reset, flush } = useToolSettings("outdoorescape.jigsaw.v1", () => ({
+const { s, input, reset, flush } = useToolSettings(props.settingsKey || "outdoorescape.jigsaw.v1", () => ({
   ...DEFAULTS[lang.value],
   source: "text",
   textPos: "center",
@@ -34,7 +37,7 @@ const { s, input, reset, flush } = useToolSettings("outdoorescape.jigsaw.v1", ()
 
 usePageSize(() => s.paper, () => s.landscape);
 
-const { image, size: imageSize, notSaved: imageNotSaved, pick: pickImage } = usePicture("outdoorescape.jigsaw.image");
+const { image, size: imageSize, notSaved: imageNotSaved, pick: pickImage } = usePicture(props.settingsKey ? `${props.settingsKey}.image` : "outdoorescape.jigsaw.image");
 
 // source: text | image. A picture may carry the message too: it is printed
 // on top whenever one is typed. ("both" is from an earlier version.)

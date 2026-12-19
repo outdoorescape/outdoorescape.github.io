@@ -11,9 +11,12 @@ import { lang, t, tIn } from "../../i18n.js";
 import { mm, PAPER, sheetGeometry, usePageSize } from "../../print/paper.js";
 import { fontFor, planFragments, planHalves, planSlider, seenAt } from "./slider.js";
 
+// In an event, each station keeps its own settings under its own key.
+const props = defineProps({ settingsKey: { type: String, default: "" } });
+
 const DEFAULTS = { he: { message: "4721" }, en: { message: "4721" } };
 
-const { s, input, reset, flush } = useToolSettings("outdoorescape.slider.v1", () => ({
+const { s, input, reset, flush } = useToolSettings(props.settingsKey || "outdoorescape.slider.v1", () => ({
   ...DEFAULTS[lang.value],
   variant: "overlay",
   look: "auto",

@@ -8,12 +8,15 @@ import { lang, t, tIn } from "../../i18n.js";
 import { mm, PAPER, PT_TO_MM, sheetGeometry, usePageSize } from "../../print/paper.js";
 import { countLines, encode, keyTable, LAYOUT, lineHeight, ROW_GAP, TAP, WORD_GAP, WRITE_H } from "./codes.js";
 
+// In an event, each station keeps its own settings under its own key.
+const props = defineProps({ settingsKey: { type: String, default: "" } });
+
 const DEFAULTS = {
   he: { message: "חפשו מתחת לסלע" },
   en: { message: "Look under the rock" },
 };
 
-const { s, input, reset, flush } = useToolSettings("outdoorescape.codes.v1", () => ({
+const { s, input, reset, flush } = useToolSettings(props.settingsKey || "outdoorescape.codes.v1", () => ({
   ...DEFAULTS[lang.value],
   code: "morse",
   title: "",

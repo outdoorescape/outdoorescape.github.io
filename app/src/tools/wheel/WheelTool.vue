@@ -8,12 +8,15 @@ import { lang, t, tIn } from "../../i18n.js";
 import { mm, PAPER, sheetGeometry, usePageSize } from "../../print/paper.js";
 import { discSizes, planWheel } from "./wheel.js";
 
+// In an event, each station keeps its own settings under its own key.
+const props = defineProps({ settingsKey: { type: String, default: "" } });
+
 const DEFAULTS = {
   he: { message: "המפתח מתחת לסלע הפטרייה" },
   en: { message: "The key is under the mushroom rock" },
 };
 
-const { s, input, reset, flush } = useToolSettings("outdoorescape.wheel.v1", () => ({
+const { s, input, reset, flush } = useToolSettings(props.settingsKey || "outdoorescape.wheel.v1", () => ({
   ...DEFAULTS[lang.value],
   shift: 0,
   seed: 1,

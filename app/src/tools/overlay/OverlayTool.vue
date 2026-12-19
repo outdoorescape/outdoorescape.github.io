@@ -8,12 +8,15 @@ import { mm, PAPER, sheetGeometry, usePageSize } from "../../print/paper.js";
 import { rasterizeText } from "../../print/rasterize.js";
 import { makeShares, mirror, sheetPath, stack } from "./overlay.js";
 
+// In an event, each station keeps its own settings under its own key.
+const props = defineProps({ settingsKey: { type: String, default: "" } });
+
 const DEFAULTS = {
   he: { message: "המפתח מתחת לסלע הפטרייה" },
   en: { message: "The key is under the mushroom rock" },
 };
 
-const { s, input, reset, flush } = useToolSettings("outdoorescape.overlay.v1", () => ({
+const { s, input, reset, flush } = useToolSettings(props.settingsKey || "outdoorescape.overlay.v1", () => ({
   ...DEFAULTS[lang.value],
   pixel: 2.5,
   paper: "A4",

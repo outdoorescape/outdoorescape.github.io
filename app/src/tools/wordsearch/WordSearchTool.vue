@@ -8,6 +8,9 @@ import { lang, t, tIn } from "../../i18n.js";
 import { mm, PAPER, PT_TO_MM, sheetGeometry, usePageSize } from "../../print/paper.js";
 import { planWordSearch } from "./wordsearch.js";
 
+// In an event, each station keeps its own settings under its own key.
+const props = defineProps({ settingsKey: { type: String, default: "" } });
+
 const DEFAULTS = {
   he: {
     words: "גמל\nחול\nדיונה\nשיטה\nמכתש\nואדי\nנחש\nעקרב\nצל\nמעיין",
@@ -19,7 +22,7 @@ const DEFAULTS = {
   },
 };
 
-const { s, input, reset, flush } = useToolSettings("outdoorescape.wordsearch.v1", () => ({
+const { s, input, reset, flush } = useToolSettings(props.settingsKey || "outdoorescape.wordsearch.v1", () => ({
   ...DEFAULTS[lang.value],
   level: "medium",
   rows: "",

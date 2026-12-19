@@ -9,12 +9,15 @@ import { lang, t, tIn } from "../../i18n.js";
 import { mm, PAPER, PT_TO_MM, sheetGeometry, usePageSize } from "../../print/paper.js";
 import { planMap } from "./map.js";
 
+// In an event, each station keeps its own settings under its own key.
+const props = defineProps({ settingsKey: { type: String, default: "" } });
+
 const DEFAULTS = {
   he: { message: "חפשו ליד הבאר" },
   en: { message: "Look by the well" },
 };
 
-const { s, input, reset, flush } = useToolSettings("outdoorescape.map.v1", () => ({
+const { s, input, reset, flush } = useToolSettings(props.settingsKey || "outdoorescape.map.v1", () => ({
   ...DEFAULTS[lang.value],
   rows: 8,
   cols: 8,
@@ -33,7 +36,7 @@ const { s, input, reset, flush } = useToolSettings("outdoorescape.map.v1", () =>
 
 usePageSize(() => s.paper, () => s.landscape);
 
-const { image, size: imageSize, notSaved: imageNotSaved, pick: pickImage } = usePicture("outdoorescape.map.image");
+const { image, size: imageSize, notSaved: imageNotSaved, pick: pickImage } = usePicture(props.settingsKey ? `${props.settingsKey}.image` : "outdoorescape.map.image");
 
 const messageRtl = computed(() => /[\u0590-\u05FF]/.test(input.message));
 // Columns are lettered in the message's alphabet unless chosen otherwise.

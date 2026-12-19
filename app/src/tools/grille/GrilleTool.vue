@@ -10,7 +10,10 @@ import { usePageSize } from "../../print/paper.js";
 import { defaultsFor } from "./defaults.js";
 import { lang, printed, t } from "../../i18n.js";
 
-const { s, input, reset: resetDefaults, flush } = useToolSettings("outdoorescape.grille.v1", () =>
+// In an event, each station keeps its own settings under its own key.
+const props = defineProps({ settingsKey: { type: String, default: "" } });
+
+const { s, input, reset: resetDefaults, flush } = useToolSettings(props.settingsKey || "outdoorescape.grille.v1", () =>
   defaultsFor(lang.value),
 );
 
