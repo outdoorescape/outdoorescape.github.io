@@ -1,0 +1,169 @@
+// Minimal interface translations. t("key", params) returns the string for the
+// current language; entries can be functions of params.
+import { computed, ref, watchEffect } from "vue";
+
+const STORAGE_KEY = "outdoorescape.lang";
+
+export const LANGS = { he: { name: "עברית", dir: "rtl" }, en: { name: "English", dir: "ltr" } };
+
+function initialLang() {
+  const saved = localStorage.getItem(STORAGE_KEY);
+  if (saved && LANGS[saved]) return saved;
+  return (navigator.language || "").startsWith("he") ? "he" : "en";
+}
+
+export const lang = ref(initialLang());
+export const dir = computed(() => LANGS[lang.value].dir);
+
+const messages = {
+  he: {
+    "app.title": "סטודיו לחדרי בריחה",
+    "tool.grille": "צופן סורג",
+    "hub.heading": "אתגרים להדפסה",
+    "hub.lead": "כלים ליצירת אתגרים מודפסים לחדרי בריחה, בבית ובשטח. בוחרים אתגר, ממלאים את התוכן ומדפיסים.",
+    "hub.planned": "בקרוב",
+    "hub.soon": "עוד לא זמין",
+
+    "grille.intro":
+      "כותבים טקסט כיסוי ומסר סודי, ומקבלים דף טקסט ודף סורג לגזירה. מניחים את הסורג על הטקסט, והחלונות חושפים את המסר לפי סדר הקריאה.",
+    "grille.title": "כותרת הדף",
+    "grille.optional": "(לא חובה)",
+    "grille.cover": "טקסט כיסוי",
+    "grille.coverHint": "(שורה ריקה = פסקה חדשה)",
+    "grille.secret": "המסר הסודי",
+    "grille.secretHint": "(רווחים לא נספרים)",
+    "grille.mode": "פריסת הטקסט",
+    "grille.modeFlow": "טקסט רגיל (נראה כמו מאמר)",
+    "grille.modeGrid": "משבצות (כמו מכונת כתיבה, חלונות אחידים)",
+    "grille.paper": "גודל נייר",
+    "grille.font": "גופן (pt)",
+    "grille.fontHint": "ריק = אוטומטי",
+    "grille.auto": "אוטו",
+    "grille.windows": "חלונות בסורג",
+    "grille.windowsDashed": "מסגרת מקווקוות",
+    "grille.windowsSolid": "מילוי אפור",
+    "grille.seed": "סידור #",
+    "grille.finals": "אותיות סופיות שוות לרגילות (ם=מ, ן=נ ...)",
+    "grille.caseFold": "בלי הבדל בין אותיות גדולות לקטנות (לועזית)",
+    "grille.bold": "טקסט מודגש",
+    "grille.spread": "לפזר את החלונות על פני כל הטקסט",
+    "grille.answerKey": "להוסיף דף פתרון למנחה",
+    "grille.highlight": "לסמן את האותיות הנבחרות על המסך",
+    "grille.print": "הדפסה",
+    "grille.reshuffle": "סידור אחר",
+    "grille.reset": "ברירת מחדל",
+    "grille.computing": "מחשב…",
+    "grille.printTip":
+      'בהדפסה: לבחור את אותו גודל נייר, קנה מידה 100% ("גודל בפועל"), ולבטל כותרות עליונות ותחתונות. את הסורג אפשר להדפיס על שקף או על נייר עבה ולגזור את החלונות בסכין יפנית. מיישרים את סימני ה-+ בפינות של שני הדפים.',
+    "grille.colChar": "תו",
+    "grille.colNeed": "צריך",
+    "grille.colHave": "יש בטקסט",
+    "grille.page1": ({ paper }) => `דף 1: טקסט (${paper})`,
+    "grille.page2": "דף 2: סורג לגזירה",
+    "grille.page3": "דף 3: פתרון למנחה",
+    "grille.summary": ({ windows, rows, fontPt, cols, lines }) =>
+      `${windows} חלונות על פני ${rows} שורות. גופן ${fontPt}pt, ${cols ? `${cols} תווים בשורה, ` : ""}${lines} שורות.`,
+
+    "problem.no-cover": "צריך טקסט כיסוי.",
+    "problem.no-secret": "צריך מסר סודי.",
+    "problem.too-long": ({ fixedPt, paper, minPt }) =>
+      fixedPt
+        ? `הטקסט לא נכנס בדף ${paper} בגופן ${fixedPt}pt. אפשר להקטין את הגופן, לבחור דף גדול יותר או לקצר את הטקסט.`
+        : `הטקסט ארוך מדי ל-${paper} גם בגופן ${minPt}pt. צריך לקצר אותו או לבחור דף גדול יותר.`,
+    "problem.missing-chars": "הטקסט לא מתאים למסר: חסרות בו אותיות.",
+    "problem.wrong-order": ({ char, at }) =>
+      `הטקסט לא מתאים למסר: כל האותיות קיימות, אבל לא בסדר הנכון. התו "${char}" (מספר ${at + 1} במסר) לא מופיע מוקדם מספיק בטקסט. צריך טקסט ארוך יותר או מסר קצר יותר.`,
+    "problem.no-arrangement": "לא נמצא סידור חלונות. אפשר לנסות סידור אחר, טקסט ארוך יותר או מסר קצר יותר.",
+    "problem.diagonal-touch": "חלק מהחלונות נוגעים זה בזה באלכסון, כי לא היה מקום לרווח מלא.",
+    "problem.adjacent": "חלק מהחלונות צמודים זה לזה. כדאי טקסט ארוך יותר.",
+    "problem.dense": ({ ratio }) =>
+      `הטקסט קצר יחסית למסר (בערך ${ratio.toFixed(1)} אותיות לכל חלון), אז יהיה קל לנחש את המסר גם בלי הסורג. כדאי טקסט ארוך יותר.`,
+    "problem.small-windows": ({ windowMm }) =>
+      `החלונות צרים (${windowMm.toFixed(1)} מ"מ), ויהיה קשה לגזור אותם. כדאי דף גדול יותר או טקסט קצר יותר.`,
+  },
+
+  en: {
+    "app.title": "Escape Room Studio",
+    "tool.grille": "Grille cipher",
+    "hub.heading": "Printable challenges",
+    "hub.lead": "Tools for making printed escape-room challenges, indoors and out. Pick a challenge, fill in your content and print.",
+    "hub.planned": "Coming soon",
+    "hub.soon": "Not available yet",
+
+    "grille.intro":
+      "Write a cover text and a secret message to get a text page and a grille to cut out. Lay the grille over the text and its windows reveal the message in reading order.",
+    "grille.title": "Page title",
+    "grille.optional": "(optional)",
+    "grille.cover": "Cover text",
+    "grille.coverHint": "(blank line = new paragraph)",
+    "grille.secret": "Secret message",
+    "grille.secretHint": "(spaces are ignored)",
+    "grille.mode": "Text layout",
+    "grille.modeFlow": "Normal text (looks like an article)",
+    "grille.modeGrid": "Grid (typewriter style, equal windows)",
+    "grille.paper": "Paper size",
+    "grille.font": "Font (pt)",
+    "grille.fontHint": "empty = automatic",
+    "grille.auto": "auto",
+    "grille.windows": "Grille windows",
+    "grille.windowsDashed": "Dashed outline",
+    "grille.windowsSolid": "Grey fill",
+    "grille.seed": "Arrangement #",
+    "grille.finals": "Hebrew final letters match regular ones (ם=מ, ן=נ ...)",
+    "grille.caseFold": "Ignore upper/lower case",
+    "grille.bold": "Bold text",
+    "grille.spread": "Spread the windows over the whole text",
+    "grille.answerKey": "Add an answer key page for the game master",
+    "grille.highlight": "Highlight the chosen letters on screen",
+    "grille.print": "Print",
+    "grille.reshuffle": "Another arrangement",
+    "grille.reset": "Defaults",
+    "grille.computing": "Working…",
+    "grille.printTip":
+      'When printing: choose the same paper size, scale 100% ("actual size"), and turn off headers and footers. Print the grille on a transparency or heavy paper and cut the windows with a craft knife. Line up the + marks in the corners of both pages.',
+    "grille.colChar": "Char",
+    "grille.colNeed": "Needed",
+    "grille.colHave": "In text",
+    "grille.page1": ({ paper }) => `Page 1: text (${paper})`,
+    "grille.page2": "Page 2: grille to cut",
+    "grille.page3": "Page 3: answer key",
+    "grille.summary": ({ windows, rows, fontPt, cols, lines }) =>
+      `${windows} windows over ${rows} lines. Font ${fontPt}pt, ${cols ? `${cols} characters per line, ` : ""}${lines} lines.`,
+
+    "problem.no-cover": "Enter a cover text.",
+    "problem.no-secret": "Enter a secret message.",
+    "problem.too-long": ({ fixedPt, paper, minPt }) =>
+      fixedPt
+        ? `The text doesn't fit on ${paper} at ${fixedPt}pt. Use a smaller font, a larger page, or a shorter text.`
+        : `The text is too long for ${paper} even at ${minPt}pt. Shorten it or choose a larger page.`,
+    "problem.missing-chars": "The text doesn't suit the message: some letters are missing.",
+    "problem.wrong-order": ({ char, at }) =>
+      `The text doesn't suit the message: all the letters are there, but not in the right order. "${char}" (character ${at + 1} of the message) doesn't appear early enough in the text. Use a longer text or a shorter message.`,
+    "problem.no-arrangement": "No window arrangement found. Try another arrangement, a longer text or a shorter message.",
+    "problem.diagonal-touch": "Some windows touch diagonally, as there wasn't room to space them fully.",
+    "problem.adjacent": "Some windows are right next to each other. A longer text would help.",
+    "problem.dense": ({ ratio }) =>
+      `The text is short for this message (about ${ratio.toFixed(1)} letters per window), so the message is easy to guess without the grille. Use a longer text.`,
+    "problem.small-windows": ({ windowMm }) =>
+      `The windows are narrow (${windowMm.toFixed(1)} mm) and will be hard to cut. Use a larger page or a shorter text.`,
+  },
+};
+
+// Labels printed on the pages follow the language of the cover text.
+export const printed = {
+  he: { answerKey: "פתרון", message: "המסר:" },
+  en: { answerKey: "Answer key", message: "Message:" },
+};
+
+export function t(key, params = {}) {
+  const m = messages[lang.value][key] ?? messages.en[key] ?? key;
+  return typeof m === "function" ? m(params) : m;
+}
+
+// After `messages`, since it runs immediately.
+watchEffect(() => {
+  localStorage.setItem(STORAGE_KEY, lang.value);
+  document.documentElement.lang = lang.value;
+  document.documentElement.dir = dir.value;
+  document.title = t("app.title");
+});
