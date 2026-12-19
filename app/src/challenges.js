@@ -65,6 +65,15 @@ export const CHALLENGES = [
     },
   },
   {
+    id: "slider",
+    icon: "⇔",
+    name: { he: "מחוון חלונות", en: "Slider decoder" },
+    desc: {
+      he: "אותיות שמודפס רק חלק מהקווים שלהן. מזיזים רצועה בחלון או שקף מעל הכרטיס, ורק במקום הנכון הן נשלמות למילה או לקוד.",
+      en: "Letters printed with only some of their strokes. Slide a strip in a window, or a transparency over the card, and only at the right spot do they complete a word or code.",
+    },
+  },
+  {
     id: "jigsaw",
     icon: "✂",
     name: { he: "פאזל מסר", en: "Message jigsaw" },
