@@ -176,8 +176,8 @@ export function createExampleEvent(lang = "he") {
       type: "lock-code",
       settings: he ? { answer: "מעיין", method: "keypad", digits: "5" } : { answer: "SPRING", method: "keypad", digits: "6" },
       fields: he
-        ? { icon: "🔐", title: "המנעול", location: "ליד השיטה", teaser: "מקשי טלפון ישנים", answer: "מעיין", code: "49554", lockDigits: "5", opens: "פאוץ' 2: הסיום", hints: "כל אות כתובה על מקש אחד\nמ־ע־י־י־ן" }
-        : { icon: "🔐", title: "The lock", location: "By the acacia", teaser: "Old phone keys", answer: "SPRING", code: "777464", lockDigits: "6", opens: "Pouch 2: the finale", hints: "Each letter is on one key\nS-P-R-I-N-G" },
+        ? { icon: "🔐", title: "המנעול", location: "ליד השיטה", teaser: "מקשי טלפון ישנים", answer: "מעיין", code: "49554", lockType: "digits", lockDigits: "5", opens: "פאוץ' 2: הסיום", hints: "כל אות כתובה על מקש אחד\nמ־ע־י־י־ן" }
+        : { icon: "🔐", title: "The lock", location: "By the acacia", teaser: "Old phone keys", answer: "SPRING", code: "777464", lockType: "digits", lockDigits: "6", opens: "Pouch 2: the finale", hints: "Each letter is on one key\nS-P-R-I-N-G" },
     },
   ];
   for (const { type, settings, fields } of stations) {

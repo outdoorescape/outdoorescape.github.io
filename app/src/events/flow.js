@@ -2,6 +2,11 @@
 // that it has an answer or code, that the code fits its lock, that it opens
 // something, and that no two stations open the same thing.
 
+import { checkCode, HAS_CODE } from "../locks/locks.js";
+
+/** A station's lock type (older stations only had a digit count). */
+export const lockTypeOf = (st) => st.lockType || (parseInt(st.lockDigits, 10) ? "digits" : "none");
+
 const norm = (s) => String(s ?? "").trim().toLowerCase().replace(/\s+/g, " ");
 
 /**
@@ -20,8 +25,9 @@ export function checkFlow(stations, { empty = new Set() } = {}) {
     if (empty.has(st.id)) issues.push({ level: "error", code: "flow-no-print" });
     const code = String(st.code ?? "").replace(/\s+/g, "");
     if (!code && !norm(st.answer)) issues.push({ level: "warn", code: "flow-no-answer" });
-    const digits = parseInt(st.lockDigits, 10);
-    if (digits && code && code.length !== digits) issues.push({ level: "error", code: "flow-lock", got: code.length, want: digits });
+    const lock = lockTypeOf(st);
+    if (HAS_CODE.has(lock) && !code) issues.push({ level: "warn", code: "flow-lock-no-code" });
+    for (const x of checkCode(st.code, lock, st.lockDigits)) issues.push({ level: "error", ...x });
     if (!norm(st.opens) && i < stations.length - 1) issues.push({ level: "warn", code: "flow-no-opens" });
     const same = opens.get(norm(st.opens));
     if (same && same.length > 1) issues.push({ level: "warn", code: "flow-same-opens", list: same.join(", ") });

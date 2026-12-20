@@ -14,7 +14,7 @@ describe("game flow", () => {
     const r = checkFlow([st("1", { answer: "", code: "" }), st("2", { code: "12 3", lockDigits: "4", opens: "" }), st("3")]);
     expect(codes(r[0])).toEqual(["flow-no-answer"]);
     expect(r[0].status).toBe("warn");
-    expect(codes(r[1])).toEqual(["flow-lock", "flow-no-opens"]);
+    expect(codes(r[1])).toEqual(["lock-length", "flow-no-opens"]);
     expect(r[1].issues[0]).toMatchObject({ got: 3, want: 4 });
     expect(r[1].status).toBe("error");
   });
@@ -22,6 +22,13 @@ describe("game flow", () => {
   it("finds two stations that open the same thing", () => {
     const r = checkFlow([st("1", { opens: "Pouch 1" }), st("2", { opens: " pouch  1 " }), st("3")]);
     expect(r[0].issues[0]).toMatchObject({ code: "flow-same-opens", list: "1, 2" });
+    expect(codes(r[2])).toEqual([]);
+  });
+
+  it("checks codes against the station's lock", () => {
+    const r = checkFlow([st("1", { lockType: "directions", code: "UDX" }), st("2", { lockType: "letters", code: "" }), st("3", { lockType: "key" })]);
+    expect(codes(r[0])).toEqual(["lock-bad-directions"]);
+    expect(codes(r[1])).toEqual(["flow-lock-no-code"]);
     expect(codes(r[2])).toEqual([]);
   });
 
