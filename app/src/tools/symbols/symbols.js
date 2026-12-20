@@ -103,3 +103,36 @@ export function planSymbols({ message = "", set = "pigpen", shuffle = false, see
   const problems = plain.length ? [{ level: "warning", code: "off-wheel", chars: plain.join(" ") }] : [];
   return { problems, name, rtl: name === "he", key, words };
 }
+
+/**
+ * Symbol sizes (mm) that fit the page: the message's symbols no larger than
+ * asked, shrunk until its longest word fits a line and all its lines fit the
+ * page; the key's cells shrunk until every letter fits. width, height: the
+ * room on the page for the message, and for the key, in mm.
+ */
+export function fitSizes(words, keyCount, { size = 12, width, height, keyHeight = height, min = 4 }) {
+  const wordWidth = (word, s) => word.reduce((w, tk) => w + (tk.symbol ? s : s * 0.7 + 1.2), 0);
+  const lines = (s) => {
+    let n = 1;
+    let x = 0;
+    for (const word of words) {
+      const w = wordWidth(word, s);
+      if (x && x + s * 0.9 + w > width) {
+        n++;
+        x = w;
+      } else x += (x ? s * 0.9 : 0) + w;
+    }
+    return n;
+  };
+  const fits = (s) => Math.max(0, ...words.map((w) => wordWidth(w, s))) <= width && lines(s) * s * 1.35 <= height;
+  let s = Math.max(min, size);
+  while (s > min && !fits(s)) s = Math.max(min, s - 0.5);
+  const keyFits = (k) => {
+    const cols = Math.max(1, Math.floor((width + 3) / (k * 2.4 + 3)));
+    const rows = Math.ceil(keyCount / cols);
+    return rows * (k + 3.4) + (rows - 1) * 3 <= keyHeight;
+  };
+  let k = Math.min(s, 9);
+  while (k > min && !keyFits(k)) k = Math.max(min, k - 0.5);
+  return { size: s, keySize: k };
+}

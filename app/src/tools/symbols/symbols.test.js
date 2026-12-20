@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { makeKey, pigpen, planSymbols, shapes } from "./symbols.js";
+import { fitSizes, makeKey, pigpen, planSymbols, shapes } from "./symbols.js";
 
 const sig = (s) => JSON.stringify(s);
 
@@ -34,5 +34,15 @@ describe("planSymbols", () => {
     const b = makeKey("en", "pigpen", true, 3).map((k) => sig(k.symbol));
     expect(a).not.toEqual(plain);
     expect(a).toEqual(b);
+  });
+
+  it("shrinks the symbols and the key to fit a small page", () => {
+    const { words, key } = planSymbols({ message: "The key is under the mushroom rock" });
+    const a4 = fitSizes(words, key.length, { size: 12, width: 166, height: 240 });
+    expect(a4).toEqual({ size: 12, keySize: 9 });
+    const a6 = fitSizes(words, key.length, { size: 12, width: 79, height: 112, keyHeight: 105 });
+    expect(a6.size).toBeLessThan(12);
+    expect(8 * a6.size).toBeLessThanOrEqual(79); // MUSHROOM on one line
+    expect(a6.keySize).toBeLessThan(9);
   });
 });

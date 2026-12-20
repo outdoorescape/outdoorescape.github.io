@@ -7,7 +7,7 @@ import SymbolGlyph from "./SymbolGlyph.vue";
 import { useToolSettings } from "../../composables/useToolSettings.js";
 import { lang, t, tIn } from "../../i18n.js";
 import { mm, PAPER, sheetGeometry, usePageSize } from "../../print/paper.js";
-import { planSymbols } from "./symbols.js";
+import { fitSizes, planSymbols } from "./symbols.js";
 
 // In an event, each station keeps its own settings under its own key.
 const props = defineProps({ settingsKey: { type: String, default: "" } });
@@ -37,8 +37,19 @@ const statusKind = computed(() => (!ok.value ? "err" : plan.value.problems.lengt
 const sheetDir = computed(() => (plan.value.rtl ? "rtl" : "ltr"));
 const sheetT = (key, params) => tIn(plan.value.rtl ? "he" : "en", key, params);
 const titleMm = computed(() => frame.value.titlePt * 0.3528 * 1.9);
-const size = computed(() => Math.max(4, +input.size || 12));
-const keySize = computed(() => Math.min(size.value, 9));
+// The sizes asked for, shrunk where the page is too small for them (A6).
+const msgTop = computed(() => (input.title.trim() ? titleMm.value + frame.value.mark + 4 : frame.value.mark + 4));
+const keyTop = computed(() => titleMm.value + frame.value.mark + 4);
+const fitted = computed(() => {
+  const f = frame.value;
+  const room = (top) => f.frameH - top - 9; // the logo line at the foot
+  return ok.value
+    ? fitSizes(plan.value.words, plan.value.key.length, { size: Math.max(4, +input.size || 12), width: f.frameW - 12, height: room(msgTop.value), keyHeight: room(keyTop.value) })
+    : { size: 12, keySize: 9 };
+});
+const size = computed(() => fitted.value.size);
+const keySize = computed(() => fitted.value.keySize);
+const shrunk = computed(() => ok.value && size.value < Math.max(4, +input.size || 12));
 
 const count = computed(() => (ok.value ? plan.value.words.flat().filter((tk) => tk.symbol).length : 0));
 
@@ -101,6 +112,7 @@ function print() {
       <div class="status" :class="statusKind">
         <p v-if="ok">{{ t("symbols.summary", { symbols: count, words: plan.words.length }) }}</p>
         <p v-for="(p, i) in plan.problems" :key="i">{{ t("problem." + p.code, p) }}</p>
+        <p v-if="shrunk">{{ t("symbols.shrunk", { size: size }) }}</p>
       </div>
 
       <p class="print-tip">{{ t("symbols.printTip") }}</p>
@@ -108,7 +120,7 @@ function print() {
 
     <main class="pages" v-if="ok">
       <PrintSheet :geo="frame" :dir="sheetDir" :title="input.title.trim()" :label="t('symbols.pageMessage')">
-        <div class="area" :style="{ top: mm(input.title.trim() ? titleMm + frame.mark + 4 : frame.mark + 4) }">
+        <div class="area" :style="{ top: mm(msgTop) }">
           <div class="words" :style="{ gap: `${size * 0.35}mm ${size * 0.9}mm` }">
             <span v-for="(word, wi) in plan.words" :key="wi" class="word">
               <template v-for="(tk, i) in word" :key="i">
@@ -121,7 +133,7 @@ function print() {
       </PrintSheet>
 
       <PrintSheet :geo="frame" :dir="sheetDir" :title="sheetT('symbols.sheet.keyTitle')" :label="t('symbols.pageKey')">
-        <div class="area" :style="{ top: mm(titleMm + frame.mark + 4) }">
+        <div class="area" :style="{ top: mm(keyTop) }">
           <div class="key" :style="{ gridTemplateColumns: `repeat(auto-fill, minmax(${keySize * 2.4}mm, 1fr))` }">
             <div v-for="k in plan.key" :key="k.letter" class="key-cell">
               <SymbolGlyph :symbol="k.symbol" :size="keySize" />
