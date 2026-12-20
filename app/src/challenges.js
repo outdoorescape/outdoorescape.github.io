@@ -409,6 +409,21 @@ export const CHALLENGES = [
     component: defineAsyncComponent(() => import("./tools/knight/KnightTool.vue")),
   },
   {
+    id: "chess",
+    kind: ["logic"],
+    level: 2,
+    gives: ["number", "word"],
+    prep: "print",
+    storageKey: "outdoorescape.chess.v1",
+    icon: "♛",
+    name: { he: "מט במסע אחד", en: "Mate in one" },
+    desc: {
+      he: "לוחות שחמט עם מט אחד בלבד. השורה או הטור של המט הם ספרה בקוד. נבדק שאין תשובה שנייה.",
+      en: "Chessboards with exactly one mate. The mate's rank or file is a digit of the code. Checked to have no second answer.",
+    },
+    component: defineAsyncComponent(() => import("./tools/chess/ChessTool.vue")),
+  },
+  {
     id: "nonogram",
     kind: ["logic"],
     level: 3,
