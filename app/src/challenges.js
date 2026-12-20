@@ -163,4 +163,16 @@ export const CHALLENGES = [
     },
     component: defineAsyncComponent(() => import("./tools/lockcode/LockCodeTool.vue")),
   },
+  {
+    id: "photo-clue",
+    storageKey: "outdoorescape.photo-clue.v1",
+    imageKey: "outdoorescape.photo-clue.image",
+    icon: "◳",
+    name: { he: "איפה זה? (תמונה חתוכה)", en: "Where is this? (photo detail)" },
+    desc: {
+      he: "פרט קטן מתמונה של המקום הבא, עם כרטיסי רמז שמראים כל פעם יותר מהתמונה.",
+      en: "A small detail of a photo of the next place, with hint cards that each show more of it.",
+    },
+    component: defineAsyncComponent(() => import("./tools/photoclue/PhotoClueTool.vue")),
+  },
 ];
