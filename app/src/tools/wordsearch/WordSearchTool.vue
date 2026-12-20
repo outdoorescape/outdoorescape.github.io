@@ -36,6 +36,22 @@ const { s, input, reset, flush } = useToolSettings(props.settingsKey || "outdoor
 
 usePageSize(() => s.paper);
 
+// A station kept only its message (older ready games): its words follow the
+// message's language, not the studio's, and leave out the message's own words.
+if (props.settingsKey) {
+  let stored = {};
+  try {
+    stored = JSON.parse(localStorage.getItem(props.settingsKey) || "{}") || {};
+  } catch {
+    // unreadable: the defaults stand
+  }
+  if (!stored.words && stored.message) {
+    const msgLang = /[\u0590-\u05FF]/.test(stored.message) ? "he" : "en";
+    const inMessage = stored.message.toLowerCase();
+    s.words = DEFAULTS[msgLang].words.split("\n").filter((w) => !inMessage.includes(w.toLowerCase())).join("\n");
+  }
+}
+
 const plan = computed(() =>
   planWordSearch({
     words: input.words,
