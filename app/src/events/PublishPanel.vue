@@ -10,7 +10,7 @@ import { buildOrganiserPage, buildPublicPage, pageDefaults } from "./gamepage.js
 import { sealedPage } from "./seal.js";
 import { buildPlay } from "../play/gamelink.js";
 import DeleteEventDialog from "./DeleteEventDialog.vue";
-import { checkToken, gameUrls, MAIN, PLAY, publishFiles, REPO, savedToken, saveToken, slugOf, unpublish } from "../publish/github.js";
+import { checkToken, gameUrls, MAIN, PLAY, publishFiles, REPO, savedToken, saveToken, slugOf, tokenRemembered, unpublish } from "../publish/github.js";
 
 const props = defineProps({ event: { type: Object, required: true } });
 watch(
@@ -24,6 +24,8 @@ const FILES = ["game.json", "index.html", "organisers.html"];
 
 const token = ref(savedToken());
 const tokenInput = ref("");
+const remember = ref(false);
+const remembered = ref(tokenRemembered());
 const status = ref(null); // { ok, text }
 const busy = ref(false);
 
@@ -36,7 +38,8 @@ async function useToken() {
   status.value = null;
   try {
     await checkToken(tokenInput.value.trim());
-    saveToken(tokenInput.value);
+    saveToken(tokenInput.value, { remember: remember.value });
+    remembered.value = remember.value;
     token.value = tokenInput.value.trim();
     tokenInput.value = "";
     status.value = { ok: true, text: t("pub.tokenOk") };
@@ -48,6 +51,7 @@ async function useToken() {
 }
 function forgetToken() {
   saveToken("");
+  remembered.value = false;
   token.value = "";
 }
 
@@ -122,7 +126,11 @@ const when = computed(() =>
         <input type="password" dir="ltr" autocomplete="off" v-model="tokenInput" :placeholder="t('pub.tokenPh')" />
         <button class="primary" :disabled="busy || !tokenInput.trim()">{{ t("pub.useToken") }}</button>
       </form>
-      <p class="hint small">{{ t("pub.tokenSafety") }}</p>
+      <label class="check">
+        <input type="checkbox" v-model="remember" />
+        {{ t("pub.remember") }}
+      </label>
+      <p class="hint small">{{ remember ? t("pub.rememberOn") : t("pub.rememberOff") }} {{ t("pub.tokenSafety") }}</p>
     </template>
 
     <template v-else>
@@ -135,6 +143,7 @@ const when = computed(() =>
         <button v-if="published" :disabled="busy" @click="takeDown">{{ t("pub.remove") }}</button>
         <DeleteEventDialog v-if="takingDown" :event="event" mode="unpublish" @close="takingDown = false" @done="status = { ok: true, text: t('pub.removed') }" />
         <button class="link" @click="forgetToken">{{ t("pub.forget") }}</button>
+        <span class="hint small">{{ remembered ? t("pub.keptHere") : t("pub.keptTab") }}</span>
       </div>
       <div v-if="published" class="live">
         <p class="hint">{{ t("pub.liveAt", { when }) }}</p>
@@ -199,6 +208,13 @@ label {
   gap: 4px;
   font-size: 12px;
   color: var(--muted);
+}
+label.check {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: inherit;
 }
 .address {
   display: flex;

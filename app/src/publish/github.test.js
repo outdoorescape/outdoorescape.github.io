@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { checkToken, gameUrls, publishFiles, slugOf, unpublish } from "./github.js";
+import { checkToken, gameUrls, publishFiles, savedToken, saveToken, slugOf, tokenRemembered, unpublish } from "./github.js";
 
 // A pretend GitHub: files by path, and a log of the calls.
 function fakeGitHub({ push = true } = {}) {
@@ -88,5 +88,37 @@ describe("publishing to the events repository", () => {
     expect(u.play).toBe("https://outdoorescape.github.io/play.html?g=ramon");
     expect(u.station(1)).toBe("https://outdoorescape.github.io/play.html?g=ramon&s=2");
     expect(u.page).toBe("https://outdoorescape.github.io/events/ramon/");
+  });
+});
+
+describe("keeping the token", () => {
+  const store = () => {
+    const m = new Map();
+    return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k), m };
+  };
+  let local, session;
+  beforeEach(() => {
+    vi.stubGlobal("localStorage", (local = store()));
+    vi.stubGlobal("sessionStorage", (session = store()));
+  });
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("keeps it for the tab only, unless asked to remember", () => {
+    saveToken(" tok ");
+    expect(savedToken()).toBe("tok");
+    expect(local.m.size).toBe(0);
+    expect(tokenRemembered()).toBe(false);
+
+    saveToken("tok2", { remember: true });
+    expect(savedToken()).toBe("tok2");
+    expect(session.m.size).toBe(0);
+    expect(tokenRemembered()).toBe(true);
+  });
+
+  it("forgets it everywhere", () => {
+    saveToken("tok", { remember: true });
+    saveToken("");
+    expect(savedToken()).toBe("");
+    expect(local.m.size + session.m.size).toBe(0);
   });
 });

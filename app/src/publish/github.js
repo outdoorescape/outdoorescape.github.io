@@ -8,7 +8,7 @@
 // Writing needs a GitHub token. Use a fine-grained token limited to the
 // events repository with "Contents: read and write" and nothing else, so
 // even a leaked token can't touch the main site. It is kept only in this
-// browser.
+// browser, and by default only until the tab is closed.
 
 export const REPO = "outdoorescape/events";
 export const MAIN = "https://outdoorescape.github.io/";
@@ -18,8 +18,15 @@ export const PLAY = `${MAIN}play.html`;
 const API = "https://api.github.com";
 const TOKEN_KEY = "outdoorescape.publish.token";
 
-export const savedToken = () => localStorage.getItem(TOKEN_KEY) || "";
-export const saveToken = (t) => (t ? localStorage.setItem(TOKEN_KEY, t.trim()) : localStorage.removeItem(TOKEN_KEY));
+// Kept for this tab only (sessionStorage) unless asked to remember it on this
+// computer (localStorage). Forgetting clears both.
+export const savedToken = () => sessionStorage.getItem(TOKEN_KEY) || localStorage.getItem(TOKEN_KEY) || "";
+export const tokenRemembered = () => !!localStorage.getItem(TOKEN_KEY);
+export function saveToken(t, { remember = false } = {}) {
+  sessionStorage.removeItem(TOKEN_KEY);
+  localStorage.removeItem(TOKEN_KEY);
+  if (t) (remember ? localStorage : sessionStorage).setItem(TOKEN_KEY, t.trim());
+}
 
 /** A game's folder name: Latin letters, digits and dashes. */
 export function slugOf(event) {
