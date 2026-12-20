@@ -40,6 +40,11 @@ describe("game flow", () => {
     expect(r[3].status).toBe("error");
   });
 
+  it("asks a key lock for no answer", () => {
+    const r = checkFlow([st("1"), st("2", { lockType: "key", keyAt: "1", answer: "" })]);
+    expect(codes(r[1])).toEqual([]);
+  });
+
   it("reports stations whose tool prints nothing", () => {
     expect(checkFlow([st("1")], { empty: new Set(["1"]) })[0].status).toBe("error");
   });

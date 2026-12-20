@@ -30,7 +30,8 @@ export function checkFlow(stations, { empty = new Set(), messageOf = () => "" } 
     const lock = lockTypeOf(st);
     const gps = lock === "gps";
     if (gps && !parseLatLon(st.place)) issues.push({ level: "error", code: "flow-gps-no-place" });
-    if (!gps && !code && !norm(st.answer)) issues.push({ level: "warn", code: "flow-no-answer" });
+    // A GPS lock opens at a place and a key lock with its key: neither needs an answer.
+    if (!gps && lock !== "key" && !code && !norm(st.answer)) issues.push({ level: "warn", code: "flow-no-answer" });
     if (HAS_CODE.has(lock) && !code) issues.push({ level: "warn", code: "flow-lock-no-code" });
     for (const x of checkCode(st.code, lock, st.lockDigits)) issues.push({ level: "error", ...x });
     // A key lock: its key waits in an earlier station's box, never behind its own lock.
