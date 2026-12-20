@@ -122,10 +122,10 @@ export const CHALLENGES = [
     id: "codes",
     storageKey: "outdoorescape.codes.v1",
     icon: "⋯",
-    name: { he: "מורס, ברייל וקוד הקשה", en: "Morse, Braille and tap code" },
+    name: { he: "קודים: מורס, ברייל, דגלים ועוד", en: "Codes: Morse, Braille, flags and more" },
     desc: {
-      he: "מסר בקוד מורס, ברייל או קוד הקשה, עם דף מפתח לפי הצורך.",
-      en: "A message in Morse, Braille or tap code, with a key sheet if wanted.",
+      he: "מסר במורס, ברייל, קוד הקשה, דגלי איתות, דגלי ים, בינארי או צופן הדיר, עם דף מפתח לפי הצורך.",
+      en: "A message in Morse, Braille, tap code, semaphore, signal flags, binary or pigpen, with a key sheet if wanted.",
     },
     component: defineAsyncComponent(() => import("./tools/codes/CodesTool.vue")),
   },

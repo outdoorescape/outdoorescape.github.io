@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BRAILLE, brailleDots, countLines, encode, keyTable, MORSE, NUMBER_SIGN, symbolWidth, TAP } from "./codes.js";
+import { BRAILLE, brailleDots, countLines, encode, FLAGS, keyTable, MORSE, NUMBER_SIGN, pigpenOf, SEMAPHORE, SEMAPHORE_NUMBER, symbolWidth, TAP } from "./codes.js";
 
 describe("tables", () => {
   it("has a Morse code and a Braille cell for every letter of both alphabets", () => {
@@ -80,5 +80,53 @@ describe("countLines", () => {
     expect(symbolWidth("morse", ".-")).toBe(5);
     expect(symbolWidth("tap", [2, 3])).toBe(4);
     expect(symbolWidth("braille", ["⠼", "⠁"])).toBeCloseTo(6.3);
+  });
+});
+
+describe("semaphore, signal flags, binary and pigpen", () => {
+  it("gives every Latin letter its own semaphore sign, two different arms", () => {
+    const signs = [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"].map((c) => SEMAPHORE[c]);
+    for (const [a, b] of signs) {
+      expect(a).not.toBe(b);
+      expect(Math.max(a, b)).toBeLessThan(8);
+    }
+    expect(new Set(signs.map(String)).size).toBe(26);
+    expect(signs.map(String)).not.toContain(String(SEMAPHORE_NUMBER));
+  });
+
+  it("writes numbers after the numeral sign in semaphore", () => {
+    const { words } = encode("A10", "semaphore");
+    expect(words[0].map((l) => l.sym)).toEqual([[SEMAPHORE.A], [SEMAPHORE_NUMBER, SEMAPHORE.A], [SEMAPHORE.K]]);
+  });
+
+  it("has a flag for every Latin letter, and gives Hebrew letters the flags in order", () => {
+    for (const c of "ABCDEFGHIJKLMNOPQRSTUVWXYZ") expect(FLAGS[c]).toBeTruthy();
+    expect(encode("אבת", "flags").words[0].map((l) => l.sym)).toEqual(["A", "B", "V"]);
+    expect(encode("Go 7", "flags").unsupported).toEqual(["7"]);
+  });
+
+  it("writes Latin in 8-bit ASCII and Hebrew by place in 5 bits", () => {
+    expect(encode("A1", "binary").words[0].map((l) => l.sym)).toEqual(["01000001", "00110001"]);
+    expect(encode("את", "binary").words[0].map((l) => l.sym)).toEqual(["00001", "10110"]);
+    expect(encode("ב2", "binary").unsupported).toEqual(["2"]);
+  });
+
+  it("places pigpen letters in the grids and crosses", () => {
+    expect(pigpenOf("A")).toEqual({ grid: true, cell: 0, dot: false });
+    expect(pigpenOf("J")).toEqual({ grid: true, cell: 0, dot: true });
+    expect(pigpenOf("S")).toEqual({ grid: false, cell: 0, dot: false });
+    expect(pigpenOf("Z")).toEqual({ grid: false, cell: 3, dot: true });
+    expect(encode("ת", "pigpen").words[0][0].sym).toBe("V");
+  });
+
+  it("builds a key for each code and script", () => {
+    for (const code of ["semaphore", "flags", "binary", "pigpen"]) {
+      for (const script of ["en", "he"]) {
+        const rows = keyTable(code, script);
+        expect(rows.length).toBeGreaterThanOrEqual(22);
+        for (const r of rows) expect(r.sym).toBeTruthy();
+        for (const r of rows) expect(symbolWidth(code, r.sym)).toBeGreaterThan(0);
+      }
+    }
   });
 });

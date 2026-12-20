@@ -82,12 +82,14 @@ const fitU = computed(() => {
 const u = computed(() => fitU.value);
 const titleMm = computed(() => frame.value.titlePt * PT_TO_MM * 1.9);
 const textPt = computed(() => frame.value.maxPt);
-// Key: Morse needs room for five dashes (19 units), so it gets three columns.
-const keyCols = computed(() => (input.code === "morse" ? 3 : 4));
+// Key: long signs (five Morse dashes, eight bits, a digit in semaphore) get three columns.
+const keyCols = computed(() => (["morse", "binary", "semaphore"].includes(input.code) ? 3 : 4));
+const KEY_WIDEST = { morse: 19, binary: 9.75, semaphore: 9, flags: 3.6, pigpen: 2.4 };
+const KEY_CAP = { flags: 1.5, pigpen: 1.8, semaphore: 1.3, binary: 1.4 };
 const keyU = computed(() => {
   const colW = (frame.value.frameW - 2 * frame.value.mark - (keyCols.value - 1) * 4) / keyCols.value;
-  const widest = input.code === "morse" ? 19 : 6.5;
-  return Math.min(2.2 * (PAPER_SCALE[input.paper] || 1), (colW - 9) / widest);
+  const widest = KEY_WIDEST[input.code] || 6.5;
+  return Math.min(2.2 * (KEY_CAP[input.code] || 1) * (PAPER_SCALE[input.paper] || 1), (colW - 9) / widest);
 });
 
 const keyRows = computed(() => keyTable(input.code, enc.value.script));
@@ -120,6 +122,10 @@ function print() {
             <option value="morse">{{ t("codes.morse") }}</option>
             <option value="braille">{{ t("codes.braille") }}</option>
             <option value="tap">{{ t("codes.tap") }}</option>
+            <option value="semaphore">{{ t("codes.semaphore") }}</option>
+            <option value="flags">{{ t("codes.flags") }}</option>
+            <option value="binary">{{ t("codes.binary") }}</option>
+            <option value="pigpen">{{ t("codes.pigpen") }}</option>
           </select>
         </div>
         <div>
@@ -166,7 +172,7 @@ function print() {
         <p v-for="(p, i) in problems" :key="i">{{ t("problem." + p.code, p) }}</p>
       </div>
 
-      <p class="print-tip">{{ t(embossing ? "codes.printTipEmboss" : s.code === "tap" ? "codes.printTipTap" : "codes.printTip") }}</p>
+      <p class="print-tip">{{ t(embossing ? "codes.printTipEmboss" : s.code === "tap" ? "codes.printTipTap" : s.code === "flags" ? "codes.printTipFlags" : "codes.printTip") }}</p>
     </aside>
 
     <main class="pages" v-if="ok">
@@ -220,6 +226,9 @@ function print() {
             </div>
           </div>
           <p v-if="input.code === 'braille'" class="key-note">{{ sheetT("codes.sheet.brailleHow") }}</p>
+          <p v-if="input.code === 'semaphore'" class="key-note">{{ sheetT("codes.sheet.semaphoreHow") }}</p>
+          <p v-if="input.code === 'binary'" class="key-note">{{ sheetT("codes.sheet.binaryHow." + enc.script) }}</p>
+          <p v-if="enc.script === 'he' && ['semaphore', 'flags', 'pigpen'].includes(input.code)" class="key-note">{{ sheetT("codes.sheet.hebrewOrder") }}</p>
         </div>
       </PrintSheet>
 

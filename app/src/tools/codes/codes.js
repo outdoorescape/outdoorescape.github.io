@@ -1,4 +1,5 @@
-// Morse, Braille and tap code: tables and encoding.
+// Morse, Braille, tap code, flag semaphore, maritime signal flags, binary
+// and pigpen: tables and encoding.
 // Hebrew Morse and Hebrew Braille follow the standard tables (Braille as in
 // unpointed text: final forms share the regular letter's cell, and it reads
 // left to right). Tap code has no Hebrew standard: the 22 letters fill a
@@ -38,6 +39,80 @@ export const TAP = {
   en: ["ABCDE", "FGHIJ", "LMNOP", "QRSTU", "VWXYZ"],
   he: ["אבגדה", "וזחטי", "כלמנס", "עפצקר", "שת"],
 };
+
+// Flag semaphore, as the viewer sees the signaller. Each arm points in one of
+// eight directions, counted clockwise from straight down: 0 down, 1 down-left,
+// 2 left, 3 up-left, 4 up, 5 up-right, 6 right, 7 down-right.
+export const SEMAPHORE = {
+  A: [0, 1], B: [0, 2], C: [0, 3], D: [0, 4], E: [0, 5], F: [0, 6], G: [0, 7],
+  H: [1, 2], I: [1, 3], K: [1, 4], L: [1, 5], M: [1, 6], N: [1, 7],
+  O: [2, 3], P: [2, 4], Q: [2, 5], R: [2, 6], S: [2, 7],
+  T: [3, 4], U: [3, 5], Y: [3, 6],
+  J: [4, 6], V: [4, 7], W: [5, 6], X: [5, 7], Z: [6, 7],
+};
+export const SEMAPHORE_NUMBER = [4, 5];
+// After the numeral sign, A–I are 1–9 and K is 0.
+const SEMAPHORE_DIGITS = { 1: "A", 2: "B", 3: "C", 4: "D", 5: "E", 6: "F", 7: "G", 8: "H", 9: "I", 0: "K" };
+
+// International maritime signal flags, as colour fields on a 3 × 2 flag
+// (hoist on the left). Each entry lists the shapes to draw over the first colour.
+const R = "#d22", W = "#fff", B = "#1f4fa8", Y = "#f6c800", K = "#111";
+export const FLAGS = {
+  A: { bg: W, parts: [["vband", B, 1 / 2, 1]], swallow: true },
+  B: { bg: R, parts: [], swallow: true },
+  C: { bg: B, parts: [["hband", W, 1 / 5, 4 / 5], ["hband", R, 2 / 5, 3 / 5]] },
+  D: { bg: Y, parts: [["hband", B, 1 / 4, 3 / 4]] },
+  E: { bg: B, parts: [["hband", R, 1 / 2, 1]] },
+  F: { bg: W, parts: [["diamond", R]] },
+  G: { bg: Y, parts: [["vband", B, 1 / 6, 2 / 6], ["vband", B, 3 / 6, 4 / 6], ["vband", B, 5 / 6, 1]] },
+  H: { bg: W, parts: [["vband", R, 1 / 2, 1]] },
+  I: { bg: Y, parts: [["disc", K]] },
+  J: { bg: B, parts: [["hband", W, 1 / 3, 2 / 3]] },
+  K: { bg: Y, parts: [["vband", B, 1 / 2, 1]] },
+  L: { bg: Y, parts: [["quarter", K, 1, 0], ["quarter", K, 0, 1]] },
+  M: { bg: B, parts: [["saltire", W]] },
+  N: { bg: B, parts: [["checks", W]] },
+  O: { bg: Y, parts: [["upperFly", R]] },
+  P: { bg: B, parts: [["square", W]] },
+  Q: { bg: Y, parts: [] },
+  R: { bg: R, parts: [["cross", Y]] },
+  S: { bg: W, parts: [["square", B]] },
+  T: { bg: R, parts: [["vband", W, 1 / 3, 2 / 3], ["vband", B, 2 / 3, 1]] },
+  U: { bg: R, parts: [["quarter", W, 1, 0], ["quarter", W, 0, 1]] },
+  V: { bg: W, parts: [["saltire", R]] },
+  W: { bg: B, parts: [["inset", W, 1 / 6], ["inset", R, 1 / 3]] },
+  X: { bg: W, parts: [["cross", B]] },
+  Y: { bg: Y, parts: [["diagonals", R]] },
+  Z: { bg: Y, parts: [["tri", K, "hoist"], ["tri", B, "fly"], ["tri", R, "bottom"]] },
+};
+
+// Pigpen: two noughts-and-crosses grids (the second with dots) and two
+// crosses (the second with dots). Cell 0–8 of a grid runs row by row; the
+// cross's cells are 0 top, 1 left, 2 right, 3 bottom.
+const PIGPEN_LATIN = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+export function pigpenOf(letter) {
+  const i = PIGPEN_LATIN.indexOf(letter);
+  if (i < 0) return null;
+  if (i < 9) return { grid: true, cell: i, dot: false };
+  if (i < 18) return { grid: true, cell: i - 9, dot: true };
+  if (i < 22) return { grid: false, cell: i - 18, dot: false };
+  return { grid: false, cell: i - 22, dot: true };
+}
+
+// Codes with no Hebrew standard give the 22 letters the first 22 Latin signs,
+// in order; the key sheet shows them.
+const LATIN = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+const HEBREW_ABC = "אבגדהוזחטיכלמנסעפצקרשת";
+const BY_ORDER = (ch, script) => (script === "he" ? LATIN[HEBREW_ABC.indexOf(ch)] : LATIN.includes(ch) ? ch : null);
+
+/** Binary: Latin letters and digits as 8-bit ASCII; Hebrew letters by their place (1–22) in 5 bits. */
+function binaryOf(ch, script) {
+  if (script === "he") {
+    const i = HEBREW_ABC.indexOf(ch);
+    return i >= 0 ? (i + 1).toString(2).padStart(5, "0") : null;
+  }
+  return /^[A-Z0-9]$/.test(ch) ? ch.charCodeAt(0).toString(2).padStart(8, "0") : null;
+}
 
 const FINALS = { ך: "כ", ם: "מ", ן: "נ", ף: "פ", ץ: "צ" };
 const HEBREW = /[\u05D0-\u05EA]/;
@@ -82,7 +157,20 @@ export function encode(message, code) {
           inNumber = false;
           sym = BRAILLE[ch] ? [BRAILLE[ch]] : null;
         }
-      } else if (code === "tap") sym = tapOf(ch, script);
+      } else if (code === "semaphore") {
+        if (SEMAPHORE_DIGITS[ch]) {
+          const d = SEMAPHORE[SEMAPHORE_DIGITS[ch]];
+          sym = inNumber ? [d] : [SEMAPHORE_NUMBER, d];
+          inNumber = true;
+        } else {
+          inNumber = false;
+          const l = HEBREW.test(ch) ? BY_ORDER(ch, "he") : BY_ORDER(ch, "en");
+          sym = l ? [SEMAPHORE[l]] : null;
+        }
+      } else if (code === "flags" || code === "pigpen") {
+        sym = (HEBREW.test(ch) ? BY_ORDER(ch, "he") : BY_ORDER(ch, "en")) || null;
+      } else if (code === "binary") sym = binaryOf(ch, script);
+      else if (code === "tap") sym = tapOf(ch, script);
       if (!sym) {
         unsupported.add(ch);
         continue;
@@ -99,6 +187,13 @@ export function keyTable(code, script) {
   const letters = script === "he" ? [..."אבגדהוזחטיכלמנסעפצקרשת"] : [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"];
   if (code === "tap") return letters.map((ch) => ({ char: ch, sym: tapOf(ch, script) }));
   const digits = [..."1234567890"];
+  if (code === "flags" || code === "pigpen") return letters.map((ch) => ({ char: ch, sym: BY_ORDER(ch, script) }));
+  if (code === "binary") return (script === "he" ? letters : [...letters, ...digits]).map((ch) => ({ char: ch, sym: binaryOf(ch, script) }));
+  if (code === "semaphore")
+    return [
+      ...letters.map((ch) => ({ char: ch, sym: [SEMAPHORE[BY_ORDER(ch, script)]] })),
+      ...digits.map((ch) => ({ char: ch, sym: [SEMAPHORE_NUMBER, SEMAPHORE[SEMAPHORE_DIGITS[ch]]] })),
+    ];
   if (code === "morse") return [...letters, ...digits].map((ch) => ({ char: ch, sym: MORSE[ch] }));
   return [
     ...letters.map((ch) => ({ char: ch, sym: [BRAILLE[ch]] })),
@@ -114,6 +209,10 @@ export const LAYOUT = {
   morse: { letterGap: 2.6, symH: 1 },
   tap: { letterGap: 2.6, symH: 2.9 },
   braille: { letterGap: 1.6, symH: 4 },
+  semaphore: { letterGap: 1.2, symH: 4 },
+  flags: { letterGap: 1, symH: 2.4 },
+  binary: { letterGap: 2.6, symH: 1 },
+  pigpen: { letterGap: 1.2, symH: 2.4 },
 };
 export const WORD_GAP = 4.5;
 export const ROW_GAP = 3;
@@ -123,6 +222,10 @@ export const WRITE_H = 3;
 export function symbolWidth(code, sym) {
   if (code === "morse") return [...sym].reduce((s, m) => s + (m === "." ? 1 : 3), 0) + sym.length - 1;
   if (code === "tap") return (Math.max(sym[0], sym[1]) - 1) * 1.5 + 1;
+  if (code === "semaphore") return sym.length * 4 + (sym.length - 1);
+  if (code === "flags") return 3.6;
+  if (code === "pigpen") return 2.4;
+  if (code === "binary") return sym.length * 1.25 - 0.25;
   return sym.length * 2.5 + (sym.length - 1) * 1.3;
 }
 
