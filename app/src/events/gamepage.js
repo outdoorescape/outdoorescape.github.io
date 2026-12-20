@@ -170,6 +170,7 @@ export function pageDefaults(lang = "he") {
     lead: "",
     facts: "",
     cards: "",
+    howSub: "",
     showStations: true,
     bring: "",
     safety: "",
@@ -389,7 +390,7 @@ ${
   cards.length
     ? `  <section>
     <h2>${w.how}</h2>
-    <p class="sub">${w.howSub}</p>
+    <p class="sub">${esc(page.howSub.trim() || w.howSub)}</p>
     <div class="grid">
 ${cards.map(([icon, h, p]) => `      <div class="card">${icon ? `<div class="icon">${esc(icon)}</div>` : ""}<h3>${esc(h)}</h3>${p ? `<p>${esc(p)}</p>` : ""}</div>`).join("\n")}
     </div>
@@ -692,7 +693,7 @@ export function pageProblems(event) {
   const missing = event.stations.map((st, i) => (codeOf(st) || st.answer ? 0 : i + 1)).filter(Boolean);
   if (missing.length) list.push({ level: "warning", code: "gp-no-answers", list: missing.join(", ") });
   // An answer or code that shows on the public page would give it away.
-  const pub = [page.title, page.lead, page.badge, page.facts, page.cards, page.bring, page.safety, ...event.stations.flatMap((s) => [s.title, s.teaser, s.location])]
+  const pub = [page.title, page.lead, page.badge, page.howSub, page.facts, page.cards, page.bring, page.safety, ...event.stations.flatMap((s) => [s.title, s.teaser, s.location])]
     .join("\n")
     .toLowerCase();
   const leaks = event.stations

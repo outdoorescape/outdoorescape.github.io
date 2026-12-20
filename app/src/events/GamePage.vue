@@ -107,6 +107,7 @@ async function downloadOrganisers() {
           <label><span>{{ t("gp.badge") }}</span><input type="text" dir="auto" v-model="page.badge" :placeholder="t('gp.badgePh')" /></label>
           <label><span>{{ t("gp.lead2") }}</span><textarea dir="auto" rows="4" v-model="page.lead" :placeholder="t('gp.leadPh')" /></label>
           <label><span>{{ t("gp.facts") }}</span><textarea dir="auto" rows="3" v-model="page.facts" :placeholder="t('gp.factsPh')" /></label>
+          <label><span>{{ t("gp.howSub") }}</span><input type="text" dir="auto" v-model="page.howSub" :placeholder="t('gp.howSubPh')" /></label>
           <label><span>{{ t("gp.cards") }}</span><textarea dir="auto" rows="3" v-model="page.cards" :placeholder="t('gp.cardsPh')" /></label>
           <label class="check"><input type="checkbox" v-model="page.showStations" /> {{ t("gp.showStations") }}</label>
           <label><span>{{ t("gp.bring") }}</span><textarea dir="auto" rows="3" v-model="page.bring" :placeholder="t('gp.bringPh')" /></label>

@@ -153,4 +153,11 @@ describe("game pages", () => {
     expect(html).toContain('<a href="https://example.org/x" target="_blank" rel="noopener">https://example.org/x</a>.');
     expect(richText("[x](javascript:alert(1))")).not.toContain("<a");
   });
+
+  it("opens 'how it works' with the page's own line, or the usual one", () => {
+    expect(buildPublicPage(event())).toContain('<p class="sub">What awaits you');
+    const ev = event();
+    ev.page.howSub = "Nothing is hidden out there.";
+    expect(buildPublicPage(ev)).toContain('<p class="sub">Nothing is hidden out there.</p>');
+  });
 });
