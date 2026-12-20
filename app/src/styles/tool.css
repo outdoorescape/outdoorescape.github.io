@@ -87,6 +87,33 @@
   overflow-x: auto;
 }
 
+/* Where the studio's top bar wraps to two rows, the panel no longer sticks
+   under it (it would slide beneath the bar). */
+@media screen and (max-width: 1100px) {
+  .panel {
+    position: static;
+    height: auto;
+  }
+}
+
+/* Phones and narrow windows: the settings above the pages; the pages keep
+   their real size and scroll sideways in their own box. */
+@media screen and (max-width: 820px) {
+  .tool {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+  }
+  .panel {
+    border-inline-end: 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .pages {
+    min-width: 0;
+    padding: 16px 10px;
+    align-items: safe center;
+  }
+}
+
 @media print {
   .tool {
     display: block;
