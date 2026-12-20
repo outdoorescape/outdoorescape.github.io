@@ -137,15 +137,23 @@ export function duplicateStation(event, index) {
 }
 
 /** A copy of a whole event, with its stations' settings and pictures. */
+/** After stations get new ids: key locks follow their holders to the new ids. */
+function remapKeys(stations, ids) {
+  for (const st of stations) if (st.keyAt && ids.has(st.keyAt)) st.keyAt = ids.get(st.keyAt);
+}
+
 export function duplicateEvent(id, name) {
   const from = findEvent(id);
   if (!from) return null;
   const copy = { ...JSON.parse(JSON.stringify(from)), id: newId(), name, stations: [] };
+  const ids = new Map();
   for (const st of from.stations) {
     const station = { ...JSON.parse(JSON.stringify(st)), id: newId() };
+    ids.set(st.id, station.id);
     copyStored(stationKey(from.id, st.id), stationKey(copy.id, station.id));
     copy.stations.push(station);
   }
+  remapKeys(copy.stations, ids);
   events.push(copy);
   return copy;
 }
@@ -429,9 +437,10 @@ export function importEvents(list, { replace = false } = {}) {
       stationTags: incoming.stationTags !== false,
       stations: [],
     };
+    const ids = new Map();
     for (const st of incoming.stations) {
       const { settings, image, ...station } = st;
-      if (!sameIds) station.id = newId();
+      if (!sameIds) ids.set(st.id, (station.id = newId()));
       const key = stationKey(event.id, station.id);
       if (settings) localStorage.setItem(key, JSON.stringify(settings));
       if (image) {
@@ -443,6 +452,7 @@ export function importEvents(list, { replace = false } = {}) {
       }
       event.stations.push({ title: "", location: "", opens: "", ...station });
     }
+    remapKeys(event.stations, ids);
     if (at >= 0) events.splice(at, 0, event);
     else events.push(event);
   }

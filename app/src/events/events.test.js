@@ -86,6 +86,24 @@ describe("sharing events", () => {
     expect(ev.events.filter((e) => e.id === event.id)).toHaveLength(1);
   });
 
+  it("keeps each key lock pointing at its holder when stations get new ids", () => {
+    const event = ev.createEvent("Keys");
+    const holder = ev.addStation(event, "codes");
+    const locked = ev.addStation(event, "codes");
+    locked.lockType = "key";
+    locked.keyAt = holder.id;
+
+    const copy = ev.duplicateEvent(event.id, "Keys 2");
+    expect(copy.stations[1].keyAt).toBe(copy.stations[0].id);
+    expect(copy.stations[0].id).not.toBe(holder.id);
+
+    const list = ev.readEventsFile(JSON.parse(JSON.stringify(ev.exportEvents([event.id]))));
+    ev.importEvents(list);
+    const imported = ev.events.at(-1);
+    expect(imported.id).not.toBe(event.id);
+    expect(imported.stations[1].keyAt).toBe(imported.stations[0].id);
+  });
+
   it("refuses files that aren't events", () => {
     expect(() => ev.readEventsFile({ hello: 1 })).toThrow();
     expect(() => ev.readEventsFile({ format: ev.FILE_FORMAT, events: [{ id: 1 }] })).toThrow();
