@@ -1,26 +1,51 @@
 <script setup>
-// One event: its name, its stations in order and the print buttons.
-import { computed, ref } from "vue";
+// One event: the game's flow at a glance, then tabs for its stations,
+// printing, its web pages and sharing.
+import { computed, reactive, ref } from "vue";
 import "./messages.js";
 import "./pageMessages.js";
+import "./flowMessages.js";
 import { CHALLENGES } from "../challenges.js";
 import { lang, t } from "../i18n.js";
+import { convert, METHODS } from "../tools/lockcode/lockcode.js";
+import "../tools/lockcode/messages.js";
 import {
   addStation,
   challengeOf,
   deleteEvent,
   downloadJson,
+  duplicateEvent,
+  duplicateStation,
   exportEvents,
   exportFileName,
   findEvent,
   moveStation,
+  moveStationTo,
   removeStation,
+  stationKey,
 } from "./events.js";
+import { checkFlow } from "./flow.js";
+import StationThumb from "./StationThumb.vue";
 
 const props = defineProps({ eventId: { type: String, required: true } });
 const event = computed(() => findEvent(props.eventId));
 const ready = CHALLENGES.filter((c) => c.component);
 const newType = ref(ready[0].id);
+const tab = ref("stations");
+
+// Stations whose tool has nothing to print, as their thumbnails find out.
+const empty = reactive(new Set());
+function onEmpty(st, isEmpty) {
+  if (isEmpty) empty.add(st.id);
+  else empty.delete(st.id);
+}
+const flow = computed(() => (event.value ? checkFlow(event.value.stations, { empty }) : []));
+const problems = computed(() =>
+  flow.value
+    .flatMap((f, i) => f.issues.map((x) => ({ ...x, n: i + 1 })))
+    .sort((a, b) => (a.level === b.level ? 0 : a.level === "error" ? -1 : 1)),
+);
+const label = (st) => st.title || challengeOf(st)?.name[lang.value] || "";
 
 function add() {
   addStation(event.value, newType.value);
@@ -31,10 +56,33 @@ function remove(st, i) {
 function share() {
   downloadJson(exportEvents([event.value.id]), exportFileName(event.value));
 }
+function copyEvent() {
+  const copy = duplicateEvent(event.value.id, t("flow.copyName", { name: event.value.name }));
+  if (copy) location.hash = `#/event/${copy.id}`;
+}
 function removeEvent() {
   if (!confirm(t("ev.confirmDelete", { name: event.value.name }))) return;
   deleteEvent(event.value.id);
   location.hash = "#/events";
+}
+function goTo(st) {
+  tab.value = "stations";
+  requestAnimationFrame(() => document.getElementById(`st-${st.id}`)?.scrollIntoView({ behavior: "smooth", block: "center" }));
+}
+
+// The answer as a lock code, by a chosen method.
+const method = reactive({});
+function codeFromAnswer(st) {
+  const r = convert(st.answer, { method: method[st.id] || "keypad" });
+  if (r.code) st.code = r.code;
+}
+
+// Dragging stations into a new order.
+const dragFrom = ref(-1);
+const dragOver = ref(-1);
+function drop(i) {
+  if (dragFrom.value >= 0) moveStationTo(event.value, dragFrom.value, i);
+  dragFrom.value = dragOver.value = -1;
 }
 </script>
 
@@ -42,46 +90,126 @@ function removeEvent() {
   <main class="event-page">
     <p v-if="!event" class="none">{{ t("ev.notFound") }} <a href="#/events">{{ t("ev.backToEvents") }}</a></p>
     <template v-else>
-      <div class="name-row">
-        <label for="ev-name">{{ t("ev.name") }}</label>
-        <input id="ev-name" type="text" dir="auto" v-model="event.name" class="name" />
-      </div>
+      <input type="text" dir="auto" v-model="event.name" class="name" :aria-label="t('ev.name')" />
 
-      <section>
-        <h2>{{ t("ev.stations") }}</h2>
+      <!-- The game at a glance: each station, its code and what it opens. -->
+      <section v-if="event.stations.length" class="flow" :aria-label="t('flow.heading')">
+        <div class="chain">
+          <template v-for="(st, i) in event.stations" :key="st.id">
+            <button
+              class="step"
+              :class="flow[i]?.status"
+              @click="goTo(st)"
+              :title="flow[i]?.issues.map((x) => t('problem.' + x.code, x)).join('\n')"
+            >
+              <span class="no">{{ i + 1 }}</span>
+              <span class="what">
+                <span class="title">{{ st.icon || challengeOf(st)?.icon }} {{ label(st) }}</span>
+                <span v-if="st.code" class="code">{{ st.code }}</span>
+                <span v-else-if="st.answer" class="answer">{{ st.answer }}</span>
+              </span>
+            </button>
+            <span class="link">
+              <span class="arrow">{{ lang === "he" ? "←" : "→" }}</span>
+              <span v-if="st.opens" class="opens">{{ st.opens }}</span>
+            </span>
+          </template>
+          <span class="step end">🏁</span>
+        </div>
+        <ul v-if="problems.length" class="problems">
+          <li v-for="(p, j) in problems" :key="j" :class="p.level">
+            <b>{{ t("ev.station", { n: p.n }) }}:</b> {{ t("problem." + p.code, p) }}
+          </li>
+        </ul>
+        <p v-else class="all-good">✓ {{ t("flow.allGood") }}</p>
+      </section>
+
+      <nav class="tabs" role="tablist">
+        <button
+          v-for="k in ['stations', 'print', 'web', 'share']"
+          :key="k"
+          role="tab"
+          :aria-selected="tab === k"
+          :class="{ active: tab === k }"
+          @click="tab = k"
+        >
+          {{ t(`flow.tab.${k}`) }}
+          <span v-if="k === 'stations'" class="count">{{ event.stations.length }}</span>
+        </button>
+      </nav>
+
+      <section v-show="tab === 'stations'">
         <p v-if="!event.stations.length" class="none">{{ t("ev.noStations") }}</p>
         <ol class="stations">
-          <li v-for="(st, i) in event.stations" :key="st.id" class="station">
-            <div class="head">
-              <span class="no">{{ i + 1 }}</span>
-              <span class="icon">{{ challengeOf(st)?.icon }}</span>
-              <strong>{{ challengeOf(st)?.name[lang] }}</strong>
-              <a class="edit" :href="`#/event/${event.id}/station/${st.id}`">✎ {{ t("ev.edit") }}</a>
-              <span class="tools">
-                <button @click="moveStation(event, i, -1)" :disabled="i === 0" :title="t('ev.moveUp')">↑</button>
-                <button @click="moveStation(event, i, 1)" :disabled="i === event.stations.length - 1" :title="t('ev.moveDown')">↓</button>
-                <button @click="remove(st, i)" :title="t('ev.remove')">✕</button>
-              </span>
-            </div>
-            <div class="fields">
-              <label>
-                <span>{{ t("ev.title") }}</span>
-                <input type="text" dir="auto" v-model="st.title" :placeholder="t('ev.titlePlaceholder')" />
-              </label>
-              <label>
-                <span>{{ t("ev.location") }}</span>
-                <input type="text" dir="auto" v-model="st.location" :placeholder="t('ev.locationPlaceholder')" />
-              </label>
-              <label>
-                <span>{{ t("ev.opens") }}</span>
-                <input type="text" dir="auto" v-model="st.opens" :placeholder="t('ev.opensPlaceholder')" />
-              </label>
+          <li
+            v-for="(st, i) in event.stations"
+            :id="`st-${st.id}`"
+            :key="st.id"
+            class="station"
+            :class="[flow[i]?.status, { 'drag-over': dragOver === i && dragFrom !== i }]"
+            @dragover.prevent="dragOver = i"
+            @drop.prevent="drop(i)"
+          >
+            <div class="card">
+              <span
+                class="handle"
+                draggable="true"
+                :title="t('flow.drag')"
+                @dragstart="dragFrom = i"
+                @dragend="dragFrom = dragOver = -1"
+              >⋮⋮</span>
+              <a :href="`#/event/${event.id}/station/${st.id}`" class="thumb-link" :title="t('ev.edit')">
+                <StationThumb
+                  v-if="challengeOf(st)?.component"
+                  :component="challengeOf(st).component"
+                  :settings-key="stationKey(event.id, st.id)"
+                  @empty="onEmpty(st, $event)"
+                />
+              </a>
+              <div class="main">
+                <div class="head">
+                  <span class="no">{{ i + 1 }}</span>
+                  <input class="icon-in" type="text" v-model="st.icon" :placeholder="challengeOf(st)?.icon" :aria-label="t('gp.stIcon')" />
+                  <input class="title-in" type="text" dir="auto" v-model="st.title" :placeholder="challengeOf(st)?.name[lang]" :aria-label="t('ev.title')" />
+                  <span class="tools">
+                    <a class="edit" :href="`#/event/${event.id}/station/${st.id}`">✎ {{ t("ev.edit") }}</a>
+                    <button @click="duplicateStation(event, i)" :title="t('flow.duplicate')">📑</button>
+                    <button @click="moveStation(event, i, -1)" :disabled="i === 0" :title="t('ev.moveUp')">↑</button>
+                    <button @click="moveStation(event, i, 1)" :disabled="i === event.stations.length - 1" :title="t('ev.moveDown')">↓</button>
+                    <button @click="remove(st, i)" :title="t('ev.remove')">✕</button>
+                  </span>
+                </div>
+                <div class="kind">{{ challengeOf(st)?.icon }} {{ challengeOf(st)?.name[lang] }}</div>
+                <div class="fields">
+                  <label><span>{{ t("ev.location") }}</span><input type="text" dir="auto" v-model="st.location" :placeholder="t('ev.locationPlaceholder')" /></label>
+                  <label><span>{{ t("ev.opens") }}</span><input type="text" dir="auto" v-model="st.opens" :placeholder="t('ev.opensPlaceholder')" /></label>
+                </div>
+                <details class="gm">
+                  <summary>
+                    🔑 {{ t("flow.gm") }}
+                    <span v-if="st.answer || st.code" class="peek">{{ [st.answer, st.code].filter(Boolean).join(" · ") }}</span>
+                  </summary>
+                  <div class="fields three">
+                    <label><span>{{ t("gp.stAnswer") }}</span><input type="text" dir="auto" v-model="st.answer" /></label>
+                    <label><span>{{ t("gp.stCode") }}</span><input type="text" dir="ltr" class="mono" v-model="st.code" /></label>
+                    <label><span>{{ t("flow.lockDigits") }}</span><input type="number" min="1" max="12" v-model="st.lockDigits" :placeholder="t('flow.any')" /></label>
+                  </div>
+                  <div class="from-answer">
+                    <span>{{ t("flow.fromAnswer") }}</span>
+                    <select v-model="method[st.id]" :aria-label="t('lc.method')">
+                      <option v-for="m in METHODS" :key="m" :value="m">{{ t(`lc.m.${m}`) }}</option>
+                    </select>
+                    <button @click="codeFromAnswer(st)" :disabled="!st.answer">⚿ {{ t("flow.makeCode") }}</button>
+                  </div>
+                  <label><span>{{ t("gp.stHints") }}</span><textarea dir="auto" rows="2" v-model="st.hints" /></label>
+                </details>
+              </div>
             </div>
           </li>
         </ol>
 
         <div class="add">
-          <label for="ev-type">{{ t("ev.add") }}</label>
+          <label for="ev-type" class="add-label">{{ t("ev.add") }}</label>
           <div class="add-row">
             <select id="ev-type" v-model="newType">
               <option v-for="c in ready" :key="c.id" :value="c.id">{{ c.icon }} {{ c.name[lang] }}</option>
@@ -92,59 +220,213 @@ function removeEvent() {
         </div>
       </section>
 
-      <section class="print">
-        <h2>{{ t("ev.print") }}</h2>
+      <section v-show="tab === 'print'" class="pane">
         <p class="hint">{{ t("ev.printHint") }}</p>
         <label class="check"><input type="checkbox" v-model="event.stationTags" /> {{ t("ev.stationTags") }}</label>
-        <div class="print-row">
-          <a class="button primary" :class="{ disabled: !event.stations.length }" :href="`#/event/${event.id}/print/players`">
-            🖨 {{ t("ev.printPlayers") }}
-          </a>
-          <a class="button" :class="{ disabled: !event.stations.length }" :href="`#/event/${event.id}/print/gm`">
-            🖨 {{ t("ev.printGm") }}
-          </a>
+        <div class="row">
+          <a class="button primary" :class="{ disabled: !event.stations.length }" :href="`#/event/${event.id}/print/players`">🖨 {{ t("ev.printPlayers") }}</a>
+          <a class="button" :class="{ disabled: !event.stations.length }" :href="`#/event/${event.id}/print/gm`">🖨 {{ t("ev.printGm") }}</a>
         </div>
       </section>
 
-      <section class="web">
-        <h2>{{ t("gp.nav") }}</h2>
+      <section v-show="tab === 'web'" class="pane">
         <p class="hint">{{ t("gp.openHint") }}</p>
-        <div><a class="button" :href="`#/event/${event.id}/page`">{{ t("gp.open") }}</a></div>
+        <div><a class="button primary" :href="`#/event/${event.id}/page`">{{ t("gp.open") }}</a></div>
       </section>
 
-      <section class="share">
-        <h2>{{ t("ev.share") }}</h2>
+      <section v-show="tab === 'share'" class="pane">
         <p class="hint">{{ t("ev.shareEventHint") }}</p>
-        <div><button @click="share">💾 {{ t("ev.shareButton") }}</button></div>
+        <div class="row">
+          <button @click="share">💾 {{ t("ev.shareButton") }}</button>
+          <button @click="copyEvent">📑 {{ t("flow.duplicateEvent") }}</button>
+        </div>
+        <button class="delete-event" @click="removeEvent">{{ t("ev.delete") }}</button>
       </section>
-
-      <button class="delete-event" @click="removeEvent">{{ t("ev.delete") }}</button>
     </template>
   </main>
 </template>
 
 <style scoped>
 .event-page {
-  max-width: 860px;
+  max-width: 940px;
   margin: 0 auto;
-  padding: 28px 24px 60px;
+  padding: 24px 24px 60px;
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 18px;
 }
 .name {
-  font-size: 22px;
+  font-size: 24px;
   font-weight: 700;
+  background: transparent;
+  border-color: transparent;
+  padding: 4px 8px;
+  margin-inline-start: -8px;
 }
-h2 {
-  font-size: 18px;
-  margin-bottom: 10px;
+.name:hover,
+.name:focus {
+  background: var(--bg-field);
+  border-color: var(--border);
 }
 .none,
 .hint {
   color: var(--muted);
   font-size: 14px;
+  line-height: 1.5;
 }
+
+/* The flow strip */
+.flow {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px;
+}
+.chain {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+.step {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px 6px 8px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border);
+  background: var(--bg-card);
+  color: var(--rock);
+  text-align: start;
+  max-width: 190px;
+}
+.step .no {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: #fff;
+  background: var(--ok);
+}
+.step.warn {
+  border-color: var(--warn);
+}
+.step.warn .no {
+  background: var(--warn);
+}
+.step.error {
+  border-color: var(--err);
+}
+.step.error .no {
+  background: var(--err);
+}
+.step.end {
+  font-size: 20px;
+  border-style: dashed;
+}
+.step .what {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.25;
+}
+.step .title {
+  font-weight: 600;
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.step .code,
+.mono {
+  font-family: ui-monospace, Menlo, monospace;
+  letter-spacing: 0.06em;
+}
+.step .code {
+  direction: ltr;
+  unicode-bidi: isolate;
+  color: var(--copper);
+  font-weight: 700;
+  font-size: 13px;
+}
+.step .answer {
+  color: var(--muted);
+  font-size: 12px;
+}
+.link {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: var(--muted);
+  font-size: 11px;
+  max-width: 110px;
+  text-align: center;
+  line-height: 1.2;
+}
+.link .arrow {
+  font-size: 16px;
+}
+.problems {
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.problems .error {
+  color: var(--err);
+}
+.problems .warn {
+  color: var(--warn);
+}
+.all-good {
+  margin: 10px 0 0;
+  font-size: 13px;
+  color: var(--ok);
+}
+
+/* Tabs */
+.tabs {
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid var(--border);
+}
+.tabs button {
+  border: none;
+  background: none;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  padding: 8px 14px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.tabs button.active {
+  color: var(--rock);
+  border-bottom-color: var(--copper);
+}
+.tabs .count {
+  font-size: 11px;
+  background: var(--tint);
+  border-radius: 99px;
+  padding: 1px 7px;
+  margin-inline-start: 4px;
+}
+.pane {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Station cards */
 .stations {
   list-style: none;
   padding: 0;
@@ -156,50 +438,98 @@ h2 {
 .station {
   background: var(--panel);
   border: 1px solid var(--border);
+  border-inline-start: 4px solid var(--ok);
   border-radius: 10px;
   padding: 12px 14px;
+  transition: box-shadow 0.15s;
+}
+.station.warn {
+  border-inline-start-color: var(--warn);
+}
+.station.error {
+  border-inline-start-color: var(--err);
+}
+.station.drag-over {
+  box-shadow: 0 0 0 2px var(--copper);
+}
+.card {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+.handle {
+  cursor: grab;
+  color: var(--muted);
+  user-select: none;
+  padding-top: 4px;
+  letter-spacing: -2px;
+}
+.thumb-link {
+  flex: none;
+  text-decoration: none;
+}
+.main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 .head {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
-.no {
+.head .no {
+  flex: none;
   width: 26px;
   height: 26px;
   border-radius: 50%;
   background: var(--bg-inverse);
-  color: #fff;
+  color: var(--ink-inverse);
   display: grid;
   place-items: center;
   font-weight: 700;
   font-size: 13px;
 }
-.icon {
-  color: var(--copper);
-  font-size: 18px;
+.icon-in {
+  width: 46px;
+  text-align: center;
+  padding-inline: 4px;
 }
-.edit {
-  color: var(--copper);
-  font-weight: 600;
-  text-decoration: none;
-  margin-inline-start: 6px;
+.title-in {
+  flex: 1;
+  min-width: 0;
+  font-weight: 700;
+}
+.kind {
+  font-size: 12px;
+  color: var(--muted);
 }
 .tools {
-  margin-inline-start: auto;
   display: flex;
+  align-items: center;
   gap: 4px;
 }
 .tools button {
   padding: 3px 9px;
 }
+.edit {
+  color: var(--copper);
+  font-weight: 600;
+  text-decoration: none;
+  margin-inline-end: 6px;
+  white-space: nowrap;
+}
 .fields {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 10px;
-  margin-top: 10px;
 }
-.fields label {
+.fields.three {
+  grid-template-columns: 2fr 2fr 1fr;
+}
+label {
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -207,20 +537,56 @@ h2 {
   color: var(--muted);
   margin: 0;
 }
-.add-row,
-.print-row {
+.gm {
+  border-top: 1px dashed var(--border);
+  padding-top: 8px;
+}
+.gm summary {
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+}
+.gm .peek {
+  color: var(--muted);
+  font-weight: 400;
+  margin-inline-start: 8px;
+}
+.gm[open] {
   display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.from-answer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.from-answer select {
+  flex: 1;
+  font-size: 13px;
+}
+.add-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: inherit;
+}
+.add-row,
+.row {
+  display: flex;
+  flex-wrap: wrap;
   gap: 10px;
 }
 .add-row select {
   flex: 1;
 }
 .check {
-  display: flex;
+  flex-direction: row;
   align-items: center;
   gap: 8px;
-  margin: 8px 0 12px;
-  font-weight: normal;
+  font-size: 14px;
+  color: inherit;
 }
 .button {
   display: inline-block;
@@ -242,5 +608,6 @@ h2 {
 .delete-event {
   align-self: flex-start;
   color: #a33;
+  margin-top: 20px;
 }
 </style>
