@@ -19,6 +19,15 @@ describe("a game's listing", () => {
     expect(JSON.stringify(e)).not.toMatch(/SPRING|1234|"x"/);
   });
 
+  it("tells the gallery where, with what phone checks, and how hard", () => {
+    const outdoor = gameEntry({ page: {}, stations: [{ type: "codes", lockType: "gps" }, { type: "knight", lockType: "compass" }, { type: "crossword" }] });
+    expect(outdoor).toMatchObject({ where: "outdoor", phone: ["gps", "compass"], locks: [] });
+    expect(outdoor.level).toBeGreaterThanOrEqual(1);
+    const home = gameEntry({ page: { where: "indoor" }, stations: [{ type: "crossword" }] });
+    expect(home).toMatchObject({ where: "indoor", phone: [] });
+    expect(gameEntry({ page: { where: "moon" }, stations: [] })).toMatchObject({ where: "", level: 0 });
+  });
+
   it("cuts a long lead at a word", () => {
     const lead = shortLead("word ".repeat(100) + "\n\nmore", 50);
     expect(lead.length).toBeLessThanOrEqual(51);
