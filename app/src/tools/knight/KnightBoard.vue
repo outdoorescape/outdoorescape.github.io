@@ -8,6 +8,7 @@ const props = defineProps({
   cell: { type: Number, required: true }, // mm
   labels: { type: Boolean, default: false },
   star: { type: Boolean, default: true },
+  piece: { type: Boolean, default: false }, // a knight on the start square instead of the star
   solution: { type: Boolean, default: false },
 });
 
@@ -50,9 +51,9 @@ const files = computed(() => [..."abcdefghij"].slice(0, props.plan.n));
         fill="none" stroke="#000" :stroke-width="cell * 0.06"
       />
       <text
-        :x="at(plan.start).x + cell * 0.9" :y="at(plan.start).y + cell * 0.12" :font-size="cell * 0.26"
+        :x="at(plan.start).x + cell * 0.9" :y="at(plan.start).y + cell * 0.08" :font-size="cell * (piece ? 0.36 : 0.26)" :class="{ piece }"
         text-anchor="end" dominant-baseline="hanging"
-      >★</text>
+      >{{ piece ? "♞" : "★" }}</text>
     </g>
     <rect :x="edge" :y="edge" :width="plan.n * cell" :height="plan.n * cell" fill="none" stroke="#000" :stroke-width="cell * 0.03" />
     <g v-if="labels" class="labels" :font-size="cell * 0.3">
@@ -85,5 +86,8 @@ const files = computed(() => [..."abcdefghij"].slice(0, props.plan.n));
 .labels {
   font-family: system-ui, sans-serif;
   fill: #333;
+}
+.piece {
+  font-family: "DejaVu Sans", "Segoe UI Symbol", "Noto Sans Symbols 2", serif;
 }
 </style>

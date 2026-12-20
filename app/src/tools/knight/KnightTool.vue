@@ -3,6 +3,7 @@ import { computed } from "vue";
 import "./messages.js";
 import PrintSheet from "../../components/PrintSheet.vue";
 import KnightBoard from "./KnightBoard.vue";
+import KnightMoves from "./KnightMoves.vue";
 import { useToolSettings } from "../../composables/useToolSettings.js";
 import { lang, t, tIn } from "../../i18n.js";
 import { mm, PAPER, PT_TO_MM, sheetGeometry, usePageSize } from "../../print/paper.js";
@@ -21,13 +22,18 @@ const { s, input, reset, flush } = useToolSettings(props.settingsKey || "outdoor
   size: "",
   decoys: "some",
   start: "star",
-  instructions: true,
+  how: "words", // words | picture | none: how the moves are explained
   answerKey: true,
   paper: "A5",
   seed: 1,
 }));
 
 usePageSize(() => s.paper);
+// Settings saved before "how": the instructions were a checkbox.
+if ("instructions" in s) {
+  if (s.instructions === false) s.how = "none";
+  delete s.instructions;
+}
 
 const plan = computed(() =>
   planKnight({
@@ -49,7 +55,8 @@ const layout = computed(() => {
   const lineMm = textPt * PT_TO_MM * 1.5;
   const top = f.titlePt * PT_TO_MM * 1.9 + f.mark + 4;
   const w = f.frameW - 2 * f.mark;
-  const notes = input.instructions ? 3 * lineMm + 4 : lineMm + 2;
+  const startLine = showStartLine.value ? lineMm + 2 : 0;
+  const notes = input.how === "words" ? 2 * lineMm + 2 + startLine : input.how === "picture" ? MOVES_MM + 3 + startLine : startLine;
   const h = f.frameH - top - f.mark - notes - 4;
   const n = plan.value.n || 8;
   const units = n + (coords.value ? 1.1 : 0);
@@ -59,6 +66,12 @@ const layout = computed(() => {
   return { textPt, top, cell, keyCell };
 });
 const coords = computed(() => input.start === "coord");
+const MOVES_MM = 28;
+// The knight on the board speaks for itself when the moves are drawn.
+const showStartLine = computed(() => !(input.start === "knight" && input.how === "picture"));
+const startText = computed(() =>
+  coords.value ? sheetT("kn.sheet.startAt", { square: startName.value }) : sheetT(input.start === "knight" ? "kn.sheet.startKnight" : "kn.sheet.startStar"),
+);
 const startName = computed(() => (ok.value ? squareName(plan.value.n, plan.value.start) : ""));
 
 const problems = computed(() => {
@@ -116,13 +129,22 @@ function print() {
           <label for="kn-start">{{ t("kn.start") }}</label>
           <select id="kn-start" v-model="s.start">
             <option value="star">{{ t("kn.startStar") }}</option>
+            <option value="knight">{{ t("kn.startKnight") }}</option>
             <option value="coord">{{ t("kn.startCoord") }}</option>
           </select>
         </div>
       </div>
 
+      <div>
+        <label for="kn-how">{{ t("kn.how") }}</label>
+        <select id="kn-how" v-model="s.how">
+          <option value="words">{{ t("kn.howWords") }}</option>
+          <option value="picture">{{ t("kn.howPicture") }}</option>
+          <option value="none">{{ t("kn.howNone") }}</option>
+        </select>
+      </div>
+
       <div class="checks">
-        <label><input type="checkbox" v-model="s.instructions" /> {{ t("kn.instructions") }}</label>
         <label><input type="checkbox" v-model="s.answerKey" /> {{ t("kn.answerKey") }}</label>
       </div>
 
@@ -142,9 +164,10 @@ function print() {
     <main class="pages" v-if="ok">
       <PrintSheet :geo="frame" :dir="sheetDir" :title="sheetT('kn.sheet.title')" :label="t('kn.pagePuzzle')">
         <div class="body" :style="{ top: mm(layout.top), left: mm(frame.mark), right: mm(frame.mark), fontSize: `${layout.textPt}pt` }">
-          <p v-if="input.instructions" class="notes">{{ sheetT("kn.sheet.how") }}</p>
-          <p class="notes start">{{ coords ? sheetT("kn.sheet.startAt", { square: startName }) : sheetT("kn.sheet.startStar") }}</p>
-          <KnightBoard :plan="plan" :cell="layout.cell" :labels="coords" :star="!coords" />
+          <p v-if="input.how === 'words'" class="notes">{{ sheetT("kn.sheet.how") }}</p>
+          <KnightMoves v-else-if="input.how === 'picture'" :size="MOVES_MM" />
+          <p v-if="showStartLine" class="notes start">{{ startText }}</p>
+          <KnightBoard :plan="plan" :cell="layout.cell" :labels="coords" :star="!coords" :piece="input.start === 'knight'" />
         </div>
       </PrintSheet>
 
@@ -155,7 +178,7 @@ function print() {
         <div class="body" :style="{ top: mm(layout.top), left: mm(frame.mark), right: mm(frame.mark), fontSize: `${layout.textPt}pt` }">
           <p><b>{{ sheetT("kn.sheet.message") }}</b> {{ input.message.trim() }}</p>
           <p class="hint-small">{{ sheetT("kn.sheet.keyHow", { square: startName }) }}</p>
-          <KnightBoard :plan="plan" :cell="layout.keyCell" :labels="coords" star solution />
+          <KnightBoard :plan="plan" :cell="layout.keyCell" :labels="coords" star :piece="input.start === 'knight'" solution />
         </div>
       </PrintSheet>
     </main>
