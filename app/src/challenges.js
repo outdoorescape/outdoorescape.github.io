@@ -152,4 +152,15 @@ export const CHALLENGES = [
     },
     component: defineAsyncComponent(() => import("./tools/book/BookTool.vue")),
   },
+  {
+    id: "lock-code",
+    storageKey: "outdoorescape.lockcode.v1",
+    icon: "⚿",
+    name: { he: "מתשובה לקוד מנעול", en: "Answer to lock code" },
+    desc: {
+      he: "הופך תשובה של תחנה לקוד של מנעול (מקשי טלפון, גימטריה, מקום באלף־בית) עם כרטיס פענוח לשחקנים.",
+      en: "Turns a station's answer into a lock code (phone keys, letter places, word lengths) with a decoder card for the players.",
+    },
+    component: defineAsyncComponent(() => import("./tools/lockcode/LockCodeTool.vue")),
+  },
 ];
