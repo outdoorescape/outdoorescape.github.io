@@ -1,0 +1,40 @@
+// "Try the game": the whole phone game, built here and played on this
+// computer before anything is published. It is kept in this browser under
+// its own id, so trying it never mixes with the real game's progress, and
+// it carries what the tester needs: each station's answers and places.
+import { buildPlay } from "../play/gamelink.js";
+import { lockTypeOf } from "./flow.js";
+import { tryGameId, tryKey } from "../play/trymode.js";
+
+export { readTry, tryGameId, tryKey } from "../play/trymode.js";
+
+/** What the tester sees beside each station: never part of a published game. */
+export function testNotes(event) {
+  return event.stations.map((st) => ({
+    answer: st.answer || "",
+    code: st.code || "",
+    lock: lockTypeOf(st),
+    place: st.place || "",
+  }));
+}
+
+/**
+ * Build the try-out and keep it in this browser; returns play.html's address
+ * for it. sheets: each station's puzzle pages (as published), css their styles.
+ */
+export async function prepareTry(event, { nameOf = () => "", sheets = [], css = "", base = new URL("play.html", location.href).href, storage = localStorage } = {}) {
+  const id = event.play?.id;
+  if (!id) throw new Error("no game id");
+  const copy = { ...event, play: { ...event.play, id: tryGameId(id) } };
+  const built = await buildPlay(copy, { nameOf, sheets });
+  const game = { meta: built.meta, boxes: built.boxes, css, test: testNotes(event) };
+  storage.removeItem(`outdoorescape.play.${tryGameId(id)}`); // start over each time
+  try {
+    storage.setItem(tryKey(id), JSON.stringify(game));
+  } catch {
+    // Too big with the puzzle pages: try without them.
+    if (!sheets.length) throw new Error("no room");
+    return prepareTry(event, { nameOf, base, storage });
+  }
+  return `${base.split("#")[0].split("?")[0]}?try=${encodeURIComponent(id)}`;
+}

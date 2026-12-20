@@ -23,6 +23,9 @@ import {
   removeStation,
   stationKey,
 } from "./events.js";
+import { prepareTry } from "./tryout.js";
+import { captureSheets, sheetStyles } from "./capture.js";
+import "./publishMessages.js";
 import { checkFlow, lockTypeOf } from "./flow.js";
 import { HAS_CODE, LOCK_TYPES, PHONE_LOCKS, sameCode, symbols } from "../locks/locks.js";
 import GpsPlace from "../locks/GpsPlace.vue";
@@ -54,6 +57,39 @@ function messageOf(st) {
     return JSON.parse(localStorage.getItem(stationKey(event.value.id, st.id)) || "{}").message || "";
   } catch {
     return "";
+  }
+}
+// Try the whole phone game here, before publishing (events/tryout.js).
+const tryBusy = ref(false);
+const tryStatus = ref("");
+async function tryGame() {
+  const ev = event.value;
+  // Opened now, while the click still counts, so no pop-up blocker stops it.
+  const win = window.open("about:blank", "_blank");
+  tryBusy.value = true;
+  try {
+    ev.play ||= {};
+    ev.play.id ||= Math.random().toString(36).slice(2, 10);
+    const pageLang = ev.page?.lang || lang.value;
+    const nameOf = (type) => challengeOf({ type })?.name[pageLang] || "";
+    const sheets = [];
+    if (ev.play.sheets !== false) {
+      for (const [i, st] of ev.stations.entries()) {
+        tryStatus.value = t("pub.copying", { n: i + 1, of: ev.stations.length });
+        const component = challengeOf(st)?.component;
+        sheets.push(component ? await captureSheets(component, stationKey(ev.id, st.id)) : []);
+      }
+    }
+    tryStatus.value = "…";
+    const css = sheets.some((s) => s.length) ? sheetStyles() : "";
+    const url = await prepareTry(ev, { nameOf, sheets, css });
+    if (win) win.location.href = url;
+    else window.open(url, "_blank");
+  } catch {
+    win?.close();
+  } finally {
+    tryBusy.value = false;
+    tryStatus.value = "";
   }
 }
 const flow = computed(() => (event.value ? (settingsSeen.value, checkFlow(event.value.stations, { empty, messageOf })) : []));
@@ -147,6 +183,10 @@ function drop(i) {
           </li>
         </ul>
         <p v-else class="all-good">✓ {{ t("flow.allGood") }}</p>
+        <div class="try-row">
+          <button class="primary" :disabled="tryBusy" @click="tryGame">{{ tryBusy ? tryStatus || "…" : "▶ " + t("flow.tryGame") }}</button>
+          <span class="hint">{{ t("flow.tryGameHint") }}</span>
+        </div>
       </section>
 
       <nav class="tabs" role="tablist">
@@ -725,5 +765,16 @@ label {
   color: var(--rock);
   margin-inline-end: 8px;
   letter-spacing: 2px;
+}
+.try-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin-top: 12px;
+}
+.try-row .hint {
+  font-size: 13px;
+  color: var(--muted);
 }
 </style>
