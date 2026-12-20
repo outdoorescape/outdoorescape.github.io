@@ -146,4 +146,11 @@ describe("game pages", () => {
     expect(html).toContain("Number lock");
     for (const secret of ["4721", "N E S", "TREE", "29.78"]) expect(html).not.toContain(secret);
   });
+
+  it("links named words, and still bare addresses", () => {
+    const html = richText("Read [the guidebook](https://example.org/g?a=1&b=2) and https://example.org/x.");
+    expect(html).toContain('<a href="https://example.org/g?a=1&amp;b=2" target="_blank" rel="noopener">the guidebook</a>');
+    expect(html).toContain('<a href="https://example.org/x" target="_blank" rel="noopener">https://example.org/x</a>.');
+    expect(richText("[x](javascript:alert(1))")).not.toContain("<a");
+  });
 });

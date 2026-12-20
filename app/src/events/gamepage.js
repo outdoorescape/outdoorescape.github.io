@@ -189,7 +189,11 @@ const esc = (s) =>
 const lines = (s) => String(s ?? "").split("\n").map((l) => l.trim()).filter(Boolean);
 const safeUrl = (u) => (/^(https?:|mailto:|\.{0,2}\/|[\w-]+\.html)/i.test(u.trim()) ? u.trim() : "");
 
-/** Plain text to HTML: links made clickable, blank lines start paragraphs. */
+/**
+ * Plain text to HTML: blank lines start paragraphs, web addresses become
+ * links, and [words](address) puts a link on those words.
+ */
+const LINKS = /\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)|https?:\/\/[^\s<]+[^\s<.,;:!?)\]'"]/g;
 export function richText(text) {
   return String(text ?? "")
     .split(/\n\s*\n/)
@@ -197,7 +201,7 @@ export function richText(text) {
     .filter(Boolean)
     .map((p) => {
       const html = esc(p)
-        .replace(/https?:\/\/[^\s<]+[^\s<.,;:!?)\]'"]/g, (u) => `<a href="${u}" target="_blank" rel="noopener">${u}</a>`)
+        .replace(LINKS, (m, label, url) => `<a href="${url || m}" target="_blank" rel="noopener">${label || m}</a>`)
         .replace(/\n/g, "<br />");
       return `<p>${html}</p>`;
     })
