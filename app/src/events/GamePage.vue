@@ -1,7 +1,7 @@
 <script setup>
 // An event's web pages: a public page about the game and a sealed organisers'
-// page, made from the event's stations and the fields below, and downloaded
-// as two HTML files for the site's games/ folder.
+// page, made from the event's stations and the fields below, published to the
+// games' site like the rest of the game, or downloaded as two HTML files.
 import { computed, ref, watchEffect } from "vue";
 import "./messages.js";
 import "./pageMessages.js";
@@ -13,6 +13,7 @@ import { buildOrganiserPage, buildPublicPage, challengeLookup, fileNames, pageDe
 import { SITE } from "../publish/github.js";
 import { sealedPage } from "./seal.js";
 import { WHERE } from "../publish/entry.js";
+import PublishPanel from "./PublishPanel.vue";
 
 const props = defineProps({ eventId: { type: String, required: true } });
 const event = computed(() => findEvent(props.eventId));
@@ -157,21 +158,25 @@ async function downloadOrganisers() {
 
         <section>
           <h2>{{ t("gp.secFiles") }}</h2>
-          <label>
-            <span>{{ t("gp.fileName") }}</span>
-            <input type="text" dir="ltr" v-model="page.fileName" :placeholder="names.publicFile" />
-            <small class="hint">{{ t("gp.fileNameHint") }}</small>
-          </label>
           <div v-if="problems.length" class="status warn">
             <p v-for="(p, i) in problems" :key="i">{{ t("problem." + p.code, p) }}</p>
           </div>
-          <div class="buttons">
-            <button class="primary" @click="downloadPublic">{{ t("gp.downloadPublic", { name: names.publicFile }) }}</button>
-            <button v-if="hasPass" @click="downloadOrganisers" :disabled="sealing">
-              {{ sealing ? t("gp.sealing") : t("gp.downloadOrg", { name: names.organiserFile }) }}
-            </button>
-          </div>
-          <p class="hint">{{ t("gp.whereTo") }}</p>
+          <PublishPanel :event="event" />
+          <details class="files">
+            <summary>{{ t("gp.downloadInstead") }}</summary>
+            <label>
+              <span>{{ t("gp.fileName") }}</span>
+              <input type="text" dir="ltr" v-model="page.fileName" :placeholder="names.publicFile" />
+              <small class="hint">{{ t("gp.fileNameHint") }}</small>
+            </label>
+            <div class="buttons">
+              <button @click="downloadPublic">{{ t("gp.downloadPublic", { name: names.publicFile }) }}</button>
+              <button v-if="hasPass" @click="downloadOrganisers" :disabled="sealing">
+                {{ sealing ? t("gp.sealing") : t("gp.downloadOrg", { name: names.organiserFile }) }}
+              </button>
+            </div>
+            <p class="hint">{{ t("gp.whereTo") }}</p>
+          </details>
           <p class="hint">{{ t("gp.privacy") }}</p>
         </section>
       </div>
@@ -239,6 +244,20 @@ textarea {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 10px;
+}
+.files {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.files summary {
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.files[open] summary {
+  margin-bottom: 10px;
 }
 .hint,
 .none {
