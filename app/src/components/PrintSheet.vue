@@ -4,6 +4,7 @@
 import { computed, inject, onBeforeUnmount, onMounted, ref } from "vue";
 import { PT_TO_MM } from "../print/paper.js";
 import { brandOn, BRAND_TEXT, BRAND_URL } from "../print/brand.js";
+import { desertCards } from "../print/cardStyle.js";
 
 const props = defineProps({
   geo: { type: Object, required: true },
@@ -62,16 +63,21 @@ const markStyle = computed(() => ({
 }));
 
 // The logo and address in the bottom margin, opposite the station number.
+// Desert cards: the cut line runs a quarter of the margin in from the edge,
+// and the logo, tag and place sit in the band between it and the content, so
+// they stay on the card once it's cut out.
+const cutAt = computed(() => Math.min(props.geo.marginX, props.geo.marginY) * 0.28);
+const band = computed(() => (desertCards.value ? props.geo.marginY * 0.64 : props.geo.marginY / 2));
 const brandStyle = computed(() => {
   const h = Math.min(4, props.geo.marginY * 0.42);
-  return { bottom: mm(Math.max(1.5, props.geo.marginY / 2 - h / 2)), height: mm(h), fontSize: mm(h * 0.62) };
+  return { bottom: mm(Math.max(1.5, band.value - h / 2)), height: mm(h), fontSize: mm(h * 0.62) };
 });
 
 // Where the page goes, in the top margin, the way the Timna cards show it.
 const placeStyle = computed(() => {
   const h = Math.min(5, props.geo.marginY * 0.55);
   return {
-    top: mm(Math.max(1.2, props.geo.marginY / 2 - h / 2)),
+    top: mm(Math.max(1.2, band.value - h / 2)),
     insetInlineStart: mm(props.geo.marginX),
     height: mm(h),
     lineHeight: mm(h - 0.6),
@@ -91,7 +97,7 @@ const titleStyle = computed(() => ({
 
 <template>
   <div class="page-label" v-if="label" :data-role="role">{{ label }}</div>
-  <section ref="sheetEl" class="sheet" :dir="dir" :data-role="role" :style="{ width: mm(geo.w), height: mm(geo.h - 0.5), page: pageName }">
+  <section ref="sheetEl" class="sheet" :class="{ desert: desertCards }" :dir="dir" :data-role="role" :style="{ width: mm(geo.w), height: mm(geo.h - 0.5), page: pageName, '--cut-inset': mm(cutAt) }">
     <div
       class="safe-frame"
       :style="{ top: mm(geo.marginY), left: mm(geo.marginX), width: mm(geo.frameW), height: mm(geo.frameH) }"
@@ -113,7 +119,7 @@ const titleStyle = computed(() => ({
       <bdi>Outdoor Escape · {{ BRAND_TEXT }}</bdi>
     </a>
     <div v-if="place" class="place" :style="placeStyle"><bdi>📍 {{ place }}</bdi></div>
-    <div v-if="stationTag" class="station-tag" :style="{ bottom: mm(Math.max(2, geo.marginY / 2 - 1.5)) }">{{ stationTag }}</div>
+    <div v-if="stationTag" class="station-tag" :style="{ bottom: mm(Math.max(2, band - 1.5)) }">{{ stationTag }}</div>
   </section>
 </template>
 
@@ -186,6 +192,37 @@ const titleStyle = computed(() => ({
   font-weight: bold;
   white-space: nowrap;
   overflow: hidden;
+}
+
+/* Desert cards, like the Timna game's: the cut line runs round the page
+   halfway into the margin, rounded and dashed in sandstone. */
+.sheet.desert::before {
+  content: "";
+  position: absolute;
+  inset: var(--cut-inset, 3.5mm);
+  border: 0.55mm dashed #9e3b18;
+  border-radius: 4.5mm;
+  pointer-events: none;
+}
+.sheet.desert .sheet-title {
+  font-family: "Rubik", "Heebo", Arial, sans-serif;
+  font-weight: 800;
+  color: #9e3b18;
+  border-bottom: 0.45mm solid #e2c9b5;
+}
+.sheet.desert .place {
+  background: #c86d44;
+  border-color: #c86d44;
+  color: #fff;
+  font-family: "Heebo", Arial, sans-serif;
+}
+.sheet.desert .station-tag,
+.sheet.desert .brand {
+  color: #6b574c;
+  font-family: "Heebo", Arial, sans-serif;
+}
+.sheet.desert .reg-mark {
+  color: #c86d44;
 }
 
 @media print {
