@@ -131,13 +131,17 @@ textarea {
   justify-content: center;
   overflow: hidden;
   gap: 0.7em;
-  font-family: "Frank Ruhl Libre", "David", serif;
+  font-family: var(--card-font);
+  color: var(--card-ink);
   text-align: center;
   line-height: 1.6;
 }
 .body p {
   margin: 0;
   white-space: pre-line;
+}
+.body b {
+  color: var(--card-accent);
 }
 .big-icon {
   font-size: 2.6em;

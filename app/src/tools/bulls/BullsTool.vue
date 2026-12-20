@@ -239,7 +239,8 @@ button.small {
   justify-content: center;
   overflow: hidden;
   gap: 0.5em;
-  font-family: "Frank Ruhl Libre", "David", serif;
+  font-family: var(--card-font);
+  color: var(--card-ink);
   text-align: center;
 }
 .body p {
@@ -271,20 +272,28 @@ button.small {
   height: 1.75em;
   line-height: 1.75em;
   margin: 0 0.1em;
-  border: 0.35mm solid #000;
+  border: 0.35mm solid var(--card-slot-rule);
+  background: var(--card-digit-bg);
+  color: var(--card-digit-ink);
   border-radius: 0.25em;
-  font-weight: 700;
+  font-weight: 800;
   font-size: 1.15em;
+  font-family: ui-monospace, "DejaVu Sans Mono", monospace;
   text-align: center;
 }
 .digit.bull {
-  background: #000;
+  background: var(--card-accent);
   color: #fff;
 }
 .digit.cow {
-  background: #ddd;
+  background: var(--card-tint);
+  color: var(--card-ink);
 }
+/* The feedback, on desert cards in a light strip as on the Timna safe. */
 .fb {
+  background: var(--card-panel);
+  border-radius: 0.4em;
+  padding-block: 0.2em !important;
   text-align: start;
   font-size: 0.9em;
   max-width: 16em;
@@ -301,7 +310,8 @@ button.small {
 .box {
   width: 1.9em;
   height: 2.1em;
-  border: 0.4mm solid #000;
+  background: var(--card-slot-bg);
+  border: 0.45mm solid var(--card-slot-rule);
   border-radius: 0.3em;
 }
 </style>

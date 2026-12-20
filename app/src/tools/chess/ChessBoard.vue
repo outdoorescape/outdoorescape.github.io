@@ -46,7 +46,7 @@ const arrow = computed(() => {
       </marker>
     </defs>
     <g v-for="s in squares" :key="s.sq">
-      <rect :x="s.x" :y="s.y" :width="cell" :height="cell" :fill="s.dark ? '#c9c9c9' : '#fff'" />
+      <rect :x="s.x" :y="s.y" :width="cell" :height="cell" :style="{ fill: s.dark ? 'var(--card-board-dark, #c9c9c9)' : 'var(--card-board-light, #fff)' }" />
       <rect
         v-if="move && (s.sq === move.from || s.sq === move.to)"
         :x="s.x" :y="s.y" :width="cell" :height="cell" fill="#ffe066" opacity="0.8"

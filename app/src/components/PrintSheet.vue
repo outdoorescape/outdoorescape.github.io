@@ -120,7 +120,10 @@ const titleStyle = computed(() => ({
       :style="{ top: mm(geo.marginY), left: mm(geo.marginX), width: mm(geo.frameW), height: mm(geo.frameH) }"
     >
       <div v-for="(pos, i) in marks ? corners : []" :key="i" class="reg-mark" :style="{ ...markStyle, ...pos }">+</div>
-      <div v-if="title" class="sheet-title" :style="titleStyle">{{ title }}</div>
+      <div v-if="title || (desertCards && place)" class="sheet-title" :style="titleStyle">
+        <span class="title-text">{{ title }}</span>
+        <span v-if="desertCards && place" class="place-in"><bdi>📍 {{ place }}</bdi></span>
+      </div>
       <slot />
     </div>
     <a v-if="brandOn" class="brand" :href="BRAND_URL" target="_blank" rel="noopener" :style="brandStyle">
@@ -135,7 +138,7 @@ const titleStyle = computed(() => ({
       </svg>
       <bdi>Outdoor Escape · {{ BRAND_TEXT }}</bdi>
     </a>
-    <div v-if="place" class="place" :style="placeStyle"><bdi>📍 {{ place }}</bdi></div>
+    <div v-if="place && !desertCards" class="place" :style="placeStyle"><bdi>📍 {{ place }}</bdi></div>
     <div v-if="stationTag" class="station-tag" :style="{ bottom: mm(Math.max(2, band - 1.5)) }">{{ stationTag }}</div>
   </section>
 </template>
@@ -147,7 +150,22 @@ const titleStyle = computed(() => ({
   font-weight: 600;
   margin-bottom: -12px;
 }
+/* The colours and font a card's content may use (see the short-card tools):
+   plain black and white, or the Timna palette on desert cards. */
 .sheet {
+  --card-font: "Frank Ruhl Libre", "David", serif;
+  --card-ink: #111;
+  --card-accent: #111;
+  --card-tint: #e6e6e6;
+  --card-rule: #000;
+  --card-panel: transparent;
+  --card-panel-rule: transparent;
+  --card-digit-bg: #fff;
+  --card-digit-ink: #000;
+  --card-slot-bg: #fff;
+  --card-slot-rule: #000;
+  --card-board-light: #fff;
+  --card-board-dark: #c9c9c9;
   position: relative;
   background: #fff;
   color: #111;
@@ -220,6 +238,65 @@ const titleStyle = computed(() => ({
   border: 0.55mm dashed #9e3b18;
   border-radius: 4.5mm;
   pointer-events: none;
+}
+.sheet.desert {
+  --card-font: "Heebo", Arial, sans-serif;
+  --card-ink: #26201d;
+  --card-accent: #9e3b18;
+  --card-tint: #efe0d1;
+  --card-rule: #c9a58c;
+  --card-panel: #f7ece1;
+  --card-panel-rule: #e2c9b5;
+  --card-digit-bg: #26201d;
+  --card-digit-ink: #fffdfb;
+  --card-slot-bg: #f7ece1;
+  --card-slot-rule: #9e3b18;
+  --card-board-light: #f0d9b5;
+  --card-board-dark: #b58863;
+  color: #26201d;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+/* Scissors on the cut line, as the Timna cards say "cut and laminate". */
+.sheet.desert::after {
+  content: "✂";
+  position: absolute;
+  top: var(--cut-inset, 3.5mm);
+  inset-inline-end: 9mm;
+  transform: translateY(-52%);
+  padding: 0 0.8mm;
+  background: #fff;
+  color: #9e3b18;
+  font-size: 9pt;
+  line-height: 1;
+}
+/* Desert cards: the place sits on the title's line, as a filled pill at the far end. */
+.sheet-title {
+  display: flex;
+  align-items: flex-end;
+  gap: 2mm;
+}
+.title-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.place-in {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 60%;
+  margin-bottom: 0.15em;
+  padding: 0.12em 0.7em;
+  border-radius: 999px;
+  background: #c86d44;
+  color: #fff;
+  font-family: "Heebo", Arial, sans-serif;
+  font-weight: 700;
+  font-size: 0.78em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .sheet.desert .sheet-title {
   font-family: "Rubik", "Heebo", Arial, sans-serif;

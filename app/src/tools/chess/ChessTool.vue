@@ -370,14 +370,16 @@ details summary {
   flex-direction: column;
   align-items: center;
   gap: 2.5mm;
-  font-family: "Frank Ruhl Libre", "David", serif;
+  font-family: var(--card-font);
+  color: var(--card-ink);
   text-align: center;
 }
 .body p {
   margin: 0;
 }
 .task {
-  font-weight: 700;
+  font-weight: 800;
+  color: var(--card-accent);
 }
 /* A landscape card: the board on one side, its words filling the other. */
 .body.side {
@@ -399,7 +401,8 @@ details summary {
   display: inline-block;
   width: 1.6em;
   height: 1.8em;
-  border: 0.35mm solid #000;
+  background: var(--card-slot-bg);
+  border: 0.45mm solid var(--card-slot-rule);
   border-radius: 0.25em;
 }
 .small {

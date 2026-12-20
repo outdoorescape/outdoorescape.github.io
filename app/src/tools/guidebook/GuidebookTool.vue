@@ -227,17 +227,23 @@ textarea {
   justify-content: center;
   overflow: hidden;
   gap: 0.55em;
-  font-family: "Frank Ruhl Libre", "David", serif;
+  font-family: var(--card-font);
+  color: var(--card-ink);
 }
 .body p {
   margin: 0;
 }
 .lead {
   font-weight: 700;
+  color: var(--card-accent);
 }
+/* The questions in a tinted panel, as on the Timna prologue card. */
 .qs {
   margin: 0;
-  padding: 0;
+  padding: 0.55em 0.8em;
+  background: var(--card-panel);
+  border: 0.3mm solid var(--card-panel-rule);
+  border-radius: 0.6em;
   list-style: none;
   display: flex;
   flex-direction: column;
@@ -257,11 +263,12 @@ textarea {
   margin-inline-start: auto;
 }
 .n {
-  font-weight: 700;
+  font-weight: 800;
+  color: var(--card-accent);
   margin-inline-end: 0.25em;
 }
 .page {
-  color: #555;
+  color: #6b574c;
   font-size: 0.85em;
 }
 .blanks {
@@ -278,18 +285,19 @@ textarea {
   display: inline-block;
   width: 1.05em;
   height: 1.3em;
-  border-bottom: 0.35mm solid #000;
+  border-bottom: 0.35mm solid var(--card-ink);
 }
 /* The first letter of each answer is the one that counts. */
 .blanks.first .word:first-child .cell:first-child {
-  border: 0.45mm solid #000;
+  border: 0.45mm solid var(--card-slot-rule);
   border-radius: 0.2em;
-  background: #eee;
+  background: var(--card-tint);
 }
 .cell.big {
   width: 1.45em;
   height: 1.65em;
-  border: 0.35mm solid #000;
+  background: var(--card-slot-bg);
+  border: 0.45mm solid var(--card-slot-rule);
   border-radius: 0.2em;
 }
 .ask {

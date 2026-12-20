@@ -273,7 +273,8 @@ function print() {
   justify-content: center;
   overflow: hidden;
   gap: 0.6em;
-  font-family: "Frank Ruhl Libre", "David", serif;
+  font-family: var(--card-font);
+  color: var(--card-ink);
   text-align: center;
 }
 .body p {
@@ -285,12 +286,12 @@ function print() {
 }
 .league th,
 .league td {
-  border: 0.3mm solid #000;
+  border: 0.3mm solid var(--card-rule);
   padding: 1.2mm 2.5mm;
   text-align: center;
 }
 .league th {
-  background: #e6e6e6;
+  background: var(--card-tint);
   font-size: 0.85em;
 }
 .league .name {
@@ -310,32 +311,38 @@ function print() {
 }
 .blank {
   display: inline-block;
-  width: 7mm;
-  height: 6mm;
-  border: 0.3mm solid #000;
-  border-radius: 1mm;
+  width: 1.6em;
+  height: 1.4em;
+  border: 0.35mm solid var(--card-slot-rule);
+  background: var(--card-slot-bg);
+  border-radius: 0.25em;
   vertical-align: middle;
   margin-inline: 1mm;
 }
+/* One row of the table, as on the Timna cards: a white strip in a tinted panel. */
 .row-card {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   align-items: center;
-  gap: 2mm 4mm;
-  border: 0.4mm solid #000;
-  border-radius: 2mm;
-  padding: 3mm 5mm;
+  gap: 0.3em 0.9em;
+  border: 0.4mm solid var(--card-rule);
+  border-radius: 0.45em;
+  padding: 0.55em 1em;
   font-size: 1.15em;
+  background: #fff;
+  box-shadow: 0 0 0 0.5em var(--card-panel), 0 0 0 calc(0.5em + 0.3mm) var(--card-panel-rule);
+  margin: 0.6em 0;
 }
 .row-name {
-  font-weight: 700;
+  font-weight: 800;
+  color: var(--card-accent);
 }
 .row-goals {
   font-weight: 700;
-  background: #e6e6e6;
-  padding: 0.5mm 2mm;
-  border-radius: 1mm;
+  background: var(--card-tint);
+  padding: 0.1em 0.5em;
+  border-radius: 0.25em;
 }
 .asked {
   font-weight: 700;
