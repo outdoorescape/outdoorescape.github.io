@@ -28,7 +28,9 @@ export async function prepareTry(event, { nameOf = () => "", sheets = [], css = 
   const copy = { ...event, play: { ...event.play, id: tryGameId(id) } };
   const built = await buildPlay(copy, { nameOf, sheets });
   const game = { meta: built.meta, boxes: built.boxes, css, test: testNotes(event) };
-  storage.removeItem(`outdoorescape.play.${tryGameId(id)}`); // start over each time
+  // Start over each time, and drop what earlier try-outs left behind.
+  storage.removeItem(`outdoorescape.play.${tryGameId(id)}`);
+  for (const key of Object.keys(storage)) if (key.startsWith("outdoorescape.play.try-")) storage.removeItem(key);
   try {
     storage.setItem(tryKey(id), JSON.stringify(game));
   } catch {
