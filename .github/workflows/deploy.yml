@@ -1,5 +1,4 @@
-# Builds the studio (app/) and publishes it to GitHub Pages together with
-# the site's existing pages at the repository root.
+# Builds the site (app/) and publishes it to GitHub Pages.
 # The site:  /index.html (home), /games/ (each game's pages, from app/public)
 # and /studio.html.
 name: Deploy to GitHub Pages
@@ -45,9 +44,7 @@ jobs:
       - name: Assemble the site
         run: |
           mkdir _site
-          # Pages kept at the repository root.
-          cp *.html _site/
-          # The studio: studio.html and its assets.
+          # Home page, studio, games (from app/public) and their assets.
           cp -r app/dist/. _site/
           touch _site/.nojekyll
 
