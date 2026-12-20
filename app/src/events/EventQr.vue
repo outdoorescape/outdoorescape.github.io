@@ -5,11 +5,13 @@
 import { computed, onMounted, ref } from "vue";
 import "./messages.js";
 import "./playMessages.js";
+import "./publishMessages.js";
 import PrintSheet from "../components/PrintSheet.vue";
 import { lang, t, tIn } from "../i18n.js";
 import { sheetGeometry, mm, usePageSize } from "../print/paper.js";
 import { buildPlay, playBase, startLink, stationLink } from "../play/gamelink.js";
 import { qrPath } from "../play/qr.js";
+import { gameUrls, PLAY } from "../publish/github.js";
 import { challengeOf, findEvent } from "./events.js";
 
 const props = defineProps({ eventId: { type: String, required: true } });
@@ -21,19 +23,26 @@ usePageSize(() => "A6");
 
 const cards = ref([]);
 const busy = ref(true);
+const short = ref(false);
 onMounted(async () => {
   const ev = event.value;
   if (!ev) return;
   ev.play ||= {};
   ev.play.id ||= Math.random().toString(36).slice(2, 10);
   const nameOf = (type) => challengeOf({ type })?.name[pageLang.value] || "";
-  const built = await buildPlay(ev, { nameOf });
+  // A published game is fetched from the site, so its codes hold only the
+  // address; otherwise each code carries its station.
+  const urls = ev.publish?.slug && gameUrls(ev.publish.slug, PLAY);
+  const built = urls ? null : await buildPlay(ev, { nameOf });
   const base = playBase();
-  const list = [{ kind: "start", qr: qrPath(await startLink(base, built)) }];
+  const startUrl = urls ? urls.play : await startLink(base, built);
+  const stationUrl = (i) => (urls ? urls.station(i) : stationLink(base, built, i));
+  const list = [{ kind: "start", qr: qrPath(startUrl) }];
   for (let i = 0; i < ev.stations.length; i++) {
     const st = ev.stations[i];
-    list.push({ kind: "station", n: i + 1, title: st.title || nameOf(st.type), icon: st.icon || challengeOf(st)?.icon, qr: qrPath(await stationLink(base, built, i)) });
+    list.push({ kind: "station", n: i + 1, title: st.title || nameOf(st.type), icon: st.icon || challengeOf(st)?.icon, qr: qrPath(await stationUrl(i)) });
   }
+  short.value = !!urls;
   cards.value = list;
   busy.value = false;
 });
@@ -47,7 +56,7 @@ const biggest = computed(() => Math.max(0, ...cards.value.map((c) => c.qr.module
   <main class="qr-page">
     <div class="bar">
       <a :href="`#/event/${eventId}`">{{ lang === "he" ? "→" : "←" }} {{ t("ev.back", { name: event?.name || "" }) }}</a>
-      <span class="hint">{{ t("play.qrPageHint", { n: biggest }) }}</span>
+      <span class="hint">{{ t("play.qrPageHint", { n: biggest }) }}<template v-if="short">{{ " " + t("pub.qrShort") }}</template></span>
       <button class="primary" :disabled="busy" @click="doPrint">🖨 {{ t("ev.printNow") }}</button>
     </div>
     <p v-if="busy" class="hint wait">…</p>
