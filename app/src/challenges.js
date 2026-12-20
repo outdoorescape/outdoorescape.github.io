@@ -253,4 +253,15 @@ export const CHALLENGES = [
     },
     component: defineAsyncComponent(() => import("./tools/logicgrid/LogicGridTool.vue")),
   },
+  {
+    id: "number-puzzle",
+    storageKey: "outdoorescape.number-puzzle.v1",
+    icon: "#",
+    name: { he: "סודוקו עם קוד למנעול", en: "Sudoku with a lock code" },
+    desc: {
+      he: "סודוקו 4×4, 6×6 או 9×9 עם פתרון אחד, ומשבצות מסומנות באותיות שהספרות בהן הן הקוד.",
+      en: "A 4×4, 6×6 or 9×9 sudoku with one solution, and lettered squares whose digits are the code.",
+    },
+    component: defineAsyncComponent(() => import("./tools/numberpuzzle/NumberPuzzleTool.vue")),
+  },
 ];
