@@ -409,6 +409,21 @@ export const CHALLENGES = [
     component: defineAsyncComponent(() => import("./tools/guidebook/GuidebookTool.vue")),
   },
   {
+    id: "note",
+    kind: ["words"],
+    level: 1,
+    gives: ["sentence", "place"],
+    prep: "print",
+    storageKey: "outdoorescape.note.v1",
+    icon: "✉",
+    name: { he: "כרטיס הודעה", en: "Message card" },
+    desc: {
+      he: "כרטיס בלי חידה: פתיחת הסיפור, הוראות, או הסיום שמחכה בתיבה האחרונה.",
+      en: "A card with no puzzle: the story's opening, instructions, or the finale waiting in the last box.",
+    },
+    component: defineAsyncComponent(() => import("./tools/note/NoteTool.vue")),
+  },
+  {
     id: "knight",
     kind: ["logic"],
     level: 2,
