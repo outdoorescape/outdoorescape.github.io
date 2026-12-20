@@ -1,0 +1,473 @@
+<script setup>
+// The game on a phone. Reads the game (or one station, from a QR code) from
+// the address, keeps progress on this phone, opens each station with the
+// answer to the one before, and shows what a solved station opens and
+// where to go next.
+import { computed, onMounted, reactive, ref, watch } from "vue";
+import LockSim from "../locks/LockSim.vue";
+import { normAnswer, normCode, openBox, readHash, saltFor } from "./gamelink.js";
+import { WORDS } from "./words.js";
+
+const state = reactive({ meta: null, boxes: {}, open: {}, solved: {}, hints: {}, needsStart: false });
+const problem = ref("");
+const busy = ref("");
+const w = computed(() => WORDS[state.meta?.l] || WORDS.he);
+const storeKey = (id) => `outdoorescape.play.${id}`;
+
+function save() {
+  if (state.meta) localStorage.setItem(storeKey(state.meta.id), JSON.stringify(state));
+}
+function load(id) {
+  try {
+    return JSON.parse(localStorage.getItem(storeKey(id))) || null;
+  } catch {
+    return null;
+  }
+}
+
+// What the address brings: a whole game, or one station from its QR code.
+async function readAddress() {
+  const got = await readHash(location.hash);
+  if (!got) {
+    // No game in the address: the game last played on this phone, if any.
+    const last = localStorage.getItem("outdoorescape.play.last");
+    const saved = last && load(last);
+    if (saved) Object.assign(state, saved);
+    else problem.value = "noGame";
+    return;
+  }
+  const d = got.data;
+  const saved = load(d.id);
+  if (saved) Object.assign(state, saved);
+  if (got.kind === "game") {
+    const { s, qr, ...meta } = d;
+    state.meta = meta;
+    s.forEach((box, i) => box && (state.boxes[i] = box));
+  } else {
+    if (!state.meta) state.meta = { v: 1, id: d.id, t: d.t, l: d.l, th: d.th, n: d.n, in: "" };
+    state.boxes[d.i] = d.p;
+    scrollTo.value = d.i;
+  }
+  localStorage.setItem("outdoorescape.play.last", d.id);
+}
+
+// Open every station whose lock we hold the key to.
+async function openWhatWeCan() {
+  const n = state.meta?.n || 0;
+  for (let i = 0; i < n; i++) {
+    if (state.open[i] || !state.boxes[i]) continue;
+    const secret = i === 0 ? "" : state.solved[i - 1]?.secret;
+    if (secret == null) continue;
+    const content = await openBox(state.boxes[i], secret, saltFor(state.meta.id, i));
+    if (content) state.open[i] = content;
+    else if (i === 0) state.needsStart = true;
+  }
+  save();
+}
+
+// Answers: from the lock on screen, or typed.
+const typed = reactive({});
+const dialled = reactive({});
+const wrong = reactive({});
+const locks = ref({});
+async function tryAnswer(i, how) {
+  const st = state.open[i];
+  const input = how === "lock" ? normCode(dialled[i], st.lk.t) : how === "none" ? "" : normAnswer(typed[i]);
+  if (how !== "none" && !input) return;
+  busy.value = `s${i}`;
+  const after = await openBox(st.a, input, saltFor(state.meta.id, i + 1));
+  busy.value = "";
+  if (!after) {
+    wrong[i] = (wrong[i] || 0) + 1;
+    locks.value[i]?.shake?.();
+    navigator.vibrate?.(120);
+    return;
+  }
+  wrong[i] = 0;
+  state.solved[i] = { secret: input, after };
+  navigator.vibrate?.([40, 60, 40]);
+  await openWhatWeCan();
+  setTimeout(() => document.getElementById(`st-${i + 1}`)?.scrollIntoView({ behavior: "smooth", block: "start" }), 700);
+}
+
+// The start code, when the game has one.
+const start = ref("");
+async function tryStart() {
+  const content = await openBox(state.boxes[0], normAnswer(start.value), saltFor(state.meta.id, 0));
+  if (!content) {
+    wrong.start = (wrong.start || 0) + 1;
+    return;
+  }
+  state.open[0] = content;
+  state.needsStart = false;
+  save();
+}
+
+// A station from a QR code, on a phone that didn't solve the one before.
+const prevTyped = reactive({});
+async function tryPrevious(i) {
+  const input = normAnswer(prevTyped[i]) || normCode(prevTyped[i], "directions");
+  const content = await openBox(state.boxes[i], input, saltFor(state.meta.id, i));
+  if (!content) {
+    wrong[`p${i}`] = (wrong[`p${i}`] || 0) + 1;
+    return;
+  }
+  state.open[i] = content;
+  state.solved[i - 1] ||= { secret: input, after: null };
+  save();
+}
+
+function showHint(i) {
+  state.hints[i] = (state.hints[i] || 0) + 1;
+  save();
+}
+function restart() {
+  if (!confirm(w.value.restartAsk)) return;
+  Object.assign(state, { open: {}, solved: {}, hints: {}, needsStart: false });
+  save();
+  openWhatWeCan();
+}
+
+const stations = computed(() => Array.from({ length: state.meta?.n || 0 }, (_, i) => i));
+const doneCount = computed(() => Object.keys(state.solved).filter((k) => state.solved[k]?.after).length);
+const finale = computed(() => {
+  const last = (state.meta?.n || 0) - 1;
+  return state.solved[last]?.after ? state.solved[last].after.f || w.value.wellDone : null;
+});
+// Where the next station is, as the solved one before it told us.
+const whereNext = (i) => state.solved[i - 1]?.after?.nx?.wh || "";
+const scrollTo = ref(null);
+
+watch(
+  () => state.meta,
+  (m) => {
+    if (!m) return;
+    document.documentElement.lang = m.l;
+    document.documentElement.dir = m.l === "he" ? "rtl" : "ltr";
+    document.documentElement.dataset.theme = m.th || "desert";
+    document.title = m.t;
+  },
+);
+
+onMounted(async () => {
+  await readAddress();
+  await openWhatWeCan();
+  if (scrollTo.value != null) setTimeout(() => document.getElementById(`st-${scrollTo.value}`)?.scrollIntoView({ block: "start" }), 300);
+});
+window.addEventListener("hashchange", async () => {
+  await readAddress();
+  await openWhatWeCan();
+});
+</script>
+
+<template>
+  <div class="play">
+    <p v-if="problem === 'noGame'" class="empty">{{ WORDS.he.noGame }}<br /><span dir="ltr">{{ WORDS.en.noGame }}</span></p>
+
+    <template v-else-if="state.meta">
+      <header class="top">
+        <h1>{{ state.meta.t }}</h1>
+        <div class="progress" :aria-label="w.progress(doneCount, state.meta.n)">
+          <span v-for="i in stations" :key="i" :class="{ done: state.solved[i]?.after, open: state.open[i] && !state.solved[i]?.after }" />
+        </div>
+      </header>
+
+      <p v-if="state.meta.in" class="intro">{{ state.meta.in }}</p>
+
+      <section v-if="state.needsStart && !state.open[0]" class="card start">
+        <h2>🔑 {{ w.startTitle }}</h2>
+        <p>{{ w.startText }}</p>
+        <form class="answer" @submit.prevent="tryStart">
+          <input v-model="start" dir="auto" autocomplete="off" :placeholder="w.startPlaceholder" />
+          <button class="go">{{ w.check }}</button>
+        </form>
+        <p v-if="wrong.start" class="nope">{{ w.wrong }}</p>
+      </section>
+
+      <section
+        v-for="i in stations"
+        :id="`st-${i}`"
+        :key="i"
+        class="card"
+        :class="{ solved: state.solved[i]?.after, locked: !state.open[i] }"
+      >
+        <!-- Solved: what it opened, and where next. -->
+        <template v-if="state.solved[i]?.after">
+          <h2><span class="num">✓</span> {{ state.open[i]?.ti || w.station(i + 1) }}</h2>
+          <p v-if="state.solved[i].after.o" class="opens">🔓 {{ state.solved[i].after.o }}</p>
+          <p v-if="state.solved[i].after.nx" class="next">
+            {{ w.arrow }} {{ w.goTo }} <b>{{ state.solved[i].after.nx.ti }}</b><template v-if="state.solved[i].after.nx.wh"> · {{ state.solved[i].after.nx.wh }}</template>
+          </p>
+        </template>
+
+        <!-- Open: the challenge, hints and the answer. -->
+        <template v-else-if="state.open[i]">
+          <h2><span class="num">{{ i + 1 }}</span> {{ state.open[i].ic }} {{ state.open[i].ti }}</h2>
+          <p v-if="state.open[i].wh" class="where">📍 {{ state.open[i].wh }}</p>
+          <p v-if="state.open[i].tx" class="text">{{ state.open[i].tx }}</p>
+
+          <div v-if="state.open[i].h.length" class="hints">
+            <p v-for="(h, j) in state.open[i].h.slice(0, state.hints[i] || 0)" :key="j" class="hint">💡 {{ h }}</p>
+            <button v-if="(state.hints[i] || 0) < state.open[i].h.length" class="ghost" @click="showHint(i)">
+              💡 {{ w.hint(state.hints[i] || 0) }}
+            </button>
+          </div>
+
+          <div v-if="!state.open[i].cd && !state.open[i].an" class="answer">
+            <button class="go wide" :disabled="busy === `s${i}`" @click="tryAnswer(i, 'none')">{{ w.done }}</button>
+          </div>
+          <template v-if="state.open[i].cd">
+            <p class="ask">{{ w.dial }}</p>
+            <div class="lock-wrap">
+              <LockSim
+                :ref="(el) => (locks[i] = el)"
+                :type="state.open[i].lk.t"
+                :length="state.open[i].lk.n || ''"
+                v-model="dialled[i]"
+                :size="1.25"
+              />
+            </div>
+            <button class="go wide" :disabled="busy === `s${i}`" @click="tryAnswer(i, 'lock')">{{ busy === `s${i}` ? "…" : w.openLock }}</button>
+          </template>
+          <template v-if="state.open[i].an">
+            <p v-if="state.open[i].cd" class="ask or">{{ w.orAnswer }}</p>
+            <form class="answer" @submit.prevent="tryAnswer(i, 'text')">
+              <input v-model="typed[i]" dir="auto" autocomplete="off" :placeholder="w.answerPlaceholder" />
+              <button class="go" :disabled="busy === `s${i}`">{{ busy === `s${i}` ? "…" : w.check }}</button>
+            </form>
+          </template>
+          <p v-if="wrong[i]" class="nope">{{ w.wrong }}</p>
+        </template>
+
+        <!-- Not yet reachable. -->
+        <template v-else>
+          <h2><span class="num">{{ i + 1 }}</span> 🔒 {{ w.station(i + 1) }}</h2>
+          <p v-if="whereNext(i)" class="where">📍 {{ whereNext(i) }}</p>
+          <template v-if="state.boxes[i] && i > 0 && !state.open[i - 1] && !state.solved[i - 1]">
+            <p class="muted">{{ w.needPrevious(i) }}</p>
+            <form class="answer" @submit.prevent="tryPrevious(i)">
+              <input v-model="prevTyped[i]" dir="auto" autocomplete="off" :placeholder="w.answerPlaceholder" />
+              <button class="go">{{ w.check }}</button>
+            </form>
+            <p v-if="wrong[`p${i}`]" class="nope">{{ w.wrong }}</p>
+          </template>
+          <p v-else-if="!state.boxes[i]" class="muted">📷 {{ w.scan }}</p>
+          <p v-else class="muted">{{ w.solvePrevious }}</p>
+        </template>
+      </section>
+
+      <section v-if="finale" class="card finale">
+        <div class="party">🎉</div>
+        <h2>{{ w.finaleTitle }}</h2>
+        <p>{{ finale }}</p>
+      </section>
+
+      <footer>
+        <button class="ghost small" @click="restart">↺ {{ w.restart }}</button>
+        <span>Outdoor Escape</span>
+      </footer>
+    </template>
+  </div>
+</template>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--bg-canvas);
+  color: var(--ink-primary);
+  font: 17px/1.55 system-ui, "Segoe UI", Arial, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+</style>
+
+<style scoped>
+.play {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 0 14px 40px;
+}
+.top {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: var(--bg-inverse);
+  color: var(--ink-inverse);
+  margin: 0 -14px 14px;
+  padding: 14px 18px 12px;
+}
+h1 {
+  font-size: 22px;
+  margin: 0 0 8px;
+  line-height: 1.2;
+}
+.progress {
+  display: flex;
+  gap: 5px;
+}
+.progress span {
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--ink-inverse) 22%, transparent);
+}
+.progress .open {
+  background: var(--accent-highlight);
+}
+.progress .done {
+  background: var(--accent-primary);
+}
+.intro {
+  color: var(--ink-muted);
+  white-space: pre-line;
+}
+.card {
+  background: var(--bg-card);
+  border: 1px solid color-mix(in srgb, var(--ink-muted) 22%, var(--bg-surface));
+  border-radius: 16px;
+  padding: 16px 18px;
+  margin-bottom: 14px;
+  scroll-margin-top: 90px;
+}
+.card.locked {
+  background: var(--bg-surface);
+  opacity: 0.85;
+}
+.card.solved {
+  border-color: var(--accent-secondary);
+}
+h2 {
+  font-size: 19px;
+  margin: 0 0 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.num {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--accent-primary);
+  color: var(--on-accent);
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+}
+.solved .num {
+  background: var(--accent-secondary);
+}
+.locked .num {
+  background: var(--ink-muted);
+}
+.card p {
+  margin: 0 0 10px;
+}
+.where {
+  font-weight: 600;
+  color: var(--accent-primary);
+}
+.text {
+  white-space: pre-line;
+}
+.muted,
+.ask {
+  color: var(--ink-muted);
+}
+.opens {
+  font-weight: 700;
+}
+.next b {
+  color: var(--accent-primary);
+}
+.hints {
+  margin: 6px 0 12px;
+}
+.hint {
+  background: color-mix(in srgb, var(--accent-highlight) 16%, var(--bg-card));
+  border-radius: 10px;
+  padding: 8px 12px;
+}
+.answer {
+  display: flex;
+  gap: 8px;
+}
+.answer input {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1.5px solid color-mix(in srgb, var(--ink-muted) 40%, transparent);
+  background: var(--bg-field);
+  color: inherit;
+}
+button {
+  font: inherit;
+  cursor: pointer;
+}
+.go {
+  border: 0;
+  border-radius: 12px;
+  padding: 12px 20px;
+  background: var(--accent-primary);
+  color: var(--on-accent);
+  font-weight: 700;
+}
+.go:disabled {
+  opacity: 0.6;
+}
+.go.wide {
+  width: 100%;
+}
+.ghost {
+  border: 1.5px solid color-mix(in srgb, var(--ink-muted) 40%, transparent);
+  background: transparent;
+  color: inherit;
+  border-radius: 12px;
+  padding: 8px 14px;
+}
+.small {
+  font-size: 14px;
+  padding: 6px 12px;
+}
+.or {
+  margin-top: 14px !important;
+  text-align: center;
+}
+.lock-wrap {
+  display: flex;
+  justify-content: center;
+  margin: 8px 0 16px;
+}
+.nope {
+  color: #c62828;
+  font-weight: 600;
+  margin-top: 8px !important;
+}
+.finale {
+  text-align: center;
+  border: 2px solid var(--accent-highlight);
+}
+.party {
+  font-size: 54px;
+}
+.finale h2 {
+  justify-content: center;
+}
+footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: var(--ink-muted);
+  font-size: 13px;
+  margin-top: 24px;
+}
+.empty {
+  padding: 60px 20px;
+  text-align: center;
+  color: var(--ink-muted);
+}
+</style>
