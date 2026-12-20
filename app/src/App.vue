@@ -10,6 +10,7 @@ import EventPrint from "./events/EventPrint.vue";
 import GamePage from "./events/GamePage.vue";
 import EventQr from "./events/EventQr.vue";
 import PublishSetup from "./publish/PublishSetup.vue";
+import { SITE as GAMES_SITE } from "./publish/github.js";
 import "./events/publishMessages.js";
 import "./events/pageMessages.js";
 import "./events/playMessages.js";
@@ -94,7 +95,7 @@ onBeforeUnmount(() => {
 
 <template>
   <header class="topbar">
-    <a class="home" href="./index.html" :title="t('nav.home')" :aria-label="t('nav.home')">⌂</a>
+    <a class="home" href="./index.html" :title="t('nav.home')"><span aria-hidden="true">⌂</span> Outdoor Escape</a>
     <a class="brand" href="#/">{{ t("app.title") }}</a>
     <nav class="crumbs">
       <template v-for="(c, i) in crumbs" :key="i">
@@ -190,6 +191,11 @@ onBeforeUnmount(() => {
         <em>{{ t("hub.soon") }}</em>
       </div>
     </section>
+
+    <footer class="hub-links">
+      <a href="./index.html">⌂ {{ t("nav.home") }}</a>
+      <a :href="GAMES_SITE" target="_blank" rel="noopener">🎲 {{ t("nav.gallery") }}</a>
+    </footer>
   </main>
   <ImposePreview />
 </template>
@@ -208,14 +214,25 @@ onBeforeUnmount(() => {
   color: #fff;
 }
 .home {
-  margin-inline-end: -14px;
-  font-size: 22px;
-  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 1px solid rgb(255 255 255 / 0.25);
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
   color: var(--on-dark);
   text-decoration: none;
 }
+.home span {
+  font-size: 16px;
+  line-height: 1;
+}
 .home:hover {
   color: #fff;
+  border-color: rgb(255 255 255 / 0.6);
 }
 .brand {
   font-size: 17px;
@@ -475,5 +492,22 @@ a.card:hover {
   .topbar {
     display: none;
   }
+}
+.hub-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 24px;
+  margin-top: 36px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+  font-size: 14px;
+}
+.hub-links a {
+  color: var(--copper);
+  font-weight: 600;
+  text-decoration: none;
+}
+.hub-links a:hover {
+  text-decoration: underline;
 }
 </style>
