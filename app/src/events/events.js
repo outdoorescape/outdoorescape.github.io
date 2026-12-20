@@ -17,7 +17,32 @@ function load() {
 }
 
 export const events = reactive(load());
-watch(events, () => localStorage.setItem(KEY, JSON.stringify(events)), { deep: true });
+
+// When each event last changed (its own fields and station list; a station's
+// tool settings are kept elsewhere and touch() marks those).
+const lastSeen = new Map(events.map((e) => [e.id, snapshot(e)]));
+function snapshot(e) {
+  const { updated, ...rest } = e;
+  return JSON.stringify(rest);
+}
+watch(
+  events,
+  () => {
+    for (const e of events) {
+      const now = snapshot(e);
+      if (lastSeen.has(e.id) && lastSeen.get(e.id) !== now) e.updated = Date.now();
+      else if (!lastSeen.has(e.id) && !e.updated) e.updated = Date.now();
+      lastSeen.set(e.id, now);
+    }
+    localStorage.setItem(KEY, JSON.stringify(events));
+  },
+  { deep: true },
+);
+
+/** Mark an event as just changed (e.g. a station's tool was edited). */
+export function touch(event) {
+  if (event) event.updated = Date.now();
+}
 
 const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
@@ -78,10 +103,89 @@ export function removeStation(event, stationId) {
 }
 
 export function moveStation(event, index, by) {
-  const j = index + by;
-  if (j < 0 || j >= event.stations.length) return;
-  const [st] = event.stations.splice(index, 1);
-  event.stations.splice(j, 0, st);
+  moveStationTo(event, index, index + by);
+}
+
+/** Move the station at `from` to position `to` (for dragging). */
+export function moveStationTo(event, from, to) {
+  if (from === to || to < 0 || to >= event.stations.length || from < 0 || from >= event.stations.length) return;
+  const [st] = event.stations.splice(from, 1);
+  event.stations.splice(to, 0, st);
+}
+
+// Copy a station's stored settings and picture to another key.
+function copyStored(fromKey, toKey) {
+  for (const suffix of ["", ".image"]) {
+    const value = localStorage.getItem(fromKey + suffix);
+    if (value == null) continue;
+    try {
+      localStorage.setItem(toKey + suffix, value);
+    } catch {
+      // No room for the picture: the copy goes without it.
+    }
+  }
+}
+
+/** A copy of a station, placed right after it. */
+export function duplicateStation(event, index) {
+  const from = event.stations[index];
+  if (!from) return null;
+  const copy = { ...JSON.parse(JSON.stringify(from)), id: newId() };
+  copyStored(stationKey(event.id, from.id), stationKey(event.id, copy.id));
+  event.stations.splice(index + 1, 0, copy);
+  return copy;
+}
+
+/** A copy of a whole event, with its stations' settings and pictures. */
+export function duplicateEvent(id, name) {
+  const from = findEvent(id);
+  if (!from) return null;
+  const copy = { ...JSON.parse(JSON.stringify(from)), id: newId(), name, stations: [] };
+  for (const st of from.stations) {
+    const station = { ...JSON.parse(JSON.stringify(st)), id: newId() };
+    copyStored(stationKey(from.id, st.id), stationKey(copy.id, station.id));
+    copy.stations.push(station);
+  }
+  events.push(copy);
+  return copy;
+}
+
+/**
+ * A small finished example to start from: three stations that lead one to
+ * the next, with their settings, answers and codes filled in.
+ */
+export function createExampleEvent(lang = "he") {
+  const he = lang === "he";
+  const event = createEvent(he ? "דוגמה: סוד השיטה" : "Example: the acacia's secret");
+  const stations = [
+    {
+      type: "letter-maze",
+      settings: { message: he ? "חפשו מתחת לשיטה" : "Look under the acacia" },
+      fields: he
+        ? { icon: "🌀", title: "המבוך", location: "נקודת ההתחלה", teaser: "מבוך שהדרך הנכונה בו מספרת לאן ללכת", answer: "מתחת לשיטה", opens: "מוביל לפאוץ' 1 מתחת לשיטה", hints: "רק האותיות שעל הדרך הנכונה נחשבות\nהתחילו מהחץ שבפינה" }
+        : { icon: "🌀", title: "The maze", location: "The starting point", teaser: "A maze whose right path says where to go", answer: "under the acacia", opens: "Leads to pouch 1 under the acacia", hints: "Only the letters on the right path count\nStart at the arrow in the corner" },
+    },
+    {
+      type: "word-search",
+      settings: { message: he ? "המילה היא מעיין" : "The word is spring" },
+      fields: he
+        ? { icon: "🔎", title: "התפזורת", location: "בתוך פאוץ' 1", teaser: "מילים מהמדבר, ומסר שנשאר", answer: "מעיין", opens: "המילה לתחנה הבאה", hints: "מחקו כל מילה שמצאתם\nקראו את האותיות שנשארו, שורה אחרי שורה" }
+        : { icon: "🔎", title: "The word search", location: "Inside pouch 1", teaser: "Desert words, and a message left over", answer: "spring", opens: "The word for the next station", hints: "Cross out every word you find\nRead the letters left, row by row" },
+    },
+    {
+      type: "lock-code",
+      settings: he ? { answer: "מעיין", method: "keypad", digits: "5" } : { answer: "SPRING", method: "keypad", digits: "6" },
+      fields: he
+        ? { icon: "🔐", title: "המנעול", location: "ליד השיטה", teaser: "מקשי טלפון ישנים", answer: "מעיין", code: "49554", lockDigits: "5", opens: "פאוץ' 2: הסיום", hints: "כל אות כתובה על מקש אחד\nמ־ע־י־י־ן" }
+        : { icon: "🔐", title: "The lock", location: "By the acacia", teaser: "Old phone keys", answer: "SPRING", code: "777464", lockDigits: "6", opens: "Pouch 2: the finale", hints: "Each letter is on one key\nS-P-R-I-N-G" },
+    },
+  ];
+  for (const { type, settings, fields } of stations) {
+    const station = { id: newId(), type, title: "", location: "", opens: "", ...fields };
+    localStorage.setItem(stationKey(event.id, station.id), JSON.stringify(settings));
+    event.stations.push(station);
+  }
+  return event;
 }
 
 // --- Sharing: events in a file, for backup or to hand to a co-organiser -----
