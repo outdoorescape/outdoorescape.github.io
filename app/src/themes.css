@@ -23,6 +23,20 @@
   --accent-highlight: #d4952a;
   --accent-highlight-ink: #94650f;
 }
+/* Sandstone: the Timna game's colours. Dark rock for the hero bands,
+   sandstone red for actions, teal beside it, cards a shade off white. */
+[data-theme="sandstone"] {
+  --bg-canvas: #f7ece1;
+  --bg-surface: #efe0d1;
+  --bg-card: #fffdfb;
+  --ink-primary: #26201d;
+  --ink-muted: #6b574c;
+  --accent-primary: #9e3b18;
+  --accent-secondary: #1e6b68;
+  --accent-highlight: #c86d44;
+  --accent-highlight-ink: #8f4524;
+  --bg-inverse: #211b18;
+}
 [data-theme="north"] {
   --bg-canvas: #f4f7f4;
   --bg-surface: #e4ece6;

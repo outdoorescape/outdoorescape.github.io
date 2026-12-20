@@ -524,7 +524,7 @@ body {
   margin: 0;
   background: var(--bg-canvas);
   color: var(--ink-primary);
-  font: 17px/1.55 system-ui, "Segoe UI", Arial, sans-serif;
+  font: 17px/1.55 "Heebo", system-ui, "Segoe UI", Arial, sans-serif;
   -webkit-tap-highlight-color: transparent;
 }
 </style>
@@ -545,6 +545,7 @@ body {
   padding: 14px 18px 12px;
 }
 h1 {
+  font-family: "Rubik", "Heebo", system-ui, sans-serif;
   font-size: 22px;
   margin: 0 0 8px;
   line-height: 1.2;
@@ -592,6 +593,7 @@ h1 {
   border-color: var(--accent-secondary);
 }
 h2 {
+  font-family: "Rubik", "Heebo", system-ui, sans-serif;
   font-size: 19px;
   margin: 0 0 8px;
   display: flex;

@@ -5,6 +5,7 @@ import { ref, watchEffect } from "vue";
 const KEY = "outdoorescape.theme";
 
 export const THEMES = {
+  sandstone: { he: "אבן חול", en: "Sandstone", swatch: ["#9e3b18", "#efe0d1"] },
   desert: { he: "מדבר", en: "Desert", swatch: ["#c4532b", "#f2e8d9"] },
   north: { he: "צפון", en: "North", swatch: ["#1f5e43", "#e4ece6"] },
   coast: { he: "חוף", en: "Coast", swatch: ["#1768ac", "#eaeff2"] },
@@ -16,7 +17,7 @@ export const THEMES = {
 };
 
 const saved = localStorage.getItem(KEY);
-export const theme = ref(THEMES[saved] ? saved : "desert");
+export const theme = ref(THEMES[saved] ? saved : "sandstone");
 
 watchEffect(() => {
   document.documentElement.dataset.theme = theme.value;

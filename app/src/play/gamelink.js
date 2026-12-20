@@ -169,7 +169,7 @@ export async function buildPlay(event, { nameOf = () => "", sheets = [] } = {}) 
     id,
     t: page.title || event.name,
     l: page.lang || "he",
-    th: page.theme || "desert",
+    th: page.theme || "sandstone",
     in: play.intro || page.lead || "",
     n: stations.length,
   };

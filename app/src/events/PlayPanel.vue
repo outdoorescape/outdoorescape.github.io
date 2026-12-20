@@ -115,7 +115,8 @@ const size = computed(() => (link.value.length / 1000).toFixed(1));
   gap: 12px;
   background: var(--panel);
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
   padding: 16px;
 }
 h3 {

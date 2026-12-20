@@ -149,7 +149,8 @@ h1 {
 .create {
   background: var(--panel);
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
   padding: 16px;
   margin-bottom: 24px;
 }
@@ -204,7 +205,8 @@ h1 {
   transition: border-color 0.15s;
   background: var(--panel);
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
   padding: 12px 16px;
 }
 .list li:hover {

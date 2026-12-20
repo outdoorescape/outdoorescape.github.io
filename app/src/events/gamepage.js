@@ -113,7 +113,7 @@ export function challengeLookup(challenges, lang) {
 export function pageDefaults(lang = "he") {
   return {
     lang,
-    theme: "desert",
+    theme: "sandstone",
     where: "",
     fileName: "",
     badge: "",
@@ -176,7 +176,7 @@ export function fileNames(event) {
 function head(page, title, extraCss = "") {
   const dir = page.lang === "he" ? "rtl" : "ltr";
   return `<!DOCTYPE html>
-<html lang="${page.lang}" dir="${dir}" data-theme="${esc(page.theme || "desert")}">
+<html lang="${page.lang}" dir="${dir}" data-theme="${esc(page.theme || "sandstone")}">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />

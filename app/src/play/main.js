@@ -1,5 +1,11 @@
 import { createApp } from "vue";
 import PlayApp from "./PlayApp.vue";
+import "@fontsource/heebo/400.css";
+import "@fontsource/heebo/500.css";
+import "@fontsource/heebo/700.css";
+import "@fontsource/heebo/800.css";
+import "@fontsource/rubik/700.css";
+import "@fontsource/rubik/800.css";
 import "../themes.css";
 
 createApp(PlayApp).mount("#app");

@@ -17,15 +17,34 @@
   --border: color-mix(in srgb, var(--ink-muted) 26%, var(--bg-surface));
   --tint: color-mix(in srgb, var(--accent-primary) 9%, var(--bg-surface));
   --on-dark: color-mix(in srgb, var(--ink-inverse) 80%, var(--bg-inverse));
+  --radius-card: 16px;
+  --shadow-card: 0 1px 2px rgb(38 32 29 / 0.05), 0 8px 20px -12px rgb(38 32 29 / 0.22);
   --ok: #1e7e52;
   --err: #c62828;
   --warn: #b45309;
 }
 
+/* Sandstone, as on the Timna pages: off-white cards and panels on a sand
+   canvas, with warm borders. */
+[data-theme="sandstone"] {
+  --sand: var(--bg-canvas);
+  --panel: var(--bg-card);
+  --border: #e2c9b5;
+  --tint: color-mix(in srgb, var(--accent-primary) 7%, var(--bg-canvas));
+}
+
 body {
   background: var(--sand);
   color: var(--rock);
-  font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  font-family: "Heebo", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+}
+
+/* Headings in Rubik, as on the Timna pages and the home page. */
+h1,
+h2,
+h3,
+.heading-font {
+  font-family: "Rubik", "Heebo", system-ui, sans-serif;
 }
 
 label {
@@ -48,8 +67,8 @@ textarea,
 select {
   width: 100%;
   border: 1px solid var(--border);
-  border-radius: 6px;
-  padding: 7px 9px;
+  border-radius: 10px;
+  padding: 8px 10px;
   font: inherit;
   font-size: 14px;
   background: var(--bg-field);
@@ -58,7 +77,7 @@ select {
 
 button {
   border: none;
-  border-radius: 6px;
+  border-radius: 10px;
   padding: 9px 14px;
   font: inherit;
   font-size: 14px;
@@ -74,7 +93,7 @@ button.primary {
 /* Links that look like buttons. */
 a.button {
   display: inline-block;
-  border-radius: 6px;
+  border-radius: 10px;
   padding: 9px 14px;
   font-size: 14px;
   font-weight: 600;
