@@ -1,7 +1,7 @@
 <script setup>
 import { computed, onBeforeUnmount, reactive, ref, watch } from "vue";
 import { CHALLENGES } from "./challenges.js";
-import { FILTERS, filterList } from "./challengeFilter.js";
+import { FILTERS, SORTS, counts, emptyFilter, filterList, isFiltered, readFilter, sortList } from "./challengeFilter.js";
 import { lang, LANGS, t } from "./i18n.js";
 import "./events/messages.js";
 import EventsHome from "./events/EventsHome.vue";
@@ -77,18 +77,26 @@ const crumbs = computed(() => {
 const ready = CHALLENGES.filter((c) => c.component);
 const planned = CHALLENGES.filter((c) => !c.component);
 
-// The hub's filters, remembered between visits.
+// The hub's filters and order, remembered between visits.
 const FILTER_KEY = "outdoorescape.hub.filter";
-const filter = reactive({ level: "", gives: "", prep: "" });
+const SORT_KEY = "outdoorescape.hub.sort";
+const filter = reactive(emptyFilter());
 try {
-  Object.assign(filter, JSON.parse(localStorage.getItem(FILTER_KEY)) || {});
+  Object.assign(filter, readFilter(JSON.parse(localStorage.getItem(FILTER_KEY))));
 } catch {
   // start unfiltered
 }
+const sort = ref(SORTS.includes(localStorage.getItem(SORT_KEY)) ? localStorage.getItem(SORT_KEY) : "studio");
 watch(filter, () => localStorage.setItem(FILTER_KEY, JSON.stringify(filter)), { deep: true });
-const shown = computed(() => filterList(ready, filter));
-const filtered = computed(() => !!(filter.level || filter.gives || filter.prep));
-const clearFilter = () => Object.assign(filter, { level: "", gives: "", prep: "" });
+watch(sort, (v) => localStorage.setItem(SORT_KEY, v));
+const shown = computed(() => sortList(filterList(ready, filter), sort.value, lang.value));
+const optionCounts = computed(() => counts(ready, filter));
+const filtered = computed(() => isFiltered(filter));
+const clearFilter = () => Object.assign(filter, emptyFilter());
+const toggle = (key, v) => {
+  const list = filter[key];
+  filter[key] = list.includes(v) ? list.filter((x) => x !== v) : [...list, v];
+};
 
 // The challenge menu: a button in the top bar opens the list.
 const menuOpen = ref(false);
@@ -193,22 +201,42 @@ onBeforeUnmount(() => {
     </a>
 
     <div class="filters">
+      <div class="filter-top">
+        <input v-model="filter.q" type="search" class="search" :placeholder="t('hub.f.search')" :aria-label="t('hub.f.search')" />
+        <label class="sort">
+          {{ t("hub.f.sort") }}
+          <select v-model="sort">
+            <option v-for="o in SORTS" :key="o" :value="o">{{ t(`hub.f.sort.${o}`) }}</option>
+          </select>
+        </label>
+      </div>
       <div v-for="(values, key) in FILTERS" :key="key" class="filter" role="group" :aria-label="t(`hub.f.${key}`)">
         <span class="filter-name">{{ t(`hub.f.${key}`) }}</span>
-        <button :class="{ on: !filter[key] }" @click="filter[key] = ''">{{ t("hub.f.any") }}</button>
-        <button v-for="v in values" :key="v" :class="{ on: filter[key] === v }" @click="filter[key] = filter[key] === v ? '' : v">
-          {{ t(`hub.f.${key}.${v}`) }}
+        <button :class="{ on: !filter[key].length }" :aria-pressed="!filter[key].length" @click="filter[key] = []">{{ t("hub.f.any") }}</button>
+        <button
+          v-for="v in values"
+          :key="v"
+          :class="{ on: filter[key].includes(v) }"
+          :aria-pressed="filter[key].includes(v)"
+          :disabled="!optionCounts[key][v] && !filter[key].includes(v)"
+          @click="toggle(key, v)"
+        >
+          {{ t(`hub.f.${key}.${v}`) }} <span class="n">{{ optionCounts[key][v] }}</span>
         </button>
       </div>
       <p class="filter-count">
         {{ t("hub.f.count", { n: shown.length, of: ready.length }) }}
+        <span v-if="filtered" class="hint">· {{ t("hub.f.several") }}</span>
         <button v-if="filtered" class="link" @click="clearFilter">{{ t("hub.f.clear") }}</button>
       </p>
     </div>
 
     <section class="cards">
       <a v-for="c in shown" :key="c.id" class="card" :href="`#/${c.id}`">
-        <span class="icon">{{ c.icon }}</span>
+        <span class="card-top">
+          <span class="icon">{{ c.icon }}</span>
+          <span class="kinds">{{ c.kind.map((k) => t(`hub.f.kind.${k}`)).join(" · ") }}</span>
+        </span>
         <strong>{{ c.name[lang] }}</strong>
         <span>{{ c.desc[lang] }}</span>
         <span class="tags">
@@ -529,6 +557,58 @@ a.card:hover {
   align-items: center;
   gap: 6px;
 }
+.filter-top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  margin-bottom: 4px;
+}
+.search {
+  flex: 1 1 16em;
+  max-width: 28em;
+  font: inherit;
+  font-size: 14px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  color: var(--rock);
+}
+.sort {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.sort select {
+  font: inherit;
+  font-weight: 400;
+  padding: 4px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  color: var(--rock);
+}
+.filter button .n {
+  font-size: 11px;
+  opacity: 0.65;
+  margin-inline-start: 2px;
+}
+.filter button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+@media (max-width: 600px) {
+  .filter-name {
+    flex-basis: 100%;
+  }
+}
+.filter-count .hint {
+  margin-inline-start: 4px;
+}
 .filter-name {
   font-size: 13px;
   font-weight: 700;
@@ -587,6 +667,17 @@ a.card:hover {
 }
 .tag.prep {
   border-style: dashed;
+}
+.card-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.card .kinds {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--muted);
 }
 .card.planned {
   opacity: 0.7;

@@ -4,7 +4,9 @@
 // `component` here. storageKey (and imageKey) name where the tool keeps its
 // settings (and picture) when used on its own; a new event station starts
 // from them.
-// For the hub's filters: level 1–3 is how hard it is for players; gives is
+// For the hub's filters: kind is what sort of puzzle it is (cipher: codes
+// and ciphers, words: word games, logic: logic and numbers, hands: cutting,
+// folding and seeing through, way: finding the way); level 1–3 is how hard it is for players; gives is
 // what its answer can be (number, word, sentence, place: where to go next);
 // prep is what it needs besides printing (print: nothing, cut: scissors,
 // extra: something more, like a transparency, red cellophane, a stick, a
@@ -14,6 +16,7 @@ import { defineAsyncComponent } from "vue";
 export const CHALLENGES = [
   {
     id: "grille",
+    kind: ["cipher", "hands"],
     level: 2,
     gives: ["number", "word", "sentence"],
     prep: "cut",
@@ -28,6 +31,7 @@ export const CHALLENGES = [
   },
   {
     id: "scytale",
+    kind: ["cipher", "hands"],
     level: 2,
     gives: ["number", "word", "sentence"],
     prep: "extra",
@@ -42,6 +46,7 @@ export const CHALLENGES = [
   },
   {
     id: "wheel",
+    kind: ["cipher", "hands"],
     level: 2,
     gives: ["number", "word", "sentence"],
     prep: "cut",
@@ -56,6 +61,7 @@ export const CHALLENGES = [
   },
   {
     id: "symbols",
+    kind: ["cipher"],
     level: 1,
     gives: ["number", "word", "sentence"],
     prep: "print",
@@ -70,6 +76,7 @@ export const CHALLENGES = [
   },
   {
     id: "red-filter",
+    kind: ["hands"],
     level: 1,
     gives: ["number", "word", "sentence"],
     prep: "extra",
@@ -84,6 +91,7 @@ export const CHALLENGES = [
   },
   {
     id: "overlay",
+    kind: ["hands"],
     level: 1,
     gives: ["number", "word", "sentence"],
     prep: "extra",
@@ -98,6 +106,7 @@ export const CHALLENGES = [
   },
   {
     id: "slider",
+    kind: ["cipher", "hands"],
     level: 2,
     gives: ["number", "word"],
     prep: "cut",
@@ -112,6 +121,7 @@ export const CHALLENGES = [
   },
   {
     id: "jigsaw",
+    kind: ["hands"],
     level: 1,
     gives: ["number", "word", "sentence"],
     prep: "cut",
@@ -127,6 +137,7 @@ export const CHALLENGES = [
   },
   {
     id: "word-search",
+    kind: ["words"],
     level: 2,
     gives: ["word", "sentence"],
     prep: "print",
@@ -141,6 +152,7 @@ export const CHALLENGES = [
   },
   {
     id: "crossword",
+    kind: ["words"],
     level: 2,
     gives: ["number", "word"],
     prep: "print",
@@ -155,6 +167,7 @@ export const CHALLENGES = [
   },
   {
     id: "codes",
+    kind: ["cipher"],
     level: 2,
     gives: ["number", "word", "sentence"],
     prep: "print",
@@ -169,6 +182,7 @@ export const CHALLENGES = [
   },
   {
     id: "map",
+    kind: ["way"],
     level: 2,
     gives: ["place", "number"],
     prep: "print",
@@ -184,6 +198,7 @@ export const CHALLENGES = [
   },
   {
     id: "book-cipher",
+    kind: ["cipher"],
     level: 3,
     gives: ["word", "sentence"],
     prep: "extra",
@@ -198,6 +213,7 @@ export const CHALLENGES = [
   },
   {
     id: "lock-code",
+    kind: ["cipher"],
     level: 1,
     gives: ["number"],
     prep: "print",
@@ -212,6 +228,7 @@ export const CHALLENGES = [
   },
   {
     id: "photo-clue",
+    kind: ["way"],
     level: 2,
     gives: ["place"],
     prep: "print",
@@ -227,6 +244,7 @@ export const CHALLENGES = [
   },
   {
     id: "route-map",
+    kind: ["way"],
     level: 1,
     gives: ["place"],
     prep: "print",
@@ -242,6 +260,7 @@ export const CHALLENGES = [
   },
   {
     id: "riddle-cards",
+    kind: ["way", "words"],
     level: 2,
     gives: ["place"],
     prep: "print",
@@ -256,6 +275,7 @@ export const CHALLENGES = [
   },
   {
     id: "classic-ciphers",
+    kind: ["cipher"],
     level: 2,
     gives: ["number", "word", "sentence"],
     prep: "print",
@@ -270,6 +290,7 @@ export const CHALLENGES = [
   },
   {
     id: "fold-in",
+    kind: ["hands", "words"],
     level: 2,
     gives: ["word", "sentence"],
     prep: "print",
@@ -284,6 +305,7 @@ export const CHALLENGES = [
   },
   {
     id: "route",
+    kind: ["way"],
     level: 2,
     gives: ["place", "number"],
     prep: "extra",
@@ -298,6 +320,7 @@ export const CHALLENGES = [
   },
   {
     id: "sun",
+    kind: ["way"],
     level: 3,
     gives: ["place"],
     prep: "print",
@@ -312,6 +335,7 @@ export const CHALLENGES = [
   },
   {
     id: "logic-grid",
+    kind: ["logic"],
     level: 3,
     gives: ["word", "number"],
     prep: "print",
@@ -326,6 +350,7 @@ export const CHALLENGES = [
   },
   {
     id: "number-puzzle",
+    kind: ["logic"],
     level: 2,
     gives: ["number"],
     prep: "print",
@@ -340,6 +365,7 @@ export const CHALLENGES = [
   },
   {
     id: "letter-maze",
+    kind: ["words", "logic"],
     level: 1,
     gives: ["word", "sentence"],
     prep: "print",
@@ -354,6 +380,7 @@ export const CHALLENGES = [
   },
   {
     id: "acrostic",
+    kind: ["words"],
     level: 2,
     gives: ["word", "sentence"],
     prep: "print",
@@ -368,6 +395,7 @@ export const CHALLENGES = [
   },
   {
     id: "knight",
+    kind: ["logic"],
     level: 2,
     gives: ["word", "sentence"],
     prep: "print",
@@ -382,6 +410,7 @@ export const CHALLENGES = [
   },
   {
     id: "nonogram",
+    kind: ["logic"],
     level: 3,
     gives: ["number", "word"],
     prep: "print",
@@ -396,6 +425,7 @@ export const CHALLENGES = [
   },
   {
     id: "matchstick",
+    kind: ["logic"],
     level: 2,
     gives: ["number"],
     prep: "print",
