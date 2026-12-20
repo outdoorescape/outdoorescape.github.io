@@ -1,0 +1,218 @@
+// A game that lives in a link. The event is packed (compressed, then base64)
+// into the part of the address after "#", which browsers never send to a
+// server, and opened by play.html on the players' phones.
+//
+// Each station's content is locked with the answer or code of the station
+// before it (the first with an optional start code), and what a station
+// reveals once solved (what it opens, where to go next) is locked with its
+// own answer. So the page holds no answers, and the phone checks an answer
+// simply by trying to open the next lock with it.
+//
+// The same locked stations travel two ways: all in one link, or one per QR
+// code to stick at each station (then the link holds only the first).
+import { HAS_CODE, symbols } from "../locks/locks.js";
+
+const enc = new TextEncoder();
+const dec = new TextDecoder();
+const subtle = () => globalThis.crypto.subtle;
+const ITER = 60000;
+
+// --- Bytes, text, compression -------------------------------------------------
+
+export function toB64url(bytes) {
+  let s = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+export function fromB64url(text) {
+  const s = text.replace(/-/g, "+").replace(/_/g, "/");
+  return Uint8Array.from(atob(s + "===".slice((s.length + 3) % 4)), (c) => c.charCodeAt(0));
+}
+async function pipe(bytes, stream) {
+  const out = new Blob([bytes]).stream().pipeThrough(stream);
+  return new Uint8Array(await new Response(out).arrayBuffer());
+}
+const deflate = (bytes) => pipe(bytes, new CompressionStream("deflate-raw"));
+const inflate = (bytes) => pipe(bytes, new DecompressionStream("deflate-raw"));
+
+export const packJson = async (obj) => toB64url(await deflate(enc.encode(JSON.stringify(obj))));
+export const unpackJson = async (text) => JSON.parse(dec.decode(await inflate(fromB64url(text))));
+
+// --- Answers ------------------------------------------------------------------
+
+const FINALS = { ך: "כ", ם: "מ", ן: "נ", ף: "פ", ץ: "צ" };
+/** An answer as compared: no niqqud, spaces or punctuation; final letters regular; lower case. */
+export function normAnswer(text) {
+  return [...String(text ?? "").normalize("NFKD").replace(/[\u0591-\u05C7\u0300-\u036f]/g, "").toLowerCase()]
+    .map((c) => FINALS[c] || c)
+    .filter((c) => /[\p{L}\p{N}]/u.test(c))
+    .join("");
+}
+/** A lock code as compared (arrows kept for directional locks). */
+export const normCode = (code, type) => symbols(code, type).join("").toLowerCase();
+
+/** The secrets that open what follows a station: its answer and its code. */
+export function secretsOf(st) {
+  const list = [normAnswer(st?.answer), normCode(st?.code, st?.lockType || (st?.lockDigits ? "digits" : "none"))].filter(Boolean);
+  return list.length ? [...new Set(list)] : [""];
+}
+
+// --- Locked boxes -------------------------------------------------------------
+// A box: [n][n × (iv 12 + wrapped key 48)][iv 12][data]. The data is locked
+// with a random key, and that key is wrapped once for each accepted secret.
+
+async function keyFrom(secret, salt) {
+  const base = await subtle().importKey("raw", enc.encode(secret), "PBKDF2", false, ["deriveKey"]);
+  return subtle().deriveKey({ name: "PBKDF2", salt: enc.encode(salt), iterations: ITER, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+}
+const rand = (n) => globalThis.crypto.getRandomValues(new Uint8Array(n));
+
+export async function lockBox(obj, secrets, salt) {
+  const raw = rand(32);
+  const key = await subtle().importKey("raw", raw, "AES-GCM", false, ["encrypt"]);
+  const iv = rand(12);
+  const data = new Uint8Array(await subtle().encrypt({ name: "AES-GCM", iv }, key, await deflate(enc.encode(JSON.stringify(obj)))));
+  const parts = [Uint8Array.of(secrets.length)];
+  for (const secret of secrets) {
+    const wrapIv = rand(12);
+    const wrapped = new Uint8Array(await subtle().encrypt({ name: "AES-GCM", iv: wrapIv }, await keyFrom(secret, salt), raw));
+    parts.push(wrapIv, wrapped);
+  }
+  parts.push(iv, data);
+  const out = new Uint8Array(parts.reduce((a, p) => a + p.length, 0));
+  let at = 0;
+  for (const p of parts) out.set(p, at), (at += p.length);
+  return toB64url(out);
+}
+
+/** Open a box with what the players typed; null when it doesn't fit. */
+export async function openBox(box, secret, salt) {
+  const bytes = fromB64url(box);
+  const n = bytes[0];
+  const wrapKey = await keyFrom(secret, salt);
+  for (let i = 0; i < n; i++) {
+    const at = 1 + i * 60;
+    try {
+      const raw = await subtle().decrypt({ name: "AES-GCM", iv: bytes.subarray(at, at + 12) }, wrapKey, bytes.subarray(at + 12, at + 60));
+      const key = await subtle().importKey("raw", raw, "AES-GCM", false, ["decrypt"]);
+      const start = 1 + n * 60;
+      const plain = await subtle().decrypt({ name: "AES-GCM", iv: bytes.subarray(start, start + 12) }, key, bytes.subarray(start + 12));
+      return JSON.parse(dec.decode(await inflate(new Uint8Array(plain))));
+    } catch {
+      // not this secret
+    }
+  }
+  return null;
+}
+
+// The salt names the station whose answer is asked for (0 = the start code).
+export const saltFor = (gameId, k) => `${gameId}/${k}`;
+
+// --- Building a game ----------------------------------------------------------
+
+const newGameId = () => toB64url(rand(6));
+
+/**
+ * The phone game of an event: { id, meta, boxes } where boxes[i] is station
+ * i's locked content. event.play holds { id, intro, finale, startCode }.
+ */
+export async function buildPlay(event, { nameOf = () => "" } = {}) {
+  const play = event.play || {};
+  const page = event.page || {};
+  const id = play.id || newGameId();
+  const stations = event.stations;
+  const meta = {
+    v: 1,
+    id,
+    t: page.title || event.name,
+    l: page.lang || "he",
+    th: page.theme || "desert",
+    in: play.intro || page.lead || "",
+    n: stations.length,
+  };
+  const startSecrets = play.startCode?.trim() ? [normAnswer(play.startCode)] : [""];
+  const boxes = [];
+  for (let i = 0; i < stations.length; i++) {
+    const st = stations[i];
+    const next = stations[i + 1];
+    const lock = st.lockType || (parseInt(st.lockDigits, 10) ? "digits" : "none");
+    const after = {
+      o: st.opens || "",
+      nx: next ? { ti: next.title || nameOf(next.type), wh: next.location || "" } : null,
+      f: next ? null : play.finale || "",
+    };
+    const content = {
+      i,
+      ti: st.title || nameOf(st.type),
+      ic: st.icon || "",
+      wh: st.location || "",
+      tx: st.playText || st.teaser || "",
+      h: String(st.hints || "").split("\n").map((h) => h.trim()).filter(Boolean),
+      lk: lock !== "none" ? { t: lock, n: parseInt(st.lockDigits, 10) || 0 } : null,
+      // What the phone asks for: the code on the lock, the answer, or both.
+      cd: !!normCode(st.code, lock) && HAS_CODE.has(lock),
+      an: !!normAnswer(st.answer),
+      a: await lockBox(after, secretsOf(st), saltFor(id, i + 1)),
+    };
+    const secrets = i === 0 ? startSecrets : secretsOf(stations[i - 1]);
+    boxes.push(await lockBox(content, secrets, saltFor(id, i)));
+  }
+  return { id, meta, boxes, needsStart: startSecrets[0] !== "" };
+}
+
+/** Where play.html is, next to the studio. */
+export const playBase = () => new URL("play.html", location.href).href.split("#")[0];
+
+// Links carry bytes, not text inside text: [meta length (2)][meta, deflated]
+// then each box as [length (2)][bytes]. That keeps QR codes small.
+async function packLink(meta, boxes) {
+  const m = await deflate(enc.encode(JSON.stringify(meta)));
+  const parts = [Uint8Array.of(m.length >> 8, m.length & 255), m];
+  for (const box of boxes) {
+    const b = fromB64url(box);
+    parts.push(Uint8Array.of(b.length >> 8, b.length & 255), b);
+  }
+  const out = new Uint8Array(parts.reduce((a, p) => a + p.length, 0));
+  let at = 0;
+  for (const p of parts) out.set(p, at), (at += p.length);
+  return toB64url(out);
+}
+async function unpackLink(text) {
+  const bytes = fromB64url(text);
+  const len = (at) => (bytes[at] << 8) | bytes[at + 1];
+  let at = 2 + len(0);
+  const meta = JSON.parse(dec.decode(await inflate(bytes.subarray(2, at))));
+  const boxes = [];
+  while (at < bytes.length) {
+    const n = len(at);
+    boxes.push(toB64url(bytes.subarray(at + 2, at + 2 + n)));
+    at += 2 + n;
+  }
+  return { meta, boxes };
+}
+
+/** The link that holds the whole game. */
+export async function gameLink(base, built) {
+  return `${base}#g=${await packLink(built.meta, built.boxes)}`;
+}
+/** The link for one station's QR code: just that station, plus the game's name. */
+export async function stationLink(base, built, i) {
+  const { id, t, l, th, n } = built.meta;
+  return `${base}#q=${await packLink({ id, t, l, th, n, i }, [built.boxes[i]])}`;
+}
+/** The start link for QR mode: the game with only its first station. */
+export async function startLink(base, built) {
+  return `${base}#g=${await packLink({ ...built.meta, qr: 1 }, [built.boxes[0]])}`;
+}
+
+/** Read a link's hash: { kind: "game", data: meta + s } or { kind: "station", data: meta + p }. */
+export async function readHash(hash) {
+  const m = /^#?(g|q)=(.+)$/.exec(hash || "");
+  if (!m) return null;
+  try {
+    const { meta, boxes } = await unpackLink(m[2]);
+    return m[1] === "g" ? { kind: "game", data: { ...meta, s: boxes } } : { kind: "station", data: { ...meta, p: boxes[0] } };
+  } catch {
+    return null;
+  }
+}
