@@ -44,6 +44,12 @@ const WORDS = {
     publicPage: "הדף הציבורי",
     print: "הדפסה",
     links: "קישורים",
+    pack: "🖨 חבילת הדפסה",
+    packText: "כל הדפים של המשחק, תחנה אחרי תחנה, מוכנים להדפסה כמו בסטודיו.",
+    packCount: (p, k) => `${p} דפים לשחקנים · ${k} דפי פתרון`,
+    packAll: "🖨 להדפיס הכול",
+    packPuzzles: "רק דפי השחקנים",
+    packKeys: "רק דפי הפתרון",
   },
   en: {
     studio: "Studio",
@@ -80,6 +86,12 @@ const WORDS = {
     publicPage: "The public page",
     print: "Print",
     links: "Links",
+    pack: "🖨 Print pack",
+    packText: "Every page of the game, station by station, ready to print as in the studio.",
+    packCount: (p, k) => `${p} players' pages · ${k} answer-key pages`,
+    packAll: "🖨 Print everything",
+    packPuzzles: "Players' pages only",
+    packKeys: "Answer keys only",
   },
 };
 
@@ -357,7 +369,7 @@ function codeOf(st) {
   return st.code?.trim() ? `${where} · 🔑 ${st.code.trim()}` : where;
 }
 
-export function buildOrganiserPage(event, { nameOf = () => "", publicFile = fileNames(event).publicFile } = {}) {
+export function buildOrganiserPage(event, { nameOf = () => "", publicFile = fileNames(event).publicFile, pack = null } = {}) {
   const page = { ...pageDefaults(), ...event.page };
   const w = WORDS[page.lang] || WORDS.en;
   const title = `${page.title || event.name} – ${w.orgTitle}`;
@@ -383,7 +395,10 @@ export function buildOrganiserPage(event, { nameOf = () => "", publicFile = file
   ul.check li { display: flex; gap: 8px; align-items: baseline; padding: 4px 0; }
   ol.timeline { padding-inline-start: 22px; margin: 0; }
   ol.timeline b { color: var(--accent-primary); }
+  .pack .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .pack .meta { color: var(--text-secondary); font-size: 14px; }
   @media print {
+    section.pack { display: none; }
     header.top, .no-print { display: none; }
     body { background: #fff; }
     details.hint { display: block; }
@@ -414,6 +429,7 @@ ${event.stations
     </table>
   </section>
 
+${packSection(pack, w, page.lang)}
 ${prep.length ? `  <section>\n    <h2>${w.prep}</h2>\n    <ul class="check">${prep.map((p) => `<li><input type="checkbox" /> <span>${esc(p)}</span></li>`).join("")}</ul>\n  </section>` : ""}
 ${timeline.length ? `  <section>\n    <h2>${w.timeline}</h2>\n    <ol class="timeline">${timeline.map(([a, b]) => `<li>${b ? `<b>${esc(a)}</b> · ${esc(b)}` : esc(a)}</li>`).join("")}</ol>\n  </section>` : ""}
 
@@ -480,3 +496,61 @@ export function pageProblems(event) {
   if (leaks.length) list.push({ level: "warning", code: "gp-leak", list: [...new Set(leaks)].join(", ") });
   return list;
 }
+
+/**
+ * The organisers' print pack: every station's captured pages, puzzles and
+ * answer keys, printed through a hidden frame exactly as the studio prints them.
+ * pack = { css, stations: [[{ html, w, h, role }]] }.
+ */
+function packSection(pack, w, lang) {
+  const all = (pack?.stations || []).flat();
+  if (!pack?.css || !all.length) return "";
+  const n = (role) => all.filter((s) => (s.role || "puzzle") === role).length;
+  const data = { css: pack.css, dir: lang === "he" ? "rtl" : "ltr", stations: pack.stations };
+  const json = JSON.stringify(data).replace(/</g, "\\u003c").replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029");
+  const keys = n("key");
+  return `  <section class="pack">
+    <h2>${w.pack}</h2>
+    <p>${w.packText}</p>
+    <p class="meta">${w.packCount(n("puzzle"), keys)}</p>
+    <div class="row">
+      <button class="btn primary" data-pack="all">${w.packAll}</button>
+      ${keys ? `<button class="btn ghost" data-pack="puzzle">${w.packPuzzles}</button>
+      <button class="btn ghost" data-pack="key">${w.packKeys}</button>` : ""}
+    </div>
+    <script type="application/json" id="pack-data">${json}</script>
+    <script>${PACK_SCRIPT}</script>
+  </section>`;
+}
+
+const PACK_SCRIPT = `(function () {
+  var data = JSON.parse(document.getElementById("pack-data").textContent);
+  function doc(role) {
+    var sizes = {}, body = "";
+    data.stations.forEach(function (st) {
+      st.forEach(function (s) {
+        if (role !== "all" && (s.role || "puzzle") !== role) return;
+        var name = "p" + s.w + "x" + s.h;
+        sizes[name] = "@page " + name + " { size: " + s.w + "px " + s.h + "px; margin: 0; } .one." + name + " { page: " + name + "; }";
+        body += '<div class="one ' + name + '">' + s.html + "</div>";
+      });
+    });
+    var css = String(data.css).replace(/<\\/style/gi, "<\\\\/style");
+    return '<!DOCTYPE html><html dir="' + data.dir + '"><head><meta charset="utf-8"><style>' + css + "</style><style>" +
+      Object.keys(sizes).map(function (k) { return sizes[k]; }).join("\\n") +
+      "html,body{margin:0;background:#fff}.one{break-after:page}.one:last-child{break-after:auto}.one .sheet{box-shadow:none;margin:0}</style></head><body>" + body + "</body></html>";
+  }
+  document.querySelectorAll("[data-pack]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var old = document.getElementById("pack-frame");
+      if (old) old.remove();
+      var f = document.createElement("iframe");
+      f.id = "pack-frame";
+      f.setAttribute("aria-hidden", "true");
+      f.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden";
+      f.onload = function () { setTimeout(function () { f.contentWindow.focus(); f.contentWindow.print(); }, 300); };
+      f.srcdoc = doc(b.dataset.pack);
+      document.body.append(f);
+    });
+  });
+})();`;

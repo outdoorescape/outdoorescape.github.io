@@ -44,6 +44,25 @@ describe("game pages", () => {
     for (const s of ["SPRING", "77746", "Read what&#39;s left", "Pouch 1", "Charge the torch", "[crossword]", "09:00"]) expect(html).toContain(s);
   });
 
+  it("adds a print pack when the stations' pages were captured", () => {
+    expect(buildOrganiserPage(event())).not.toContain("pack-data");
+    const stations = [
+      [
+        { html: '<div class="sheet">P1</div>', w: 794, h: 1123, role: "puzzle" },
+        { html: '<div class="sheet">K1 </script><script>alert(1)</script></div>', w: 794, h: 1123, role: "key" },
+      ],
+      [],
+    ];
+    const html = buildOrganiserPage(event(), { pack: { css: ".sheet{color:red}", stations } });
+    for (const s of ['data-pack="all"', 'data-pack="puzzle"', 'data-pack="key"', "1 players' pages · 1 answer-key pages"]) expect(html).toContain(s);
+    const json = html.match(/<script type="application\/json" id="pack-data">([\s\S]*?)<\/script>/)[1];
+    expect(json).not.toContain("<");
+    expect(JSON.parse(json).stations[0][1].html).toContain("</script><script>alert(1)");
+    // without answer keys, only the one button
+    const only = buildOrganiserPage(event(), { pack: { css: "x", stations: [[stations[0][0]]] } });
+    expect(only).not.toContain('data-pack="key"');
+  });
+
   it("escapes what the organisers type", () => {
     const ev = event();
     ev.page.title = "<script>alert(1)</script>";
