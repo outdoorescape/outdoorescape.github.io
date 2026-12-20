@@ -138,6 +138,9 @@ const when = computed(() =>
         <input type="checkbox" :checked="event.play?.printPublic !== false" @change="(event.play ||= {}).printPublic = $event.target.checked" />
         <span>{{ t("pub.printPublic") }}</span>
       </label>
+      <p v-if="!event.page?.passphrase?.trim()" class="no-org">
+        {{ t("pub.noOrganisers") }} <a :href="`#/event/${event.id}/page`">{{ t("pub.noOrganisersLink") }}</a>
+      </p>
       <div class="row">
         <button class="primary" :disabled="busy" @click="publish">{{ published ? t("pub.update") : t("pub.publish") }}</button>
         <button v-if="published" :disabled="busy" @click="takeDown">{{ t("pub.remove") }}</button>
@@ -277,5 +280,13 @@ label {
 .status.err {
   background: #fdecea;
   color: var(--err);
+}
+.no-org {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px dashed var(--border);
+  font-size: 13px;
+  color: var(--muted);
 }
 </style>
