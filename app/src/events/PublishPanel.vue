@@ -10,7 +10,8 @@ import { buildOrganiserPage, buildPublicPage, pageDefaults } from "./gamepage.js
 import { sealedPage } from "./seal.js";
 import { buildPlay } from "../play/gamelink.js";
 import DeleteEventDialog from "./DeleteEventDialog.vue";
-import { checkToken, gameUrls, MAIN, OWNER, PLAY, publishFiles, REPO, savedToken, saveToken, slugOf, tokenRemembered, unpublish } from "../publish/github.js";
+import { gameUrls, MAIN, PLAY, publishFiles, slugOf, unpublish } from "../publish/github.js";
+import { token } from "../publish/token.js";
 
 const props = defineProps({ event: { type: Object, required: true } });
 watch(
@@ -22,38 +23,12 @@ watch(
 );
 const FILES = ["game.json", "index.html", "organisers.html"];
 
-const token = ref(savedToken());
-const tokenInput = ref("");
-const remember = ref(false);
-const remembered = ref(tokenRemembered());
 const status = ref(null); // { ok, text }
 const busy = ref(false);
 
 const slug = computed(() => slugOf(props.event));
 const urls = computed(() => gameUrls(props.event.publish?.slug || slug.value, PLAY));
 const published = computed(() => !!props.event.publish?.slug);
-
-async function useToken() {
-  busy.value = true;
-  status.value = null;
-  try {
-    await checkToken(tokenInput.value.trim());
-    saveToken(tokenInput.value, { remember: remember.value });
-    remembered.value = remember.value;
-    token.value = tokenInput.value.trim();
-    tokenInput.value = "";
-    status.value = { ok: true, text: t("pub.tokenOk") };
-  } catch (e) {
-    status.value = { ok: false, text: t(`pub.err.${e.code || "failed"}`) };
-  } finally {
-    busy.value = false;
-  }
-}
-function forgetToken() {
-  saveToken("");
-  remembered.value = false;
-  token.value = "";
-}
 
 const nameOf = (type) => challengeOf({ type })?.name[props.event.page?.lang || lang.value] || "";
 
@@ -110,29 +85,18 @@ const when = computed(() =>
 
 <template>
   <div class="publish">
-    <h3>🚀 {{ t("pub.heading") }}</h3>
-    <p class="hint">{{ t("pub.lead") }}</p>
+    <div class="head">
+      <h3>🚀 {{ t("pub.heading") }}</h3>
+      <span :class="['chip', published ? 'on' : '']">{{ published ? t("pub.isLive") : t("pub.notLive") }}</span>
+    </div>
 
     <template v-if="!token">
-      <ol class="steps">
-        <li>
-          {{ t("pub.step1") }}
-          <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">{{ t("pub.step1Link") }}</a>
-        </li>
-        <li>{{ t("pub.step2", { owner: OWNER, repo: REPO.split("/")[1] }) }}</li>
-        <li>{{ t("pub.step3") }}</li>
-      </ol>
-      <form class="row" @submit.prevent="useToken">
-        <input type="password" dir="ltr" autocomplete="off" v-model="tokenInput" :placeholder="t('pub.tokenPh')" />
-        <button class="primary" :disabled="busy || !tokenInput.trim()">{{ t("pub.useToken") }}</button>
-      </form>
-      <label class="check">
-        <input type="checkbox" v-model="remember" />
-        {{ t("pub.remember") }}
-      </label>
-      <p class="hint small">{{ remember ? t("pub.rememberOn") : t("pub.rememberOff") }} {{ t("pub.tokenSafety") }}</p>
+      <p class="hint">{{ t("pub.lead") }}</p>
+      <div class="row">
+        <a class="button primary" :href="`#/publishing/${event.id}`">{{ t("pub.connect") }}</a>
+        <span class="hint small">{{ t("pub.connectHint") }}</span>
+      </div>
     </template>
-
     <template v-else>
       <label>
         <span>{{ t("pub.address") }}</span>
@@ -142,8 +106,7 @@ const when = computed(() =>
         <button class="primary" :disabled="busy" @click="publish">{{ published ? t("pub.update") : t("pub.publish") }}</button>
         <button v-if="published" :disabled="busy" @click="takeDown">{{ t("pub.remove") }}</button>
         <DeleteEventDialog v-if="takingDown" :event="event" mode="unpublish" @close="takingDown = false" @done="status = { ok: true, text: t('pub.removed') }" />
-        <button class="link" @click="forgetToken">{{ t("pub.forget") }}</button>
-        <span class="hint small">{{ remembered ? t("pub.keptHere") : t("pub.keptTab") }}</span>
+        <a class="link" href="#/publishing">{{ t("pub.settings") }}</a>
       </div>
       <div v-if="published" class="live">
         <p class="hint">{{ t("pub.liveAt", { when }) }}</p>
@@ -155,7 +118,10 @@ const when = computed(() =>
         <p class="hint small">{{ t("pub.delay") }}</p>
       </div>
     </template>
-    <p v-if="status" :class="['status', status.ok ? 'ok' : 'err']">{{ status.text }}</p>
+    <p v-if="status" :class="['status', status.ok ? 'ok' : 'err']">
+      {{ status.text }}
+      <a v-if="!status.ok" :href="`#/publishing/${event.id}`">{{ t("pub.checkSetup") }}</a>
+    </p>
   </div>
 </template>
 
@@ -173,6 +139,31 @@ h3 {
   font-size: 18px;
   margin: 0;
 }
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.chip {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--muted);
+}
+.chip.on {
+  background: #e3f1e8;
+  border-color: #b9dcc5;
+  color: var(--ok);
+}
+.status a {
+  color: inherit;
+  font-weight: 700;
+  margin-inline-start: 6px;
+}
 .hint {
   color: var(--muted);
   font-size: 13px;
@@ -181,16 +172,6 @@ h3 {
 }
 .small {
   font-size: 12px;
-}
-.steps {
-  margin: 0;
-  padding-inline-start: 20px;
-  font-size: 14px;
-  line-height: 1.7;
-}
-.steps a {
-  color: var(--copper);
-  font-weight: 600;
 }
 .row {
   display: flex;
@@ -208,13 +189,6 @@ label {
   gap: 4px;
   font-size: 12px;
   color: var(--muted);
-}
-label.check {
-  flex-direction: row;
-  align-items: center;
-  gap: 8px;
-  font-size: 14px;
-  color: inherit;
 }
 .address {
   display: flex;

@@ -7,7 +7,8 @@ import "./deleteMessages.js";
 import { lang, t } from "../i18n.js";
 import { deleteEvent } from "./events.js";
 import { deletePhrase, phraseMatches } from "./phrase.js";
-import { gameUrls, PLAY, savedToken, unpublish } from "../publish/github.js";
+import { gameUrls, PLAY, unpublish } from "../publish/github.js";
+import { token } from "../publish/token.js";
 
 const props = defineProps({
   event: { type: Object, required: true },
@@ -25,7 +26,7 @@ const error = ref("");
 
 const slug = props.event.publish?.slug || "";
 const address = slug ? gameUrls(slug, PLAY).page : "";
-const hasToken = !!savedToken();
+const hasToken = !!token.value;
 const takeDown = ref(props.mode === "unpublish" || (!!slug && hasToken));
 const ok = computed(() => phraseMatches(typed.value, phrase) && !busy.value);
 
@@ -37,7 +38,7 @@ async function confirmIt() {
   error.value = "";
   try {
     if (slug && takeDown.value) {
-      await unpublish(savedToken(), slug, FILES);
+      await unpublish(token.value, slug, FILES);
       delete props.event.publish;
     }
     if (props.mode === "delete") deleteEvent(props.event.id);

@@ -4,6 +4,8 @@ import { computed, ref } from "vue";
 import "./messages.js";
 import "./flowMessages.js";
 import DeleteEventDialog from "./DeleteEventDialog.vue";
+import "./publishMessages.js";
+import { token } from "../publish/token.js";
 import { lang, t } from "../i18n.js";
 import {
   challengeOf,
@@ -89,6 +91,7 @@ function remove(event) {
       <button @click="backup" :disabled="!events.length">💾 {{ t("ev.backup") }}</button>
       <input ref="fileInput" type="file" accept=".json,application/json" hidden @change="importFile" />
       <span class="share-hint">{{ t("ev.shareHint") }}</span>
+      <a :class="['pub-chip', token ? 'on' : '']" href="#/publishing">🚀 {{ token ? t("pub.chipOn") : t("pub.chipOff") }}</a>
     </div>
     <p v-if="notice" :class="['notice', notice.ok ? 'ok' : 'bad']">{{ notice.text }}</p>
 
@@ -261,5 +264,19 @@ h1 {
 }
 .delete {
   padding: 4px 10px;
+}
+.pub-chip {
+  font-size: 13px;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  color: var(--copper);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.pub-chip.on {
+  color: var(--ok);
 }
 </style>

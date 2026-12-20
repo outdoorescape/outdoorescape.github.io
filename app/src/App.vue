@@ -9,6 +9,8 @@ import StationView from "./events/StationView.vue";
 import EventPrint from "./events/EventPrint.vue";
 import GamePage from "./events/GamePage.vue";
 import EventQr from "./events/EventQr.vue";
+import PublishSetup from "./publish/PublishSetup.vue";
+import "./events/publishMessages.js";
 import "./events/pageMessages.js";
 import "./events/playMessages.js";
 import { challengeOf, findEvent } from "./events/events.js";
@@ -41,6 +43,8 @@ const current = computed(() => CHALLENGES.find((c) => c.id === route.value && c.
 // #/event/<id>/page (the game's web pages)
 const eventRoute = computed(() => {
   if (route.value === "events") return { view: "list" };
+  const setup = route.value.match(/^publishing(?:\/([^/]+))?$/);
+  if (setup) return { view: "publishing", backTo: setup[1] || "" };
   const page = route.value.match(/^event\/([^/]+)\/(page|qr)$/);
   if (page) return { view: page[2], eventId: page[1] };
   const m = route.value.match(/^event\/([^/]+)(?:\/(station|print)\/([^/]+))?$/);
@@ -61,6 +65,7 @@ const crumbs = computed(() => {
     const i = event.stations.findIndex((s) => s.id === r.stationId);
     if (i >= 0) list.push({ label: `${t("ev.station", { n: i + 1 })} · ${challengeOf(event.stations[i])?.name[lang.value] || ""}` });
   }
+  if (r.view === "publishing") list.push({ label: t("pub.setupHeading") });
   if (event && r.view === "page") list.push({ label: t("gp.nav") });
   if (event && r.view === "qr") list.push({ label: t("play.qr") });
   if (event && r.view === "print") list.push({ label: t(r.kind === "gm" ? "ev.printGm" : "ev.printPlayers") });
@@ -156,6 +161,7 @@ onBeforeUnmount(() => {
   />
   <GamePage v-else-if="eventRoute?.view === 'page'" :event-id="eventRoute.eventId" />
   <EventQr v-else-if="eventRoute?.view === 'qr'" :event-id="eventRoute.eventId" />
+  <PublishSetup v-else-if="eventRoute?.view === 'publishing'" :back-to="eventRoute.backTo" />
   <EventPrint v-else-if="eventRoute?.view === 'print'" :key="eventRoute.kind" :event-id="eventRoute.eventId" :kind="eventRoute.kind" />
 
   <main v-else class="hub">
