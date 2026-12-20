@@ -21,4 +21,14 @@ describe("trick text", () => {
       expect(x.stretch).toBeGreaterThanOrEqual(9.99);
     }
   });
+
+  it("gets harder: no spaces, lines taking turns, longer stripes", () => {
+    expect(planTrickText({ message: "under the\nbig bench", mode: "mirror", level: "medium" }).lines).toEqual(["underthe", "bigbench"]);
+    expect(planTrickText({ message: "a\nb\nc", mode: "mirror", level: "hard" }).looks).toEqual(["mirror", "flip", "mirror"]);
+    expect(planTrickText({ message: "a b", mode: "tilt", level: "hard" }).lines).toEqual(["a b"]);
+    const [easy] = tiltBands({ lines: ["BENCH"], width: 200, height: 100 });
+    const [hard] = tiltBands({ lines: ["BENCH"], width: 200, height: 100, stretch: 24 });
+    expect(hard.stretch).toBeCloseTo(24);
+    expect(hard.w).toBeLessThan(easy.w);
+  });
 });

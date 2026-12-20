@@ -5,7 +5,7 @@ import PrintSheet from "../../components/PrintSheet.vue";
 import { useToolSettings } from "../../composables/useToolSettings.js";
 import { lang, t, tIn } from "../../i18n.js";
 import { mm, PAPER, PT_TO_MM, sheetGeometry, usePageSize } from "../../print/paper.js";
-import { MODES, planTrickText, tiltBands } from "./tricktext.js";
+import { LEVELS, MODES, planTrickText, TILT, tiltBands } from "./tricktext.js";
 
 // In an event, each station keeps its own settings under its own key.
 const props = defineProps({ settingsKey: { type: String, default: "" } });
@@ -18,6 +18,7 @@ const DEFAULTS = {
 const { s, input, reset, flush } = useToolSettings(props.settingsKey || "outdoorescape.trick-text.v1", () => ({
   ...DEFAULTS[lang.value],
   mode: "tilt",
+  level: "medium",
   hint: "gentle",
   title: "",
   answerKey: true,
@@ -26,7 +27,8 @@ const { s, input, reset, flush } = useToolSettings(props.settingsKey || "outdoor
 
 usePageSize(() => s.paper);
 
-const plan = computed(() => planTrickText({ message: input.message, mode: input.mode }));
+const plan = computed(() => planTrickText({ message: input.message, mode: input.mode, level: input.level }));
+const tilt = computed(() => TILT[input.level] || TILT.easy);
 const ok = computed(() => !plan.value.problems.some((p) => p.level === "error"));
 const rtl = computed(() => /[\u0590-\u05FF]/.test(input.message) || (!input.message && lang.value === "he"));
 const sheetDir = computed(() => (rtl.value ? "rtl" : "ltr"));
@@ -49,14 +51,21 @@ const layout = computed(() => {
   return { top, w, h, textPt, bigMm };
 });
 
-const bands = computed(() => tiltBands({ lines: plan.value.lines, width: layout.value.w, height: layout.value.h }));
+const bands = computed(() => tiltBands({ lines: plan.value.lines, width: layout.value.w, height: layout.value.h, stretch: tilt.value.stretch }));
+const lineLength = computed(() => layout.value.w);
+const lineTurn = (b, i) => (tilt.value.turn && i % 2 ? `rotate(180 ${lineLength.value / 2} ${b.y + b.band / 2})` : "");
 // A line of text at size F reaches about 0.95F above its baseline (tall
 // letters like ל) and 0.25F below (ף, ן, g): the band holds all of that.
 const F = 10;
 const stretchOf = (b) => b.band / (F * 1.2);
 const baselineOf = (b) => b.y + F * 0.95 * stretchOf(b);
 
-const hintText = computed(() => (input.hint === "none" ? "" : sheetT(`tt.sheet.${input.hint}.${input.mode}`)));
+// Which way to read it, for the hint and the answer key.
+const how = computed(() => {
+  if (input.mode === "tilt") return tilt.value.turn && plan.value.lines.length > 1 ? "tiltTurn" : "tilt";
+  return input.level === "hard" && plan.value.lines.length > 1 ? "mix" : input.mode;
+});
+const hintText = computed(() => (input.hint === "none" ? "" : sheetT(`tt.sheet.${input.hint}.${how.value}`)));
 
 function print() {
   flush();
@@ -84,6 +93,13 @@ function print() {
           <option v-for="m in MODES" :key="m" :value="m">{{ t(`tt.mode.${m}`) }}</option>
         </select>
         <p class="hint">{{ t(`tt.how.${s.mode}`) }}</p>
+      </div>
+
+      <div>
+        <label for="tt-level">{{ t("tt.level") }}</label>
+        <select id="tt-level" v-model="s.level">
+          <option v-for="l in LEVELS" :key="l" :value="l">{{ t(`tt.level.${s.mode === "tilt" ? "tilt" : "mirror"}.${l}`) }}</option>
+        </select>
       </div>
 
       <div class="row">
@@ -131,19 +147,22 @@ function print() {
             class="tilt"
             :width="mm(layout.w)" :height="mm(layout.h)" :viewBox="`0 0 ${layout.w} ${layout.h}`"
           >
-            <text
-              v-for="(b, i) in bands" :key="i"
-              :transform="`translate(${layout.w / 2} ${baselineOf(b)}) scale(1 ${stretchOf(b)})`"
-              :font-size="F" text-anchor="middle" :direction="sheetDir"
-              :textLength="b.w" lengthAdjust="spacingAndGlyphs"
-            >{{ b.text }}</text>
+            <g>
+              <g v-for="(b, i) in bands" :key="i" :transform="lineTurn(b, i)">
+                <text
+                  :transform="`translate(${lineLength / 2} ${baselineOf(b)}) scale(1 ${stretchOf(b)})`"
+                  :font-size="F" text-anchor="middle" :direction="sheetDir"
+                  :textLength="b.w" lengthAdjust="spacingAndGlyphs"
+                >{{ b.text }}</text>
+              </g>
+            </g>
           </svg>
           <div
             v-else
-            class="mirror" :class="input.mode"
+            class="mirror"
             :style="{ height: mm(layout.h), fontSize: mm(layout.bigMm) }"
           >
-            <div v-for="(l, i) in plan.lines" :key="i" :dir="sheetDir">{{ l }}</div>
+            <div v-for="(l, i) in plan.lines" :key="i" :dir="sheetDir" :class="plan.looks[i]">{{ l }}</div>
           </div>
           <p v-if="hintText" class="hint-line">{{ hintText }}</p>
         </div>
@@ -153,7 +172,7 @@ function print() {
         <div class="body" :style="{ top: mm(frame.titlePt * PT_TO_MM * 1.9 + frame.mark + 4), left: mm(frame.mark), right: mm(frame.mark), fontSize: `${layout.textPt}pt` }">
           <p class="key-msg"><b>{{ sheetT("tt.sheet.message") }}</b></p>
           <p v-for="(l, i) in plan.lines" :key="i" class="key-line">{{ l }}</p>
-          <p class="key-how">{{ sheetT(`tt.sheet.explicit.${input.mode}`) }}</p>
+          <p class="key-how">{{ sheetT(`tt.sheet.explicit.${how}`) }}</p>
         </div>
       </PrintSheet>
     </main>
@@ -187,10 +206,10 @@ function print() {
   text-align: center;
   white-space: pre;
 }
-.mirror.mirror {
+.mirror .mirror {
   transform: scaleX(-1);
 }
-.mirror.flip {
+.mirror .flip {
   transform: scaleY(-1);
 }
 .hint-line {
