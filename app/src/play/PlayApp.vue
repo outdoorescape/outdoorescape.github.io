@@ -8,7 +8,8 @@ import LockSim from "../locks/LockSim.vue";
 import SheetView from "./SheetView.vue";
 import CompassLock from "../locks/CompassLock.vue";
 import { answerCheck, answerTries, normAnswer, normCode, openBox, readHash, saltFor } from "./gamelink.js";
-import { fixSecrets } from "../locks/geo.js";
+import { fixSecrets, parseLatLon } from "../locks/geo.js";
+import { readTry } from "./trymode.js";
 import { WORDS } from "./words.js";
 import { SITE } from "../publish/github.js";
 
@@ -73,9 +74,24 @@ async function readPublished() {
   }
 }
 
+// A try-out from the studio: the game it built, with the tester's notes.
+const tester = ref(null);
+const showAnswers = ref(false);
+function readTryOut() {
+  if (!new URLSearchParams(location.search).has("try")) return null;
+  const game = readTry(location.search);
+  if (!game) {
+    problem.value = "noGame";
+    return { kind: "none" };
+  }
+  tester.value = game.test || [];
+  css.value = typeof game.css === "string" ? game.css : "";
+  return { kind: "game", data: { ...game.meta, s: game.boxes } };
+}
+
 // What the address brings: a whole game, or one station from its QR code.
 async function readAddress() {
-  let got = await readPublished();
+  let got = readTryOut() || (await readPublished());
   if (got?.kind === "none") return;
   if (got?.kind === "saved") {
     Object.assign(state, got.data);
@@ -103,7 +119,7 @@ async function readAddress() {
     state.boxes[d.i] = d.p;
     scrollTo.value = d.i;
   }
-  localStorage.setItem("outdoorescape.play.last", d.id);
+  if (!tester.value) localStorage.setItem("outdoorescape.play.last", d.id);
 }
 
 // Open every station whose lock we hold the key to.
@@ -181,7 +197,6 @@ async function solved(i, secret, after) {
 // still doesn't, or after 25 seconds.
 const gps = reactive({}); // i -> { state: looking | far | denied | none | error, acc }
 async function imHere(i) {
-  const st = state.open[i];
   if (!navigator.geolocation) return (gps[i] = { state: "none" });
   gps[i] = { state: "looking" };
   let trying = false;
@@ -201,21 +216,36 @@ async function imHere(i) {
       const { latitude: lat, longitude: lon, accuracy } = pos.coords;
       best = Math.min(best, accuracy);
       gps[i] = { state: "looking", acc: Math.round(accuracy) };
-      for (const key of fixSecrets({ lat, lon, accuracy }, st.gp)) {
-        if (done) break;
-        const after = await openBox(st.a, key, saltFor(state.meta.id, i + 1));
-        if (after) {
-          stop({ state: "here" });
-          trying = false;
-          return solved(i, key, after);
-        }
-      }
+      const opened = await tryFix(i, { lat, lon, accuracy }, () => done);
       trying = false;
+      if (opened) return stop({ state: "here" });
       if (accuracy <= 12) stop({ state: "far", acc: Math.round(accuracy) });
     },
     (err) => stop({ state: err.code === 1 ? "denied" : "error" }),
     { enableHighAccuracy: true, maximumAge: 0, timeout: 25000 },
   );
+}
+
+/** Try the map squares a position reaches; true when the station opened. */
+async function tryFix(i, fix, cancelled = () => false) {
+  const st = state.open[i];
+  for (const key of fixSecrets(fix, st.gp)) {
+    if (cancelled()) break;
+    const after = await openBox(st.a, key, saltFor(state.meta.id, i + 1));
+    if (after) {
+      await solved(i, key, after);
+      return true;
+    }
+  }
+  return false;
+}
+
+// In a try-out: stand at the station's place without walking there.
+async function pretendHere(i) {
+  const place = parseLatLon(tester.value?.[i]?.place);
+  if (!place) return (gps[i] = { state: "noplace" });
+  gps[i] = { state: "looking", acc: 5 };
+  gps[i] = (await tryFix(i, { ...place, accuracy: 5 })) ? { state: "here" } : { state: "far", acc: 5 };
 }
 
 // The start code, when the game has one.
@@ -300,6 +330,10 @@ window.addEventListener("hashchange", async () => {
         </div>
       </header>
 
+      <div v-if="tester" class="tryout">
+        <p>{{ w.tryBanner }}</p>
+        <button class="ghost small" @click="showAnswers = !showAnswers">{{ showAnswers ? w.tryHide : w.tryShow }}</button>
+      </div>
       <p v-if="offline" class="offline">📵 {{ w.offline }}</p>
       <p v-if="state.meta.in" class="intro">{{ state.meta.in }}</p>
 
@@ -334,6 +368,11 @@ window.addEventListener("hashchange", async () => {
           <h2><span class="num">{{ i + 1 }}</span> {{ state.open[i].ic }} {{ state.open[i].ti }}</h2>
           <p v-if="state.open[i].wh" class="where">📍 {{ state.open[i].wh }}</p>
           <p v-if="state.open[i].tx" class="text">{{ state.open[i].tx }}</p>
+          <p v-if="tester && showAnswers && tester[i]" class="notes">
+            <span v-if="tester[i].answer">🔑 {{ w.tryAnswer }}: <b dir="auto">{{ tester[i].answer }}</b></span>
+            <span v-if="tester[i].code">⚿ {{ w.tryCode }}: <b dir="auto">{{ tester[i].code }}</b></span>
+            <span v-if="tester[i].place">📍 {{ w.tryPlace }}: <b dir="ltr">{{ tester[i].place }}</b></span>
+          </p>
           <SheetView v-if="state.open[i].sh?.length" :sheets="state.open[i].sh" :css="css" :dir="state.meta.l === 'he' ? 'rtl' : 'ltr'" :words="w.sheets" />
 
           <div v-if="state.open[i].h.length" class="hints">
@@ -357,7 +396,9 @@ window.addEventListener("hashchange", async () => {
             <button v-if="!state.open[i].ah || state.went?.[i]" class="go wide" :disabled="gps[i]?.state === 'looking'" @click="imHere(i)">
               {{ gps[i]?.state === "looking" ? w.gpsLooking(gps[i].acc) : w.gpsHere }}
             </button>
-            <p v-if="gps[i] && gps[i].state !== 'looking' && gps[i].state !== 'here'" class="nope">{{ w.gps[gps[i].state](gps[i].acc) }}</p>
+            <button v-if="tester && (!state.open[i].ah || state.went?.[i])" class="ghost wide" @click="pretendHere(i)">{{ w.tryPretend }}</button>
+            <p v-if="gps[i]?.state === 'noplace'" class="nope">{{ w.tryNoPlace }}</p>
+            <p v-else-if="gps[i] && gps[i].state !== 'looking' && gps[i].state !== 'here'" class="nope">{{ w.gps[gps[i].state](gps[i].acc) }}</p>
           </template>
           <div v-if="!state.open[i].cd && !state.open[i].an && !state.open[i].gp" class="answer">
             <button class="go wide" :disabled="busy === `s${i}`" @click="tryAnswer(i, 'none')">{{ w.done }}</button>
@@ -585,6 +626,10 @@ button {
 .go:disabled {
   opacity: 0.6;
 }
+.ghost.wide {
+  width: 100%;
+  margin-top: 8px;
+}
 .go.wide {
   width: 100%;
 }
@@ -635,5 +680,34 @@ footer {
   padding: 60px 20px;
   text-align: center;
   color: var(--ink-muted);
+}
+.tryout {
+  margin: 12px 0;
+  padding: 10px 14px;
+  border: 2px dashed #b4690e;
+  border-radius: 12px;
+  background: #fff6e0;
+  color: #5c3a06;
+  font-size: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+.tryout p {
+  margin: 0;
+  flex: 1 1 220px;
+}
+.notes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 8px 0;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #fff6e0;
+  color: #5c3a06;
+  font-size: 14px;
 }
 </style>
