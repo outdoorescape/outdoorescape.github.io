@@ -7,12 +7,13 @@ import { computed, onMounted, reactive, ref, watch } from "vue";
 import LockSim from "../locks/LockSim.vue";
 import SheetView from "./SheetView.vue";
 import CompassLock from "../locks/CompassLock.vue";
-import { normAnswer, normCode, openBox, readHash, saltFor } from "./gamelink.js";
+import { answerCheck, normAnswer, normCode, openBox, readHash, saltFor } from "./gamelink.js";
 import { fixSecrets } from "../locks/geo.js";
 import { WORDS } from "./words.js";
 import { SITE } from "../publish/github.js";
 
-const state = reactive({ meta: null, boxes: {}, open: {}, solved: {}, hints: {}, needsStart: false });
+// went: GPS stations whose place the players have worked out (now walking there).
+const state = reactive({ meta: null, boxes: {}, open: {}, solved: {}, hints: {}, went: {}, needsStart: false });
 // The styles of the puzzle pages (published games only), kept apart from the progress.
 const css = ref("");
 const cssKey = (id) => `outdoorescape.play.css.${id}`;
@@ -138,6 +139,21 @@ async function tryAnswer(i, how) {
     return;
   }
   await solved(i, input, after);
+}
+
+// A GPS station's answer: right or wrong, it opens nothing; the place does.
+const placeTyped = reactive({});
+async function checkPlace(i) {
+  const st = state.open[i];
+  if (!normAnswer(placeTyped[i])) return;
+  const check = await answerCheck(placeTyped[i], saltFor(state.meta.id, i));
+  if ([].concat(st.ah).includes(check)) {
+    wrong[`g${i}`] = 0;
+    state.went = { ...state.went, [i]: true };
+  } else {
+    wrong[`g${i}`] = (wrong[`g${i}`] || 0) + 1;
+    navigator.vibrate?.(120);
+  }
 }
 
 async function solved(i, secret, after) {
@@ -316,8 +332,17 @@ window.addEventListener("hashchange", async () => {
           </div>
 
           <template v-if="state.open[i].gp">
-            <p class="ask">📍 {{ w.gpsGo }}</p>
-            <button class="go wide" :disabled="gps[i]?.state === 'looking'" @click="imHere(i)">
+            <template v-if="state.open[i].ah && !state.went?.[i]">
+              <p class="ask">{{ w.gpsDecode }}</p>
+              <form class="answer" @submit.prevent="checkPlace(i)">
+                <input v-model="placeTyped[i]" dir="auto" autocomplete="off" :placeholder="w.answerPlaceholder" />
+                <button class="go">{{ w.check }}</button>
+              </form>
+              <p v-if="wrong[`g${i}`]" class="nope">{{ w.wrong }}</p>
+            </template>
+            <p v-if="state.open[i].ah && state.went?.[i]" class="ask right">✓ {{ w.gpsRight }}</p>
+            <p v-else-if="!state.open[i].ah" class="ask">📍 {{ w.gpsGo }}</p>
+            <button v-if="!state.open[i].ah || state.went?.[i]" class="go wide" :disabled="gps[i]?.state === 'looking'" @click="imHere(i)">
               {{ gps[i]?.state === "looking" ? w.gpsLooking(gps[i].acc) : w.gpsHere }}
             </button>
             <p v-if="gps[i] && gps[i].state !== 'looking' && gps[i].state !== 'here'" class="nope">{{ w.gps[gps[i].state](gps[i].acc) }}</p>
@@ -500,6 +525,10 @@ h2 {
 .muted,
 .ask {
   color: var(--ink-muted);
+}
+.ask.right {
+  color: var(--ok, #1f7a4a);
+  font-weight: 700;
 }
 .opens {
   font-weight: 700;

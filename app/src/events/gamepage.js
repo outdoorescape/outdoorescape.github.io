@@ -352,7 +352,9 @@ ${links.map(([label, url]) => `      <a class="btn ghost" href="${esc(safeUrl(ur
 // What opens a station, for the organisers: its code, or for a GPS station its place.
 function codeOf(st) {
   const place = placeOf(st);
-  return place ? `📍 ${place.lat.toFixed(6)}, ${place.lon.toFixed(6)} (≤ ${place.r} m)` : st.code || "";
+  if (!place) return st.code || "";
+  const where = `📍 ${place.lat.toFixed(6)}, ${place.lon.toFixed(6)} (≤ ${place.r} m)`;
+  return st.code?.trim() ? `${where} · 🔑 ${st.code.trim()}` : where;
 }
 
 export function buildOrganiserPage(event, { nameOf = () => "", publicFile = fileNames(event).publicFile } = {}) {

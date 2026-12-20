@@ -105,4 +105,24 @@ describe("phone game links", () => {
     expect(await openBox(built.boxes[0], "", saltFor("game1", 0))).toBeNull();
     expect(await openBox(built.boxes[0], "shalom", saltFor("game1", 0))).not.toBeNull();
   }, 30000);
+
+  it("checks a GPS station's answer without letting it open the next station, when there's a backup code", async () => {
+    const { answerCheck, secretsOf } = await import("./gamelink.js");
+    const st = { type: "codes", lockType: "gps", place: "29.7869, 34.9884", answer: "העץ הבודד", code: "שיטה48" };
+    const secrets = secretsOf(st);
+    expect(secrets).toContain("שיטה48");
+    expect(secrets).not.toContain("העצהבודד");
+    expect(await answerCheck("העץ  הבודד!", "g/0")).toBe(await answerCheck("העץ הבודד", "g/0"));
+    expect(await answerCheck("העץ הבודד", "g/0")).not.toBe(await answerCheck("העץ הבודד", "g/1"));
+    // Several answers, separated by "|".
+    expect(secretsOf({ type: "codes", answer: "tree | the lone tree" })).toEqual(["tree", "thelonetree"]);
+    // Without a backup code the answer still opens, as before.
+    expect(secretsOf({ ...st, code: "" })).toContain("העצהבודד");
+    const ev = { name: "x", stations: [st, { type: "codes", title: "Next", answer: "a" }] };
+    const built = await buildPlay(ev);
+    const first = await openBox(built.boxes[0], "", saltFor(built.id, 0));
+    expect(first.ah).toContain(await answerCheck("העץ הבודד", saltFor(built.id, 0)));
+    expect(await openBox(first.a, "העצהבודד", saltFor(built.id, 1))).toBeNull();
+    expect(await openBox(first.a, "שיטה48", saltFor(built.id, 1))).toBeTruthy();
+  }, 30000);
 });

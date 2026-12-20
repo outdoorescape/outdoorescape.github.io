@@ -49,6 +49,8 @@ export function normAnswer(text) {
     .filter((c) => /[\p{L}\p{N}]/u.test(c))
     .join("");
 }
+/** A station's answers: several can be accepted, separated by "|". */
+export const answersOf = (text) => [...new Set(String(text ?? "").split("|").map(normAnswer).filter(Boolean))];
 /** A lock code as compared (arrows kept for directional locks). */
 export const normCode = (code, type) => symbols(code, type).join("").toLowerCase();
 
@@ -61,11 +63,15 @@ export function placeOf(st) {
 
 /**
  * The secrets that open what follows a station: its answer, its code, and
- * for a GPS station each square of the map around its place.
+ * for a GPS station each square of the map around its place. A GPS station
+ * with a backup code (its code field) opens with that and the place only:
+ * its answer just tells the players they decoded the place right, so typing
+ * it can't save them the walk.
  */
 export function secretsOf(st) {
   const lock = st?.lockType || (st?.lockDigits ? "digits" : "none");
-  const list = [normAnswer(st?.answer), lock === "gps" ? "" : normCode(st?.code, lock)].filter(Boolean);
+  const backup = lock === "gps" && normAnswer(st?.code);
+  const list = backup ? [backup] : [...answersOf(st?.answer), lock === "gps" ? "" : normCode(st?.code, lock)].filter(Boolean);
   const place = placeOf(st);
   if (place) list.push(...placeSecrets(place));
   return list.length ? [...new Set(list)] : [""];
@@ -169,14 +175,26 @@ export async function buildPlay(event, { nameOf = () => "", sheets = [] } = {}) 
       gp: placeOf(st) ? gridFor(placeOf(st)) : null,
       // What the phone asks for: the code on the lock, the answer, or both.
       cd: !!normCode(st.code, lock) && HAS_CODE.has(lock),
-      an: !!normAnswer(st.answer),
+      an: answersOf(st.answer).length > 0,
       a: await lockBox(after, secretsOf(st), saltFor(id, i + 1)),
     };
     if (sheets[i]?.length) content.sh = sheets[i];
+    // A GPS station with a backup code: its answer is checked, not used as a key.
+    if (lock === "gps" && normAnswer(st.code) && answersOf(st.answer).length)
+      content.ah = await Promise.all(answersOf(st.answer).map((a) => answerCheck(a, saltFor(id, i))));
     const secrets = i === 0 ? startSecrets : secretsOf(stations[i - 1]);
     boxes.push(await lockBox(content, secrets, saltFor(id, i)));
   }
   return { id, meta, boxes, needsStart: startSecrets[0] !== "" };
+}
+
+/**
+ * A GPS station's answer as the phone checks it: a short fingerprint that
+ * says "right, now go there" and opens nothing.
+ */
+export async function answerCheck(answer, salt) {
+  const bytes = new Uint8Array(await subtle().digest("SHA-256", enc.encode(`${salt}|${normAnswer(answer)}`)));
+  return [...bytes.slice(0, 12)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
 /** Where play.html is, next to the studio. */

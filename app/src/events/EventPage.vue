@@ -217,8 +217,12 @@ function drop(i) {
                         </label>
                       </div>
                       <div class="fields">
-                        <label><span>{{ t("gp.stAnswer") }}</span><input type="text" dir="auto" v-model="st.answer" /></label>
-                        <label v-if="lockTypeOf(st) !== 'gps'">
+                        <label><span>{{ t("gp.stAnswer") }}</span><input type="text" dir="auto" v-model="st.answer" :placeholder="t('flow.answerPh')" /></label>
+                        <label v-if="lockTypeOf(st) === 'gps'">
+                          <span>{{ t("gps.backup") }}</span>
+                          <input type="text" dir="auto" v-model="st.code" :placeholder="t('gps.backupPh')" />
+                        </label>
+                        <label v-else>
                           <span>{{ t("gp.stCode") }}</span>
                           <input type="text" dir="ltr" class="mono" v-model="st.code" :placeholder="lockTypeOf(st) === 'directions' ? 'U D L R / ↑ ↓ ← →' : lockTypeOf(st) === 'compass' ? 'N SE W NE' : ''" />
                         </label>
