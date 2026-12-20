@@ -31,6 +31,13 @@ describe("game pages", () => {
     expect(html).toContain('<a href="https://example.org/a" target="_blank" rel="noopener">https://example.org/a</a>.');
   });
 
+  it("links to the main site and the phone game when published", () => {
+    const html = buildPublicPage(event(), { root: "https://outdoorescape.github.io/", playUrl: "https://outdoorescape.github.io/play.html?g=desert" });
+    expect(html).toContain('href="https://outdoorescape.github.io/studio.html"');
+    expect(html).toContain('href="https://outdoorescape.github.io/play.html?g=desert"');
+    expect(buildPublicPage(event())).not.toContain("play.html");
+  });
+
   it("puts everything on the organisers' page", () => {
     const html = buildOrganiserPage(event(), { nameOf: (t) => `[${t}]` });
     for (const s of ["SPRING", "77746", "Read what&#39;s left", "Pouch 1", "Charge the torch", "[crossword]", "09:00"]) expect(html).toContain(s);

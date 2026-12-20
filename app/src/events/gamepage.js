@@ -10,6 +10,7 @@ import { sealedPage } from "./seal.js";
 const WORDS = {
   he: {
     studio: "לסטודיו",
+    play: "לשחק בטלפון",
     home: "Outdoor Escape",
     how: "איך זה עובד",
     stations: "מהלך המשחק",
@@ -41,6 +42,7 @@ const WORDS = {
   },
   en: {
     studio: "Studio",
+    play: "Play on your phone",
     home: "Outdoor Escape",
     how: "How it works",
     stations: "The game, stage by stage",
@@ -160,6 +162,7 @@ ${themesCss}
   .lead { font-size: 18px; max-width: 640px; margin: 0 0 24px; opacity: 0.88; }
   .lead p { margin: 0 0 10px; }
   .facts { display: flex; flex-wrap: wrap; gap: 10px; }
+  .play { margin: 0 0 22px; }
   .fact { padding: 8px 14px; border-radius: 10px; background: color-mix(in srgb, var(--ink-inverse) 10%, transparent); border: 1px solid color-mix(in srgb, var(--ink-inverse) 18%, transparent); font-size: 14px; font-weight: 600; }
   section { padding: 44px 0 8px; }
   h2 { font-size: 26px; margin: 0 0 6px; }
@@ -199,7 +202,11 @@ function stationList(event) {
 }
 
 /** The public page: no answers, no codes, no hints. */
-export function buildPublicPage(event, { organiserFile = fileNames(event).organiserFile, withOrganisers = true } = {}) {
+/**
+ * root: where the main site is from this page ("../" from its games/ folder).
+ * playUrl: a link to play the game on the phone, when it's published.
+ */
+export function buildPublicPage(event, { organiserFile = fileNames(event).organiserFile, withOrganisers = true, root = "../", playUrl = "" } = {}) {
   const page = { ...pageDefaults(), ...event.page };
   const w = WORDS[page.lang] || WORDS.en;
   const title = page.title || event.name;
@@ -209,13 +216,14 @@ export function buildPublicPage(event, { organiserFile = fileNames(event).organi
   return `${head(page, title)}
 <body>
 <header class="top"><div class="wrap">
-  <a class="brand" href="../">${w.home}</a><span class="spacer"></span><a href="../studio.html">${w.studio}</a>
+  <a class="brand" href="${esc(root)}">${w.home}</a><span class="spacer"></span><a href="${esc(root)}studio.html">${w.studio}</a>
 </div></header>
 
 <div class="hero"><div class="wrap">
   ${page.badge ? `<span class="badge">${esc(page.badge)}</span>` : ""}
   <h1>${esc(title)}</h1>
   ${page.lead ? `<div class="lead">${richText(page.lead)}</div>` : ""}
+  ${playUrl ? `<p class="play"><a class="btn primary" href="${esc(playUrl)}">📱 ${w.play}</a></p>` : ""}
   ${lines(page.facts).length ? `<div class="facts">${lines(page.facts).map((f) => `<span class="fact">${esc(f)}</span>`).join("")}</div>` : ""}
 </div></div>
 
@@ -260,7 +268,7 @@ ${page.safety.trim() ? `  <section><div class="note"><strong>${w.safety}</strong
     <div class="btns">
       ${withOrganisers ? `<a class="btn primary" href="${esc(organiserFile)}">${w.organisersButton}</a>` : ""}
 ${links.map(([label, url]) => `      <a class="btn ghost" href="${esc(safeUrl(url))}" target="_blank" rel="noopener">${esc(label || url)}</a>`).join("\n")}
-      <a class="btn ghost" href="../studio.html">${w.ownGame}</a>
+      <a class="btn ghost" href="${esc(root)}studio.html">${w.ownGame}</a>
     </div>
   </div>
 </main>
