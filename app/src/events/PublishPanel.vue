@@ -50,7 +50,9 @@ async function publish() {
     const sheets = [];
     const pack = [];
     let css = "";
-    if (ev.play.sheets !== false || withOrganisers) {
+    // The players' pages can also be printed from the public page (no answers).
+    const printPublic = ev.play.printPublic !== false;
+    if (ev.play.sheets !== false || withOrganisers || printPublic) {
       const roles = withOrganisers ? ["puzzle", "key"] : ["puzzle"];
       for (const [i, st] of ev.stations.entries()) {
         status.value = { ok: true, text: t("pub.copying", { n: i + 1, of: ev.stations.length }) };
@@ -76,6 +78,7 @@ async function publish() {
           playUrl: target.play,
           gallery: SITE,
           challengeOf: challengeLookup(CHALLENGES, page.lang),
+          pack: printPublic && css ? { css, stations: pack } : null,
         }),
       },
     ];
@@ -130,6 +133,10 @@ const when = computed(() =>
       <label class="check">
         <input type="checkbox" :checked="event.play?.sheets !== false" @change="(event.play ||= {}).sheets = $event.target.checked" />
         <span>{{ t("pub.withSheets") }}</span>
+      </label>
+      <label class="check">
+        <input type="checkbox" :checked="event.play?.printPublic !== false" @change="(event.play ||= {}).printPublic = $event.target.checked" />
+        <span>{{ t("pub.printPublic") }}</span>
       </label>
       <div class="row">
         <button class="primary" :disabled="busy" @click="publish">{{ published ? t("pub.update") : t("pub.publish") }}</button>
