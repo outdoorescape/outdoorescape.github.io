@@ -4,11 +4,13 @@ import "./landing.css";
 import { CHALLENGES } from "../challenges.js";
 import { THEMES, theme } from "../theme.js";
 import { GRILLE, STAGES, TEXT } from "./messages.js";
+import { featuredCards, loadFeatured } from "./featured.js";
 
 const LANG_KEY = "outdoorescape.lang";
 let lang = localStorage.getItem(LANG_KEY) === "en" ? "en" : "he";
 let stage = 0;
 let grilleOn = false;
+let featured = [];
 
 const $ = (id) => document.getElementById(id);
 
@@ -19,13 +21,20 @@ function applyLanguage() {
   document.title = t.title;
   for (const el of document.querySelectorAll("[data-i18n]")) {
     const text = t[el.dataset.i18n];
-    if (text !== undefined) el.textContent = text;
+    if (typeof text === "string") el.textContent = text;
   }
   localStorage.setItem(LANG_KEY, lang);
   renderStages();
   renderGrille();
   renderTools();
   renderThemes();
+  renderFeatured();
+}
+
+function renderFeatured() {
+  const t = TEXT[lang];
+  $("featured-wrap").hidden = !featured.length;
+  $("featured").replaceChildren(...featuredCards(featured, lang, { page: t.featuredPage, play: t.featuredPlay, stations: t.featuredStations }));
 }
 
 function renderStages() {
@@ -121,3 +130,7 @@ $("grille-btn").onclick = () => {
   renderGrille();
 };
 applyLanguage();
+loadFeatured().then((items) => {
+  featured = items;
+  renderFeatured();
+});

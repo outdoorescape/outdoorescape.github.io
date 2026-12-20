@@ -40,6 +40,12 @@ export const TEXT = {
     game2Desc:
       "יום הולדת, יום גיבוש או סוף שבוע במצוק אחר? בסטודיו בונים אירוע: תחנות לפי הסדר, חידה בכל אחת, ומדפיסים חבילה לשחקנים וחבילה למנחה.",
     game2Cta: "לבנות בסטודיו",
+    featuredHeading: "משחקים נבחרים",
+    featuredSub: "משחקים שנבנו בסטודיו ושבחרנו להמליץ עליהם.",
+    allGames: "לכל המשחקים בגלריה",
+    featuredPage: "דף המשחק",
+    featuredPlay: "📱 לשחק",
+    featuredStations: (n) => (n === 1 ? "תחנה אחת" : `${n} תחנות`),
     studioEyebrow: "הסטודיו • שולחן העבודה ליוצרים",
     studioTitle: "בונים חדר בריחה לשטח, מוכן להדפסה",
     studioDesc:
@@ -116,6 +122,12 @@ export const TEXT = {
     game2Desc:
       "A birthday, a team day or a weekend at another cliff? In the studio you build an event: stations in order, a puzzle at each, and a players' packet and a game master's packet to print.",
     game2Cta: "Build in the studio",
+    featuredHeading: "Featured games",
+    featuredSub: "Games built in the studio that we recommend.",
+    allGames: "Browse all games in the gallery",
+    featuredPage: "Game page",
+    featuredPlay: "📱 Play",
+    featuredStations: (n) => (n === 1 ? "1 station" : `${n} stations`),
     studioEyebrow: "The studio • a workbench for game makers",
     studioTitle: "Build an outdoor escape game, ready to print",
     studioDesc:
