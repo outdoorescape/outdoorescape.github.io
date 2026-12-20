@@ -14,6 +14,16 @@ const event = () => ({
 });
 
 describe("phone game links", () => {
+  it("opens a compass station with the directions faced, as the phone enters them", async () => {
+    const ev = event();
+    ev.stations[1] = { type: "lock-code", title: "Compass", lockType: "compass", code: "N SE W", lockDigits: "3", opens: "Pouch 2" };
+    const built = await buildPlay(ev);
+    const st = await openBox(built.boxes[1], "undertheacacia", saltFor("game1", 1));
+    expect(st).toMatchObject({ cd: true, lk: { t: "compass", n: 3 } });
+    expect(await openBox(st.a, normCode("↑↘←", "compass"), saltFor("game1", 2))).toMatchObject({ o: "Pouch 2" });
+    expect(await openBox(st.a, normCode("↑↘→", "compass"), saltFor("game1", 2))).toBeNull();
+  });
+
   it("opens a GPS station at its place, and with the fallback answer", async () => {
     const ev = event();
     ev.stations[1] = { type: "lock-code", title: "Spring", lockType: "gps", place: "29.7869, 34.9884", radius: 25, answer: "backup", opens: "Pouch 2" };

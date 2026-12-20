@@ -24,3 +24,15 @@ describe("locks", () => {
     expect(checkCode("ab1", "letters", "")[0]).toMatchObject({ code: "lock-bad-letters", chars: "1" });
   });
 });
+
+describe("compass lock", () => {
+  it("reads directions as names or arrows, in any case and spacing", async () => {
+    const { symbols, checkCode, sameCode } = await import("./locks.js");
+    expect(symbols("N, se w-NW", "compass")).toEqual(["↑", "↘", "←", "↖"]);
+    expect(symbols("NNE", "compass")).toEqual(["↑", "↗"]); // two-letter directions first
+    expect(sameCode("N SE", "↑↘", "compass")).toBe(true);
+    expect(checkCode("N SE W", "compass", 3)).toEqual([]);
+    expect(checkCode("N X", "compass", "")[0]).toMatchObject({ code: "lock-bad-compass", chars: "X" });
+    expect(checkCode("N", "compass", 2)[0].code).toBe("lock-length");
+  });
+});

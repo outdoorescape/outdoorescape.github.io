@@ -24,7 +24,7 @@ import {
   stationKey,
 } from "./events.js";
 import { checkFlow, lockTypeOf } from "./flow.js";
-import { HAS_CODE, LOCK_TYPES, PHONE_LOCKS, sameCode } from "../locks/locks.js";
+import { HAS_CODE, LOCK_TYPES, PHONE_LOCKS, sameCode, symbols } from "../locks/locks.js";
 import GpsPlace from "../locks/GpsPlace.vue";
 import LockSim from "../locks/LockSim.vue";
 import StationThumb from "./StationThumb.vue";
@@ -212,15 +212,15 @@ function drop(i) {
                           </select>
                         </label>
                         <label v-if="HAS_CODE.has(lockTypeOf(st))">
-                          <span>{{ t(lockTypeOf(st) === "directions" ? "lock.moves" : "flow.lockDigits") }}</span>
+                          <span>{{ t(lockTypeOf(st) === "directions" ? "lock.moves" : lockTypeOf(st) === "compass" ? "lock.compassCount" : "flow.lockDigits") }}</span>
                           <input type="number" min="1" max="16" v-model="st.lockDigits" :placeholder="t('flow.any')" />
                         </label>
                       </div>
                       <div class="fields">
                         <label><span>{{ t("gp.stAnswer") }}</span><input type="text" dir="auto" v-model="st.answer" /></label>
-                        <label v-if="!PHONE_LOCKS.has(lockTypeOf(st))">
+                        <label v-if="lockTypeOf(st) !== 'gps'">
                           <span>{{ t("gp.stCode") }}</span>
-                          <input type="text" dir="ltr" class="mono" v-model="st.code" :placeholder="lockTypeOf(st) === 'directions' ? 'U D L R / ↑ ↓ ← →' : ''" />
+                          <input type="text" dir="ltr" class="mono" v-model="st.code" :placeholder="lockTypeOf(st) === 'directions' ? 'U D L R / ↑ ↓ ← →' : lockTypeOf(st) === 'compass' ? 'N SE W NE' : ''" />
                         </label>
                       </div>
                     </div>
@@ -240,6 +240,10 @@ function drop(i) {
                     </div>
                   </div>
                   <GpsPlace v-if="lockTypeOf(st) === 'gps'" :station="st" />
+                  <p v-if="lockTypeOf(st) === 'compass'" class="compass-note">
+                    <span v-if="st.code" class="arrows" dir="ltr">{{ symbols(st.code, "compass").join(" ") }}</span>
+                    {{ t("lock.compassHow") }}
+                  </p>
                   <div v-if="!PHONE_LOCKS.has(lockTypeOf(st))" class="from-answer">
                     <span>{{ t("flow.fromAnswer") }}</span>
                     <select :value="method[st.id] || 'keypad'" @change="method[st.id] = $event.target.value" :aria-label="t('lc.method')">
@@ -693,5 +697,17 @@ label {
   align-self: flex-start;
   color: #a33;
   margin-top: 20px;
+}
+.compass-note {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.compass-note .arrows {
+  font-size: 20px;
+  color: var(--rock);
+  margin-inline-end: 8px;
+  letter-spacing: 2px;
 }
 </style>

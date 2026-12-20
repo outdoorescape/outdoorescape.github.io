@@ -6,6 +6,7 @@
 import { computed, onMounted, reactive, ref, watch } from "vue";
 import LockSim from "../locks/LockSim.vue";
 import SheetView from "./SheetView.vue";
+import CompassLock from "../locks/CompassLock.vue";
 import { normAnswer, normCode, openBox, readHash, saltFor } from "./gamelink.js";
 import { fixSecrets } from "../locks/geo.js";
 import { WORDS } from "./words.js";
@@ -322,9 +323,17 @@ window.addEventListener("hashchange", async () => {
             <button class="go wide" :disabled="busy === `s${i}`" @click="tryAnswer(i, 'none')">{{ w.done }}</button>
           </div>
           <template v-if="state.open[i].cd">
-            <p class="ask">{{ w.dial }}</p>
+            <p class="ask">{{ state.open[i].lk.t === "compass" ? w.compassAsk : w.dial }}</p>
             <div class="lock-wrap">
+              <CompassLock
+                v-if="state.open[i].lk.t === 'compass'"
+                :ref="(el) => (locks[i] = el)"
+                :length="state.open[i].lk.n || ''"
+                v-model="dialled[i]"
+                :words="w"
+              />
               <LockSim
+                v-else
                 :ref="(el) => (locks[i] = el)"
                 :type="state.open[i].lk.t"
                 :length="state.open[i].lk.n || ''"
