@@ -231,4 +231,15 @@ export const CHALLENGES = [
     },
     component: defineAsyncComponent(() => import("./tools/route/RouteTool.vue")),
   },
+  {
+    id: "sun",
+    storageKey: "outdoorescape.sun.v1",
+    icon: "☀",
+    name: { he: "כיוונים לפי השמש והצל", en: "Sun and shadow directions" },
+    desc: {
+      he: "רמזי כיוון בלי מצפן, כמו \"בשעה 10:00 הולכים לכיוון הצל 80 צעדים\", מחושבים לפי מיקום השמש במקום ובתאריך של המשחק.",
+      en: "Direction clues without a compass, like \"At 10:00 walk toward your shadow for 80 steps\", worked out from the sun's position at your place and date.",
+    },
+    component: defineAsyncComponent(() => import("./tools/sun/SunTool.vue")),
+  },
 ];
