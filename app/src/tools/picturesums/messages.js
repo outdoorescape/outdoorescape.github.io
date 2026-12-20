@@ -51,7 +51,7 @@ addMessages({
     "ps.paper": "Paper size",
     "ps.answerKey": "Add an answer page for the game master",
     "ps.summary": ({ n, k }) => `${n} sums, ${k} pictures.`,
-    "ps.tip": "“Reshuffle” picks other pictures and sums. Easy ones solve from top to bottom; hard ones need several sums together.",
+    "ps.tip": "“Another arrangement” picks other pictures and sums. Easy ones solve from top to bottom; hard ones need several sums together.",
     "ps.pagePuzzle": "The sums",
     "ps.pageKey": "Answer key",
     "ps.sheet.ask": "Each picture is a digit from 0 to 9. The same picture is always the same digit.",
@@ -61,6 +61,6 @@ addMessages({
     "problem.ps-no-code": "The code needs at least one digit.",
     "problem.ps-only-digits": "Only digits go into the code. Anything else is left out.",
     "problem.ps-too-long": ({ max }) => `Up to ${max} digits.`,
-    "problem.ps-impossible": "No sums with exactly one solution were found. Try “Reshuffle” or another difficulty.",
+    "problem.ps-impossible": "No sums with exactly one solution were found. Try “Another arrangement” or another difficulty.",
   },
 });
