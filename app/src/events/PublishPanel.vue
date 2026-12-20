@@ -104,12 +104,35 @@ async function publish() {
     // A game moved to a new name: take the old one down.
     if (ev.publish?.slug && ev.publish.slug !== slug.value) await unpublish(token.value, ev.publish.slug, FILES);
     ev.publish = { slug: slug.value, at: Date.now() };
+    gone.value = false;
     status.value = { ok: true, text: changed.length ? t("pub.done") : t("pub.same") };
   } catch (e) {
     status.value = { ok: false, text: t(`pub.err.${e.code || "failed"}`) };
   } finally {
     busy.value = false;
   }
+}
+
+// Is a game this studio published still on the site? Someone may have
+// taken it down there. (Not right after publishing: the site takes a minute
+// or two to show it.)
+const gone = ref(false);
+async function checkLive() {
+  gone.value = false;
+  const pub = props.event.publish;
+  if (!pub?.slug || Date.now() - (pub.at || 0) < 10 * 60 * 1000) return;
+  try {
+    const res = await fetch(`${SITE}${pub.slug}/game.json`, { method: "HEAD", cache: "no-store" });
+    gone.value = res.status === 404 && props.event.publish?.slug === pub.slug;
+  } catch {
+    // offline: say nothing
+  }
+}
+watch(() => props.event.publish?.slug, checkLive, { immediate: true });
+function forget() {
+  props.event.publish = null;
+  gone.value = false;
+  status.value = null;
 }
 
 const takingDown = ref(false);
@@ -125,7 +148,7 @@ const when = computed(() =>
   <div class="publish">
     <div class="head">
       <h3>🚀 {{ t("pub.heading") }}</h3>
-      <span :class="['chip', published ? 'on' : '']">{{ published ? t("pub.isLive") : t("pub.notLive") }}</span>
+      <span :class="['chip', published && !gone ? 'on' : '']">{{ gone ? t("pub.gone") : published ? t("pub.isLive") : t("pub.notLive") }}</span>
     </div>
 
     <template v-if="!token">
@@ -152,12 +175,16 @@ const when = computed(() =>
         {{ t("pub.noOrganisers") }} <a :href="`#/event/${event.id}/page`">{{ t("pub.noOrganisersLink") }}</a>
       </p>
       <div class="row">
-        <button class="primary" :disabled="busy" @click="publish">{{ published ? t("pub.update") : t("pub.publish") }}</button>
-        <button v-if="published" :disabled="busy" @click="takeDown">{{ t("pub.remove") }}</button>
+        <button class="primary" :disabled="busy" @click="publish">{{ published && !gone ? t("pub.update") : t("pub.publish") }}</button>
+        <button v-if="published && !gone" :disabled="busy" @click="takeDown">{{ t("pub.remove") }}</button>
         <DeleteEventDialog v-if="takingDown" :event="event" mode="unpublish" @close="takingDown = false" @done="status = { ok: true, text: t('pub.removed') }" />
         <a class="link" href="#/publishing">{{ t("pub.settings") }}</a>
       </div>
-      <div v-if="published" class="live">
+      <div v-if="gone" class="gone">
+        <p>{{ t("pub.goneText") }}</p>
+        <button class="link" @click="forget">{{ t("pub.forget") }}</button>
+      </div>
+      <div v-else-if="published" class="live">
         <p class="hint">{{ t("pub.liveAt", { when }) }}</p>
         <ul>
           <li>🌐 <a :href="urls.page" target="_blank" rel="noopener" dir="ltr">{{ urls.page }}</a></li>
@@ -331,5 +358,16 @@ label {
 .code svg {
   width: 150px;
   height: 150px;
+}
+.gone {
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 1px solid #d9a441;
+  background: #fff6e0;
+  color: #5c3a06;
+  font-size: 14px;
+}
+.gone p {
+  margin: 0 0 6px;
 }
 </style>
