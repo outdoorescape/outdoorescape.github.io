@@ -170,7 +170,7 @@ onBeforeUnmount(() => {
     <p class="lead">{{ t("hub.lead") }}</p>
 
     <a class="events-banner" href="#/events">
-      <strong>{{ t("ev.heading") }} →</strong>
+      <strong>{{ t("ev.heading") }} {{ lang === "he" ? "←" : "→" }}</strong>
       <span>{{ t("ev.lead") }}</span>
     </a>
 
