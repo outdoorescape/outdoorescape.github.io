@@ -1,7 +1,7 @@
 <script setup>
 // An event's print packet. players: every station's puzzle pages in order.
 // gm: the station list, then every station's answer key.
-import { computed } from "vue";
+import { computed, provide, shallowReactive } from "vue";
 import "./messages.js";
 import PrintSheet from "../components/PrintSheet.vue";
 import StationFrame from "./StationFrame.vue";
@@ -26,6 +26,15 @@ usePageSize(() => "A4");
 const dir = computed(() => (lang.value === "he" ? "rtl" : "ltr"));
 const titleMm = listGeo.titlePt * PT_TO_MM * 1.9;
 const printNow = () => window.print();
+// The players' cards are numbered through the whole game, with its name.
+provide("gameCards", props.kind === "gm" ? null : {
+  role: "puzzle",
+  get name() {
+    return event.value?.page?.title?.trim() || event.value?.name || "";
+  },
+  sheets: shallowReactive([]),
+  cardWord: (k, n) => t("ev.tagCard", { k, n }),
+});
 // Where each printed page goes: the station's own list, one line a page, or
 // (when the organisers asked for it) its "where" on every page.
 function placesOf(st) {

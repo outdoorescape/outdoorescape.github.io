@@ -20,17 +20,26 @@ const props = defineProps({
 // and (stationCards) which of the station's pages this is and where it goes.
 const stationTagBase = inject("stationTag", "");
 const cards = inject("stationCards", null);
+// In a whole game's packet: every puzzle card numbered through the game, with its name.
+const game = inject("gameCards", null);
 const sheetEl = ref(null);
 const mine = () => cards && props.role === cards.role;
-onMounted(() => mine() && sheetEl.value && cards.sheets.push(sheetEl.value));
-onBeforeUnmount(() => {
-  if (!mine()) return;
-  const k = cards.sheets.indexOf(sheetEl.value);
-  if (k >= 0) cards.sheets.splice(k, 1);
+const inGame = () => game && props.role === game.role;
+onMounted(() => {
+  if (!sheetEl.value) return;
+  if (mine()) cards.sheets.push(sheetEl.value);
+  if (inGame()) game.sheets.push(sheetEl.value);
 });
+onBeforeUnmount(() => {
+  for (const list of [mine() && cards.sheets, inGame() && game.sheets]) {
+    const k = list ? list.indexOf(sheetEl.value) : -1;
+    if (k >= 0) list.splice(k, 1);
+  }
+});
+const inOrder = (list) => [...list].sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
 const order = computed(() => {
   if (!mine()) return { k: -1, n: 0 };
-  const list = [...cards.sheets].sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
+  const list = inOrder(cards.sheets);
   return { k: list.indexOf(sheetEl.value), n: list.length };
 });
 const place = computed(() => {
@@ -42,6 +51,12 @@ const place = computed(() => {
 const stationTag = computed(() => {
   const { k, n } = order.value;
   if (!stationTagBase) return "";
+  // Numbered through the game, as on the Timna cards: "Lost map · card 3/12 · station 2".
+  if (inGame()) {
+    const list = inOrder(game.sheets);
+    const g = list.indexOf(sheetEl.value);
+    if (g >= 0) return [game.name, game.cardWord(g + 1, list.length), stationTagBase].filter(Boolean).join(" · ");
+  }
   return n > 1 && k >= 0 ? `${stationTagBase} · ${cards.pageWord(k + 1, n)}` : stationTagBase;
 });
 
