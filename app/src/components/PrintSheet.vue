@@ -1,6 +1,6 @@
 <script setup>
-// One printable page at true size (mm), with registration marks in the corners
-// of the safe frame so stacked sheets can be lined up.
+// One printable page at true size (mm), with (when asked for) registration
+// marks in the corners of the safe frame so stacked sheets can be lined up.
 import { computed, inject, onBeforeUnmount, onMounted, ref } from "vue";
 import { PT_TO_MM } from "../print/paper.js";
 import { brandOn, BRAND_TEXT, BRAND_URL } from "../print/brand.js";
@@ -12,6 +12,8 @@ const props = defineProps({
   label: { type: String, default: "" },
   dir: { type: String, default: "rtl" }, // direction of the printed content
   role: { type: String, default: "puzzle" }, // puzzle | key (for the game master); an event prints them apart
+  // The + marks in the corners, for sheets laid one on another (an overlay, a grille) to line them up.
+  marks: { type: Boolean, default: false },
 });
 
 // In an event's print packet: the station's number, for a corner of the page,
@@ -102,7 +104,7 @@ const titleStyle = computed(() => ({
       class="safe-frame"
       :style="{ top: mm(geo.marginY), left: mm(geo.marginX), width: mm(geo.frameW), height: mm(geo.frameH) }"
     >
-      <div v-for="(pos, i) in corners" :key="i" class="reg-mark" :style="{ ...markStyle, ...pos }">+</div>
+      <div v-for="(pos, i) in marks ? corners : []" :key="i" class="reg-mark" :style="{ ...markStyle, ...pos }">+</div>
       <div v-if="title" class="sheet-title" :style="titleStyle">{{ title }}</div>
       <slot />
     </div>

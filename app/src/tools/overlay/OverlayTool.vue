@@ -138,7 +138,7 @@ function print() {
     </aside>
 
     <main class="pages" v-if="ok && sheets">
-      <PrintSheet :geo="frame" :dir="sheetDir" :label="t('overlay.pageA')">
+      <PrintSheet marks :geo="frame" :dir="sheetDir" :label="t('overlay.pageA')">
         <svg class="share" :style="box" :viewBox="`0 0 ${size.w} ${size.h}`">
           <path :d="input.preview ? sheets.both : sheets.a" />
           <rect :width="size.w" :height="size.h" class="edge" />
@@ -146,7 +146,7 @@ function print() {
         <span class="tag" :style="{ top: mm((frame.frameH + size.h) / 2 + 1) }">A</span>
       </PrintSheet>
 
-      <PrintSheet :geo="frame" :dir="sheetDir" :label="t('overlay.pageB')">
+      <PrintSheet marks :geo="frame" :dir="sheetDir" :label="t('overlay.pageB')">
         <svg class="share" :style="box" :viewBox="`0 0 ${size.w} ${size.h}`">
           <path :d="sheets.b" />
           <rect :width="size.w" :height="size.h" class="edge" />

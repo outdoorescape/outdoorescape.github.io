@@ -193,7 +193,7 @@ const sheetDir = computed(() => (prep.value.rtl ? "rtl" : "ltr"));
 
     <main class="pages" v-if="result.layout">
       <div class="screen-highlight-only">
-        <PrintSheet :geo="geo" :title="title" :dir="sheetDir" :label="t('grille.page1', { paper: input.paper })">
+        <PrintSheet marks :geo="geo" :title="title" :dir="sheetDir" :label="t('grille.page1', { paper: input.paper })">
           <GrilleLayer
             :geo="geo" :layout="result.layout" :paragraphs="prep.paragraphs" :rtl="result.rtl"
             :solution="result.solution" show-text :highlight="input.highlight" :bold="prep.bold"
@@ -201,7 +201,7 @@ const sheetDir = computed(() => (prep.value.rtl ? "rtl" : "ltr"));
         </PrintSheet>
       </div>
 
-      <PrintSheet :geo="geo" :dir="sheetDir" :label="t('grille.page2')">
+      <PrintSheet marks :geo="geo" :dir="sheetDir" :label="t('grille.page2')">
         <GrilleLayer
           :geo="geo" :layout="result.layout" :rtl="result.rtl" :solution="result.solution"
           show-windows :window-style="input.windowStyle"

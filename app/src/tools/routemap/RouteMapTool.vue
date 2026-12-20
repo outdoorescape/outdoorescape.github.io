@@ -238,7 +238,7 @@ function print() {
     </aside>
 
     <main class="pages" v-if="ok">
-      <PrintSheet :geo="frame" :dir="sheetDir" :title="input.title.trim()" :label="t('rm.pageMap')">
+      <PrintSheet :marks="cut && input.labels === 'back'" :geo="frame" :dir="sheetDir" :title="input.title.trim()" :label="t('rm.pageMap')">
         <div class="place" :style="{ left: mm(area.x), top: mm(area.y) }">
           <RouteArt v-bind="art" :cuts="cut ? plan.cuts : ''" :pieces="cut && input.labels === 'front' ? plan.pieces : []" />
         </div>
@@ -249,7 +249,7 @@ function print() {
       </PrintSheet>
 
       <!-- The back of the map: each piece's number where it will be, seen from behind -->
-      <PrintSheet v-if="cut && input.labels === 'back'" :geo="frame" :dir="sheetDir" :label="t('rm.pageBack')">
+      <PrintSheet v-if="cut && input.labels === 'back'" marks :geo="frame" :dir="sheetDir" :label="t('rm.pageBack')">
         <div class="place" :style="{ left: mm(frame.frameW - area.x - area.w), top: mm(area.y) }">
           <JigsawArt :width="area.w" :height="area.h" :plan="plan" labels="big" cut-style="light" mirror />
         </div>
