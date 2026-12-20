@@ -1,0 +1,44 @@
+/* The site's home page: Tailwind, with its colour names drawn from the
+   shared theme tokens so every theme applies here too. */
+@import "tailwindcss";
+@import "../themes.css";
+@import "@fontsource/heebo/400.css";
+@import "@fontsource/heebo/500.css";
+@import "@fontsource/heebo/700.css";
+@import "@fontsource/heebo/800.css";
+@import "@fontsource/rubik/700.css";
+@import "@fontsource/rubik/800.css";
+@import "@fontsource/inter/400.css";
+@import "@fontsource/inter/600.css";
+@import "@fontsource/inter/700.css";
+@import "@fontsource/space-grotesk/700.css";
+
+@theme inline {
+  --color-sandstone: var(--bg-canvas);
+  --color-sandcard: var(--bg-surface);
+  --color-slatecanyon: var(--ink-primary);
+  --color-slatedeep: color-mix(in srgb, var(--ink-primary) 85%, #000);
+  --color-terracotta: var(--accent-primary);
+  --color-terracottadark: color-mix(in srgb, var(--accent-primary) 82%, #000);
+  --color-sage: var(--accent-secondary);
+  --color-brass: var(--accent-highlight);
+  --color-muted: var(--ink-muted);
+  --font-displayen: "Space Grotesk", "Inter", sans-serif;
+  --shadow-tactile: 0 10px 30px -10px rgb(24 32 38 / 0.12), 0 2px 6px -1px rgb(24 32 38 / 0.06);
+  --shadow-tactilelg: 0 22px 45px -15px rgb(24 32 38 / 0.18), 0 4px 12px -2px rgb(24 32 38 / 0.08);
+  --shadow-brassglow: 0 12px 32px -8px color-mix(in srgb, var(--accent-highlight) 30%, transparent);
+}
+
+html[dir="rtl"] body { font-family: "Heebo", sans-serif; }
+html[dir="rtl"] .heading-font { font-family: "Rubik", "Heebo", sans-serif; }
+html[dir="ltr"] body { font-family: "Inter", sans-serif; }
+html[dir="ltr"] .heading-font { font-family: "Space Grotesk", "Inter", sans-serif; }
+
+.paper-grain {
+  background-image: radial-gradient(color-mix(in srgb, var(--ink-primary) 5%, transparent) 1px, transparent 0);
+  background-size: 20px 20px;
+}
+.ltr {
+  direction: ltr;
+  unicode-bidi: isolate;
+}

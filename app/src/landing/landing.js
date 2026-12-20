@@ -1,0 +1,123 @@
+// The site's home page: language (shared with the studio), colour theme,
+// the Timna stage tabs, the grille demo and the studio's list of challenges.
+import "./landing.css";
+import { CHALLENGES } from "../challenges.js";
+import { THEMES, theme } from "../theme.js";
+import { GRILLE, STAGES, TEXT } from "./messages.js";
+
+const LANG_KEY = "outdoorescape.lang";
+let lang = localStorage.getItem(LANG_KEY) === "en" ? "en" : "he";
+let stage = 0;
+let grilleOn = false;
+
+const $ = (id) => document.getElementById(id);
+
+function applyLanguage() {
+  const t = TEXT[lang];
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === "he" ? "rtl" : "ltr";
+  document.title = t.title;
+  for (const el of document.querySelectorAll("[data-i18n]")) {
+    const text = t[el.dataset.i18n];
+    if (text !== undefined) el.textContent = text;
+  }
+  localStorage.setItem(LANG_KEY, lang);
+  renderStages();
+  renderGrille();
+  renderTools();
+  renderThemes();
+}
+
+function renderStages() {
+  const list = STAGES[lang];
+  const tabs = $("stage-tabs");
+  tabs.replaceChildren(
+    ...list.map((s, i) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.role = "tab";
+      b.ariaSelected = String(i === stage);
+      b.className =
+        "px-2.5 py-2.5 rounded-xl text-xs font-bold text-center transition-colors cursor-pointer " +
+        (i === stage ? "bg-slatecanyon text-sandstone shadow-xs" : "bg-white text-slatecanyon/75 hover:text-slatecanyon border border-slatecanyon/10");
+      b.innerHTML = `<span class="block opacity-70 text-[10px]"></span><span></span>`;
+      b.children[0].textContent = s.tag;
+      b.children[1].textContent = s.short;
+      b.onclick = () => {
+        stage = i;
+        renderStages();
+      };
+      return b;
+    }),
+  );
+  const s = list[stage];
+  $("stage-badge").textContent = s.badge;
+  $("stage-title").textContent = s.title;
+  $("stage-meta").textContent = s.meta;
+  $("stage-desc").textContent = s.desc;
+}
+
+function renderGrille() {
+  const g = GRILLE[lang];
+  $("grille-btn").textContent = TEXT[lang][grilleOn ? "studioSimToggleActive" : "studioSimToggle"];
+  $("grille-grid").replaceChildren(
+    ...[...g.text].map((ch, i) => {
+      const d = document.createElement("div");
+      const open = g.open.includes(i);
+      d.textContent = ch;
+      d.className =
+        "py-2 rounded-lg transition-all " +
+        (!grilleOn
+          ? "bg-white border border-slatecanyon/15 text-slatecanyon"
+          : open
+            ? "bg-brass/25 border-2 border-dashed border-terracotta text-slatecanyon font-extrabold"
+            : "bg-slatecanyon text-transparent select-none");
+      return d;
+    }),
+  );
+}
+
+function renderTools() {
+  $("tools").replaceChildren(
+    ...CHALLENGES.filter((c) => c.component).map((c) => {
+      const a = document.createElement("a");
+      a.href = `studio.html#/${c.id}`;
+      a.className =
+        "group flex gap-3 items-start rounded-2xl bg-white/5 border border-white/12 p-4 hover:border-brass/60 transition-colors";
+      a.innerHTML = `<span class="w-9 h-9 shrink-0 rounded-xl bg-white/10 text-brass flex items-center justify-center text-lg"></span><span><span class="block font-bold text-white text-sm"></span><span class="block text-xs text-sandstone/65 leading-relaxed mt-0.5"></span></span>`;
+      a.children[0].textContent = c.icon;
+      a.children[1].children[0].textContent = c.name[lang];
+      a.children[1].children[1].textContent = c.desc[lang];
+      return a;
+    }),
+  );
+}
+
+function renderThemes() {
+  $("themes").replaceChildren(
+    ...Object.entries(THEMES).map(([id, info]) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.title = info[lang];
+      b.ariaLabel = info[lang];
+      b.ariaPressed = String(theme.value === id);
+      b.className = "w-6 h-6 rounded-full cursor-pointer border-2 " + (theme.value === id ? "border-slatecanyon" : "border-transparent");
+      b.style.background = `linear-gradient(135deg, ${info.swatch[0]} 50%, ${info.swatch[1]} 50%)`;
+      b.onclick = () => {
+        theme.value = id;
+        renderThemes();
+      };
+      return b;
+    }),
+  );
+}
+
+$("lang-btn").onclick = () => {
+  lang = lang === "he" ? "en" : "he";
+  applyLanguage();
+};
+$("grille-btn").onclick = () => {
+  grilleOn = !grilleOn;
+  renderGrille();
+};
+applyLanguage();

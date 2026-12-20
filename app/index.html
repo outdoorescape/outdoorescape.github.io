@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Outdoor Escape | הרפתקאות שטח, טיפוס וחידות</title>
+  <meta name="description" content="הרפתקאות שטח אמיתיות עם טיפוס, ניווט, פאוצ'ים נעולים וחידות מודפסות, וסטודיו לבניית משחקים משלכם." />
+  <script type="module" src="/src/landing/landing.js"></script>
+</head>
+<body class="bg-sandstone text-slatecanyon antialiased selection:bg-terracotta selection:text-white overflow-x-hidden">
+
+  <!-- Top bar -->
+  <header class="sticky top-0 z-50 bg-sandstone/90 backdrop-blur-md border-b border-slatecanyon/10">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-3">
+      <a href="./" class="flex items-center gap-3 group">
+        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-slatecanyon text-sandstone flex items-center justify-center shadow-sm group-hover:bg-terracotta transition-colors">
+          <svg class="w-6 h-6 sm:w-7 sm:h-7" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+            <circle cx="18" cy="18" r="14.5" stroke="var(--accent-highlight)" stroke-width="1.8" stroke-dasharray="3 2"/>
+            <path d="M18 3.5V6.5M18 29.5V32.5M3.5 18H6.5M29.5 18H32.5" stroke="var(--bg-canvas)" stroke-width="1.6" stroke-linecap="round"/>
+            <path d="M8.5 24.5L15 13.5L19.2 19.8L22.5 15.2L27.5 24.5H8.5Z" fill="var(--accent-primary)" stroke="var(--bg-canvas)" stroke-width="1.4" stroke-linejoin="round"/>
+            <polygon points="18,7 20.2,13 18,11.5 15.8,13" fill="var(--accent-highlight)"/>
+          </svg>
+        </div>
+        <div class="flex flex-col">
+          <span class="font-displayen font-bold text-lg sm:text-xl tracking-tight leading-none">Outdoor Escape</span>
+          <span class="text-[11px] sm:text-xs text-slatecanyon/65 font-medium mt-0.5" data-i18n="brandSub"></span>
+        </div>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-7 text-sm font-semibold text-slatecanyon/80">
+        <a href="#games" class="hover:text-terracotta transition-colors py-2" data-i18n="navGames"></a>
+        <a href="#studio" class="hover:text-terracotta transition-colors py-2" data-i18n="navStudio"></a>
+        <a href="#how-it-works" class="hover:text-terracotta transition-colors py-2" data-i18n="navHow"></a>
+      </nav>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <button id="lang-btn" type="button" class="px-3 py-2 rounded-full border border-slatecanyon/20 bg-white/80 hover:bg-white text-xs sm:text-sm font-bold cursor-pointer" data-i18n="langOther"></button>
+        <a href="studio.html" class="inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl bg-slatecanyon hover:bg-terracotta text-sandstone text-xs sm:text-sm font-bold transition-colors">
+          <svg class="w-4 h-4 text-brass" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2"/><path d="M12 7v3"/><path d="M10.5 9.5 6 21"/><path d="M13.5 9.5 18 21"/><path d="M7.5 16h9"/></svg>
+          <span data-i18n="navStudioBtn"></span>
+        </a>
+      </div>
+    </div>
+    <div class="flex md:hidden items-center justify-center gap-6 py-2 px-4 border-t border-slatecanyon/10 bg-sandcard/70 text-xs font-bold text-slatecanyon/80">
+      <a href="#games" data-i18n="navGames"></a><span class="text-slatecanyon/20">•</span>
+      <a href="#studio" data-i18n="navStudio"></a><span class="text-slatecanyon/20">•</span>
+      <a href="#how-it-works" data-i18n="navHow"></a>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="relative overflow-hidden paper-grain pt-10 pb-14 sm:pt-16 sm:pb-20 lg:pt-20 lg:pb-24 border-b border-slatecanyon/10">
+    <svg class="absolute inset-0 w-full h-full pointer-events-none opacity-45" viewBox="0 0 1440 720" fill="none" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <g stroke="var(--accent-primary)" stroke-opacity="0.16" stroke-width="1.3">
+        <path d="M-80 140C160 90 290 240 520 210C750 180 860 40 1120 80C1310 110 1420 210 1540 180"/>
+        <path d="M-60 220C190 170 320 320 550 285C780 250 890 110 1150 150C1340 180 1440 280 1560 250"/>
+        <path d="M-90 310C150 265 300 410 540 370C780 330 910 190 1180 230C1360 258 1450 350 1550 325"/>
+        <path d="M-50 410C210 365 350 500 590 460C830 420 960 290 1220 330C1390 355 1470 430 1560 410"/>
+        <path d="M-70 510C180 470 340 590 580 555C820 520 970 390 1230 430C1400 455 1480 520 1570 500"/>
+      </g>
+      <g stroke="var(--accent-secondary)" stroke-opacity="0.14" stroke-width="1.2">
+        <ellipse cx="1180" cy="190" rx="210" ry="95" transform="rotate(-12 1180 190)"/>
+        <ellipse cx="1180" cy="190" rx="145" ry="62" transform="rotate(-12 1180 190)"/>
+        <ellipse cx="1180" cy="190" rx="80" ry="32" transform="rotate(-12 1180 190)"/>
+        <ellipse cx="220" cy="520" rx="240" ry="105" transform="rotate(8 220 520)"/>
+        <ellipse cx="220" cy="520" rx="160" ry="68" transform="rotate(8 220 520)"/>
+      </g>
+    </svg>
+
+    <div class="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="max-w-3xl">
+        <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-white border border-slatecanyon/15 shadow-xs mb-6">
+          <span class="w-2 h-2 rounded-full bg-terracotta animate-pulse"></span>
+          <span class="text-xs sm:text-sm font-bold tracking-wide text-slatecanyon/90" data-i18n="heroEyebrow"></span>
+        </div>
+        <h1 class="heading-font text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.15] mb-5" data-i18n="heroTitle"></h1>
+        <p class="text-base sm:text-xl text-slatecanyon/80 leading-relaxed mb-8 max-w-2xl" data-i18n="heroSubtitle"></p>
+
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 sm:gap-4 mb-10">
+          <a href="games/timna.html" class="inline-flex items-center justify-center gap-3 px-6 py-4 rounded-2xl bg-terracotta hover:bg-terracottadark text-white font-bold text-base sm:text-lg shadow-tactile transition-all hover:-translate-y-0.5">
+            <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4z"/><path d="M19 8l-3 5"/></svg>
+            <span data-i18n="heroCtaPrimary"></span>
+          </a>
+          <a href="studio.html" class="inline-flex items-center justify-center gap-2.5 px-6 py-4 rounded-2xl bg-white/90 hover:bg-slatecanyon text-slatecanyon hover:text-sandstone border-2 border-slatecanyon font-bold text-base sm:text-lg transition-all">
+            <svg class="w-5 h-5 shrink-0 text-brass" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M9 21V9"/></svg>
+            <span data-i18n="heroCtaSecondary"></span>
+          </a>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
+          <div class="flex items-center gap-3 p-3.5 rounded-2xl bg-white/85 border border-slatecanyon/10 shadow-xs">
+            <div class="w-10 h-10 rounded-xl bg-sage/12 text-sage flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+            </div>
+            <span class="text-xs sm:text-sm font-bold leading-snug" data-i18n="pillar1"></span>
+          </div>
+          <div class="flex items-center gap-3 p-3.5 rounded-2xl bg-white/85 border border-slatecanyon/10 shadow-xs">
+            <div class="w-10 h-10 rounded-xl bg-brass/15 text-terracottadark flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8" rx="1"/></svg>
+            </div>
+            <span class="text-xs sm:text-sm font-bold leading-snug" data-i18n="pillar2"></span>
+          </div>
+          <div class="flex items-center gap-3 p-3.5 rounded-2xl bg-white/85 border border-slatecanyon/10 shadow-xs">
+            <div class="w-10 h-10 rounded-xl bg-terracotta/12 text-terracotta flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </div>
+            <span class="text-xs sm:text-sm font-bold leading-snug" data-i18n="pillar3"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Games -->
+  <section id="games" class="py-16 sm:py-24 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+      <div>
+        <span class="text-xs font-extrabold uppercase tracking-widest text-terracotta block mb-2" data-i18n="gamesEyebrow"></span>
+        <h2 class="heading-font text-2xl sm:text-4xl font-extrabold" data-i18n="gamesHeading"></h2>
+      </div>
+      <p class="text-sm sm:text-base text-slatecanyon/70 max-w-md" data-i18n="gamesSub"></p>
+    </div>
+
+    <article class="rounded-3xl bg-white border border-slatecanyon/15 shadow-tactilelg overflow-hidden mb-8">
+      <div class="grid grid-cols-1 lg:grid-cols-12">
+        <div class="lg:col-span-7 p-6 sm:p-8 lg:p-10 flex flex-col justify-between">
+          <div>
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sage/12 text-sage text-xs font-extrabold mb-4">
+              <span class="w-2 h-2 rounded-full bg-sage"></span><span data-i18n="game1Badge"></span>
+            </div>
+            <h3 class="heading-font text-2xl sm:text-3xl font-extrabold leading-tight mb-4" data-i18n="game1Title"></h3>
+            <p class="text-sm sm:text-base text-slatecanyon/80 leading-relaxed mb-6" data-i18n="game1Desc"></p>
+            <div class="flex flex-wrap gap-2 mb-7">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sandcard border border-slatecanyon/10 text-xs font-bold">📍 <span data-i18n="spec1"></span></span>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sandcard border border-slatecanyon/10 text-xs font-bold">🔒 <span data-i18n="spec2"></span></span>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sandcard border border-slatecanyon/10 text-xs font-bold">📄 <span data-i18n="spec3"></span></span>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sandcard border border-slatecanyon/10 text-xs font-bold">🧗 <span data-i18n="spec4"></span></span>
+            </div>
+          </div>
+
+          <div class="rounded-2xl bg-sandstone border border-slatecanyon/12 p-4 sm:p-5 mb-6">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-slatecanyon/60" data-i18n="stageTabsLabel"></span>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-brass/20" id="stage-badge"></span>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4" role="tablist" id="stage-tabs"></div>
+            <div class="bg-white rounded-xl p-3.5 sm:p-4 border border-slatecanyon/10">
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <h4 id="stage-title" class="font-bold text-sm sm:text-base"></h4>
+                <span id="stage-meta" class="text-xs font-semibold text-sage"></span>
+              </div>
+              <p id="stage-desc" class="text-xs sm:text-sm text-slatecanyon/75 leading-relaxed"></p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3">
+            <a href="games/timna.html" class="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-2xl bg-terracotta hover:bg-terracottadark text-white font-bold text-sm sm:text-base shadow-tactile transition-all">
+              <span data-i18n="game1Cta"></span>
+              <svg class="w-4 h-4 rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </a>
+            <span class="text-xs text-slatecanyon/60 font-medium" data-i18n="game1Hint"></span>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 bg-slatecanyon text-sandstone p-6 sm:p-8 lg:p-10 flex flex-col justify-between relative overflow-hidden">
+          <svg class="absolute inset-0 w-full h-full opacity-20 pointer-events-none" viewBox="0 0 400 500" fill="none" aria-hidden="true">
+            <circle cx="340" cy="70" r="140" stroke="var(--accent-highlight)" stroke-width="1.2"/>
+            <circle cx="340" cy="70" r="100" stroke="var(--accent-highlight)" stroke-width="1.2"/>
+            <circle cx="340" cy="70" r="60" stroke="var(--accent-highlight)" stroke-width="1.2"/>
+            <path d="M-30 420C80 370 160 460 280 410C360 375 410 390 450 410" stroke="var(--accent-primary)" stroke-width="1.5"/>
+            <path d="M-30 450C80 400 160 490 280 440C360 405 410 420 450 440" stroke="var(--accent-primary)" stroke-width="1.5"/>
+          </svg>
+          <div class="relative z-10">
+            <div class="flex items-center justify-between border-b border-white/15 pb-4 mb-6">
+              <span class="font-displayen text-xs tracking-widest uppercase text-brass font-bold ltr">EXPEDITION DOSSIER // 01</span>
+              <span class="text-xs font-mono text-sandstone/70 ltr">29.79° N, 34.99° E</span>
+            </div>
+            <div class="rounded-2xl bg-slatedeep/90 border border-white/10 p-5 mb-6">
+              <svg class="w-full h-36 mb-4" viewBox="0 0 320 130" fill="none" aria-hidden="true">
+                <circle cx="262" cy="34" r="16" fill="var(--accent-highlight)" fill-opacity="0.22" stroke="var(--accent-highlight)" stroke-width="1.5"/>
+                <path d="M10 115L68 42L108 78L158 24L215 84L255 56L310 115H10Z" fill="var(--accent-primary)" fill-opacity="0.28" stroke="var(--accent-primary)" stroke-width="2" stroke-linejoin="round"/>
+                <path d="M158 28C152 48 164 66 156 84C149 98 158 106 158 115" stroke="var(--accent-highlight)" stroke-width="2" stroke-dasharray="4 3"/>
+                <circle cx="158" cy="28" r="3.5" fill="var(--accent-highlight)"/>
+                <circle cx="156" cy="84" r="3.5" fill="var(--bg-canvas)"/>
+                <line x1="10" y1="115" x2="310" y2="115" stroke="var(--bg-canvas)" stroke-opacity="0.4" stroke-width="1.5"/>
+              </svg>
+              <div class="grid grid-cols-4 gap-2 text-center">
+                <div class="p-2 rounded-xl bg-white/5 border border-brass/40">🔒<span class="block text-[10px] font-bold text-sandstone/90"><span data-i18n="pouch"></span> 1</span><span class="block text-[9px] font-mono text-brass">****</span></div>
+                <div class="p-2 rounded-xl bg-white/5 border border-white/15">🔒<span class="block text-[10px] font-bold text-sandstone/90"><span data-i18n="pouch"></span> 2</span><span class="block text-[9px] font-mono text-sandstone/60">****</span></div>
+                <div class="p-2 rounded-xl bg-white/5 border border-white/15">🔒<span class="block text-[10px] font-bold text-sandstone/90"><span data-i18n="pouch"></span> 3</span><span class="block text-[9px] font-mono text-sandstone/60">****</span></div>
+                <div class="p-2 rounded-xl bg-white/5 border border-white/15">🔒<span class="block text-[10px] font-bold text-sandstone/90"><span data-i18n="pouch"></span> 4</span><span class="block text-[9px] font-mono text-sandstone/60">****</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="relative z-10 grid grid-cols-3 gap-3 pt-4 border-t border-white/15 text-center">
+            <div><span class="block heading-font text-xl sm:text-2xl font-extrabold text-brass ltr">4–6a</span><span class="text-[11px] text-sandstone/70" data-i18n="statGrades"></span></div>
+            <div><span class="block heading-font text-xl sm:text-2xl font-extrabold text-white">11</span><span class="text-[11px] text-sandstone/70" data-i18n="statCards"></span></div>
+            <div><span class="block heading-font text-xl sm:text-2xl font-extrabold text-terracotta">4</span><span class="text-[11px] text-sandstone/70" data-i18n="statLocks"></span></div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <div class="rounded-3xl bg-sandcard border-2 border-dashed border-slatecanyon/20 p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+      <div class="flex items-start gap-4">
+        <div class="w-12 h-12 rounded-2xl bg-white border border-slatecanyon/15 text-sage flex items-center justify-center shrink-0 shadow-xs">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
+        </div>
+        <div>
+          <span class="inline-block text-xs font-extrabold text-sage mb-1" data-i18n="game2Badge"></span>
+          <h3 class="heading-font text-lg sm:text-xl font-bold mb-1.5" data-i18n="game2Title"></h3>
+          <p class="text-xs sm:text-sm text-slatecanyon/75 max-w-2xl leading-relaxed" data-i18n="game2Desc"></p>
+        </div>
+      </div>
+      <a href="studio.html#/events" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-slatecanyon hover:bg-terracotta text-sandstone text-sm font-bold whitespace-nowrap transition-colors shrink-0">
+        <span data-i18n="game2Cta"></span>
+        <svg class="w-4 h-4 rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      </a>
+    </div>
+  </section>
+
+  <!-- Studio -->
+  <section id="studio" class="bg-slatecanyon text-sandstone py-16 sm:py-24 relative overflow-hidden">
+    <div class="absolute inset-0 opacity-10 pointer-events-none" style="background-image: linear-gradient(to right, var(--accent-highlight) 1px, transparent 1px), linear-gradient(to bottom, var(--accent-highlight) 1px, transparent 1px); background-size: 36px 36px;"></div>
+    <div class="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="max-w-3xl mb-12">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-brass/30 text-brass text-xs font-extrabold tracking-wide mb-4">
+          <span data-i18n="studioEyebrow"></span>
+        </div>
+        <h2 class="heading-font text-2xl sm:text-4xl lg:text-5xl font-extrabold text-white leading-tight mb-4" data-i18n="studioTitle"></h2>
+        <p class="text-sm sm:text-lg text-sandstone/80 leading-relaxed" data-i18n="studioDesc"></p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start mb-12">
+        <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="rounded-2xl bg-slatedeep/90 border border-white/12 p-5">
+            <div class="w-10 h-10 rounded-xl bg-terracotta/20 text-terracotta flex items-center justify-center mb-4 text-lg">▦</div>
+            <h3 class="heading-font font-bold text-base sm:text-lg text-white mb-2" data-i18n="cap1Title"></h3>
+            <p class="text-xs sm:text-sm text-sandstone/70 leading-relaxed" data-i18n="cap1Desc"></p>
+          </div>
+          <div class="rounded-2xl bg-slatedeep/90 border border-white/12 p-5">
+            <div class="w-10 h-10 rounded-xl bg-brass/20 text-brass flex items-center justify-center mb-4 text-lg">🗺</div>
+            <h3 class="heading-font font-bold text-base sm:text-lg text-white mb-2" data-i18n="cap2Title"></h3>
+            <p class="text-xs sm:text-sm text-sandstone/70 leading-relaxed" data-i18n="cap2Desc"></p>
+          </div>
+          <div class="rounded-2xl bg-slatedeep/90 border border-white/12 p-5">
+            <div class="w-10 h-10 rounded-xl bg-sage/25 text-sandstone flex items-center justify-center mb-4 text-lg">✂</div>
+            <h3 class="heading-font font-bold text-base sm:text-lg text-white mb-2" data-i18n="cap3Title"></h3>
+            <p class="text-xs sm:text-sm text-sandstone/70 leading-relaxed" data-i18n="cap3Desc"></p>
+          </div>
+          <div class="rounded-2xl bg-slatedeep/90 border border-white/12 p-5">
+            <div class="w-10 h-10 rounded-xl bg-white/10 text-sandstone flex items-center justify-center mb-4 text-lg">💾</div>
+            <h3 class="heading-font font-bold text-base sm:text-lg text-white mb-2" data-i18n="cap4Title"></h3>
+            <p class="text-xs sm:text-sm text-sandstone/70 leading-relaxed" data-i18n="cap4Desc"></p>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 rounded-3xl bg-slatedeep border border-brass/35 shadow-brassglow overflow-hidden">
+          <div class="px-4 py-3 bg-black/40 border-b border-white/10 flex items-center justify-between">
+            <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-terracotta"></span><span class="w-2.5 h-2.5 rounded-full bg-brass"></span><span class="w-2.5 h-2.5 rounded-full bg-sage"></span></div>
+            <span class="font-mono text-[11px] text-sandstone/60 ltr">studio.html</span>
+          </div>
+          <div class="p-5 sm:p-6">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-bold text-brass" data-i18n="studioSimLabel"></span>
+              <button type="button" id="grille-btn" class="px-2.5 py-1 rounded-lg bg-brass text-slatecanyon text-[11px] font-extrabold cursor-pointer hover:opacity-90"></button>
+            </div>
+            <div class="rounded-2xl bg-sandstone text-slatecanyon p-4 border-2 border-slatecanyon/20 mb-4">
+              <div class="flex items-center justify-between border-b border-slatecanyon/15 pb-2 mb-3">
+                <span class="font-bold text-xs" data-i18n="simCardTitle"></span>
+                <span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-slatecanyon/10 ltr">A5 / 100%</span>
+              </div>
+              <div id="grille-grid" class="grid grid-cols-6 gap-1.5 text-center font-mono text-xs sm:text-sm font-bold"></div>
+            </div>
+            <div class="rounded-xl bg-white/5 border border-white/10 p-3 flex items-center justify-between text-xs">
+              <span class="text-sandstone/75" data-i18n="simChainLabel"></span>
+              <span class="font-mono font-bold text-brass" data-i18n="simChainValue"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <h3 class="heading-font text-lg sm:text-xl font-bold text-white mb-4" data-i18n="toolsHeading"></h3>
+      <div id="tools" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mb-12"></div>
+
+      <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pt-6 border-t border-white/15">
+        <div>
+          <p class="font-bold text-base sm:text-lg text-white" data-i18n="studioFooterCallout"></p>
+          <p class="text-xs sm:text-sm text-sandstone/70" data-i18n="studioFooterSub"></p>
+        </div>
+        <a href="studio.html" class="inline-flex items-center justify-center gap-3 px-7 py-4 rounded-2xl bg-brass hover:brightness-110 text-slatecanyon font-extrabold text-base sm:text-lg shadow-brassglow transition-all hover:-translate-y-0.5">
+          <span data-i18n="studioCtaBtn"></span>
+          <svg class="w-5 h-5 rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- How it works -->
+  <section id="how-it-works" class="py-16 sm:py-24 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center max-w-2xl mx-auto mb-12">
+      <span class="text-xs font-extrabold uppercase tracking-widest text-sage block mb-2" data-i18n="howEyebrow"></span>
+      <h2 class="heading-font text-2xl sm:text-4xl font-extrabold mb-3" data-i18n="howTitle"></h2>
+      <p class="text-sm sm:text-base text-slatecanyon/75" data-i18n="howSub"></p>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="rounded-3xl bg-white border border-slatecanyon/12 p-6 sm:p-8 shadow-tactile">
+        <div class="flex items-center justify-between mb-6"><span class="font-displayen text-3xl font-extrabold text-terracotta/30">01</span><span class="w-11 h-11 rounded-2xl bg-terracotta/12 text-terracotta flex items-center justify-center text-xl">🧭</span></div>
+        <h3 class="heading-font text-lg sm:text-xl font-bold mb-2.5" data-i18n="step1Title"></h3>
+        <p class="text-sm text-slatecanyon/75 leading-relaxed" data-i18n="step1Desc"></p>
+      </div>
+      <div class="rounded-3xl bg-white border border-slatecanyon/12 p-6 sm:p-8 shadow-tactile">
+        <div class="flex items-center justify-between mb-6"><span class="font-displayen text-3xl font-extrabold text-brass/60">02</span><span class="w-11 h-11 rounded-2xl bg-brass/18 flex items-center justify-center text-xl">🔒</span></div>
+        <h3 class="heading-font text-lg sm:text-xl font-bold mb-2.5" data-i18n="step2Title"></h3>
+        <p class="text-sm text-slatecanyon/75 leading-relaxed" data-i18n="step2Desc"></p>
+      </div>
+      <div class="rounded-3xl bg-white border border-slatecanyon/12 p-6 sm:p-8 shadow-tactile">
+        <div class="flex items-center justify-between mb-6"><span class="font-displayen text-3xl font-extrabold text-sage/35">03</span><span class="w-11 h-11 rounded-2xl bg-sage/15 text-sage flex items-center justify-center text-xl">🧗</span></div>
+        <h3 class="heading-font text-lg sm:text-xl font-bold mb-2.5" data-i18n="step3Title"></h3>
+        <p class="text-sm text-slatecanyon/75 leading-relaxed" data-i18n="step3Desc"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="bg-sandcard border-t border-slatecanyon/15 pt-12 pb-10">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+      <div>
+        <span class="font-displayen font-bold text-base block">Outdoor Escape</span>
+        <span class="text-xs text-slatecanyon/65" data-i18n="footerTagline"></span>
+      </div>
+      <div class="flex flex-wrap items-center gap-5 text-sm font-bold text-slatecanyon/80">
+        <a href="games/timna.html" class="hover:text-terracotta" data-i18n="footerGame"></a>
+        <a href="studio.html" class="hover:text-terracotta" data-i18n="footerStudio"></a>
+        <span class="flex items-center gap-2 font-semibold text-slatecanyon/65"><span data-i18n="footerTheme"></span><span id="themes" class="flex gap-1.5"></span></span>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
