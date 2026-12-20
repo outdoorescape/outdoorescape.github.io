@@ -483,4 +483,19 @@ export const CHALLENGES = [
     },
     component: defineAsyncComponent(() => import("./tools/cube/CubeTool.vue")),
   },
+  {
+    id: "letter-sums",
+    kind: ["logic"],
+    level: 3,
+    gives: ["number"],
+    prep: "print",
+    storageKey: "outdoorescape.letter-sums.v1",
+    icon: "🔠",
+    name: { he: "תרגיל אותיות", en: "Letter sums" },
+    desc: {
+      he: "תרגיל חיבור באותיות, כל אות ספרה אחרת. מפצחים אותו, ושורת אותיות בסוף נותנת את הקוד.",
+      en: "An addition in letters, each letter a different digit. Crack it, and a row of letters at the end gives the code.",
+    },
+    component: defineAsyncComponent(() => import("./tools/lettersums/LetterSumsTool.vue")),
+  },
 ];
