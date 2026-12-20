@@ -7,6 +7,7 @@ import { computed, onMounted, reactive, ref, watch } from "vue";
 import LockSim from "../locks/LockSim.vue";
 import { normAnswer, normCode, openBox, readHash, saltFor } from "./gamelink.js";
 import { WORDS } from "./words.js";
+import { SITE } from "../publish/github.js";
 
 const state = reactive({ meta: null, boxes: {}, open: {}, solved: {}, hints: {}, needsStart: false });
 const problem = ref("");
@@ -25,9 +26,40 @@ function load(id) {
   }
 }
 
+// A published game: play.html?g=<name>[&s=<station>] loads it from the
+// events site. (While developing, &from= points somewhere else.)
+async function readPublished() {
+  const q = new URLSearchParams(location.search);
+  const slug = q.get("g");
+  if (!slug || !/^[a-z0-9-]+$/.test(slug)) return null;
+  const s = parseInt(q.get("s"), 10);
+  if (s > 0) scrollTo.value = s - 1;
+  const from = (import.meta.env.DEV && q.get("from")) || SITE;
+  try {
+    const res = await fetch(`${from}${slug}/game.json`, { cache: "no-cache" });
+    if (!res.ok) throw new Error(res.status);
+    const game = await res.json();
+    localStorage.setItem(`outdoorescape.play.slug.${slug}`, game.meta.id);
+    return { kind: "game", data: { ...game.meta, s: game.boxes } };
+  } catch {
+    // Offline or gone: carry on with what this phone already has.
+    const id = localStorage.getItem(`outdoorescape.play.slug.${slug}`);
+    const saved = id && load(id);
+    if (saved) return { kind: "saved", data: saved };
+    problem.value = "noGame";
+    return { kind: "none" };
+  }
+}
+
 // What the address brings: a whole game, or one station from its QR code.
 async function readAddress() {
-  const got = await readHash(location.hash);
+  let got = await readPublished();
+  if (got?.kind === "none") return;
+  if (got?.kind === "saved") {
+    Object.assign(state, got.data);
+    return;
+  }
+  got ||= await readHash(location.hash);
   if (!got) {
     // No game in the address: the game last played on this phone, if any.
     const last = localStorage.getItem("outdoorescape.play.last");
