@@ -204,7 +204,7 @@ const printNow = () => {
 }
 .card {
   width: 340px;
-  background: #fffdfb;
+  background: var(--panel);
   border: 1px solid var(--border);
   border-radius: 12px;
   box-shadow: 0 10px 30px rgba(40, 25, 10, 0.22);
@@ -244,7 +244,7 @@ const printNow = () => {
   gap: 12px;
   cursor: zoom-in;
   padding: 10px;
-  background: #e9e1d8;
+  background: var(--tint);
   border-radius: 8px;
   overflow: hidden;
 }
@@ -305,7 +305,7 @@ const printNow = () => {
   align-items: center;
   gap: 14px;
   padding: 12px 20px;
-  background: #fffdfb;
+  background: var(--panel);
   color: var(--rock);
 }
 .sheetbar .hint {

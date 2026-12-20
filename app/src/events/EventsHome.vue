@@ -99,7 +99,7 @@ h1 {
   line-height: 1.5;
 }
 .create {
-  background: #fffdfb;
+  background: var(--panel);
   border: 1px solid var(--border);
   border-radius: 10px;
   padding: 16px;
@@ -153,7 +153,7 @@ h1 {
   display: flex;
   align-items: center;
   gap: 14px;
-  background: #fffdfb;
+  background: var(--panel);
   border: 1px solid var(--border);
   border-radius: 10px;
   padding: 12px 16px;

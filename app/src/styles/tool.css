@@ -8,7 +8,7 @@
 }
 
 .panel {
-  background: #fffdfb;
+  background: var(--panel);
   border-inline-end: 1px solid var(--border);
   padding: 18px;
   position: sticky;

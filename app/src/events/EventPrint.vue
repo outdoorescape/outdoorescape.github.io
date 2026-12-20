@@ -85,7 +85,7 @@ const printNow = () => window.print();
   align-items: center;
   gap: 16px;
   padding: 10px 18px;
-  background: #efe3d6;
+  background: var(--tint);
   border-bottom: 1px solid var(--border);
   font-size: 14px;
 }

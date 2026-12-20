@@ -40,7 +40,7 @@ const challenge = computed(() => (station.value ? challengeOf(station.value) : n
   align-items: center;
   gap: 18px;
   padding: 8px 18px;
-  background: #efe3d6;
+  background: var(--tint);
   border-bottom: 1px solid var(--border);
   font-size: 14px;
 }

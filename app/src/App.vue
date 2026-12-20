@@ -10,6 +10,7 @@ import EventPrint from "./events/EventPrint.vue";
 import { challengeOf, findEvent } from "./events/events.js";
 import { imposeOn } from "./print/impose.js";
 import ImposePreview from "./components/ImposePreview.vue";
+import { theme, THEMES } from "./theme.js";
 
 // Hash routing: studio.html is the hub, studio.html#/<id> opens a challenge.
 const route = ref(location.hash.replace(/^#\/?/, ""));
@@ -94,6 +95,18 @@ onBeforeUnmount(() => {
         </a>
       </div>
     </div>
+    <div class="themes" role="radiogroup" :aria-label="t('nav.theme')">
+      <button
+        v-for="(info, id) in THEMES"
+        :key="id"
+        role="radio"
+        :aria-checked="theme === id"
+        :class="['swatch', { active: theme === id }]"
+        :title="info[lang]"
+        :style="{ background: `linear-gradient(135deg, ${info.swatch[0]} 50%, ${info.swatch[1]} 50%)` }"
+        @click="theme = id"
+      />
+    </div>
     <div class="lang">
       <button
         v-for="(info, code) in LANGS"
@@ -173,11 +186,11 @@ onBeforeUnmount(() => {
   font-size: 15px;
 }
 .crumbs .sep {
-  color: #e9d8c8;
+  color: var(--on-dark);
   opacity: 0.7;
 }
 .crumbs .link {
-  color: #e9d8c8;
+  color: var(--on-dark);
   text-decoration: none;
   white-space: nowrap;
 }
@@ -189,12 +202,28 @@ onBeforeUnmount(() => {
   align-items: center;
   gap: 6px;
   font-size: 13px;
-  color: #e9d8c8;
+  color: var(--on-dark);
   white-space: nowrap;
   cursor: pointer;
 }
 .impose input {
   margin: 0;
+}
+.themes {
+  display: flex;
+  gap: 6px;
+}
+.swatch {
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  outline: 1px solid #fff5;
+}
+.swatch.active {
+  border-color: #fff;
+  outline-color: transparent;
 }
 .events-btn {
   color: #fff;
@@ -212,7 +241,7 @@ onBeforeUnmount(() => {
   margin: 0 0 28px;
   padding: 14px 18px;
   border-radius: 10px;
-  background: #efe3d6;
+  background: var(--tint);
   border: 1px solid var(--border);
   color: var(--rock);
   text-decoration: none;
@@ -251,7 +280,7 @@ onBeforeUnmount(() => {
   top: calc(100% + 6px);
   inset-inline-end: 0;
   min-width: 300px;
-  background: #fffdfb;
+  background: var(--panel);
   border: 1px solid var(--border);
   border-radius: 10px;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
@@ -271,7 +300,7 @@ onBeforeUnmount(() => {
   font-weight: 600;
 }
 .menu-list a:hover {
-  background: #f3e6da;
+  background: var(--tint);
 }
 .menu-list a.active {
   background: var(--copper);
@@ -291,7 +320,7 @@ onBeforeUnmount(() => {
 }
 .lang button {
   background: transparent;
-  color: #e9d8c8;
+  color: var(--on-dark);
   padding: 5px 10px;
   font-size: 13px;
 }
@@ -325,7 +354,7 @@ onBeforeUnmount(() => {
   gap: 14px;
 }
 .card {
-  background: #fffdfb;
+  background: var(--panel);
   border: 1px solid var(--border);
   border-radius: 10px;
   padding: 16px;

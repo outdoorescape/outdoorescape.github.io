@@ -147,7 +147,7 @@ h2 {
   gap: 10px;
 }
 .station {
-  background: #fffdfb;
+  background: var(--panel);
   border: 1px solid var(--border);
   border-radius: 10px;
   padding: 12px 14px;
@@ -219,13 +219,13 @@ h2 {
   display: inline-block;
   padding: 9px 16px;
   border-radius: 8px;
-  background: #efe3d6;
+  background: var(--tint);
   color: var(--rock);
   font-weight: 600;
   text-decoration: none;
 }
 .button.primary {
-  background: var(--rock);
+  background: var(--copper);
   color: #fff;
 }
 .button.disabled {
