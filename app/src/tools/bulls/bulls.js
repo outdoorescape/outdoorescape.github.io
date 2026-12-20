@@ -85,13 +85,19 @@ export function makeClues(code, { level = "medium", seed = 1 } = {}) {
   const clues = [];
   while (left.length > 1 && clues.length < 12) {
     let best = null;
-    for (const guess of shuffle(pool.slice(), rand).slice(0, 40)) {
+    // With many codes still open, judge each try on a sample of them: the
+    // choice only needs to be roughly right; the codes left are counted exactly.
+    const sample = left.length > 1500 ? shuffle(left.slice(), rand).slice(0, 1500) : left;
+    const tries = new Set();
+    while (tries.size < Math.min(40, pool.length)) tries.add(pool[Math.floor(rand() * pool.length)]);
+    for (const guess of tries) {
       if (clues.some((c) => c.guess === guess)) continue;
       const r = score(code, guess);
       if (r.bulls === code.length) continue;
       const clue = { guess, ...r };
-      const after = left.filter((cand) => fits(cand, [clue])).length;
-      if (after >= left.length) continue;
+      const kept = sample.filter((cand) => fits(cand, [clue])).length;
+      if (kept >= sample.length) continue;
+      const after = Math.round((kept * left.length) / sample.length);
       // Prefer clues that say something (not "nothing right" every time), then
       // the one nearest the level's aim: hard rules out the most, easier
       // levels leave more for the next clue, so each step is a smaller one.
