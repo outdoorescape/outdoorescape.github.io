@@ -14,7 +14,7 @@ const props = defineProps({ settingsKey: { type: String, default: "" } });
 const MAX_BOARDS = 8;
 
 const { s, input, reset, flush } = useToolSettings(props.settingsKey || "outdoorescape.chess.v1", () => ({
-  message: "678", // the code: one board per digit (or letter)
+  message: "435", // the code: one board per digit (or letter)
   by: "rank", // rank: the digit 1–8 | file: the letter a–h
   level: "medium",
   layout: "pages", // pages: a board per page, to hang in different places | one: all on one page

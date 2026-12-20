@@ -16,7 +16,7 @@ const NAMES = {
 };
 
 const { s, input, reset, flush } = useToolSettings(props.settingsKey || "outdoorescape.football.v1", () => ({
-  message: "3120", // the code: two digits per asked match
+  message: "2130", // the code: two digits per asked match
   teams: 3,
   names: [...NAMES[lang.value]],
   columns: "auto", // auto | points | full
