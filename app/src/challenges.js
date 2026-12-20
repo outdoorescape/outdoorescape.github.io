@@ -424,6 +424,21 @@ export const CHALLENGES = [
     component: defineAsyncComponent(() => import("./tools/chess/ChessTool.vue")),
   },
   {
+    id: "football",
+    kind: ["logic"],
+    level: 2,
+    gives: ["number"],
+    prep: "print",
+    storageKey: "outdoorescape.football.v1",
+    icon: "⚽",
+    name: { he: "טבלת הליגה", en: "League table" },
+    desc: {
+      he: "טבלה סופית של טורניר קטן, ומשחזרים ממנה תוצאות של משחקים: הספרות הן הקוד. אפשר לפצל את השורות לכרטיסים במקומות שונים.",
+      en: "A small tournament's final table: work back to match scores, whose digits are the code. The rows can be split onto cards in different places.",
+    },
+    component: defineAsyncComponent(() => import("./tools/football/FootballTool.vue")),
+  },
+  {
     id: "nonogram",
     kind: ["logic"],
     level: 3,
