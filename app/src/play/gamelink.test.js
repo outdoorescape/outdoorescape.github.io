@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { fixSecrets } from "../locks/geo.js";
-import { buildPlay, gameLink, normAnswer, normCode, openBox, readHash, saltFor, secretsOf, stationLink } from "./gamelink.js";
+import { answerTries, buildPlay, gameLink, normAnswer, normCode, openBox, readHash, saltFor, secretsOf, stationLink } from "./gamelink.js";
 
 const event = () => ({
   name: "Desert",
@@ -14,6 +14,17 @@ const event = () => ({
 });
 
 describe("phone game links", () => {
+  it("tries the whole typed message, then runs of its words", async () => {
+    expect(answerTries("חפשו מתחת לשיטה")).toEqual(["חפשומתחתלשיטה", "חפשומתחת", "מתחתלשיטה", "חפשו", "מתחת", "לשיטה"]);
+    expect(answerTries("  ")).toEqual([]);
+    expect(answerTries("a b c d e f g h i j k l", 10)).toHaveLength(10);
+    // the decoded message opens a station whose answer is part of it
+    const built = await buildPlay(event());
+    let opened = null;
+    for (const t of answerTries("Look under the acacia!")) opened ||= await openBox(built.boxes[1], t, saltFor("game1", 1));
+    expect(opened).not.toBeNull();
+  }, 30000);
+
   it("opens a compass station with the directions faced, as the phone enters them", async () => {
     const ev = event();
     ev.stations[1] = { type: "lock-code", title: "Compass", lockType: "compass", code: "N SE W", lockDigits: "3", opens: "Pouch 2" };

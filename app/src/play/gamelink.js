@@ -51,6 +51,20 @@ export function normAnswer(text) {
 }
 /** A station's answers: several can be accepted, separated by "|". */
 export const answersOf = (text) => [...new Set(String(text ?? "").split("|").map(normAnswer).filter(Boolean))];
+/**
+ * What to try for what the players typed: all of it first, then every run of
+ * its words, longest first. Players often type the whole decoded message
+ * ("look under the acacia") where the answer is part of it ("under the
+ * acacia"). Each try costs a key derivation, so at most `max` of them.
+ */
+export function answerTries(text, max = 36) {
+  const words = String(text ?? "").split(/[\s,.;:!?"'()\-–—]+/).map(normAnswer).filter(Boolean);
+  const out = new Set([normAnswer(text)].filter(Boolean));
+  for (let len = words.length; len >= 1 && out.size < max; len--) {
+    for (let at = 0; at + len <= words.length && out.size < max; at++) out.add(words.slice(at, at + len).join(""));
+  }
+  return [...out];
+}
 /** A lock code as compared (arrows kept for directional locks). */
 export const normCode = (code, type) => symbols(code, type).join("").toLowerCase();
 

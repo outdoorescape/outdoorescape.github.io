@@ -7,7 +7,7 @@ import { computed, onMounted, reactive, ref, watch } from "vue";
 import LockSim from "../locks/LockSim.vue";
 import SheetView from "./SheetView.vue";
 import CompassLock from "../locks/CompassLock.vue";
-import { answerCheck, normAnswer, normCode, openBox, readHash, saltFor } from "./gamelink.js";
+import { answerCheck, answerTries, normAnswer, normCode, openBox, readHash, saltFor } from "./gamelink.js";
 import { fixSecrets } from "../locks/geo.js";
 import { WORDS } from "./words.js";
 import { SITE } from "../publish/github.js";
@@ -130,7 +130,17 @@ async function tryAnswer(i, how) {
   const input = how === "lock" ? normCode(dialled[i], st.lk.t) : how === "none" ? "" : normAnswer(typed[i]);
   if (how !== "none" && !input) return;
   busy.value = `s${i}`;
-  const after = await openBox(st.a, input, saltFor(state.meta.id, i + 1));
+  // A typed answer: the whole of it, then the runs of its words.
+  const tries = how === "text" ? answerTries(typed[i]) : [input];
+  let after = null;
+  let secret = input;
+  for (const t of tries) {
+    after = await openBox(st.a, t, saltFor(state.meta.id, i + 1));
+    if (after) {
+      secret = t;
+      break;
+    }
+  }
   busy.value = "";
   if (!after) {
     wrong[i] = (wrong[i] || 0) + 1;
@@ -138,7 +148,7 @@ async function tryAnswer(i, how) {
     navigator.vibrate?.(120);
     return;
   }
-  await solved(i, input, after);
+  await solved(i, secret, after);
 }
 
 // A GPS station's answer: right or wrong, it opens nothing; the place does.
@@ -146,8 +156,10 @@ const placeTyped = reactive({});
 async function checkPlace(i) {
   const st = state.open[i];
   if (!normAnswer(placeTyped[i])) return;
-  const check = await answerCheck(placeTyped[i], saltFor(state.meta.id, i));
-  if ([].concat(st.ah).includes(check)) {
+  const want = [].concat(st.ah);
+  let right = false;
+  for (const t of answerTries(placeTyped[i])) if (want.includes(await answerCheck(t, saltFor(state.meta.id, i)))) right = true;
+  if (right) {
     wrong[`g${i}`] = 0;
     state.went = { ...state.went, [i]: true };
   } else {
