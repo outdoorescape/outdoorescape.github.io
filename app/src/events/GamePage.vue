@@ -149,6 +149,10 @@ async function downloadOrganisers() {
             <input type="text" dir="ltr" autocomplete="off" v-model="page.passphrase" />
             <small class="hint">{{ t("gp.passHint") }}</small>
           </label>
+          <label v-if="hasPass">
+            <span>{{ t("gp.orgText") }}</span>
+            <textarea dir="auto" rows="2" v-model="page.orgText" :placeholder="t('gp.orgTextPh')" />
+          </label>
         </section>
 
         <section>

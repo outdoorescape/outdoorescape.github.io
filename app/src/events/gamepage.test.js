@@ -160,4 +160,13 @@ describe("game pages", () => {
     ev.page.howSub = "Nothing is hidden out there.";
     expect(buildPublicPage(ev)).toContain('<p class="sub">Nothing is hidden out there.</p>');
   });
+
+  it("says what the organisers' page holds", () => {
+    const html = buildPublicPage(event());
+    expect(html).toContain("page has the answers and codes, hints, every card to print, a preparations checklist and a timeline.");
+    expect(html).not.toContain("where each key waits");
+    const ev = event();
+    ev.page.orgText = "Ask Dana for the passphrase.";
+    expect(buildPublicPage(ev)).toContain("<p>Ask Dana for the passphrase.</p>");
+  });
 });

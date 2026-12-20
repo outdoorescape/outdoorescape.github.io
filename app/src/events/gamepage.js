@@ -50,6 +50,9 @@ const WORDS = {
     safety: "בטיחות:",
     forOrganisers: "למארגנים",
     organisersText: "בדף המארגנים יש את כל הפתרונות, הקודים והרמזים, וההכנות. הוא נעול בסיסמה כדי שהשחקנים לא יציצו.",
+    orgHas: (list) => `דף המארגנים כולל ${list}. הוא נעול בסיסמה כדי שהשחקנים לא יציצו.`,
+    orgItems: { answers: "את הפתרונות והקודים", hints: "רמזים", places: "איפה תולים כל כרטיס", keys: "איפה כל מפתח", cards: "את כל הכרטיסיות להדפסה", tester: "בודק קודים למנעולים", prep: "צ'ק־ליסט הכנות", timeline: "לוח זמנים" },
+    and: (list) => (list.length < 2 ? list.join("") : `${list.slice(0, -1).join(", ")} ו${list[list.length - 1]}`),
     organisersButton: "🔐 לדף המארגנים",
     ownGame: "לבנות משחק משלכם",
     orgTitle: "דף המארגנים",
@@ -119,6 +122,9 @@ const WORDS = {
     safety: "Safety:",
     forOrganisers: "For organisers",
     organisersText: "The organisers' page has every answer, code and hint, and the preparations. It's locked with a passphrase so players can't peek.",
+    orgHas: (list) => `The organisers' page has ${list}. It's locked with a passphrase so players can't peek.`,
+    orgItems: { answers: "the answers and codes", hints: "hints", places: "where each card hangs", keys: "where each key waits", cards: "every card to print", tester: "a code tester for the locks", prep: "a preparations checklist", timeline: "a timeline" },
+    and: (list) => (list.length < 2 ? list.join("") : `${list.slice(0, -1).join(", ")} and ${list[list.length - 1]}`),
     organisersButton: "🔐 Organisers' page",
     ownGame: "Build your own game",
     orgTitle: "Organisers' page",
@@ -171,6 +177,7 @@ export function pageDefaults(lang = "he") {
     facts: "",
     cards: "",
     howSub: "",
+    orgText: "",
     showStations: true,
     bring: "",
     safety: "",
@@ -438,7 +445,7 @@ ${packSection(pack, w, page.lang, { players: true })}
   <div class="org">${CONTOURS}
     <div style="position:relative">
       <h2>${withOrganisers ? w.forOrganisers : w.links}</h2>
-      ${withOrganisers ? `<p>${w.organisersText}</p>` : ""}
+      ${withOrganisers ? `<p>${page.orgText.trim() ? esc(page.orgText.trim()) : esc(organisersText(event, page, w))}</p>` : ""}
     </div>
     <div class="btns" style="position:relative">
       ${withOrganisers ? `<a class="btn primary" href="${esc(organiserFile)}">${w.organisersButton}</a>` : ""}
@@ -465,6 +472,23 @@ function codeOf(st) {
   if (!place) return st.code || "";
   const where = `📍 ${place.lat.toFixed(6)}, ${place.lon.toFixed(6)} (≤ ${place.r} m)`;
   return st.code?.trim() ? `${where} · 🔑 ${st.code.trim()}` : where;
+}
+
+/** What the organisers' page holds, said on the public page's call-out. */
+function organisersText(event, page, w) {
+  const st = event.stations;
+  const has = {
+    answers: true,
+    hints: st.some((x) => String(x.hints || "").trim()),
+    places: st.some((x) => String(x.cardPlaces || "").trim()),
+    keys: st.some((x) => lockTypeOfStation(x) === "key"),
+    cards: st.some((x) => x.type),
+    tester: st.some((x) => testCode(x)),
+    prep: lines(page.prep).length > 0,
+    timeline: lines(page.timeline).length > 0,
+  };
+  const list = Object.keys(w.orgItems).filter((k) => has[k]).map((k) => w.orgItems[k]);
+  return w.orgHas(w.and(list));
 }
 
 /** The code as the organisers' code tester compares it. */
@@ -693,7 +717,7 @@ export function pageProblems(event) {
   const missing = event.stations.map((st, i) => (codeOf(st) || st.answer ? 0 : i + 1)).filter(Boolean);
   if (missing.length) list.push({ level: "warning", code: "gp-no-answers", list: missing.join(", ") });
   // An answer or code that shows on the public page would give it away.
-  const pub = [page.title, page.lead, page.badge, page.howSub, page.facts, page.cards, page.bring, page.safety, ...event.stations.flatMap((s) => [s.title, s.teaser, s.location])]
+  const pub = [page.title, page.lead, page.badge, page.howSub, page.orgText, page.facts, page.cards, page.bring, page.safety, ...event.stations.flatMap((s) => [s.title, s.teaser, s.location])]
     .join("\n")
     .toLowerCase();
   const leaks = event.stations
