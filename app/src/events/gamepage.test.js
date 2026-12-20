@@ -63,6 +63,16 @@ describe("game pages", () => {
     expect(only).not.toContain('data-pack="key"');
   });
 
+  it("lets the public page print the players' pages, never the answer keys", () => {
+    expect(buildPublicPage(event())).not.toContain("pack-data");
+    const stations = [[{ html: '<div class="sheet">PUZZLE</div>', w: 794, h: 1123, role: "puzzle" }, { html: '<div class="sheet">KEYPAGE</div>', w: 794, h: 1123, role: "key" }]];
+    const html = buildPublicPage(event(), { pack: { css: ".x{}", stations } });
+    expect(html).toContain('data-pack="puzzle"');
+    expect(html).toContain("PUZZLE");
+    expect(html).not.toContain("KEYPAGE");
+    expect(html).not.toContain('data-pack="key"');
+  });
+
   it("escapes what the organisers type", () => {
     const ev = event();
     ev.page.title = "<script>alert(1)</script>";

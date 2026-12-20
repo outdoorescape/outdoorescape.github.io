@@ -50,6 +50,9 @@ const WORDS = {
     packAll: "🖨 להדפיס הכול",
     packPuzzles: "רק דפי השחקנים",
     packKeys: "רק דפי הפתרון",
+    packPlayersText: "דפי החידות של המשחק, תחנה אחרי תחנה, מוכנים להדפסה. אין בהם פתרונות.",
+    packPages: (n) => (n === 1 ? "דף אחד" : `${n} דפים`),
+    packPrintPlayers: "🖨 להדפיס את דפי המשחק",
   },
   en: {
     studio: "Studio",
@@ -92,6 +95,9 @@ const WORDS = {
     packAll: "🖨 Print everything",
     packPuzzles: "Players' pages only",
     packKeys: "Answer keys only",
+    packPlayersText: "The game's puzzle pages, station by station, ready to print. No answers on them.",
+    packPages: (n) => (n === 1 ? "1 page" : `${n} pages`),
+    packPrintPlayers: "🖨 Print the game's pages",
   },
 };
 
@@ -252,7 +258,7 @@ function stationList(event) {
  */
 export function buildPublicPage(
   event,
-  { organiserFile = fileNames(event).organiserFile, withOrganisers = true, root = "../", playUrl = "", gallery = "", challengeOf = () => null } = {},
+  { organiserFile = fileNames(event).organiserFile, withOrganisers = true, root = "../", playUrl = "", gallery = "", challengeOf = () => null, pack = null } = {},
 ) {
   const page = { ...pageDefaults(), ...event.page };
   const w = WORDS[page.lang] || WORDS.en;
@@ -337,6 +343,7 @@ ${kinds.map((c) => `      <a class="chip" href="${esc(root)}studio.html#/${esc(c
 }
 ${lines(page.bring).length ? `  <section>\n    <h2>${w.bring}</h2>\n    <ul class="plain">${lines(page.bring).map((b) => `<li>${esc(b)}</li>`).join("")}</ul>\n  </section>` : ""}
 ${page.safety.trim() ? `  <section><div class="note"><strong>${w.safety}</strong> ${richText(page.safety)}</div></section>` : ""}
+${packSection(pack, w, page.lang, { players: true })}
 
   <div class="org">
     <div>
@@ -396,10 +403,7 @@ export function buildOrganiserPage(event, { nameOf = () => "", publicFile = file
   ul.check li { display: flex; gap: 8px; align-items: baseline; padding: 4px 0; }
   ol.timeline { padding-inline-start: 22px; margin: 0; }
   ol.timeline b { color: var(--accent-primary); }
-  .pack .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-  .pack .meta { color: var(--text-secondary); font-size: 14px; }
   @media print {
-    section.pack { display: none; }
     header.top, .no-print { display: none; }
     body { background: #fff; }
     details.hint { display: block; }
@@ -503,14 +507,26 @@ export function pageProblems(event) {
  * answer keys, printed through a hidden frame exactly as the studio prints them.
  * pack = { css, stations: [[{ html, w, h, role }]] }.
  */
-function packSection(pack, w, lang) {
-  const all = (pack?.stations || []).flat();
+function packSection(pack, w, lang, { players = false } = {}) {
+  // The public page prints the players' pages only: no answer keys ever go there.
+  const stations = (pack?.stations || []).map((st) => (players ? st.filter((s) => (s.role || "puzzle") === "puzzle") : st));
+  const all = stations.flat();
   if (!pack?.css || !all.length) return "";
   const n = (role) => all.filter((s) => (s.role || "puzzle") === role).length;
-  const data = { css: pack.css, dir: lang === "he" ? "rtl" : "ltr", stations: pack.stations };
+  const data = { css: pack.css, dir: lang === "he" ? "rtl" : "ltr", stations };
   const json = JSON.stringify(data).replace(/</g, "\\u003c").replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029");
   const keys = n("key");
-  return `  <section class="pack">
+  const style = `<style>.pack .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.pack .meta{color:var(--text-secondary);font-size:14px}@media print{section.pack{display:none}}</style>`;
+  if (players)
+    return `  <section class="pack">${style}
+    <h2>${w.pack}</h2>
+    <p>${w.packPlayersText}</p>
+    <p class="meta">${w.packPages(all.length)}</p>
+    <div class="row"><button class="btn primary" data-pack="puzzle">${w.packPrintPlayers}</button></div>
+    <script type="application/json" id="pack-data">${json}</script>
+    <script>${PACK_SCRIPT}</script>
+  </section>`;
+  return `  <section class="pack">${style}
     <h2>${w.pack}</h2>
     <p>${w.packText}</p>
     <p class="meta">${w.packCount(n("puzzle"), keys)}</p>
