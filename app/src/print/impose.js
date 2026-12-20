@@ -59,7 +59,7 @@ function cutLines(L, size) {
 /** The sheets that will print, in order (not the preview's copies). */
 export function printedSheets(root = document) {
   return [...root.querySelectorAll("section.sheet")].filter(
-    (el) => el.getClientRects().length > 0 && !el.closest(".imposed-page, .impose-preview"),
+    (el) => el.getClientRects().length > 0 && !el.closest(".imposed-page, .impose-preview, .no-impose"),
   );
 }
 
