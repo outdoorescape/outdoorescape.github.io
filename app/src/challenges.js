@@ -453,4 +453,19 @@ export const CHALLENGES = [
     },
     component: defineAsyncComponent(() => import("./tools/picturesums/PictureSumsTool.vue")),
   },
+  {
+    id: "trick-text",
+    kind: ["hands", "words"],
+    level: 1,
+    gives: ["number", "word", "sentence"],
+    prep: "print",
+    storageKey: "outdoorescape.trick-text.v1",
+    icon: "🪞",
+    name: { he: "טקסט מתעתע: מראה והטיה", en: "Trick text: mirror and tilt" },
+    desc: {
+      he: "מסר הפוך כמו במראה, או מתוח לאורך הדף עד שנראה כמו פסים ונקרא רק כשמטים את הדף ומסתכלים לאורכו.",
+      en: "A message backwards as in a mirror, or stretched along the page into stripes that read only when you tilt the page and look along it.",
+    },
+    component: defineAsyncComponent(() => import("./tools/tricktext/TrickTextTool.vue")),
+  },
 ];
