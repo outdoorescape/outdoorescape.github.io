@@ -30,16 +30,19 @@ const names = computed(() => (event.value ? fileNames(event.value) : {}));
 const hasPass = computed(() => !!page.value?.passphrase?.trim());
 
 const tab = ref("public");
+// The preview is a frame with no address of its own: it finds the fonts here.
+const here = new URL("./", location.href).href;
 const preview = computed(() => {
   if (!page.value) return "";
   return tab.value === "public"
     ? buildPublicPage(event.value, {
         ...names.value,
+        root: here,
         withOrganisers: hasPass.value,
         gallery: SITE,
         challengeOf: challengeLookup(CHALLENGES, page.value.lang || "he"),
       })
-    : buildOrganiserPage(event.value, { nameOf, ...names.value });
+    : buildOrganiserPage(event.value, { nameOf, ...names.value, root: here });
 });
 const problems = computed(() => (event.value?.page ? pageProblems(event.value) : []));
 

@@ -44,6 +44,27 @@ describe("game pages", () => {
     for (const s of ["SPRING", "77746", "Read what&#39;s left", "Pouch 1", "Charge the torch", "[crossword]", "09:00"]) expect(html).toContain(s);
   });
 
+  it("lays out the pages like the Timna game: facts, fonts, hidden answers and a code tester", () => {
+    const ev = event();
+    ev.page.facts = "";
+    ev.stations[0].lockType = "digits";
+    ev.stations[0].cardPlaces = "By the sign\nUnder the rock";
+    ev.stations[1].lockType = "key";
+    ev.stations[1].keyAt = "a";
+    const pub = buildPublicPage(ev, { root: "https://main/" });
+    expect(pub).toContain('href="https://main/fonts/fonts.css"');
+    expect(pub).toContain("<b>2</b> stations");
+    expect(pub).toContain("<b>2</b> locks");
+    const org = buildOrganiserPage(ev, { nameOf: (t) => t, root: "https://main/" });
+    expect(org).toContain('<span class="spoiler" title="Tap to show">SPRING</span>');
+    expect(org).toContain('data-code="77746"');
+    expect(org).toContain("By the sign");
+    expect(org).toContain("The key waits at Station 1: The well");
+    expect(org).toContain("The key for station 2 waits here");
+    expect(org).toContain('href="#codes"');
+    expect(org).not.toContain('href="#cards"');
+  });
+
   it("adds a print pack when the stations' pages were captured", () => {
     expect(buildOrganiserPage(event())).not.toContain("pack-data");
     const stations = [
@@ -54,6 +75,8 @@ describe("game pages", () => {
       [],
     ];
     const html = buildOrganiserPage(event(), { pack: { css: ".sheet{color:red}", stations } });
+    expect(html).toContain('id="pack-thumbs"');
+    expect(html).toContain('href="#cards"');
     for (const s of ['data-pack="all"', 'data-pack="puzzle"', 'data-pack="key"', "1 players' pages · 1 answer-key pages"]) expect(html).toContain(s);
     const json = html.match(/<script type="application\/json" id="pack-data">([\s\S]*?)<\/script>/)[1];
     expect(json).not.toContain("<");

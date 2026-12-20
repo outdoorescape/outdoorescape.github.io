@@ -93,7 +93,7 @@ async function publish() {
       },
     ];
     if (page.passphrase.trim()) {
-      const plain = buildOrganiserPage(ev, { nameOf, publicFile: "./", pack: withOrganisers && css ? { css, stations: pack } : null });
+      const plain = buildOrganiserPage(ev, { nameOf, publicFile: "./", root: MAIN, pack: withOrganisers && css ? { css, stations: pack } : null });
       const title = `${page.title || ev.name} – ${page.lang === "he" ? "דף המארגנים" : "Organisers' page"}`;
       files.push({ name: "organisers.html", text: await sealedPage(plain, page.passphrase.trim(), title) });
     }

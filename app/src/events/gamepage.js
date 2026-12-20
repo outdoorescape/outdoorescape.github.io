@@ -5,7 +5,8 @@
 // self-contained HTML files meant for the site's games/ folder.
 import themesCss from "../themes.css?raw";
 import { sealedPage } from "./seal.js";
-import { placeOf } from "../play/gamelink.js";
+import { keyHolder, keysIn, placeOf } from "../play/gamelink.js";
+import { symbols } from "../locks/locks.js";
 
 /** Words printed on the pages themselves, in the page's language. */
 const WORDS = {
@@ -18,6 +19,30 @@ const WORDS = {
     play: "לשחק בטלפון",
     home: "Outdoor Escape",
     how: "איך זה עובד",
+    howSub: "מה מחכה לכם ואיך המשחק בנוי.",
+    factStations: (n) => `${n} תחנות`,
+    factLocks: (n) => (n === 1 ? "מנעול אחד" : `${n} מנעולים`),
+    factPages: (n) => `${n} כרטיסיות חידה`,
+    factKinds: (n) => `${n} סוגי אתגרים`,
+    orgLead: "כל הפתרונות, הקודים והרמזים, איפה כל כרטיס ומפתח, ובסוף רשימת הכנות. התשובות מוסתרות: הקישו עליהן כדי לראות.",
+    summarySub: "הקישו על תשובה או קוד כדי לחשוף אותם.",
+    stationsOrgSub: "תחנה אחרי תחנה: האתגר, איפה מניחים כל דף, התשובה, ובודק קוד למנעול.",
+    showAll: "👁 להציג את כל התשובות",
+    hideAll: "🙈 להסתיר את התשובות",
+    tapToShow: "הקישו כדי לראות",
+    tryCode: "לנסות קוד",
+    tryButton: "🔓 לנסות",
+    opened: "🔓 נפתח!",
+    notThis: "🔒 לא הקוד הזה",
+    places: "איפה הדפים",
+    pageN: (k) => `דף ${k}`,
+    keyAt: (name) => `המפתח מחכה ב${name}`,
+    keysHere: (list) => `כאן מחכה המפתח לתחנה ${list}`,
+    cards: "הכרטיסים",
+    cardsSub: "כל דפי המשחק כמו שהם מודפסים. דפי הפתרון מסומנים במסגרת צהובה.",
+    puzzlePage: "דף לשחקנים",
+    keyPage: "פתרון",
+    prepAll: "הכנות ובטיחות",
     stations: "מהלך המשחק",
     stationsSub: "בלי פתרונות ובלי קודים: אלה נמצאים רק בדף המארגנים.",
     station: (n) => `תחנה ${n}`,
@@ -63,6 +88,30 @@ const WORDS = {
     play: "Play on your phone",
     home: "Outdoor Escape",
     how: "How it works",
+    howSub: "What awaits you and how the game is built.",
+    factStations: (n) => `${n} stations`,
+    factLocks: (n) => (n === 1 ? "1 lock" : `${n} locks`),
+    factPages: (n) => `${n} puzzle cards`,
+    factKinds: (n) => `${n} kinds of challenge`,
+    orgLead: "Every answer, code and hint, where each card and key goes, and a checklist at the end. Answers are hidden: tap one to see it.",
+    summarySub: "Tap an answer or a code to reveal it.",
+    stationsOrgSub: "Station by station: the challenge, where each page goes, the answer, and a code tester for the lock.",
+    showAll: "👁 Show every answer",
+    hideAll: "🙈 Hide the answers",
+    tapToShow: "Tap to show",
+    tryCode: "Try a code",
+    tryButton: "🔓 Try",
+    opened: "🔓 It opens!",
+    notThis: "🔒 Not this code",
+    places: "Where the pages go",
+    pageN: (k) => `page ${k}`,
+    keyAt: (name) => `The key waits at ${name}`,
+    keysHere: (list) => `The key for station ${list} waits here`,
+    cards: "The cards",
+    cardsSub: "Every page of the game as it prints. Answer keys have a yellow frame.",
+    puzzlePage: "Players' page",
+    keyPage: "Answer key",
+    prepAll: "Preparations and safety",
     stations: "The game, stage by stage",
     stationsSub: "No answers and no codes here: those are only on the organisers' page.",
     station: (n) => `Station ${n}`,
@@ -173,7 +222,18 @@ export function fileNames(event) {
   return { publicFile: `${base}.html`, organiserFile: `${base}-organisers.html` };
 }
 
-function head(page, title, extraCss = "") {
+// Contour lines for the hero band, like the Timna page's: a few gentle waves.
+const CONTOURS = (() => {
+  const paths = [];
+  for (let k = 0; k < 7; k++) {
+    const y = 40 + k * 55;
+    const a = 18 + (k % 3) * 10;
+    paths.push(`M-20 ${y} C 200 ${y - a}, 380 ${y + a}, 600 ${y} S 1000 ${y - a}, 1220 ${y + a / 2}`);
+  }
+  return `<svg class="contours" viewBox="0 0 1200 420" preserveAspectRatio="none" aria-hidden="true">${paths.map((d) => `<path d="${d}" />`).join("")}</svg>`;
+})();
+
+function head(page, title, { root = "../", extraCss = "" } = {}) {
   const dir = page.lang === "he" ? "rtl" : "ltr";
   return `<!DOCTYPE html>
 <html lang="${page.lang}" dir="${dir}" data-theme="${esc(page.theme || "sandstone")}">
@@ -181,63 +241,80 @@ function head(page, title, extraCss = "") {
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>${esc(title)}</title>
+<link rel="stylesheet" href="${esc(root)}fonts/fonts.css" />
 <style>
 ${themesCss}
-  :root { --line: color-mix(in srgb, var(--ink-muted) 22%, var(--bg-surface)); }
+  :root { --line: color-mix(in srgb, var(--ink-muted) 22%, var(--bg-surface)); --shadow: 0 1px 2px rgb(38 32 29 / 0.05), 0 10px 24px -14px rgb(38 32 29 / 0.28); }
+  [data-theme="sandstone"] { --line: #e2c9b5; }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg-canvas); color: var(--ink-primary); font: 16px/1.6 system-ui, "Segoe UI", Arial, sans-serif; }
+  body { margin: 0; background: var(--bg-canvas); color: var(--ink-primary); font: 16px/1.65 "Heebo", system-ui, "Segoe UI", Arial, sans-serif; }
+  h1, h2, h3, .brand { font-family: "Rubik", "Heebo", system-ui, sans-serif; }
   a { color: inherit; }
-  .wrap { max-width: 980px; margin: 0 auto; padding: 0 20px; }
-  header.top { border-bottom: 1px solid var(--line); background: var(--bg-canvas); position: sticky; top: 0; z-index: 5; }
-  header.top .wrap { display: flex; align-items: center; gap: 16px; height: 58px; }
+  .wrap { max-width: 1000px; margin: 0 auto; padding: 0 20px; }
+  header.top { border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--bg-canvas) 92%, transparent); backdrop-filter: blur(6px); position: sticky; top: 0; z-index: 5; }
+  header.top .wrap { display: flex; align-items: center; gap: 16px; min-height: 58px; flex-wrap: wrap; }
   .brand { font-weight: 800; text-decoration: none; }
   .spacer { flex: 1; }
-  .hero { background: var(--bg-inverse); color: var(--ink-inverse); padding: 56px 0 60px; }
-  .badge { display: inline-block; padding: 4px 12px; border-radius: 99px; background: color-mix(in srgb, var(--accent-highlight) 22%, transparent); color: var(--accent-highlight); font-size: 13px; font-weight: 700; margin-bottom: 14px; }
-  h1 { font-size: clamp(30px, 5vw, 48px); line-height: 1.15; margin: 0 0 14px; }
-  .lead { font-size: 18px; max-width: 640px; margin: 0 0 24px; opacity: 0.88; }
-  .lead p { margin: 0 0 10px; }
-  .facts { display: flex; flex-wrap: wrap; gap: 10px; }
-  .play { margin: 0 0 22px; }
-  .fact { padding: 8px 14px; border-radius: 10px; background: color-mix(in srgb, var(--ink-inverse) 10%, transparent); border: 1px solid color-mix(in srgb, var(--ink-inverse) 18%, transparent); font-size: 14px; font-weight: 600; }
-  section { padding: 44px 0 8px; }
-  h2 { font-size: 26px; margin: 0 0 6px; }
-  .sub { color: var(--ink-muted); margin: 0 0 22px; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
-  .card { background: var(--bg-card); border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
-  .card .icon { font-size: 26px; }
-  .card h3 { font-size: 17px; margin: 8px 0 6px; }
-  .card p { margin: 0; color: var(--ink-muted); font-size: 15px; }
-  ol.day { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 14px; }
-  ol.day li { display: flex; gap: 16px; align-items: flex-start; background: var(--bg-card); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
-  .lock { flex: none; width: 62px; height: 62px; border-radius: 12px; background: var(--bg-surface); display: grid; place-items: center; text-align: center; font-size: 12px; font-weight: 700; color: var(--ink-muted); line-height: 1.2; }
-  .lock span { font-size: 22px; display: block; }
-  ol.day h3 { margin: 0 0 4px; font-size: 17px; }
-  ol.day p { margin: 0; color: var(--ink-muted); font-size: 15px; }
-  .when { color: var(--accent-primary); font-weight: 700; font-size: 13px; }
-  ul.plain { margin: 0; padding-inline-start: 22px; }
-  .note { background: color-mix(in srgb, var(--accent-secondary) 10%, var(--bg-card)); border: 1px solid color-mix(in srgb, var(--accent-secondary) 30%, var(--bg-card)); border-radius: 14px; padding: 16px 18px; }
-  .note p { margin: 0 0 6px; }
-  .note strong { color: var(--accent-secondary); }
-  .org { margin: 44px 0 56px; background: var(--bg-surface); border-radius: 18px; padding: 26px; display: flex; flex-wrap: wrap; gap: 20px; align-items: center; justify-content: space-between; }
-  .org h2 { font-size: 22px; }
-  .org p { margin: 0; color: var(--ink-muted); max-width: 520px; }
-  .btns { display: flex; flex-wrap: wrap; gap: 10px; }
-  .btn { display: inline-block; padding: 12px 18px; border-radius: 12px; font-weight: 700; text-decoration: none; border: 0; font: inherit; cursor: pointer; }
-  .btn.primary { background: var(--accent-primary); color: var(--on-accent); }
-  .btn.ghost { border: 2px solid var(--ink-primary); background: transparent; color: inherit; }
-  footer { border-top: 1px solid var(--line); padding: 20px 0 30px; color: var(--ink-muted); font-size: 14px; margin-top: 40px; }
-  .ltr { direction: ltr; unicode-bidi: isolate; display: inline-block; }
-  header.top nav.links { display: flex; gap: 16px; }
+  header.top nav.links { display: flex; gap: 16px; font-weight: 600; }
   .crumbs { font-size: 14px; color: var(--ink-muted); padding: 10px 0; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
   .crumbs a { color: var(--accent-primary); text-decoration: none; font-weight: 600; }
   .crumbs a:hover { text-decoration: underline; }
-  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px !important; }
-  .tag { font-size: 12px; font-weight: 600; padding: 2px 10px; border-radius: 99px; background: var(--bg-surface); color: var(--ink-primary); }
+  .hero { position: relative; overflow: hidden; background: var(--bg-inverse); color: var(--ink-inverse); padding: 64px 0 68px; }
+  .hero .wrap { position: relative; }
+  .contours { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .contours path { fill: none; stroke: var(--accent-highlight); stroke-opacity: 0.22; stroke-width: 1.4; }
+  .badge { display: inline-block; padding: 4px 14px; border-radius: 99px; background: color-mix(in srgb, var(--accent-highlight) 22%, transparent); color: var(--accent-highlight); font-size: 13px; font-weight: 800; margin-bottom: 14px; }
+  h1 { font-size: clamp(34px, 6vw, 58px); line-height: 1.08; margin: 0 0 16px; font-weight: 800; letter-spacing: -0.01em; }
+  .lead { font-size: 18px; max-width: 660px; margin: 0 0 26px; opacity: 0.88; }
+  .lead p { margin: 0 0 10px; }
+  .facts { display: flex; flex-wrap: wrap; gap: 10px; }
+  .fact { padding: 9px 16px; border-radius: 12px; background: color-mix(in srgb, var(--ink-inverse) 8%, transparent); border: 1px solid color-mix(in srgb, var(--ink-inverse) 16%, transparent); font-size: 14px; font-weight: 600; }
+  .fact b { color: var(--accent-highlight); font-weight: 800; }
+  .play { margin: 0 0 24px; }
+  section { padding: 52px 0 6px; }
+  h2 { font-size: 28px; margin: 0 0 6px; font-weight: 800; }
+  .sub { color: var(--ink-muted); margin: 0 0 24px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; }
+  .card { background: var(--bg-card); border: 1px solid var(--line); border-radius: 18px; padding: 20px; box-shadow: var(--shadow); }
+  .card .icon { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; font-size: 24px; background: color-mix(in srgb, var(--accent-highlight) 14%, var(--bg-card)); }
+  .card h3 { font-size: 18px; margin: 12px 0 6px; }
+  .card p { margin: 0; color: var(--ink-muted); font-size: 15px; }
+  ol.day { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 16px; position: relative; }
+  ol.day::before { content: ""; position: absolute; inset-inline-start: 38px; top: 20px; bottom: 20px; border-inline-start: 2px dashed color-mix(in srgb, var(--accent-primary) 35%, transparent); }
+  ol.day li { position: relative; display: flex; gap: 18px; align-items: flex-start; background: var(--bg-card); border: 1px solid var(--line); border-radius: 18px; padding: 18px; box-shadow: var(--shadow); }
+  .lock { flex: none; width: 42px; height: 54px; border-radius: 12px; background: color-mix(in srgb, var(--accent-primary) 10%, var(--bg-card)); border: 1px solid color-mix(in srgb, var(--accent-primary) 25%, var(--bg-card)); display: grid; place-items: center; align-content: center; text-align: center; font-weight: 800; color: var(--accent-primary); line-height: 1.1; }
+  .lock span { font-size: 20px; display: block; }
+  ol.day h3 { margin: 0 0 4px; font-size: 19px; }
+  ol.day p { margin: 0; color: var(--ink-muted); font-size: 15px; }
+  .when { color: var(--accent-primary); font-weight: 700; font-size: 13px; display: block; margin-bottom: 2px; }
+  ul.plain { margin: 0; padding-inline-start: 22px; }
+  .note { background: color-mix(in srgb, var(--accent-secondary) 9%, var(--bg-card)); border: 1px solid color-mix(in srgb, var(--accent-secondary) 28%, var(--bg-card)); border-radius: 18px; padding: 18px 20px; }
+  .note p { margin: 0 0 6px; }
+  .note strong { color: var(--accent-secondary); }
+  .org { margin: 52px 0 60px; background: var(--bg-inverse); color: var(--ink-inverse); border-radius: 22px; padding: 30px; display: flex; flex-wrap: wrap; gap: 20px; align-items: center; justify-content: space-between; position: relative; overflow: hidden; }
+  .org h2 { font-size: 24px; }
+  .org p { margin: 0; opacity: 0.82; max-width: 520px; }
+  .org .btn.ghost { border-color: color-mix(in srgb, var(--ink-inverse) 60%, transparent); }
+  .btns { display: flex; flex-wrap: wrap; gap: 10px; }
+  .btn { display: inline-block; padding: 12px 20px; border-radius: 14px; font-weight: 700; text-decoration: none; border: 0; font: inherit; font-weight: 700; cursor: pointer; }
+  .btn.primary { background: var(--accent-primary); color: var(--on-accent); box-shadow: 0 8px 18px -10px var(--accent-primary); }
+  .btn.ghost { border: 2px solid currentColor; background: transparent; color: inherit; }
+  .btn.small { padding: 7px 14px; font-size: 14px; border-radius: 10px; }
+  footer { border-top: 1px solid var(--line); padding: 20px 0 30px; color: var(--ink-muted); font-size: 14px; margin-top: 40px; }
+  .ltr { direction: ltr; unicode-bidi: isolate; display: inline-block; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px !important; }
+  .tag { font-size: 12.5px; font-weight: 600; padding: 3px 11px; border-radius: 99px; background: var(--bg-surface); color: var(--ink-primary); border: 1px solid var(--line); }
+  .tag.lockt { background: color-mix(in srgb, var(--accent-secondary) 10%, var(--bg-card)); border-color: color-mix(in srgb, var(--accent-secondary) 30%, var(--bg-card)); color: var(--accent-secondary); }
   .chips { display: flex; flex-wrap: wrap; gap: 10px; }
-  .chip { display: inline-flex; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 12px; background: var(--bg-card); border: 1px solid var(--line); text-decoration: none; font-weight: 600; }
+  .chip { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 14px; background: var(--bg-card); border: 1px solid var(--line); text-decoration: none; font-weight: 600; box-shadow: var(--shadow); }
   .chip:hover { border-color: var(--accent-primary); }
   .chip span { font-size: 20px; }
+  @media (max-width: 600px) {
+    .hero { padding: 44px 0 48px; }
+    ol.day::before { inset-inline-start: 34px; }
+    ol.day li { padding: 14px; gap: 12px; }
+    .org { padding: 22px; }
+  }
 ${extraCss}
 </style>
 </head>`;
@@ -247,12 +324,16 @@ function stationList(event) {
   return event.stations.filter((st) => st.title || st.teaser || st.location);
 }
 
+const lockTypeOfStation = (st) => st.lockType || (parseInt(st.lockDigits, 10) ? "digits" : "none");
+const PHYSICAL = new Set(["digits", "letters", "directions", "keypad", "key"]);
+
+/** A fact with its number picked out, as on the Timna page: "<b>4</b> locked pouches". */
+const factHtml = (f) => esc(f).replace(/(^|\s)(\d[\d.,:–\-+]*[a-z]?)/i, (m, a, n) => `${a}<b>${n}</b>`);
+
 /** The public page: no answers, no codes, no hints. */
 /**
  * root: where the main site is from this page ("../" from its games/ folder).
  * playUrl: a link to play the game on the phone, when it's published.
- */
-/**
  * gallery: the games gallery's address, for the breadcrumbs.
  * challengeOf(type): { id, icon, name } of a station's challenge, in the page's language.
  */
@@ -273,11 +354,15 @@ export function buildPublicPage(
     if (c && !kinds.some((k) => k.id === c.id)) kinds.push(c);
   }
   const sep = page.lang === "he" ? "‹" : "›";
-  const lockOf = (st) => {
-    const type = st.lockType || (st.lockDigits ? "digits" : "none");
-    return w.locks[type] || "";
-  };
-  return `${head(page, title)}
+  const lockOf = (st) => w.locks[lockTypeOfStation(st)] || "";
+  // The organisers' own facts, or else what the game itself can tell.
+  let facts = lines(page.facts);
+  if (!facts.length) {
+    const locks = event.stations.filter((st) => PHYSICAL.has(lockTypeOfStation(st))).length;
+    const pages = (pack?.stations || []).flat().filter((s) => (s.role || "puzzle") === "puzzle").length;
+    facts = [w.factStations(event.stations.length), locks ? w.factLocks(locks) : "", pages ? w.factPages(pages) : "", kinds.length ? w.factKinds(kinds.length) : ""].filter(Boolean);
+  }
+  return `${head(page, title, { root })}
 <body>
 <header class="top"><div class="wrap">
   <a class="brand" href="${esc(root)}">${w.home}</a><span class="spacer"></span>
@@ -287,12 +372,12 @@ export function buildPublicPage(
   <a href="${esc(root)}">${w.home}</a> ${sep}${gallery ? ` <a href="${esc(gallery)}">${w.games}</a> ${sep}` : ""} <span>${esc(title)}</span>
 </nav></div>
 
-<div class="hero"><div class="wrap">
+<div class="hero">${CONTOURS}<div class="wrap">
   ${page.badge ? `<span class="badge">${esc(page.badge)}</span>` : ""}
   <h1>${esc(title)}</h1>
   ${page.lead ? `<div class="lead">${richText(page.lead)}</div>` : ""}
   ${playUrl ? `<p class="play"><a class="btn primary" href="${esc(playUrl)}">📱 ${w.play}</a></p>` : ""}
-  ${lines(page.facts).length ? `<div class="facts">${lines(page.facts).map((f) => `<span class="fact">${esc(f)}</span>`).join("")}</div>` : ""}
+  ${facts.length ? `<div class="facts">${facts.map((f) => `<span class="fact">${factHtml(f)}</span>`).join("")}</div>` : ""}
 </div></div>
 
 <main class="wrap">
@@ -300,6 +385,7 @@ ${
   cards.length
     ? `  <section>
     <h2>${w.how}</h2>
+    <p class="sub">${w.howSub}</p>
     <div class="grid">
 ${cards.map(([icon, h, p]) => `      <div class="card">${icon ? `<div class="icon">${esc(icon)}</div>` : ""}<h3>${esc(h)}</h3>${p ? `<p>${esc(p)}</p>` : ""}</div>`).join("\n")}
     </div>
@@ -313,18 +399,17 @@ ${
     <p class="sub">${w.stationsSub}</p>
     <ol class="day">
 ${stations
-  .map(
-    (st, i) => `      <li><div class="lock"><span>${esc(st.icon || "🔒")}</span>${i + 1}</div><div>
-        ${st.location ? `<span class="when">${esc(st.location)}</span>` : ""}
+  .map((st, i) => {
+    const c = challengeOf(st.type);
+    const lock = lockOf(st);
+    const tags = [c ? `<span class="tag">${esc(`${c.icon} ${c.name}`)}</span>` : "", lock ? `<span class="tag lockt">${esc(lock)}</span>` : ""].filter(Boolean);
+    return `      <li><div class="lock"><span>${esc(st.icon || "🔒")}</span>${i + 1}</div><div>
+        ${st.location ? `<span class="when">📍 ${esc(st.location)}</span>` : ""}
         <h3>${esc(st.title || w.station(i + 1))}</h3>
         ${st.teaser ? `<p>${esc(st.teaser)}</p>` : ""}
-        ${(() => {
-          const c = challengeOf(st.type);
-          const tags = [c ? `${c.icon} ${c.name}` : "", lockOf(st)].filter(Boolean);
-          return tags.length ? `<p class="tags">${tags.map((x) => `<span class="tag">${esc(x)}</span>`).join("")}</p>` : "";
-        })()}
-      </div></li>`,
-  )
+        ${tags.length ? `<p class="tags">${tags.join("")}</p>` : ""}
+      </div></li>`;
+  })
   .join("\n")}
     </ol>
   </section>`
@@ -345,12 +430,12 @@ ${lines(page.bring).length ? `  <section>\n    <h2>${w.bring}</h2>\n    <ul clas
 ${page.safety.trim() ? `  <section><div class="note"><strong>${w.safety}</strong> ${richText(page.safety)}</div></section>` : ""}
 ${packSection(pack, w, page.lang, { players: true })}
 
-  <div class="org">
-    <div>
+  <div class="org">${CONTOURS}
+    <div style="position:relative">
       <h2>${withOrganisers ? w.forOrganisers : w.links}</h2>
       ${withOrganisers ? `<p>${w.organisersText}</p>` : ""}
     </div>
-    <div class="btns">
+    <div class="btns" style="position:relative">
       ${withOrganisers ? `<a class="btn primary" href="${esc(organiserFile)}">${w.organisersButton}</a>` : ""}
 ${links.map(([label, url]) => `      <a class="btn ghost" href="${esc(safeUrl(url))}" target="_blank" rel="noopener">${esc(label || url)}</a>`).join("\n")}
       <a class="btn ghost" href="${esc(root)}studio.html">${w.ownGame}</a>
@@ -377,80 +462,149 @@ function codeOf(st) {
   return st.code?.trim() ? `${where} · 🔑 ${st.code.trim()}` : where;
 }
 
-export function buildOrganiserPage(event, { nameOf = () => "", publicFile = fileNames(event).publicFile, pack = null } = {}) {
+/** The code as the organisers' code tester compares it. */
+const testCode = (st) => {
+  const lock = lockTypeOfStation(st);
+  return ["digits", "letters", "directions", "keypad"].includes(lock) && st.code?.trim() ? symbols(st.code, lock).join("").toUpperCase() : "";
+};
+
+export function buildOrganiserPage(event, { nameOf = () => "", publicFile = fileNames(event).publicFile, pack = null, root = "../" } = {}) {
   const page = { ...pageDefaults(), ...event.page };
   const w = WORDS[page.lang] || WORDS.en;
-  const title = `${page.title || event.name} – ${w.orgTitle}`;
+  const gameTitle = page.title || event.name;
+  const title = `${gameTitle} – ${w.orgTitle}`;
   const prep = lines(page.prep);
   const timeline = lines(page.timeline).map((l) => parts(l, 2));
   const links = lines(page.links).map((l) => parts(l, 2)).filter(([, u]) => safeUrl(u));
+  const hasPack = !!(pack?.css && (pack.stations || []).flat().length);
+  const sections = [
+    ["codes", w.summary],
+    ["stations", w.stations],
+    hasPack ? ["cards", w.cards] : null,
+    prep.length || timeline.length || page.safety.trim() ? ["prep", w.prepAll] : null,
+  ].filter(Boolean);
+  const num = (id) => sections.findIndex((s) => s[0] === id) + 1;
   const css = `
-  .warn { background: color-mix(in srgb, var(--accent-primary) 12%, var(--bg-card)); border: 1px solid var(--accent-primary); border-radius: 12px; padding: 10px 14px; font-weight: 700; margin: 24px 0 0; }
-  table.codes { width: 100%; border-collapse: collapse; background: var(--bg-card); border-radius: 12px; overflow: hidden; }
-  table.codes th, table.codes td { border-bottom: 1px solid var(--line); padding: 8px 10px; text-align: start; vertical-align: top; }
+  .hero.org-hero { padding: 40px 0 34px; }
+  .hero.org-hero h1 { font-size: clamp(28px, 5vw, 42px); }
+  .warn { display: inline-block; background: color-mix(in srgb, var(--accent-highlight) 22%, transparent); color: var(--accent-highlight); border-radius: 99px; padding: 4px 14px; font-weight: 800; font-size: 13px; margin: 0 0 12px; }
+  nav.secs { position: sticky; top: 58px; z-index: 4; background: color-mix(in srgb, var(--bg-canvas) 94%, transparent); backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); }
+  nav.secs .wrap { display: flex; gap: 6px 18px; flex-wrap: wrap; align-items: center; padding-block: 10px; font-size: 14px; font-weight: 600; }
+  nav.secs a { text-decoration: none; color: var(--ink-muted); }
+  nav.secs a:hover { color: var(--accent-primary); }
+  nav.secs .spacer { flex: 1; }
+  section { scroll-margin-top: 120px; }
+  h2 .n { color: var(--accent-primary); }
+  table.codes { width: 100%; border-collapse: separate; border-spacing: 0; background: var(--bg-card); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; box-shadow: var(--shadow); }
+  table.codes th, table.codes td { border-bottom: 1px solid var(--line); padding: 10px 12px; text-align: start; vertical-align: top; }
+  table.codes tr:last-child td { border-bottom: 0; }
   table.codes th { background: var(--bg-surface); font-size: 13px; }
-  .code { font: 700 20px/1.2 ui-monospace, "Cascadia Mono", Menlo, monospace; color: var(--accent-primary); direction: ltr; unicode-bidi: isolate; letter-spacing: 0.08em; }
-  .st { background: var(--bg-card); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; margin-bottom: 14px; break-inside: avoid; }
-  .st h3 { margin: 0 0 6px; font-size: 18px; }
-  .st .meta { color: var(--ink-muted); font-size: 14px; margin: 0 0 10px; }
-  .st dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; margin: 0; }
+  .code { font: 700 19px/1.2 ui-monospace, "Cascadia Mono", Menlo, monospace; color: var(--accent-primary); direction: ltr; unicode-bidi: isolate; letter-spacing: 0.08em; }
+  .spoiler { cursor: pointer; border-radius: 6px; transition: filter 0.15s; }
+  body:not(.show) .spoiler:not(.seen) { filter: blur(6px); user-select: none; }
+  .st { background: var(--bg-card); border: 1px solid var(--line); border-radius: 18px; padding: 18px 20px; margin-bottom: 16px; break-inside: avoid; box-shadow: var(--shadow); }
+  .st-head { display: flex; gap: 14px; align-items: flex-start; margin-bottom: 12px; }
+  .st h3 { margin: 0 0 4px; font-size: 20px; }
+  .st dl { display: grid; grid-template-columns: max-content 1fr; gap: 8px 16px; margin: 0; }
   .st dt { font-weight: 700; color: var(--ink-muted); }
   .st dd { margin: 0; }
   .st dd p { margin: 0 0 6px; }
+  .places { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; }
+  .places li { display: inline-flex; gap: 8px; align-items: baseline; }
+  .pill { display: inline-block; padding: 1px 10px; border-radius: 99px; font-size: 12.5px; font-weight: 700; background: color-mix(in srgb, var(--accent-primary) 12%, var(--bg-card)); color: var(--accent-primary); border: 1px solid color-mix(in srgb, var(--accent-primary) 30%, var(--bg-card)); }
+  .tester { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .tester input { font: 700 16px ui-monospace, Menlo, monospace; padding: 7px 10px; border-radius: 10px; border: 1px solid var(--line); width: 10em; direction: ltr; background: var(--bg-field); color: var(--ink-primary); }
+  .tester output { font-weight: 700; }
+  .tester output.ok { color: #1e7e52; }
+  .tester output.no { color: #b3261e; }
   details.hint { margin: 0 0 6px; }
   details.hint summary { cursor: pointer; color: var(--accent-secondary); font-weight: 700; }
-  ul.check { list-style: none; padding: 0; margin: 0; }
-  ul.check li { display: flex; gap: 8px; align-items: baseline; padding: 4px 0; }
+  .cards-st { margin-bottom: 26px; }
+  .cards-st h3 { font-size: 17px; margin: 0 0 10px; }
+  .thumbs { display: flex; flex-wrap: wrap; gap: 14px; }
+  .thumb { display: flex; flex-direction: column; gap: 6px; align-items: center; font-size: 12.5px; color: var(--ink-muted); }
+  .thumb .frame { background: #fff; border-radius: 10px; box-shadow: var(--shadow); overflow: hidden; border: 1px solid var(--line); position: relative; }
+  .thumb.key .frame { outline: 3px solid color-mix(in srgb, var(--accent-highlight) 60%, transparent); }
+  .thumb iframe { border: 0; transform-origin: 0 0; position: absolute; top: 0; left: 0; pointer-events: none; }
+  ul.check { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+  ul.check li { display: flex; gap: 10px; align-items: baseline; padding: 10px 14px; background: var(--bg-card); border: 1px solid var(--line); border-radius: 12px; }
+  ul.check input { accent-color: var(--accent-primary); width: 18px; height: 18px; }
   ol.timeline { padding-inline-start: 22px; margin: 0; }
   ol.timeline b { color: var(--accent-primary); }
+  @media (max-width: 600px) {
+    nav.secs { position: static; }
+    .st { padding: 14px; }
+    .st dl { grid-template-columns: 1fr; gap: 2px; }
+    .st dd { margin-bottom: 8px; }
+  }
   @media print {
-    header.top, .no-print { display: none; }
+    header.top, nav.secs, .no-print { display: none; }
     body { background: #fff; }
+    .spoiler { filter: none !important; }
     details.hint { display: block; }
     details.hint > * { display: block; }
     section { padding-top: 18px; }
   }`;
-  return `${head(page, title, css)}
+  const stationNames = event.stations.map((st, i) => `${w.station(i + 1)}: ${st.title || nameOf(st.type)}`);
+  const spoil = (html) => `<span class="spoiler" title="${esc(w.tapToShow)}">${html}</span>`;
+  return `${head(page, title, { root, extraCss: css })}
 <body>
 <header class="top"><div class="wrap">
-  <a class="brand" href="${esc(publicFile)}">${page.lang === "he" ? "→" : "←"} ${esc(page.title || event.name)}</a><span class="spacer"></span>
-  <button class="btn ghost no-print" onclick="print()" style="padding:6px 14px">🖨 ${w.print}</button>
+  <a class="brand" href="${esc(publicFile)}">${page.lang === "he" ? "→" : "←"} ${esc(gameTitle)}</a><span class="spacer"></span>
+  <button class="btn ghost small no-print" onclick="print()">🖨 ${w.print}</button>
 </div></header>
+<nav class="secs no-print"><div class="wrap">
+${sections.map(([id, label], i) => `  <a href="#${id}">${i + 1}. ${esc(label)}</a>`).join("\n")}
+  <span class="spacer"></span>
+  <button class="btn ghost small" id="show-all" data-show="${esc(w.showAll)}" data-hide="${esc(w.hideAll)}">${w.showAll}</button>
+</div></nav>
+
+<div class="hero org-hero">${CONTOURS}<div class="wrap">
+  <span class="warn">🔐 ${w.orgWarning}</span>
+  <h1>${esc(title)}</h1>
+  <p class="lead" style="margin:0">${w.orgLead}</p>
+</div></div>
 
 <main class="wrap">
-  <p class="warn">🔐 ${w.orgWarning}</p>
-  <h1 style="margin-top:20px">${esc(title)}</h1>
-
-  <section>
-    <h2>${w.summary}</h2>
+  <section id="codes">
+    <h2><span class="n">${num("codes")}.</span> ${w.summary}</h2>
+    <p class="sub">${w.summarySub}</p>
     <table class="codes">
       <tr><th>#</th><th>${w.station("").trim()}</th><th>${w.answer}</th><th>${w.code}</th><th>${w.opens}</th></tr>
 ${event.stations
   .map(
     (st, i) =>
-      `      <tr><td>${i + 1}</td><td>${esc(st.title || nameOf(st.type))}</td><td>${esc(st.answer)}</td><td><span class="code">${esc(codeOf(st))}</span></td><td>${esc(st.opens)}</td></tr>`,
+      `      <tr><td>${i + 1}</td><td>${esc(st.title || nameOf(st.type))}</td><td>${st.answer ? spoil(esc(st.answer)) : ""}</td><td>${codeOf(st) ? spoil(`<span class="code">${esc(codeOf(st))}</span>`) : ""}</td><td>${esc(st.opens)}</td></tr>`,
   )
   .join("\n")}
     </table>
   </section>
 
-${packSection(pack, w, page.lang)}
-${prep.length ? `  <section>\n    <h2>${w.prep}</h2>\n    <ul class="check">${prep.map((p) => `<li><input type="checkbox" /> <span>${esc(p)}</span></li>`).join("")}</ul>\n  </section>` : ""}
-${timeline.length ? `  <section>\n    <h2>${w.timeline}</h2>\n    <ol class="timeline">${timeline.map(([a, b]) => `<li>${b ? `<b>${esc(a)}</b> · ${esc(b)}` : esc(a)}</li>`).join("")}</ol>\n  </section>` : ""}
-
-  <section>
-    <h2>${w.stations}</h2>
+  <section id="stations">
+    <h2><span class="n">${num("stations")}.</span> ${w.stations}</h2>
+    <p class="sub">${w.stationsOrgSub}</p>
 ${event.stations
   .map((st, i) => {
     const hints = lines(st.hints);
+    const lock = lockTypeOfStation(st);
+    const places = lines(st.cardPlaces);
+    const holder = lock === "key" ? keyHolder(event.stations, st) : -1;
+    const keys = keysIn(event.stations, st);
+    const tested = testCode(st);
     return `    <div class="st">
-      <h3>${esc(st.icon || "🔒")} ${w.station(i + 1)}: ${esc(st.title || nameOf(st.type))}</h3>
-      <p class="meta">${esc(nameOf(st.type))}${st.location ? ` · ${esc(st.location)}` : ""}</p>
+      <div class="st-head"><div class="lock"><span>${esc(st.icon || "🔒")}</span>${i + 1}</div><div>
+        <h3>${esc(st.title || nameOf(st.type))}</h3>
+        <p class="tags" style="margin:0">${nameOf(st.type) ? `<span class="tag">${esc(nameOf(st.type))}</span>` : ""}${w.locks[lock] ? `<span class="tag lockt">${esc(w.locks[lock])}</span>` : ""}${st.location ? `<span class="pill">📍 ${esc(st.location)}</span>` : ""}</p>
+      </div></div>
       <dl>
         ${st.teaser ? `<dt>${w.challenge}</dt><dd>${esc(st.teaser)}</dd>` : ""}
-        ${st.answer ? `<dt>${w.answer}</dt><dd>${esc(st.answer)}</dd>` : ""}
-        ${codeOf(st) ? `<dt>${w.code}</dt><dd><span class="code">${esc(codeOf(st))}</span></dd>` : ""}
+        ${places.length ? `<dt>${w.places}</dt><dd><ul class="places">${places.map((p, k) => `<li>${places.length > 1 ? `<span class="pill">${w.pageN(k + 1)}</span>` : ""}<span>${esc(p)}</span></li>`).join("")}</ul></dd>` : ""}
+        ${st.answer ? `<dt>${w.answer}</dt><dd>${spoil(esc(st.answer))}</dd>` : ""}
+        ${codeOf(st) ? `<dt>${w.code}</dt><dd>${spoil(`<span class="code">${esc(codeOf(st))}</span>`)}</dd>` : ""}
+        ${tested ? `<dt>${w.tryCode}</dt><dd><form class="tester" data-code="${esc(tested)}" data-lock="${esc(lock)}"><input aria-label="${esc(w.tryCode)}" autocomplete="off" /><button class="btn ghost small">${w.tryButton}</button><output data-ok="${esc(w.opened)}" data-no="${esc(w.notThis)}"></output></form></dd>` : ""}
+        ${holder >= 0 ? `<dt>🔑</dt><dd>${esc(w.keyAt(stationNames[holder]))}</dd>` : ""}
         ${st.opens ? `<dt>${w.opens}</dt><dd>${esc(st.opens)}</dd>` : ""}
+        ${keys.length ? `<dt>🔑</dt><dd>${esc(w.keysHere(keys.join(", ")))}</dd>` : ""}
         ${hints.length ? `<dt>${w.hints}</dt><dd>${hints.map((h, j) => `<details class="hint"><summary>${w.hint(j + 1)}</summary><p>${esc(h)}</p></details>`).join("")}</dd>` : ""}
         ${st.gmNotes ? `<dt>${w.gmNotes}</dt><dd>${richText(st.gmNotes)}</dd>` : ""}
       </dl>
@@ -459,15 +613,56 @@ ${event.stations
   .join("\n")}
   </section>
 
+${hasPack ? `  <section id="cards">
+    <h2><span class="n">${num("cards")}.</span> ${w.cards}</h2>
+${packSection(pack, w, page.lang, { inline: true, names: stationNames })}
+  </section>` : ""}
+
+${
+  sections.some((s) => s[0] === "prep")
+    ? `  <section id="prep">
+    <h2><span class="n">${num("prep")}.</span> ${w.prepAll}</h2>
+${prep.length ? `    <h3>${w.prep}</h3>\n    <ul class="check">${prep.map((p) => `<li><input type="checkbox" /> <span>${esc(p)}</span></li>`).join("")}</ul>` : ""}
+${timeline.length ? `    <h3>${w.timeline}</h3>\n    <ol class="timeline">${timeline.map(([a, b]) => `<li>${b ? `<b>${esc(a)}</b> · ${esc(b)}` : esc(a)}</li>`).join("")}</ol>` : ""}
+${page.safety.trim() ? `    <div class="note" style="margin-top:18px"><strong>${w.safety}</strong> ${richText(page.safety)}</div>` : ""}
+  </section>`
+    : ""
+}
 ${page.notes.trim() ? `  <section>\n    <h2>${w.notes}</h2>\n    ${richText(page.notes)}\n  </section>` : ""}
 ${links.length ? `  <section>\n    <h2>${w.links}</h2>\n    <ul class="plain">${links.map(([label, url]) => `<li><a href="${esc(safeUrl(url))}" target="_blank" rel="noopener">${esc(label || url)}</a></li>`).join("")}</ul>\n  </section>` : ""}
 </main>
 
 <footer><div class="wrap"><a href="${esc(publicFile)}">${w.publicPage}</a> · Outdoor Escape</div></footer>
+<script>${ORG_SCRIPT}</script>
 </body>
 </html>
 `;
 }
+
+// The organisers' page: answers hidden until tapped (or all at once), and a
+// code tester for each lock, as on the Timna page.
+const ORG_SCRIPT = `(function () {
+  document.querySelectorAll(".spoiler").forEach(function (s) {
+    s.addEventListener("click", function () { s.classList.toggle("seen"); });
+  });
+  var all = document.getElementById("show-all");
+  if (all) all.addEventListener("click", function () {
+    var on = document.body.classList.toggle("show");
+    all.textContent = on ? all.dataset.hide : all.dataset.show;
+  });
+  var ARROWS = { U: "↑", R: "→", D: "↓", L: "←", "^": "↑", ">": "→", V: "↓", "<": "←" };
+  document.querySelectorAll("form.tester").forEach(function (f) {
+    f.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var v = f.querySelector("input").value.toUpperCase().replace(/[\\s,·\\-]+/g, "");
+      if (f.dataset.lock === "directions") v = v.replace(/[URDL^>V<]/g, function (c) { return ARROWS[c]; });
+      var out = f.querySelector("output");
+      var ok = v === f.dataset.code;
+      out.className = ok ? "ok" : "no";
+      out.textContent = ok ? out.dataset.ok : out.dataset.no;
+    });
+  });
+})();`;
 
 /** Both files, the organisers' page sealed with the event's passphrase. */
 export async function buildGameFiles(event, { nameOf } = {}) {
@@ -507,13 +702,13 @@ export function pageProblems(event) {
  * answer keys, printed through a hidden frame exactly as the studio prints them.
  * pack = { css, stations: [[{ html, w, h, role }]] }.
  */
-function packSection(pack, w, lang, { players = false } = {}) {
+function packSection(pack, w, lang, { players = false, inline = false, names = [] } = {}) {
   // The public page prints the players' pages only: no answer keys ever go there.
   const stations = (pack?.stations || []).map((st) => (players ? st.filter((s) => (s.role || "puzzle") === "puzzle") : st));
   const all = stations.flat();
   if (!pack?.css || !all.length) return "";
   const n = (role) => all.filter((s) => (s.role || "puzzle") === role).length;
-  const data = { css: pack.css, dir: lang === "he" ? "rtl" : "ltr", stations };
+  const data = { css: pack.css, dir: lang === "he" ? "rtl" : "ltr", stations, names: inline ? names : [], labels: { puzzle: w.puzzlePage, key: w.keyPage } };
   const json = JSON.stringify(data).replace(/</g, "\\u003c").replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029");
   const keys = n("key");
   const style = `<style>.pack .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.pack .meta{color:var(--text-secondary);font-size:14px}@media print{section.pack{display:none}}</style>`;
@@ -526,6 +721,17 @@ function packSection(pack, w, lang, { players = false } = {}) {
     <script type="application/json" id="pack-data">${json}</script>
     <script>${PACK_SCRIPT}</script>
   </section>`;
+  if (inline)
+    return `    <p class="sub">${w.cardsSub}</p>
+    <p class="meta">${w.packCount(n("puzzle"), keys)}</p>
+    <div class="btns no-print" style="margin-bottom:22px">
+      <button class="btn primary" data-pack="all">${w.packAll}</button>
+      ${keys ? `<button class="btn ghost" data-pack="puzzle">${w.packPuzzles}</button>
+      <button class="btn ghost" data-pack="key">${w.packKeys}</button>` : ""}
+    </div>
+    <div id="pack-thumbs"></div>
+    <script type="application/json" id="pack-data">${json}</script>
+    <script>${PACK_SCRIPT}</script>`;
   return `  <section class="pack">${style}
     <h2>${w.pack}</h2>
     <p>${w.packText}</p>
@@ -557,6 +763,43 @@ const PACK_SCRIPT = `(function () {
       Object.keys(sizes).map(function (k) { return sizes[k]; }).join("\\n") +
       "html,body{margin:0;background:#fff}.one{break-after:page}.one:last-child{break-after:auto}.one .sheet{box-shadow:none;margin:0}</style></head><body>" + body + "</body></html>";
   }
+  // The cards themselves, small, station by station (the organisers' page).
+  var thumbs = document.getElementById("pack-thumbs");
+  if (thumbs) data.stations.forEach(function (st, i) {
+    if (!st.length) return;
+    var box = document.createElement("div");
+    box.className = "cards-st";
+    var h = document.createElement("h3");
+    h.textContent = data.names[i] || String(i + 1);
+    box.append(h);
+    var row = document.createElement("div");
+    row.className = "thumbs";
+    st.forEach(function (s) {
+      var role = s.role || "puzzle";
+      var k = 200 / s.w;
+      var t = document.createElement("div");
+      t.className = "thumb " + role;
+      var fr = document.createElement("div");
+      fr.className = "frame";
+      fr.style.width = Math.round(s.w * k) + "px";
+      fr.style.height = Math.round(s.h * k) + "px";
+      var f = document.createElement("iframe");
+      f.setAttribute("loading", "lazy");
+      f.setAttribute("tabindex", "-1");
+      f.setAttribute("aria-hidden", "true");
+      f.width = s.w;
+      f.height = s.h;
+      f.style.transform = "scale(" + k + ")";
+      f.srcdoc = '<!DOCTYPE html><html dir="' + data.dir + '"><head><meta charset="utf-8"><style>' + String(data.css) + "</style><style>html,body{margin:0;background:#fff;overflow:hidden}.sheet{box-shadow:none;margin:0}</style></head><body>" + s.html + "</body></html>";
+      fr.append(f);
+      var cap = document.createElement("span");
+      cap.textContent = data.labels[role] || "";
+      t.append(fr, cap);
+      row.append(t);
+    });
+    box.append(row);
+    thumbs.append(box);
+  });
   document.querySelectorAll("[data-pack]").forEach(function (b) {
     b.addEventListener("click", function () {
       var old = document.getElementById("pack-frame");
