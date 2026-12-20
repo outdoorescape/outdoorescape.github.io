@@ -5,6 +5,7 @@ import { CHALLENGES } from "../challenges.js";
 import { THEMES, theme } from "../theme.js";
 import { GRILLE, STAGES, TEXT } from "./messages.js";
 import { featuredCards, loadFeatured } from "./featured.js";
+import { buildInfo } from "../build.js";
 
 const LANG_KEY = "outdoorescape.lang";
 let lang = localStorage.getItem(LANG_KEY) === "en" ? "en" : "he";
@@ -29,6 +30,13 @@ function applyLanguage() {
   renderTools();
   renderThemes();
   renderFeatured();
+  renderBuild();
+}
+
+function renderBuild() {
+  const b = buildInfo(lang);
+  const sha = b.url ? Object.assign(document.createElement("a"), { href: b.url, textContent: b.sha, target: "_blank", rel: "noopener", className: "font-mono hover:text-terracotta" }) : null;
+  $("build").replaceChildren(...[b.label, b.label && sha ? " · " : "", sha].filter(Boolean));
 }
 
 function renderFeatured() {
