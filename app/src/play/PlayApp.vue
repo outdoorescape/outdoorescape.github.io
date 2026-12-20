@@ -17,6 +17,7 @@ const state = reactive({ meta: null, boxes: {}, open: {}, solved: {}, hints: {},
 const css = ref("");
 const cssKey = (id) => `outdoorescape.play.css.${id}`;
 const problem = ref("");
+const offline = ref(false); // playing from the copy on this phone
 const busy = ref("");
 const w = computed(() => WORDS[state.meta?.l] || WORDS.he);
 const storeKey = (id) => `outdoorescape.play.${id}`;
@@ -77,6 +78,7 @@ async function readAddress() {
   if (got?.kind === "none") return;
   if (got?.kind === "saved") {
     Object.assign(state, got.data);
+    offline.value = true;
     return;
   }
   got ||= await readHash(location.hash);
@@ -270,6 +272,7 @@ window.addEventListener("hashchange", async () => {
         </div>
       </header>
 
+      <p v-if="offline" class="offline">📵 {{ w.offline }}</p>
       <p v-if="state.meta.in" class="intro">{{ state.meta.in }}</p>
 
       <section v-if="state.needsStart && !state.open[0]" class="card start">
@@ -433,6 +436,13 @@ h1 {
 }
 .progress .done {
   background: var(--accent-primary);
+}
+.offline {
+  margin: 0 0 0.8rem;
+  padding: 0.5rem 0.8rem;
+  border-radius: 0.6rem;
+  background: color-mix(in srgb, currentColor 8%, transparent);
+  font-size: 0.9rem;
 }
 .intro {
   color: var(--ink-muted);

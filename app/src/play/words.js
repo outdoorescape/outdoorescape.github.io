@@ -3,6 +3,7 @@ export const WORDS = {
   he: {
     noGame: "אין כאן משחק. פתחו את הקישור שקיבלתם מהמארגנים, או סרקו את הקוד שבתחנה.",
     progress: (done, n) => `${done} מתוך ${n} תחנות`,
+    offline: "אין קליטה כרגע: המשחק ממשיך מהעותק שבטלפון.",
     station: (n) => `תחנה ${n}`,
     startTitle: "קוד התחלה",
     startText: "המארגנים יגידו לכם את קוד ההתחלה.",
@@ -46,6 +47,7 @@ export const WORDS = {
   en: {
     noGame: "There's no game here. Open the link the organisers sent you, or scan the code at a station.",
     progress: (done, n) => `${done} of ${n} stations`,
+    offline: "No signal right now: the game carries on from the copy on this phone.",
     station: (n) => `Station ${n}`,
     startTitle: "Start code",
     startText: "The organisers will tell you the start code.",
