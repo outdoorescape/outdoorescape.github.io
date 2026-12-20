@@ -23,6 +23,7 @@ export const WORDS = {
     finaleTitle: "פתרתם הכול!",
     wellDone: "כל הכבוד!",
     restart: "להתחיל מחדש",
+    sheets: { puzzle: "דף החידה", zoom: "⤢ בגודל מלא", fit: "⤡ להקטין", print: "להדפיס את החידה" },
     restartAsk: "למחוק את ההתקדמות בטלפון הזה ולהתחיל מההתחלה?",
   },
   en: {
@@ -48,6 +49,7 @@ export const WORDS = {
     finaleTitle: "You solved it all!",
     wellDone: "Well done!",
     restart: "Start again",
+    sheets: { puzzle: "The puzzle page", zoom: "⤢ Full size", fit: "⤡ Fit to screen", print: "Print the puzzle" },
     restartAsk: "Clear the progress on this phone and start from the beginning?",
   },
 };

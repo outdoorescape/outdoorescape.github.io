@@ -5,7 +5,8 @@ import { computed, ref, watch } from "vue";
 import "./playMessages.js";
 import "./publishMessages.js";
 import { lang, t } from "../i18n.js";
-import { challengeOf } from "./events.js";
+import { challengeOf, stationKey } from "./events.js";
+import { captureSheets, sheetStyles } from "./capture.js";
 import { buildOrganiserPage, buildPublicPage, pageDefaults } from "./gamepage.js";
 import { sealedPage } from "./seal.js";
 import { buildPlay } from "../play/gamelink.js";
@@ -42,9 +43,23 @@ async function publish() {
     ev.play.id ||= Math.random().toString(36).slice(2, 10);
     const page = { ...pageDefaults(lang.value), ...ev.page };
     const target = gameUrls(slug.value, PLAY);
-    const built = await buildPlay(ev, { nameOf });
+    // The puzzle pages go in the phone game, each locked in its station's box.
+    const sheets = [];
+    let css = "";
+    if (ev.play.sheets !== false) {
+      for (const [i, st] of ev.stations.entries()) {
+        status.value = { ok: true, text: t("pub.copying", { n: i + 1, of: ev.stations.length }) };
+        const component = challengeOf(st)?.component;
+        sheets.push(component ? await captureSheets(component, stationKey(ev.id, st.id)) : []);
+      }
+      if (sheets.some((s) => s.length)) css = sheetStyles();
+      status.value = { ok: true, text: t("pub.working") };
+    }
+    const built = await buildPlay(ev, { nameOf, sheets });
+    const game = { v: 1, meta: built.meta, boxes: built.boxes };
+    if (css) game.css = css;
     const files = [
-      { name: "game.json", text: JSON.stringify({ v: 1, meta: built.meta, boxes: built.boxes }) },
+      { name: "game.json", text: JSON.stringify(game) },
       {
         name: "index.html",
         text: buildPublicPage(ev, {
@@ -102,6 +117,10 @@ const when = computed(() =>
       <label>
         <span>{{ t("pub.address") }}</span>
         <span class="address" dir="ltr">{{ urls.page.replace(/[^/]+\/$/, "") }}<input type="text" v-model="event.page.fileName" :placeholder="slug" />/</span>
+      </label>
+      <label class="check">
+        <input type="checkbox" :checked="event.play?.sheets !== false" @change="(event.play ||= {}).sheets = $event.target.checked" />
+        <span>{{ t("pub.withSheets") }}</span>
       </label>
       <div class="row">
         <button class="primary" :disabled="busy" @click="publish">{{ published ? t("pub.update") : t("pub.publish") }}</button>
@@ -190,6 +209,13 @@ label {
   gap: 4px;
   font-size: 12px;
   color: var(--muted);
+}
+.check {
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: inherit;
 }
 .address {
   display: flex;

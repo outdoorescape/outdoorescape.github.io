@@ -5,18 +5,27 @@
 // where to go next.
 import { computed, onMounted, reactive, ref, watch } from "vue";
 import LockSim from "../locks/LockSim.vue";
+import SheetView from "./SheetView.vue";
 import { normAnswer, normCode, openBox, readHash, saltFor } from "./gamelink.js";
 import { WORDS } from "./words.js";
 import { SITE } from "../publish/github.js";
 
 const state = reactive({ meta: null, boxes: {}, open: {}, solved: {}, hints: {}, needsStart: false });
+// The styles of the puzzle pages (published games only), kept apart from the progress.
+const css = ref("");
+const cssKey = (id) => `outdoorescape.play.css.${id}`;
 const problem = ref("");
 const busy = ref("");
 const w = computed(() => WORDS[state.meta?.l] || WORDS.he);
 const storeKey = (id) => `outdoorescape.play.${id}`;
 
 function save() {
-  if (state.meta) localStorage.setItem(storeKey(state.meta.id), JSON.stringify(state));
+  if (!state.meta) return;
+  try {
+    localStorage.setItem(storeKey(state.meta.id), JSON.stringify(state));
+  } catch {
+    // Full (large puzzle pages): the game goes on, only progress isn't kept.
+  }
 }
 function load(id) {
   try {
@@ -40,12 +49,21 @@ async function readPublished() {
     if (!res.ok) throw new Error(res.status);
     const game = await res.json();
     localStorage.setItem(`outdoorescape.play.slug.${slug}`, game.meta.id);
+    css.value = typeof game.css === "string" ? game.css : "";
+    try {
+      if (css.value) localStorage.setItem(cssKey(game.meta.id), css.value);
+    } catch {
+      // no room: shown now, not offline
+    }
     return { kind: "game", data: { ...game.meta, s: game.boxes } };
   } catch {
     // Offline or gone: carry on with what this phone already has.
     const id = localStorage.getItem(`outdoorescape.play.slug.${slug}`);
     const saved = id && load(id);
-    if (saved) return { kind: "saved", data: saved };
+    if (saved) {
+      css.value = localStorage.getItem(cssKey(id)) || "";
+      return { kind: "saved", data: saved };
+    }
     problem.value = "noGame";
     return { kind: "none" };
   }
@@ -237,6 +255,7 @@ window.addEventListener("hashchange", async () => {
           <h2><span class="num">{{ i + 1 }}</span> {{ state.open[i].ic }} {{ state.open[i].ti }}</h2>
           <p v-if="state.open[i].wh" class="where">📍 {{ state.open[i].wh }}</p>
           <p v-if="state.open[i].tx" class="text">{{ state.open[i].tx }}</p>
+          <SheetView v-if="state.open[i].sh?.length" :sheets="state.open[i].sh" :css="css" :dir="state.meta.l === 'he' ? 'rtl' : 'ltr'" :words="w.sheets" />
 
           <div v-if="state.open[i].h.length" class="hints">
             <p v-for="(h, j) in state.open[i].h.slice(0, state.hints[i] || 0)" :key="j" class="hint">💡 {{ h }}</p>

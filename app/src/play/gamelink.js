@@ -115,8 +115,10 @@ const newGameId = () => toB64url(rand(6));
 /**
  * The phone game of an event: { id, meta, boxes } where boxes[i] is station
  * i's locked content. event.play holds { id, intro, finale, startCode }.
+ * sheets[i], when given, are station i's puzzle pages ([{ html, w, h }]),
+ * locked in its box with the rest (published games only: links stay short).
  */
-export async function buildPlay(event, { nameOf = () => "" } = {}) {
+export async function buildPlay(event, { nameOf = () => "", sheets = [] } = {}) {
   const play = event.play || {};
   const page = event.page || {};
   const id = play.id || newGameId();
@@ -154,6 +156,7 @@ export async function buildPlay(event, { nameOf = () => "" } = {}) {
       an: !!normAnswer(st.answer),
       a: await lockBox(after, secretsOf(st), saltFor(id, i + 1)),
     };
+    if (sheets[i]?.length) content.sh = sheets[i];
     const secrets = i === 0 ? startSecrets : secretsOf(stations[i - 1]);
     boxes.push(await lockBox(content, secrets, saltFor(id, i)));
   }
