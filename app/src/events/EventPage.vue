@@ -43,8 +43,20 @@ const empty = reactive(new Set());
 function onEmpty(st, isEmpty) {
   if (isEmpty) empty.add(st.id);
   else empty.delete(st.id);
+  settingsSeen.value++;
 }
-const flow = computed(() => (event.value ? checkFlow(event.value.stations, { empty }) : []));
+// The message each station's puzzle gives (kept with the tool's settings),
+// read again when its thumbnail redraws or the window comes back.
+const settingsSeen = ref(0);
+window.addEventListener("focus", () => settingsSeen.value++);
+function messageOf(st) {
+  try {
+    return JSON.parse(localStorage.getItem(stationKey(event.value.id, st.id)) || "{}").message || "";
+  } catch {
+    return "";
+  }
+}
+const flow = computed(() => (event.value ? (settingsSeen.value, checkFlow(event.value.stations, { empty, messageOf })) : []));
 const problems = computed(() =>
   flow.value
     .flatMap((f, i) => f.issues.map((x) => ({ ...x, n: i + 1 })))

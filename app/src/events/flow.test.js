@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkFlow } from "./flow.js";
+import { answerReached, checkFlow } from "./flow.js";
 
 const st = (id, f = {}) => ({ id, type: "x", answer: "a", code: "", opens: `box ${id}`, ...f });
 const codes = (r) => r.issues.map((x) => x.code);
@@ -34,5 +34,18 @@ describe("game flow", () => {
 
   it("reports stations whose tool prints nothing", () => {
     expect(checkFlow([st("1")], { empty: new Set(["1"]) })[0].status).toBe("error");
+  });
+
+  it("warns when typing the decoded message can't reach the answer", () => {
+    expect(answerReached("חפשו מתחת לשיטה", "מתחת לשיטה")).toBe(true);
+    expect(answerReached("המילה היא מעיין", "מעיין")).toBe(true);
+    expect(answerReached("לכו אל העץ הבודד", "העץ")).toBe(true);
+    expect(answerReached("לכו אל העץ הבודד", "השיטה")).toBe(false);
+    expect(answerReached("לכו אל העץ הבודד", "השיטה | לכו אל העץ הבודד")).toBe(true);
+    expect(answerReached("anything", "")).toBe(true);
+    const stations = [{ id: "1", answer: "SPRING", opens: "x" }];
+    const [f] = checkFlow(stations, { messageOf: () => "the well is dry" });
+    expect(f.issues.map((x) => x.code)).toContain("flow-answer-not-in-message");
+    expect(checkFlow(stations, { messageOf: () => "the word is spring" })[0].issues).toEqual([]);
   });
 });
