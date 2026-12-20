@@ -80,6 +80,7 @@ onBeforeUnmount(() => {
 
 <template>
   <header class="topbar">
+    <a class="home" href="./index.html" :title="t('nav.home')" :aria-label="t('nav.home')">⌂</a>
     <a class="brand" href="#/">{{ t("app.title") }}</a>
     <nav class="crumbs">
       <template v-for="(c, i) in crumbs" :key="i">
@@ -187,6 +188,16 @@ onBeforeUnmount(() => {
   gap: 24px;
   padding: 0 18px;
   background: var(--bg-inverse);
+  color: #fff;
+}
+.home {
+  margin-inline-end: -14px;
+  font-size: 22px;
+  line-height: 1;
+  color: var(--on-dark);
+  text-decoration: none;
+}
+.home:hover {
   color: #fff;
 }
 .brand {
