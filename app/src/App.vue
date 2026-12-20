@@ -98,7 +98,7 @@ onBeforeUnmount(() => {
     <a class="brand" href="#/">{{ t("app.title") }}</a>
     <nav class="crumbs">
       <template v-for="(c, i) in crumbs" :key="i">
-        <span class="sep">›</span>
+        <span class="sep">{{ lang === "he" ? "‹" : "›" }}</span>
         <a v-if="c.href" :href="c.href" class="link">{{ c.label }}</a>
         <span v-else class="here">{{ c.label }}</span>
       </template>
