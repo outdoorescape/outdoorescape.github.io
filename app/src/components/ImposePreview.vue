@@ -5,6 +5,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { lang, t } from "../i18n.js";
 import { buildPage, imposeOn, planFor, printedSheets } from "../print/impose.js";
+import { brandOn } from "../print/brand.js";
 
 const MM = 96 / 25.4; // CSS px per mm
 const THUMB_H = 100; // px, height of a page picture in the card
@@ -173,6 +174,7 @@ const printNow = () => {
         <button class="primary" @click="printNow">{{ t("common.print") }}</button>
       </div>
       <label class="off"><input type="checkbox" v-model="imposeOn" /> {{ t("nav.impose") }}</label>
+      <label class="off"><input type="checkbox" v-model="brandOn" /> {{ t("nav.brand") }}</label>
     </div>
 
     <div v-if="open" class="overlay" @click.self="open = false">

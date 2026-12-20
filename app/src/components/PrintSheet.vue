@@ -3,6 +3,7 @@
 // of the safe frame so stacked sheets can be lined up.
 import { computed, inject } from "vue";
 import { PT_TO_MM } from "../print/paper.js";
+import { brandOn, BRAND_TEXT, BRAND_URL } from "../print/brand.js";
 
 const props = defineProps({
   geo: { type: Object, required: true },
@@ -34,6 +35,12 @@ const markStyle = computed(() => ({
   fontSize: mm(props.geo.mark * 1.1),
 }));
 
+// The logo and address in the bottom margin, opposite the station number.
+const brandStyle = computed(() => {
+  const h = Math.min(4, props.geo.marginY * 0.42);
+  return { bottom: mm(Math.max(1.5, props.geo.marginY / 2 - h / 2)), height: mm(h), fontSize: mm(h * 0.62) };
+});
+
 const titleStyle = computed(() => ({
   top: mm(props.geo.mark * 0.6),
   left: mm(props.geo.mark),
@@ -54,6 +61,18 @@ const titleStyle = computed(() => ({
       <div v-if="title" class="sheet-title" :style="titleStyle">{{ title }}</div>
       <slot />
     </div>
+    <a v-if="brandOn" class="brand" :href="BRAND_URL" target="_blank" rel="noopener" :style="brandStyle">
+      <svg viewBox="0 0 44 44" aria-hidden="true">
+        <rect width="44" height="44" rx="12" fill="#000" />
+        <g transform="translate(8 8) scale(0.7778)">
+          <circle cx="18" cy="18" r="14.5" fill="none" stroke="#fff" stroke-width="1.8" stroke-dasharray="3 2" />
+          <path d="M18 3.5V6.5M18 29.5V32.5M3.5 18H6.5M29.5 18H32.5" stroke="#fff" stroke-width="1.6" stroke-linecap="round" />
+          <path d="M8.5 24.5L15 13.5L19.2 19.8L22.5 15.2L27.5 24.5H8.5Z" fill="#fff" stroke="#000" stroke-width="1.4" stroke-linejoin="round" />
+          <polygon points="18,7 20.2,13 18,11.5 15.8,13" fill="#fff" />
+        </g>
+      </svg>
+      <bdi>Outdoor Escape · {{ BRAND_TEXT }}</bdi>
+    </a>
     <div v-if="stationTag" class="station-tag" :style="{ bottom: mm(Math.max(2, geo.marginY / 2 - 1.5)) }">{{ stationTag }}</div>
   </section>
 </template>
@@ -82,6 +101,22 @@ const titleStyle = computed(() => ({
   font-family: Arial, sans-serif;
   font-size: 7pt;
   color: #888;
+}
+.brand {
+  position: absolute;
+  inset-inline-start: 6mm;
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
+  color: #666;
+  text-decoration: none;
+  font-family: Arial, sans-serif;
+  white-space: nowrap;
+}
+.brand svg {
+  height: 100%;
+  width: auto;
+  flex: none;
 }
 .reg-mark {
   position: absolute;

@@ -17,6 +17,7 @@ import "./events/pageMessages.js";
 import "./events/playMessages.js";
 import { challengeOf, findEvent } from "./events/events.js";
 import { imposeOn } from "./print/impose.js";
+import { brandOn } from "./print/brand.js";
 import ImposePreview from "./components/ImposePreview.vue";
 import { theme, THEMES } from "./theme.js";
 
@@ -120,6 +121,9 @@ onBeforeUnmount(() => {
     </nav>
     <label class="impose" :title="t('nav.imposeHint')">
       <input type="checkbox" v-model="imposeOn" /> {{ t("nav.impose") }}
+    </label>
+    <label class="impose" :title="t('nav.brandHint')">
+      <input type="checkbox" v-model="brandOn" /> {{ t("nav.brand") }}
     </label>
     <a class="events-btn" href="#/events">{{ t("ev.nav") }}</a>
     <div class="menu" ref="menu">
