@@ -29,6 +29,7 @@ import { HAS_CODE, LOCK_TYPES, sameCode } from "../locks/locks.js";
 import LockSim from "../locks/LockSim.vue";
 import StationThumb from "./StationThumb.vue";
 import PlayPanel from "./PlayPanel.vue";
+import PublishPanel from "./PublishPanel.vue";
 
 const props = defineProps({ eventId: { type: String, required: true } });
 const event = computed(() => findEvent(props.eventId));
@@ -274,6 +275,7 @@ function drop(i) {
 
       <section v-show="tab === 'web'" class="pane">
         <PlayPanel :event="event" />
+        <PublishPanel :event="event" />
         <div class="web-page">
           <h3>🌐 {{ t("gp.nav") }}</h3>
           <p class="hint">{{ t("gp.openHint") }}</p>
