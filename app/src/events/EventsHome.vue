@@ -1,11 +1,15 @@
 <script setup>
 // The list of events, and a form to start a new one.
-import { ref } from "vue";
+import { computed, ref } from "vue";
 import "./messages.js";
-import { t } from "../i18n.js";
+import "./flowMessages.js";
+import { lang, t } from "../i18n.js";
 import {
+  challengeOf,
   clashes,
   createEvent,
+  createExampleEvent,
+  duplicateEvent,
   deleteEvent,
   downloadJson,
   events,
@@ -46,6 +50,21 @@ async function importFile(e) {
   if (r.imagesDropped) text += " " + t("ev.importNoRoom", { n: r.imagesDropped });
   notice.value = { ok: !r.imagesDropped, text };
 }
+// Most recently edited first.
+const sorted = computed(() => [...events].sort((a, b) => (b.updated || 0) - (a.updated || 0)));
+function when(ms) {
+  if (!ms) return "";
+  const loc = lang.value === "he" ? "he-IL" : "en-GB";
+  const days = Math.round((Date.now() - ms) / 86400000);
+  if (days < 7) return new Intl.RelativeTimeFormat(loc, { numeric: "auto" }).format(-days, "day");
+  return new Date(ms).toLocaleDateString(loc, { day: "numeric", month: "short", year: "numeric" });
+}
+function example() {
+  location.hash = `#/event/${createExampleEvent(lang.value).id}`;
+}
+function copy(e) {
+  duplicateEvent(e.id, t("flow.copyName", { name: e.name }));
+}
 function remove(event) {
   if (confirm(t("ev.confirmDelete", { name: event.name }))) deleteEvent(event.id);
 }
@@ -74,13 +93,29 @@ function remove(event) {
 
     <p v-if="!events.length" class="none">{{ t("ev.none") }}</p>
     <ul v-else class="list">
-      <li v-for="e in events" :key="e.id">
-        <a :href="`#/event/${e.id}`" class="name">{{ e.name }}</a>
-        <span class="count">{{ t("ev.stationsCount", { n: e.stations.length }) }}</span>
-        <a :href="`#/event/${e.id}`" class="open">{{ t("ev.open") }}</a>
-        <button class="delete" @click="remove(e)" :title="t('ev.delete')">✕</button>
+      <li v-for="e in sorted" :key="e.id">
+        <a :href="`#/event/${e.id}`" class="body">
+          <span class="name">{{ e.name }}</span>
+          <span class="icons" aria-hidden="true">
+            <span v-for="st in e.stations.slice(0, 14)" :key="st.id" class="icon">{{ st.icon || challengeOf(st)?.icon || "?" }}</span>
+            <span v-if="e.stations.length > 14" class="icon more">+{{ e.stations.length - 14 }}</span>
+          </span>
+          <span class="meta">
+            {{ t("ev.stationsCount", { n: e.stations.length }) }}
+            <template v-if="e.updated"> · {{ t("flow.updated", { when: when(e.updated) }) }}</template>
+          </span>
+        </a>
+        <span class="actions">
+          <a :href="`#/event/${e.id}`" class="open">{{ t("ev.open") }}</a>
+          <button @click="copy(e)" :title="t('flow.duplicateEvent')">📑</button>
+          <button class="delete" @click="remove(e)" :title="t('ev.delete')">✕</button>
+        </span>
       </li>
     </ul>
+    <div class="example">
+      <button @click="example">{{ t("flow.example") }}</button>
+      <span class="share-hint">{{ t("flow.exampleHint") }}</span>
+    </div>
   </main>
 </template>
 
@@ -153,26 +188,74 @@ h1 {
   display: flex;
   align-items: center;
   gap: 14px;
+  transition: border-color 0.15s;
   background: var(--panel);
   border: 1px solid var(--border);
   border-radius: 10px;
   padding: 12px 16px;
 }
+.list li:hover {
+  border-color: var(--copper);
+}
+.body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-decoration: none;
+  color: inherit;
+}
 .name {
   font-weight: 700;
-  font-size: 16px;
+  font-size: 17px;
   color: var(--rock);
-  text-decoration: none;
-  flex: 1;
 }
-.count {
-  color: var(--muted);
+.icons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.icons .icon {
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  background: var(--tint);
+  color: var(--copper);
   font-size: 14px;
+}
+.icons .more {
+  width: auto;
+  padding: 0 6px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.meta {
+  color: var(--muted);
+  font-size: 13px;
+}
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.actions button {
+  padding: 4px 10px;
+}
+.example {
+  margin-top: 18px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
 }
 .open {
   color: var(--copper);
   font-weight: 600;
   text-decoration: none;
+  margin-inline-end: 6px;
 }
 .delete {
   padding: 4px 10px;
