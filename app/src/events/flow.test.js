@@ -1,0 +1,31 @@
+import { describe, expect, it } from "vitest";
+import { checkFlow } from "./flow.js";
+
+const st = (id, f = {}) => ({ id, type: "x", answer: "a", code: "", opens: `box ${id}`, ...f });
+const codes = (r) => r.issues.map((x) => x.code);
+
+describe("game flow", () => {
+  it("passes a chain that holds together", () => {
+    const r = checkFlow([st("1"), st("2", { code: "1234", lockDigits: "4" }), st("3", { opens: "" })]);
+    expect(r.map((x) => x.status)).toEqual(["ok", "ok", "ok"]);
+  });
+
+  it("finds missing answers, wrong code lengths and dead ends", () => {
+    const r = checkFlow([st("1", { answer: "", code: "" }), st("2", { code: "12 3", lockDigits: "4", opens: "" }), st("3")]);
+    expect(codes(r[0])).toEqual(["flow-no-answer"]);
+    expect(r[0].status).toBe("warn");
+    expect(codes(r[1])).toEqual(["flow-lock", "flow-no-opens"]);
+    expect(r[1].issues[0]).toMatchObject({ got: 3, want: 4 });
+    expect(r[1].status).toBe("error");
+  });
+
+  it("finds two stations that open the same thing", () => {
+    const r = checkFlow([st("1", { opens: "Pouch 1" }), st("2", { opens: " pouch  1 " }), st("3")]);
+    expect(r[0].issues[0]).toMatchObject({ code: "flow-same-opens", list: "1, 2" });
+    expect(codes(r[2])).toEqual([]);
+  });
+
+  it("reports stations whose tool prints nothing", () => {
+    expect(checkFlow([st("1")], { empty: new Set(["1"]) })[0].status).toBe("error");
+  });
+});
