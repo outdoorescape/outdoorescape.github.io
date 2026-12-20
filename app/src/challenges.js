@@ -286,4 +286,15 @@ export const CHALLENGES = [
     },
     component: defineAsyncComponent(() => import("./tools/acrostic/AcrosticTool.vue")),
   },
+  {
+    id: "knight",
+    storageKey: "outdoorescape.knight.v1",
+    icon: "♞",
+    name: { he: "מסלול הפרש", en: "Knight's path" },
+    desc: {
+      he: "אותיות על לוח שחמט, שנקראות בקפיצות של פרש מהמשבצת המסומנת. בכל צעד רק קפיצה אחת אפשרית.",
+      en: "Letters on a chessboard, read by jumping like a knight from the marked square. Each step has only one possible jump.",
+    },
+    component: defineAsyncComponent(() => import("./tools/knight/KnightTool.vue")),
+  },
 ];
