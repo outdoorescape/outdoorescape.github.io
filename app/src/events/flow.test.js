@@ -29,7 +29,15 @@ describe("game flow", () => {
     const r = checkFlow([st("1", { lockType: "directions", code: "UDX" }), st("2", { lockType: "letters", code: "" }), st("3", { lockType: "key" })]);
     expect(codes(r[0])).toEqual(["lock-bad-directions"]);
     expect(codes(r[1])).toEqual(["flow-lock-no-code"]);
-    expect(codes(r[2])).toEqual([]);
+    expect(codes(r[2])).toEqual(["flow-key-where"]);
+  });
+
+  it("checks that a key lock's key waits in an earlier station", () => {
+    const r = checkFlow([st("1"), st("2", { lockType: "key", keyAt: "1" }), st("3", { lockType: "key" }), st("4", { lockType: "key", keyAt: "4" })]);
+    expect(codes(r[1])).toEqual([]);
+    expect(codes(r[2])).toEqual(["flow-key-where"]);
+    expect(r[3].issues[0]).toMatchObject({ code: "flow-key-later", n: 4 });
+    expect(r[3].status).toBe("error");
   });
 
   it("reports stations whose tool prints nothing", () => {

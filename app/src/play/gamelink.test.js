@@ -63,6 +63,18 @@ describe("phone game links", () => {
     expect(await openBox(built.boxes[2], "backup", saltFor("game1", 2))).toMatchObject({ ti: "Last" });
   }, 30000);
 
+  it("tells where a key lock's key waits, and what a box holds", async () => {
+    const ev = event();
+    ev.stations.forEach((s, k) => (s.id = `s${k}`));
+    ev.stations[2] = { ...ev.stations[2], id: "s2", lockType: "key", keyAt: "s0", code: "" };
+    const built = await buildPlay(ev);
+    const first = await openBox(built.boxes[0], "", saltFor("game1", 0));
+    expect(await openBox(first.a, "undertheacacia", saltFor("game1", 1))).toMatchObject({ o: "Pouch 1", k: [3] });
+    const last = await openBox(built.boxes[2], "4955", saltFor("game1", 2));
+    expect(last.ky).toEqual({ n: 1, ti: "Maze" });
+    expect(last.lk).toMatchObject({ t: "key" });
+  });
+
   it("locks each station's puzzle pages in its own box", async () => {
     const page = { html: "<section class=\"sheet\">maze</section>", w: 794, h: 1121 };
     const built = await buildPlay(event(), { sheets: [[page], [], [page, page]] });

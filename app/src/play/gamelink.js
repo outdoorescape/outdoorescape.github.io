@@ -68,6 +68,13 @@ export function answerTries(text, max = 36) {
 /** A lock code as compared (arrows kept for directional locks). */
 export const normCode = (code, type) => symbols(code, type).join("").toLowerCase();
 
+/** Where a key lock's key waits: the index of the station whose box holds it, or −1. */
+export const keyHolder = (stations, st) => (st.keyAt ? stations.findIndex((x) => x.id === st.keyAt) : -1);
+
+/** The stations whose keys wait in this station's box, as numbers from 1. */
+export const keysIn = (stations, st) =>
+  stations.flatMap((x, k) => ((x.lockType || "none") === "key" && x.keyAt === st.id && x !== st ? [k + 1] : []));
+
 /** Where a GPS station is: { lat, lon, r }, or null. */
 export function placeOf(st) {
   const lock = st?.lockType || (st?.lockDigits ? "digits" : "none");
@@ -177,6 +184,9 @@ export async function buildPlay(event, { nameOf = () => "", sheets = [] } = {}) 
       nx: next ? { ti: next.title || nameOf(next.type), wh: next.location || "" } : null,
       f: next ? null : play.finale || "",
     };
+    // Keys for later stations' locks that wait in this station's box.
+    const keys = keysIn(stations, st);
+    if (keys.length) after.k = keys;
     const content = {
       i,
       ti: st.title || nameOf(st.type),
@@ -193,6 +203,9 @@ export async function buildPlay(event, { nameOf = () => "", sheets = [] } = {}) 
       a: await lockBox(after, secretsOf(st), saltFor(id, i + 1)),
     };
     if (sheets[i]?.length) content.sh = sheets[i];
+    // A key lock: which station's box held its key.
+    const holder = lock === "key" ? keyHolder(stations, st) : -1;
+    if (holder >= 0 && holder < i) content.ky = { n: holder + 1, ti: stations[holder].title || nameOf(stations[holder].type) };
     // Hot and cold, when the organisers chose it: the place itself, so the
     // phone can say warmer or colder. Only inside this station's own box.
     const place = placeOf(st);

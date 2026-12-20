@@ -4,7 +4,7 @@
 
 import { checkCode, HAS_CODE } from "../locks/locks.js";
 import { parseLatLon } from "../locks/geo.js";
-import { answersOf, answerTries } from "../play/gamelink.js";
+import { answersOf, answerTries, keyHolder } from "../play/gamelink.js";
 
 /** A station's lock type (older stations only had a digit count). */
 export const lockTypeOf = (st) => st.lockType || (parseInt(st.lockDigits, 10) ? "digits" : "none");
@@ -33,6 +33,12 @@ export function checkFlow(stations, { empty = new Set(), messageOf = () => "" } 
     if (!gps && !code && !norm(st.answer)) issues.push({ level: "warn", code: "flow-no-answer" });
     if (HAS_CODE.has(lock) && !code) issues.push({ level: "warn", code: "flow-lock-no-code" });
     for (const x of checkCode(st.code, lock, st.lockDigits)) issues.push({ level: "error", ...x });
+    // A key lock: its key waits in an earlier station's box, never behind its own lock.
+    if (lock === "key") {
+      const j = keyHolder(stations, st);
+      if (j < 0) issues.push({ level: "warn", code: "flow-key-where" });
+      else if (j >= i) issues.push({ level: "error", code: "flow-key-later", n: j + 1 });
+    }
     const message = String(messageOf(st) || "").trim();
     if (message && !answerReached(message, st.answer)) issues.push({ level: "warn", code: "flow-answer-not-in-message", message, answer: st.answer });
     if (!norm(st.opens) && i < stations.length - 1) issues.push({ level: "warn", code: "flow-no-opens" });

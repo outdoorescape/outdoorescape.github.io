@@ -397,6 +397,7 @@ window.addEventListener("hashchange", async () => {
         <template v-if="state.solved[i]?.after">
           <h2><span class="num">✓</span> {{ state.open[i]?.ti || w.station(i + 1) }}</h2>
           <p v-if="state.solved[i].after.o" class="opens">🔓 {{ state.solved[i].after.o }}</p>
+          <p v-if="state.solved[i].after.k?.length" class="opens">🔑 {{ w.keysFor(state.solved[i].after.k) }}</p>
           <p v-if="state.solved[i].after.nx" class="next">
             {{ w.arrow }} {{ w.goTo }} <b>{{ state.solved[i].after.nx.ti }}</b><template v-if="state.solved[i].after.nx.wh"> · {{ state.solved[i].after.nx.wh }}</template>
           </p>
@@ -407,6 +408,7 @@ window.addEventListener("hashchange", async () => {
           <h2><span class="num">{{ i + 1 }}</span> {{ state.open[i].ic }} {{ state.open[i].ti }}</h2>
           <p v-if="state.open[i].wh" class="where">📍 {{ state.open[i].wh }}</p>
           <p v-if="state.open[i].tx" class="text">{{ state.open[i].tx }}</p>
+          <p v-if="state.open[i].ky" class="where">🔑 {{ w.keyFrom(state.open[i].ky.n, state.open[i].ky.ti) }}</p>
           <p v-if="tester && showAnswers && tester[i]" class="notes">
             <span v-if="tester[i].answer">🔑 {{ w.tryAnswer }}: <b dir="auto">{{ tester[i].answer }}</b></span>
             <span v-if="tester[i].code">⚿ {{ w.tryCode }}: <b dir="auto">{{ tester[i].code }}</b></span>
