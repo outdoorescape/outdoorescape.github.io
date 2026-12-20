@@ -1,9 +1,10 @@
 <script setup>
-import { computed } from "vue";
+import { computed, ref } from "vue";
 import "./messages.js";
 import PrintSheet from "../../components/PrintSheet.vue";
 import { useToolSettings } from "../../composables/useToolSettings.js";
 import { lang, t } from "../../i18n.js";
+import { useFillCard } from "../../print/fillCard.js";
 import { mm, PAPER, PT_TO_MM, sheetGeometry, usePageSize } from "../../print/paper.js";
 
 // In an event, each station keeps its own settings under its own key.
@@ -15,8 +16,9 @@ const { s, input, reset, flush } = useToolSettings(props.settingsKey || "outdoor
   text: t("nt.defaultText"),
   message: "",
   paper: "A5",
+  landscape: true,
 }));
-usePageSize(() => s.paper);
+usePageSize(() => s.paper, () => !!s.landscape);
 
 const rtl = computed(() => /[\u0590-\u05FF]/.test(input.heading + input.text) || (!input.text && lang.value === "he"));
 const sheetDir = computed(() => (rtl.value ? "rtl" : "ltr"));
@@ -30,17 +32,20 @@ const paragraphs = computed(() =>
     .map((p) => p.split(/\*\*(.+?)\*\*/s).map((text, i) => ({ text, bold: i % 2 === 1 }))),
 );
 
-const frame = computed(() => sheetGeometry(input.paper));
-const layout = computed(() => {
-  const f = frame.value;
-  const top = f.titlePt * PT_TO_MM * 1.9 + f.mark + 4;
-  const chars = String(input.text || "").length + 40 * paragraphs.value.length;
-  const w = f.frameW - 2 * f.mark;
-  const h = f.frameH - top - f.mark - 30;
-  // As large as fits: area per character at a given size, roughly.
-  const fit = Math.sqrt((w * h) / Math.max(1, chars) / (0.55 * 1.7 * PT_TO_MM * PT_TO_MM));
-  return { top, pt: Math.max(9, Math.min(f.maxPt * 1.25, fit)) };
-});
+const frame = computed(() => sheetGeometry(input.paper, !!input.landscape));
+// The body fills the card down to the bottom marks; its text grows to fill it.
+const bodyStyle = computed(() => ({
+  top: mm(frame.value.titlePt * PT_TO_MM * 1.9 + frame.value.mark + 4),
+  bottom: mm(frame.value.mark + 1),
+  left: mm(frame.value.mark),
+  right: mm(frame.value.mark),
+}));
+const root = ref(null);
+useFillCard(
+  root,
+  () => ({ min: 7, max: frame.value.maxPt * 1.8 }),
+  () => [input, frame.value],
+);
 
 function print() {
   flush();
@@ -49,7 +54,7 @@ function print() {
 </script>
 
 <template>
-  <div class="tool">
+  <div class="tool" ref="root">
     <aside class="panel">
       <div>
         <h2>{{ t("nt.title") }}</h2>
@@ -86,6 +91,10 @@ function print() {
         <p class="hint">{{ t("nt.messageHint") }}</p>
       </div>
 
+      <div class="checks">
+        <label><input type="checkbox" v-model="s.landscape" /> {{ t("common.landscape") }}</label>
+      </div>
+
       <div class="buttons">
         <button class="primary" @click="print">{{ t("common.print") }}</button>
         <button @click="reset">{{ t("common.reset") }}</button>
@@ -94,7 +103,7 @@ function print() {
 
     <main class="pages">
       <PrintSheet :geo="frame" :dir="sheetDir" :title="input.heading" :label="t('nt.page')">
-        <div class="body" :style="{ top: mm(layout.top), left: mm(frame.mark), right: mm(frame.mark), fontSize: `${layout.pt}pt` }">
+        <div class="body fit" :style="bodyStyle">
           <div v-if="input.icon" class="big-icon">{{ input.icon }}</div>
           <p v-for="(p, i) in paragraphs" :key="i"><template v-for="(r, k) in p" :key="k"><b v-if="r.bold">{{ r.text }}</b><template v-else>{{ r.text }}</template></template></p>
         </div>
@@ -119,7 +128,9 @@ textarea {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4mm;
+  justify-content: center;
+  overflow: hidden;
+  gap: 0.7em;
   font-family: "Frank Ruhl Libre", "David", serif;
   text-align: center;
   line-height: 1.6;

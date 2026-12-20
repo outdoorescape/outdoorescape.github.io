@@ -1,9 +1,10 @@
 <script setup>
-import { computed } from "vue";
+import { computed, ref } from "vue";
 import "./messages.js";
 import PrintSheet from "../../components/PrintSheet.vue";
 import { useToolSettings } from "../../composables/useToolSettings.js";
 import { lang, t, tIn } from "../../i18n.js";
+import { useFillCard } from "../../print/fillCard.js";
 import { mm, PAPER, PT_TO_MM, sheetGeometry, usePageSize } from "../../print/paper.js";
 import { blanks, checkGuide } from "./guidebook.js";
 
@@ -35,8 +36,9 @@ const { s, input, reset, flush } = useToolSettings(props.settingsKey || "outdoor
   showBlanks: true,
   answerKey: true,
   paper: "A5",
+  landscape: true,
 }));
-usePageSize(() => s.paper);
+usePageSize(() => s.paper, () => !!s.landscape);
 
 const check = computed(() =>
   checkGuide({ questions: input.questions, mode: input.mode, word: input.word, final: input.final, message: input.message }),
@@ -51,21 +53,21 @@ const sheetT = (key, params) => tIn(rtl.value ? "he" : "en", key, params);
 const title = computed(() => String(input.heading || "").trim() || sheetT("gb.sheet.title"));
 const book = computed(() => String(input.book || "").trim());
 
-const frame = computed(() => sheetGeometry(input.paper));
-// Many questions on small paper: the text shrinks a little, never below 8pt.
-const layout = computed(() => {
-  const f = frame.value;
-  const rows = check.value.questions.length * (input.showBlanks ? 2.2 : 1.4) + 8;
-  const top = f.titlePt * PT_TO_MM * 1.9 + f.mark + 4;
-  const fit = (f.frameH - top - f.mark - 4) / (rows * 1.6 * PT_TO_MM);
-  return { top, pt: Math.max(8, Math.min(f.maxPt, fit)) };
-});
+const frame = computed(() => sheetGeometry(input.paper, !!input.landscape));
+// The body fills the card down to the bottom marks; its text grows to fill
+// it, or shrinks when there are many questions.
 const bodyStyle = computed(() => ({
-  top: mm(layout.value.top),
+  top: mm(frame.value.titlePt * PT_TO_MM * 1.9 + frame.value.mark + 4),
+  bottom: mm(frame.value.mark + 1),
   left: mm(frame.value.mark),
   right: mm(frame.value.mark),
-  fontSize: `${layout.value.pt}pt`,
 }));
+const root = ref(null);
+useFillCard(
+  root,
+  () => ({ min: 6.5, max: frame.value.maxPt * 1.7 }),
+  () => [input, frame.value],
+);
 
 function print() {
   flush();
@@ -74,7 +76,7 @@ function print() {
 </script>
 
 <template>
-  <div class="tool">
+  <div class="tool" ref="root">
     <aside class="panel">
       <div>
         <h2>{{ t("gb.title") }}</h2>
@@ -138,6 +140,7 @@ function print() {
 
       <div class="checks">
         <label><input type="checkbox" v-model="s.showBlanks" /> {{ t("gb.showBlanks") }}</label>
+        <label><input type="checkbox" v-model="s.landscape" /> {{ t("common.landscape") }}</label>
         <label><input type="checkbox" v-model="s.answerKey" /> {{ t("gb.answerKey") }}</label>
       </div>
 
@@ -155,11 +158,12 @@ function print() {
 
     <main class="pages">
       <PrintSheet :geo="frame" :dir="sheetDir" :title="title" :label="t('gb.pagePuzzle')">
-        <div class="body" :style="bodyStyle">
+        <div class="body fit" :style="bodyStyle">
           <p class="lead">{{ sheetT(input.mode === "answers" ? "gb.sheet.leadAnswers" : "gb.sheet.leadFirst", { book }) }}</p>
           <ol class="qs">
             <li v-for="(q, i) in check.questions" :key="i">
               <p>
+                <span class="n">{{ i + 1 }}.</span>
                 <span v-if="q.page" class="page">{{ sheetT("gb.sheet.page", { page: q.page }) }}</span>
                 {{ q.question }}
               </p>
@@ -188,10 +192,10 @@ function print() {
         v-if="input.answerKey" role="key"
         :geo="frame" :dir="sheetDir" :title="sheetT('gb.sheet.keyTitle')" :label="t('gb.pageKey')"
       >
-        <div class="body" :style="bodyStyle">
+        <div class="body fit" data-fit-group="key" :data-fit-max="frame.maxPt * 1.15" :style="bodyStyle">
           <ol class="qs">
             <li v-for="(q, i) in check.questions" :key="i">
-              <p><span v-if="q.page" class="page">{{ sheetT("gb.sheet.page", { page: q.page }) }}</span> {{ q.question }}: <b>{{ q.answer }}</b></p>
+              <p><span class="n">{{ i + 1 }}.</span> <span v-if="q.page" class="page">{{ sheetT("gb.sheet.page", { page: q.page }) }}</span> {{ q.question }}: <b>{{ q.answer }}</b></p>
             </li>
           </ol>
           <p v-if="input.mode === 'first'"><b>{{ sheetT("gb.sheet.keyWord") }}</b> {{ check.word }}</p>
@@ -220,7 +224,9 @@ textarea {
   position: absolute;
   display: flex;
   flex-direction: column;
-  gap: 3mm;
+  justify-content: center;
+  overflow: hidden;
+  gap: 0.55em;
   font-family: "Frank Ruhl Libre", "David", serif;
 }
 .body p {
@@ -231,10 +237,28 @@ textarea {
 }
 .qs {
   margin: 0;
-  padding-inline-start: 6mm;
+  padding: 0;
+  list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 2.5mm;
+  gap: 0.45em;
+}
+/* The blanks sit at the end of the question's line, or wrap below it. */
+.qs li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.15em 1em;
+}
+.qs li > p:first-child {
+  flex: 1 1 auto;
+}
+.qs li > .blanks {
+  margin-inline-start: auto;
+}
+.n {
+  font-weight: 700;
+  margin-inline-end: 0.25em;
 }
 .page {
   color: #555;
@@ -243,36 +267,35 @@ textarea {
 .blanks {
   display: flex;
   flex-wrap: wrap;
-  gap: 1mm 4mm;
-  margin-top: 1mm !important;
+  gap: 0.2em 0.9em;
 }
 .word {
   display: inline-flex;
-  gap: 0.8mm;
+  gap: 0.15em;
   vertical-align: middle;
 }
 .cell {
   display: inline-block;
-  width: 5mm;
-  height: 6mm;
+  width: 1.05em;
+  height: 1.3em;
   border-bottom: 0.35mm solid #000;
 }
 /* The first letter of each answer is the one that counts. */
 .blanks.first .word:first-child .cell:first-child {
   border: 0.45mm solid #000;
-  border-radius: 1mm;
+  border-radius: 0.2em;
   background: #eee;
 }
 .cell.big {
-  width: 7mm;
-  height: 8mm;
+  width: 1.45em;
+  height: 1.65em;
   border: 0.35mm solid #000;
-  border-radius: 1mm;
+  border-radius: 0.2em;
 }
 .ask {
   display: flex;
   align-items: center;
-  gap: 3mm;
+  gap: 0.6em;
   flex-wrap: wrap;
 }
 .final {

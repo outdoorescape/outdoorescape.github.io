@@ -1,9 +1,10 @@
 <script setup>
-import { computed } from "vue";
+import { computed, ref } from "vue";
 import "./messages.js";
 import PrintSheet from "../../components/PrintSheet.vue";
 import { useToolSettings } from "../../composables/useToolSettings.js";
 import { lang, t, tIn } from "../../i18n.js";
+import { useFillCard } from "../../print/fillCard.js";
 import { mm, PAPER, PT_TO_MM, sheetGeometry, usePageSize } from "../../print/paper.js";
 import { planLeague, sortedTable } from "./football.js";
 
@@ -22,10 +23,11 @@ const { s, input, reset, flush } = useToolSettings(props.settingsKey || "outdoor
   columns: "auto", // auto | points | full
   layout: "one", // one: the whole table on one page | rows: each team's row on its own card
   answerKey: true,
-  paper: "A5",
+  paper: "A6",
+  landscape: true, // a short card, like the Timna ones
   seed: 1,
 }));
-usePageSize(() => s.paper);
+usePageSize(() => s.paper, () => !!s.landscape);
 
 const n = computed(() => (Number(input.teams) === 4 ? 4 : 3));
 const plan = computed(() =>
@@ -47,17 +49,24 @@ const given = computed(() =>
 );
 const codeText = computed(() => String(input.message).replace(/\s+/g, ""));
 
-const frame = computed(() => sheetGeometry(input.paper));
+const frame = computed(() => sheetGeometry(input.paper, !!input.landscape));
 const layout = computed(() => {
   const f = frame.value;
   return { textPt: f.maxPt, top: f.titlePt * PT_TO_MM * 1.9 + f.mark + 4 };
 });
+// The body fills the card down to the bottom marks; its text grows to fill it.
 const bodyStyle = computed(() => ({
   top: mm(layout.value.top),
+  bottom: mm(frame.value.mark + 1),
   left: mm(frame.value.mark),
   right: mm(frame.value.mark),
-  fontSize: `${layout.value.textPt}pt`,
 }));
+const root = ref(null);
+useFillCard(
+  root,
+  () => ({ min: 7, max: frame.value.maxPt * 1.9 }),
+  () => [input, frame.value],
+);
 const cards = computed(() => rows.value.length + 1);
 
 const problems = computed(() => plan.value.problems);
@@ -69,7 +78,7 @@ function print() {
 </script>
 
 <template>
-  <div class="tool">
+  <div class="tool" ref="root">
     <aside class="panel">
       <div>
         <h2>{{ t("fb.title") }}</h2>
@@ -124,6 +133,7 @@ function print() {
       </div>
 
       <div class="checks">
+        <label><input type="checkbox" v-model="s.landscape" /> {{ t("common.landscape") }}</label>
         <label><input type="checkbox" v-model="s.answerKey" /> {{ t("fb.answerKey") }}</label>
       </div>
 
@@ -147,7 +157,7 @@ function print() {
     <main class="pages" v-if="ok">
       <!-- The whole table on one page -->
       <PrintSheet v-if="input.layout === 'one'" :geo="frame" :dir="sheetDir" :title="sheetT('fb.sheet.title')" :label="t('fb.pagePuzzle')">
-        <div class="body" :style="bodyStyle">
+        <div class="body fit" :style="bodyStyle">
           <p>{{ sheetT("fb.sheet.rules", { n }) }}</p>
           <table class="league">
             <thead>
@@ -197,7 +207,7 @@ function print() {
           v-for="(r, k) in rows" :key="r.team"
           :geo="frame" :dir="sheetDir" :title="sheetT('fb.sheet.title')" :label="t('fb.pageRow', { n: k + 1 })"
         >
-          <div class="body" :style="bodyStyle">
+          <div class="body fit" :style="bodyStyle">
             <p>{{ sheetT("fb.sheet.rowIntro", { n }) }}</p>
             <div class="row-card">
               <span class="row-name">{{ nameOf(r.team) }}</span>
@@ -210,7 +220,7 @@ function print() {
           </div>
         </PrintSheet>
         <PrintSheet :geo="frame" :dir="sheetDir" :title="sheetT('fb.sheet.title')" :label="t('fb.pageQuestion')">
-          <div class="body" :style="bodyStyle">
+          <div class="body fit" :style="bodyStyle">
             <p>{{ sheetT("fb.sheet.rules", { n }) }}</p>
             <p>{{ sheetT("fb.sheet.collect", { n }) }}</p>
             <div v-if="given.length" class="given">
@@ -231,7 +241,7 @@ function print() {
         v-if="input.answerKey" role="key"
         :geo="frame" :dir="sheetDir" :title="sheetT('fb.sheet.keyTitle')" :label="t('fb.pageKey')"
       >
-        <div class="body" :style="bodyStyle">
+        <div class="body fit" data-fit-group="key" :data-fit-max="frame.maxPt * 1.15" :style="bodyStyle">
           <p><b>{{ sheetT("fb.sheet.keyCode") }}</b> <bdi dir="ltr">{{ codeText }}</bdi></p>
           <p><b>{{ sheetT("fb.sheet.keyResults") }}</b></p>
           <p v-for="(score, m) in plan.results" :key="m" :class="{ asked: plan.asked.includes(m) }">
@@ -260,7 +270,9 @@ function print() {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2.5mm;
+  justify-content: center;
+  overflow: hidden;
+  gap: 0.6em;
   font-family: "Frank Ruhl Libre", "David", serif;
   text-align: center;
 }

@@ -1,9 +1,10 @@
 <script setup>
-import { computed } from "vue";
+import { computed, ref } from "vue";
 import "./messages.js";
 import PrintSheet from "../../components/PrintSheet.vue";
 import { useToolSettings } from "../../composables/useToolSettings.js";
 import { lang, t, tIn } from "../../i18n.js";
+import { useFillCard } from "../../print/fillCard.js";
 import { mm, PAPER, PT_TO_MM, sheetGeometry, usePageSize } from "../../print/paper.js";
 import { planBulls, splitClues } from "./bulls.js";
 
@@ -19,10 +20,11 @@ const { s, input, reset, flush } = useToolSettings(props.settingsKey || "outdoor
   cards: 1,
   heading: "",
   answerKey: true,
-  paper: "A5",
+  paper: "A6",
+  landscape: true, // a short card, like the Timna ones
   seed: 1,
 }));
-usePageSize(() => s.paper);
+usePageSize(() => s.paper, () => !!s.landscape);
 
 const plan = computed(() =>
   planBulls({
@@ -54,17 +56,24 @@ function ownFromMade() {
   s.source = "own";
 }
 
-const frame = computed(() => sheetGeometry(input.paper));
+const frame = computed(() => sheetGeometry(input.paper, !!input.landscape));
 const layout = computed(() => {
   const f = frame.value;
   return { textPt: f.maxPt, top: f.titlePt * PT_TO_MM * 1.9 + f.mark + 4 };
 });
+// The body fills the card down to the bottom marks; its text grows to fill it.
 const bodyStyle = computed(() => ({
   top: mm(layout.value.top),
+  bottom: mm(frame.value.mark + 1),
   left: mm(frame.value.mark),
   right: mm(frame.value.mark),
-  fontSize: `${layout.value.textPt}pt`,
 }));
+const root = ref(null);
+useFillCard(
+  root,
+  () => ({ min: 6.5, max: frame.value.maxPt * 1.9 }),
+  () => [input, frame.value, plan.value.clues],
+);
 
 const pegs = (c) => "●".repeat(c.bulls) + "○".repeat(c.cows) || "–";
 
@@ -75,7 +84,7 @@ function print() {
 </script>
 
 <template>
-  <div class="tool">
+  <div class="tool" ref="root">
     <aside class="panel">
       <div>
         <h2>{{ t("bc.title") }}</h2>
@@ -139,6 +148,7 @@ function print() {
       </div>
 
       <div class="checks">
+        <label><input type="checkbox" v-model="s.landscape" /> {{ t("common.landscape") }}</label>
         <label><input type="checkbox" v-model="s.answerKey" /> {{ t("bc.answerKey") }}</label>
       </div>
 
@@ -164,7 +174,7 @@ function print() {
         :geo="frame" :dir="sheetDir" :title="title"
         :label="numbered.length > 1 ? t('bc.pageCard', { n: k + 1 }) : t('bc.pagePuzzle')"
       >
-        <div class="body" :style="bodyStyle">
+        <div class="body fit" :style="bodyStyle">
           <p>{{ k === 0 ? sheetT("bc.sheet.rules", { len }) : sheetT("bc.sheet.more") }}</p>
           <p v-if="input.style === 'pegs'" class="small">{{ sheetT("bc.sheet.pegs") }}</p>
           <table class="tries">
@@ -189,7 +199,7 @@ function print() {
         v-if="input.answerKey" role="key"
         :geo="frame" :dir="sheetDir" :title="sheetT('bc.sheet.keyTitle')" :label="t('bc.pageKey')"
       >
-        <div class="body" :style="bodyStyle">
+        <div class="body fit" data-fit-group="key" :data-fit-max="frame.maxPt * 1.15" :style="bodyStyle">
           <p><b>{{ sheetT("bc.sheet.keyCode") }}</b> <bdi dir="ltr">{{ plan.code }}</bdi></p>
           <table class="tries">
             <tr v-for="(c, i) in plan.clues" :key="i">
@@ -226,7 +236,9 @@ button.small {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 3mm;
+  justify-content: center;
+  overflow: hidden;
+  gap: 0.5em;
   font-family: "Frank Ruhl Libre", "David", serif;
   text-align: center;
 }
@@ -239,11 +251,11 @@ button.small {
 }
 .tries {
   border-collapse: separate;
-  border-spacing: 0 2mm;
+  border-spacing: 0 0.35em;
 }
 .tries td {
   vertical-align: middle;
-  padding: 0 1.5mm;
+  padding: 0 0.3em;
 }
 .num {
   font-size: 0.8em;
@@ -255,12 +267,12 @@ button.small {
 }
 .digit {
   display: inline-block;
-  width: 8mm;
-  height: 9mm;
-  line-height: 9mm;
-  margin: 0 0.6mm;
+  width: 1.55em;
+  height: 1.75em;
+  line-height: 1.75em;
+  margin: 0 0.1em;
   border: 0.35mm solid #000;
-  border-radius: 1.2mm;
+  border-radius: 0.25em;
   font-weight: 700;
   font-size: 1.15em;
   text-align: center;
@@ -275,7 +287,7 @@ button.small {
 .fb {
   text-align: start;
   font-size: 0.9em;
-  max-width: 62mm;
+  max-width: 16em;
 }
 .fb.pegs {
   font-size: 1.3em;
@@ -283,13 +295,13 @@ button.small {
 }
 .answer {
   display: flex;
-  gap: 2mm;
+  gap: 0.4em;
   direction: ltr;
 }
 .box {
-  width: 10mm;
-  height: 11mm;
+  width: 1.9em;
+  height: 2.1em;
   border: 0.4mm solid #000;
-  border-radius: 1.5mm;
+  border-radius: 0.3em;
 }
 </style>
