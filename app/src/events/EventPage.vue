@@ -251,6 +251,11 @@ function drop(i) {
                   <label><span>{{ t("ev.location") }}</span><input type="text" dir="auto" v-model="st.location" :placeholder="t('ev.locationPlaceholder')" /></label>
                   <label><span>{{ t("ev.opens") }}</span><input type="text" dir="auto" v-model="st.opens" :placeholder="t('ev.opensPlaceholder')" /></label>
                 </div>
+                <details class="card-places" :open="!!st.cardPlaces">
+                  <summary>📍 {{ t("ev.cardPlaces") }}</summary>
+                  <textarea dir="auto" rows="3" v-model="st.cardPlaces" :placeholder="t('ev.cardPlacesPh')" />
+                  <p class="hint">{{ t("ev.cardPlacesHint") }}</p>
+                </details>
                 <details class="gm">
                   <summary>
                     🔑 {{ t("flow.gm") }}
@@ -341,6 +346,7 @@ function drop(i) {
       <section v-show="tab === 'print'" class="pane">
         <p class="hint">{{ t("ev.printHint") }}</p>
         <label class="check"><input type="checkbox" v-model="event.stationTags" /> {{ t("ev.stationTags") }}</label>
+        <label class="check"><input type="checkbox" v-model="event.placeNotes" /> {{ t("ev.placeNotes") }}</label>
         <div class="row">
           <a class="button primary" :class="{ disabled: !event.stations.length }" :href="`#/event/${event.id}/print/players`">🖨 {{ t("ev.printPlayers") }}</a>
           <a class="button" :class="{ disabled: !event.stations.length }" :href="`#/event/${event.id}/print/gm`">🖨 {{ t("ev.printGm") }}</a>
@@ -765,6 +771,21 @@ label {
   align-self: flex-start;
   color: #a33;
   margin-top: 20px;
+}
+.card-places {
+  margin-top: 6px;
+  font-size: 13px;
+}
+.card-places summary {
+  cursor: pointer;
+  color: var(--muted);
+}
+.card-places textarea {
+  width: 100%;
+  margin-top: 4px;
+}
+.card-places .hint {
+  margin: 2px 0 0;
 }
 .keys-here {
   margin: 4px 0 0;

@@ -2,7 +2,7 @@
 // One station inside a print packet: its tool with only its pages, the
 // station number for each page's corner, and a notice (on screen only) when
 // the station has nothing to print.
-import { onMounted, provide, ref } from "vue";
+import { onMounted, provide, ref, shallowReactive } from "vue";
 import { t } from "../i18n.js";
 
 const props = defineProps({
@@ -11,8 +11,17 @@ const props = defineProps({
   settingsKey: { type: String, required: true },
   tag: { type: Boolean, default: true },
   role: { type: String, required: true }, // the sheets wanted here: puzzle | key
+  places: { type: Array, default: () => [] }, // where each page goes: line k for page k, or one for all
 });
 provide("stationTag", props.tag ? t("ev.tag", { n: props.number }) : "");
+// The station's pages (each PrintSheet signs in here), to number them and
+// to give each its place.
+provide("stationCards", {
+  role: props.role,
+  places: props.places,
+  sheets: shallowReactive([]),
+  pageWord: (k, n) => t("ev.tagPage", { k, n }),
+});
 
 const root = ref(null);
 const empty = ref(false);

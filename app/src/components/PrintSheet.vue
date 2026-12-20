@@ -1,7 +1,7 @@
 <script setup>
 // One printable page at true size (mm), with registration marks in the corners
 // of the safe frame so stacked sheets can be lined up.
-import { computed, inject } from "vue";
+import { computed, inject, onBeforeUnmount, onMounted, ref } from "vue";
 import { PT_TO_MM } from "../print/paper.js";
 import { brandOn, BRAND_TEXT, BRAND_URL } from "../print/brand.js";
 
@@ -13,8 +13,34 @@ const props = defineProps({
   role: { type: String, default: "puzzle" }, // puzzle | key (for the game master); an event prints them apart
 });
 
-// In an event's print packet: the station's number, for a corner of the page.
-const stationTag = inject("stationTag", "");
+// In an event's print packet: the station's number, for a corner of the page,
+// and (stationCards) which of the station's pages this is and where it goes.
+const stationTagBase = inject("stationTag", "");
+const cards = inject("stationCards", null);
+const sheetEl = ref(null);
+const mine = () => cards && props.role === cards.role;
+onMounted(() => mine() && sheetEl.value && cards.sheets.push(sheetEl.value));
+onBeforeUnmount(() => {
+  if (!mine()) return;
+  const k = cards.sheets.indexOf(sheetEl.value);
+  if (k >= 0) cards.sheets.splice(k, 1);
+});
+const order = computed(() => {
+  if (!mine()) return { k: -1, n: 0 };
+  const list = [...cards.sheets].sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
+  return { k: list.indexOf(sheetEl.value), n: list.length };
+});
+const place = computed(() => {
+  const list = cards?.places || [];
+  const { k } = order.value;
+  if (!list.length || k < 0) return "";
+  return list.length === 1 ? list[0] : list[k] || "";
+});
+const stationTag = computed(() => {
+  const { k, n } = order.value;
+  if (!stationTagBase) return "";
+  return n > 1 && k >= 0 ? `${stationTagBase} · ${cards.pageWord(k + 1, n)}` : stationTagBase;
+});
 
 // The sheet's named page (see style.css), so mixed sizes print correctly.
 const pageName = computed(() => `${props.geo.paper || "A4"}-${props.geo.landscape ? "landscape" : "portrait"}`);
@@ -41,6 +67,19 @@ const brandStyle = computed(() => {
   return { bottom: mm(Math.max(1.5, props.geo.marginY / 2 - h / 2)), height: mm(h), fontSize: mm(h * 0.62) };
 });
 
+// Where the page goes, in the top margin, the way the Timna cards show it.
+const placeStyle = computed(() => {
+  const h = Math.min(5, props.geo.marginY * 0.55);
+  return {
+    top: mm(Math.max(1.2, props.geo.marginY / 2 - h / 2)),
+    insetInlineStart: mm(props.geo.marginX),
+    height: mm(h),
+    lineHeight: mm(h - 0.6),
+    fontSize: mm(h * 0.55),
+    maxWidth: mm(props.geo.frameW),
+  };
+});
+
 const titleStyle = computed(() => ({
   top: mm(props.geo.mark * 0.6),
   left: mm(props.geo.mark),
@@ -52,7 +91,7 @@ const titleStyle = computed(() => ({
 
 <template>
   <div class="page-label" v-if="label" :data-role="role">{{ label }}</div>
-  <section class="sheet" :dir="dir" :data-role="role" :style="{ width: mm(geo.w), height: mm(geo.h - 0.5), page: pageName }">
+  <section ref="sheetEl" class="sheet" :dir="dir" :data-role="role" :style="{ width: mm(geo.w), height: mm(geo.h - 0.5), page: pageName }">
     <div
       class="safe-frame"
       :style="{ top: mm(geo.marginY), left: mm(geo.marginX), width: mm(geo.frameW), height: mm(geo.frameH) }"
@@ -73,6 +112,7 @@ const titleStyle = computed(() => ({
       </svg>
       <bdi>Outdoor Escape · {{ BRAND_TEXT }}</bdi>
     </a>
+    <div v-if="place" class="place" :style="placeStyle"><bdi>📍 {{ place }}</bdi></div>
     <div v-if="stationTag" class="station-tag" :style="{ bottom: mm(Math.max(2, geo.marginY / 2 - 1.5)) }">{{ stationTag }}</div>
   </section>
 </template>
@@ -94,6 +134,19 @@ const titleStyle = computed(() => ({
 }
 .safe-frame {
   position: absolute;
+}
+.place {
+  position: absolute;
+  box-sizing: border-box;
+  padding: 0 2.2mm;
+  border: 0.3mm solid #444;
+  border-radius: 999px;
+  font-family: Arial, sans-serif;
+  font-weight: 700;
+  color: #222;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .station-tag {
   position: absolute;

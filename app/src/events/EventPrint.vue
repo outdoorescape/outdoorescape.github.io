@@ -26,6 +26,13 @@ usePageSize(() => "A4");
 const dir = computed(() => (lang.value === "he" ? "rtl" : "ltr"));
 const titleMm = listGeo.titlePt * PT_TO_MM * 1.9;
 const printNow = () => window.print();
+// Where each printed page goes: the station's own list, one line a page, or
+// (when the organisers asked for it) its "where" on every page.
+function placesOf(st) {
+  const lines = String(st.cardPlaces || "").split("\n").map((x) => x.trim()).filter(Boolean);
+  if (lines.length) return lines;
+  return event.value.placeNotes && st.location?.trim() ? [st.location.trim()] : [];
+}
 </script>
 
 <template>
@@ -77,6 +84,7 @@ const printNow = () => window.print();
       :settings-key="stationKey(event.id, x.st.id)"
       :tag="kind === 'gm' || event.stationTags !== false"
       :role="kind === 'gm' ? 'key' : 'puzzle'"
+      :places="placesOf(x.st)"
     />
   </div>
 </template>

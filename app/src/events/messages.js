@@ -62,6 +62,11 @@ addMessages({
     "ev.sheet.opens": "פותחת",
     "ev.sheet.placed": "הוצב",
     "ev.tag": ({ n }) => `תחנה ${n}`,
+    "ev.tagPage": ({ k, n }) => `דף ${k}/${n}`,
+    "ev.cardPlaces": "איפה כל דף",
+    "ev.cardPlacesPh": "שורה לכל דף מודפס, למשל:\nאמצע מסלול 7, בגובה 12 מ׳\nפסגת מסלול 7",
+    "ev.cardPlacesHint": "כל שורה מודפסת בראש הדף שלה, לפי הסדר (שורה אחת: על כל הדפים). כך חידה אחת מתפזרת על כמה כרטיסים במקומות שונים.",
+    "ev.placeNotes": "״איפה היא״ של כל תחנה בראש הדפים שלה",
   },
   en: {
     "ev.nav": "Events",
@@ -124,5 +129,10 @@ addMessages({
     "ev.sheet.opens": "Opens",
     "ev.sheet.placed": "Set",
     "ev.tag": ({ n }) => `Station ${n}`,
+    "ev.tagPage": ({ k, n }) => `page ${k}/${n}`,
+    "ev.cardPlaces": "Where each page goes",
+    "ev.cardPlacesPh": "One line per printed page, for example:\nHalfway up route 7, 12 m\nTop of route 7",
+    "ev.cardPlacesHint": "Each line is printed at the top of its page, in order (one line: on every page). That way one puzzle can be spread over cards in different places.",
+    "ev.placeNotes": "Each station's \"where\" at the top of its pages",
   },
 });
