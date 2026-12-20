@@ -438,4 +438,19 @@ export const CHALLENGES = [
     },
     component: defineAsyncComponent(() => import("./tools/matchstick/MatchstickTool.vue")),
   },
+  {
+    id: "picture-sums",
+    kind: ["logic"],
+    level: 1,
+    gives: ["number"],
+    prep: "print",
+    storageKey: "outdoorescape.picture-sums.v1",
+    icon: "🍎",
+    name: { he: "משוואות תמונות", en: "Picture equations" },
+    desc: {
+      he: "כל תמונה היא ספרה: כמה תרגילים עם פירות, חיות או צורות מגלים כמה שווה כל אחת, ושורת תמונות היא הקוד.",
+      en: "Each picture is a digit: a few sums with fruit, animals or shapes give away their values, and a row of pictures is the code.",
+    },
+    component: defineAsyncComponent(() => import("./tools/picturesums/PictureSumsTool.vue")),
+  },
 ];
