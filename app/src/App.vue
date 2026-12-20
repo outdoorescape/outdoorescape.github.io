@@ -100,18 +100,22 @@ const toggle = (key, v) => {
   filter[key] = list.includes(v) ? list.filter((x) => x !== v) : [...list, v];
 };
 
-// The challenge menu: a button in the top bar opens the list.
+// The challenge menu: a button in the top bar opens the list. On narrow
+// screens the bar's items fold into one menu (☰), closed again by moving on.
 const menuOpen = ref(false);
 const menu = ref(null);
+const navOpen = ref(false);
+const bar = ref(null);
 const onDocClick = (e) => {
   if (menuOpen.value && menu.value && !menu.value.contains(e.target)) menuOpen.value = false;
+  if (navOpen.value && bar.value && !bar.value.contains(e.target)) navOpen.value = false;
 };
 const onKey = (e) => {
-  if (e.key === "Escape") menuOpen.value = false;
+  if (e.key === "Escape") menuOpen.value = navOpen.value = false;
 };
 document.addEventListener("click", onDocClick);
 document.addEventListener("keydown", onKey);
-window.addEventListener("hashchange", () => (menuOpen.value = false));
+window.addEventListener("hashchange", () => (menuOpen.value = navOpen.value = false));
 onBeforeUnmount(() => {
   document.removeEventListener("click", onDocClick);
   document.removeEventListener("keydown", onKey);
@@ -119,16 +123,20 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <header class="topbar">
-    <a class="home" href="./index.html" :title="t('nav.home')"><span aria-hidden="true">⌂</span> Outdoor Escape</a>
+  <header class="topbar" ref="bar">
+    <a class="home" href="./index.html" :title="t('nav.home')"><span aria-hidden="true">⌂</span> <span class="home-name">Outdoor Escape</span></a>
     <a class="brand" href="#/">{{ t("app.title") }}</a>
-    <nav class="crumbs">
+    <nav class="crumbs" :class="{ none: !crumbs.length }">
       <template v-for="(c, i) in crumbs" :key="i">
         <span class="sep">{{ lang === "he" ? "‹" : "›" }}</span>
         <a v-if="c.href" :href="c.href" class="link">{{ c.label }}</a>
         <span v-else class="here">{{ c.label }}</span>
       </template>
     </nav>
+    <button class="burger" :aria-expanded="navOpen" :aria-label="t('nav.menu')" :title="t('nav.menu')" @click="navOpen = !navOpen">
+      <span aria-hidden="true">{{ navOpen ? "✕" : "☰" }}</span>
+    </button>
+    <div class="bar-items" :class="{ open: navOpen }">
     <label class="impose" :title="t('nav.imposeHint')">
       <input type="checkbox" v-model="imposeOn" /> {{ t("nav.impose") }}
     </label>
@@ -176,6 +184,7 @@ onBeforeUnmount(() => {
         :class="{ active: lang === code }"
         @click="lang = code"
       >{{ info.name }}</button>
+    </div>
     </div>
   </header>
 
@@ -398,6 +407,18 @@ onBeforeUnmount(() => {
 .theme-list button.active {
   background: var(--tint);
   font-weight: 700;
+}
+.bar-items {
+  display: contents;
+}
+.burger {
+  display: none;
+  background: #fff2;
+  color: #fff;
+  font-size: 18px;
+  line-height: 1;
+  padding: 7px 11px;
+  border-radius: 6px;
 }
 .events-btn {
   color: #fff;
@@ -694,6 +715,100 @@ a.card:hover {
   color: var(--muted);
 }
 
+/* Narrower screens: the bar wraps, the breadcrumbs get a row of their own. */
+@media (max-width: 1100px) {
+  .topbar {
+    height: auto;
+    min-height: 52px;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    padding: 8px 14px;
+  }
+  .crumbs {
+    order: 10;
+    flex-basis: 100%;
+  }
+  .crumbs.none {
+    display: none;
+  }
+  .events-btn {
+    margin-inline-start: auto;
+  }
+}
+/* Phones and narrow windows: the bar's items fold into the ☰ menu. */
+@media (max-width: 900px) {
+  .burger {
+    display: block;
+    margin-inline-start: auto;
+  }
+  .bar-items {
+    display: none;
+  }
+  .bar-items.open {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+    position: absolute;
+    top: 100%;
+    inset-inline: 0;
+    z-index: 30;
+    padding: 14px 18px 18px;
+    background: var(--bg-inverse);
+    border-top: 1px solid rgb(255 255 255 / 0.15);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.3);
+    max-height: calc(100vh - 60px);
+    overflow-y: auto;
+  }
+  .bar-items .events-btn {
+    margin-inline-start: 0;
+  }
+  .bar-items .impose {
+    font-size: 14px;
+  }
+  .bar-items .menu,
+  .bar-items .themes {
+    position: static;
+    align-self: stretch;
+  }
+  .bar-items .menu-list,
+  .bar-items .theme-list {
+    position: static;
+    margin-top: 8px;
+    min-width: 0;
+    max-height: 45vh;
+    overflow-y: auto;
+  }
+}
+@media (max-width: 600px) {
+  .topbar {
+    position: relative;
+    gap: 8px 10px;
+    padding: 8px 10px;
+  }
+  .home {
+    padding: 4px 8px;
+  }
+  .home-name {
+    display: none;
+  }
+  .brand {
+    font-size: 15px;
+  }
+  .crumbs {
+    font-size: 14px;
+    gap: 6px;
+  }
+  .impose {
+    font-size: 12px;
+  }
+  .lang button {
+    padding: 4px 7px;
+  }
+  .hub {
+    padding: 24px 14px 48px;
+  }
+}
 @media print {
   .topbar {
     display: none;
