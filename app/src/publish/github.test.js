@@ -57,12 +57,15 @@ describe("publishing to the games repository", () => {
     const listed = JSON.parse(gh.files.get("games.json").text);
     expect(listed).toMatchObject([{ slug: "ramon", title: "Ramon" }]);
     expect(listed[0].updated).toMatch(/^\d{4}-/);
+    expect(listed[0].created).toBe(listed[0].updated);
 
     expect(await publishFiles("t", "ramon", files, { title: "Ramon" }, { fetchFn: gh.fetchFn })).toEqual([]);
     files[1].text = "<p>שלום עולם</p>";
     later();
     expect(await publishFiles("t", "ramon", files, { title: "Ramon" }, { fetchFn: gh.fetchFn })).toEqual(["index.html", "games.json"]);
 
+    const ramon = JSON.parse(gh.files.get("games.json").text)[0];
+    expect(ramon.created < ramon.updated).toBe(true);
     await publishFiles("t", "timna", files, { title: "Timna" }, { fetchFn: gh.fetchFn });
     expect(JSON.parse(gh.files.get("games.json").text).map((g) => g.slug)).toEqual(["timna", "ramon"]);
   });

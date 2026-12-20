@@ -12,6 +12,7 @@ import { buildPlay } from "../play/gamelink.js";
 import DeleteEventDialog from "./DeleteEventDialog.vue";
 import { gameUrls, MAIN, PLAY, publishFiles, slugOf, unpublish } from "../publish/github.js";
 import { token } from "../publish/token.js";
+import { gameEntry } from "../publish/entry.js";
 
 const props = defineProps({ event: { type: Object, required: true } });
 watch(
@@ -59,7 +60,7 @@ async function publish() {
       const title = `${page.title || ev.name} – ${page.lang === "he" ? "דף המארגנים" : "Organisers' page"}`;
       files.push({ name: "organisers.html", text: await sealedPage(plain, page.passphrase.trim(), title) });
     }
-    const entry = { title: page.title || ev.name, lang: page.lang, theme: page.theme, stations: ev.stations.length };
+    const entry = gameEntry(ev);
     // Without a passphrase there is no organisers' page: take down an old one.
     const remove = page.passphrase.trim() ? [] : ["organisers.html"];
     const changed = await publishFiles(token.value, slug.value, files, entry, { remove });

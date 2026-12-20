@@ -122,7 +122,8 @@ export async function publishFiles(token, slug, files, entry, { fetchFn, remove 
   // The date moves only when the game itself changed.
   const before = games.find((g) => g.slug === slug);
   const updated = changed.length || !before?.updated ? new Date().toISOString() : before.updated;
-  games = [{ slug, ...entry, updated }, ...games.filter((g) => g.slug !== slug)];
+  const created = before?.created || before?.updated || updated;
+  games = [{ slug, ...entry, created, updated }, ...games.filter((g) => g.slug !== slug)];
   if (await gh.write("games.json", JSON.stringify(games, null, 1) + "\n", `List ${slug}`)) changed.push("games.json");
   return changed;
 }
