@@ -110,7 +110,11 @@ describe("sharing events", () => {
             const plan = planMatchsticks({ seed: 1, ops: "both", ...settings });
             expect(plan.problems.filter((p) => p.level === "error")).toEqual([]);
           }
-          if (st.type === "word-search" && settings.words) {
+          if (st.type === "word-search") {
+            // Its words in the game's language: never the studio's defaults.
+            expect(settings.words, `${id} ${lang} words`).toBeTruthy();
+            const hebrew = /[\u0590-\u05FF]/;
+            expect(hebrew.test(settings.words), `${id} ${lang} words' script`).toBe(hebrew.test(settings.message));
             const { planWordSearch } = await import("../tools/wordsearch/wordsearch.js");
             expect(planWordSearch(settings).problems.filter((p) => p.level === "error")).toEqual([]);
           }

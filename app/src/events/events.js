@@ -174,7 +174,10 @@ function template(id, he) {
       },
       {
         type: "word-search",
-        settings: { message: he ? "המילה היא מעיין" : "The word is spring" },
+        // Its own words, in the game's language (not the studio's).
+        settings: he
+          ? { words: "גמל\nחול\nדיונה\nשיטה\nמכתש\nואדי\nנחש\nעקרב\nצל", message: "המילה היא מעיין" }
+          : { words: "CAMEL\nSAND\nDUNE\nACACIA\nCRATER\nWADI\nSNAKE\nSCORPION\nSHADE", message: "The word is spring" },
         fields: he
           ? { icon: "🔎", title: "התפזורת", location: "בתוך פאוץ' 1", teaser: "מילים מהמדבר, ומסר שנשאר", answer: "מעיין", opens: "המילה לתחנה הבאה", hints: "מחקו כל מילה שמצאתם\nקראו את האותיות שנשארו, שורה אחרי שורה" }
           : { icon: "🔎", title: "The word search", location: "Inside pouch 1", teaser: "Desert words, and a message left over", answer: "spring", opens: "The word for the next station", hints: "Cross out every word you find\nRead the letters left, row by row" },
