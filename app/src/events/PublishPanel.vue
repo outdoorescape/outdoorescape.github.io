@@ -15,6 +15,7 @@ import DeleteEventDialog from "./DeleteEventDialog.vue";
 import { gameUrls, MAIN, PLAY, publishFiles, SITE, slugOf, unpublish } from "../publish/github.js";
 import { token } from "../publish/token.js";
 import { gameEntry } from "../publish/entry.js";
+import { qrPath } from "../play/qr.js";
 
 const props = defineProps({ event: { type: Object, required: true } });
 watch(
@@ -32,6 +33,15 @@ const busy = ref(false);
 const slug = computed(() => slugOf(props.event));
 const urls = computed(() => gameUrls(props.event.publish?.slug || slug.value, PLAY));
 const published = computed(() => !!props.event.publish?.slug);
+// Two codes to scan once it's live: the game's page, and the game on the phone.
+const codes = computed(() =>
+  published.value
+    ? [
+        { key: "page", icon: "🌐", label: t("pub.qrPage"), url: urls.value.page, qr: qrPath(urls.value.page) },
+        { key: "play", icon: "📱", label: t("pub.qrPlay"), url: urls.value.play, qr: qrPath(urls.value.play) },
+      ]
+    : [],
+);
 
 const nameOf = (type) => challengeOf({ type })?.name[props.event.page?.lang || lang.value] || "";
 
@@ -154,6 +164,15 @@ const when = computed(() =>
           <li>📱 <a :href="urls.play" target="_blank" rel="noopener" dir="ltr">{{ urls.play }}</a></li>
           <li v-if="event.page?.passphrase">🔐 <a :href="urls.organisers" target="_blank" rel="noopener" dir="ltr">{{ urls.organisers }}</a></li>
         </ul>
+        <div class="codes">
+          <a v-for="c in codes" :key="c.key" class="code" :href="c.url" target="_blank" rel="noopener">
+            <svg :viewBox="`0 0 ${c.qr.size} ${c.qr.size}`" shape-rendering="crispEdges" role="img" :aria-label="c.label">
+              <rect :width="c.qr.size" :height="c.qr.size" fill="#fff" />
+              <path :d="c.qr.path" fill="#000" />
+            </svg>
+            <span>{{ c.icon }} {{ c.label }}</span>
+          </a>
+        </div>
         <p class="hint small">{{ t("pub.delay") }}</p>
       </div>
     </template>
@@ -288,5 +307,29 @@ label {
   border: 1px dashed var(--border);
   font-size: 13px;
   color: var(--muted);
+}
+.codes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 12px 0 4px;
+}
+.code {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--rock);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+}
+.code svg {
+  width: 150px;
+  height: 150px;
 }
 </style>
