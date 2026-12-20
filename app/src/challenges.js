@@ -297,4 +297,15 @@ export const CHALLENGES = [
     },
     component: defineAsyncComponent(() => import("./tools/knight/KnightTool.vue")),
   },
+  {
+    id: "nonogram",
+    storageKey: "outdoorescape.nonogram.v1",
+    icon: "▩",
+    name: { he: "תשבץ ציור (נונוגרם)", en: "Picture puzzle (nonogram)" },
+    desc: {
+      he: "מספרים לכל שורה ועמודה, ומילוי נכון מצייר את הקוד. נבדק שאפשר לפתור בלי לנחש.",
+      en: "Number clues for each row and column; filling them in draws the code. Checked to be solvable without guessing.",
+    },
+    component: defineAsyncComponent(() => import("./tools/nonogram/NonogramTool.vue")),
+  },
 ];

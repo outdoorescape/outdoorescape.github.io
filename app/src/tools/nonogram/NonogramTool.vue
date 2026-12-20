@@ -1,0 +1,257 @@
+<script setup>
+import { computed, ref } from "vue";
+import "./messages.js";
+import PrintSheet from "../../components/PrintSheet.vue";
+import NonogramGrid from "./NonogramGrid.vue";
+import { useToolSettings } from "../../composables/useToolSettings.js";
+import { lang, t, tIn } from "../../i18n.js";
+import { mm, PAPER, PT_TO_MM, sheetGeometry, usePageSize } from "../../print/paper.js";
+import { planNonogram, pictureToText, textToPicture } from "./nonogram.js";
+import { rasterize } from "./raster.js";
+
+// In an event, each station keeps its own settings under its own key.
+const props = defineProps({ settingsKey: { type: String, default: "" } });
+
+const { s, input, reset, flush } = useToolSettings(props.settingsKey || "outdoorescape.nonogram.v1", () => ({
+  source: "text",
+  text: "472",
+  weight: "normal",
+  rows: 14,
+  cols: 26,
+  drawing: "",
+  showGiven: true,
+  instructions: true,
+  answerKey: true,
+  paper: "A4",
+  seed: 1,
+}));
+
+usePageSize(() => s.paper);
+
+const clamp = (v, lo, hi, d) => Math.max(lo, Math.min(hi, parseInt(v, 10) || d));
+const rows = computed(() => clamp(input.rows, 3, 30, 14));
+const cols = computed(() => clamp(input.cols, 3, 30, 26));
+
+const picture = computed(() =>
+  input.source === "draw" ? textToPicture(input.drawing, rows.value, cols.value) : rasterize(input.text, rows.value, cols.value, input.weight),
+);
+const plan = computed(() => planNonogram(picture.value, { seed: Math.max(1, parseInt(input.seed, 10) || 1) }));
+const ok = computed(() => !plan.value.problems.some((p) => p.level === "error"));
+const rtl = computed(() => lang.value === "he");
+const sheetDir = computed(() => (rtl.value ? "rtl" : "ltr"));
+const sheetT = (key, params) => tIn(rtl.value ? "he" : "en", key, params);
+
+// Hand drawing: start from the current picture.
+function editByHand() {
+  s.drawing = pictureToText(picture.value);
+  s.source = "draw";
+}
+const painting = ref(null); // the value being painted while the mouse is down
+function paint(r, c, start = false) {
+  if (s.source !== "draw") return;
+  // The live settings, not the delayed copy, so a quick drag keeps every square.
+  const pic = textToPicture(s.drawing, clamp(s.rows, 3, 30, 14), clamp(s.cols, 3, 30, 26));
+  if (start) painting.value = pic[r][c] ? 0 : 1;
+  if (painting.value == null) return;
+  pic[r][c] = painting.value;
+  s.drawing = pictureToText(pic);
+}
+const stopPaint = () => (painting.value = null);
+function clearDrawing() {
+  s.drawing = "";
+}
+
+const frame = computed(() => sheetGeometry(input.paper));
+const layout = computed(() => {
+  const f = frame.value;
+  const textPt = f.maxPt;
+  const lineMm = textPt * PT_TO_MM * 1.5;
+  const top = f.titlePt * PT_TO_MM * 1.9 + f.mark + 4;
+  const w = f.frameW - 2 * f.mark;
+  const notes = input.instructions ? 3 * lineMm + 4 : 0;
+  const h = f.frameH - top - f.mark - notes - 6;
+  const p = plan.value;
+  if (!ok.value) return { textPt, top, cell: 5 };
+  const leftU = Math.max(1, ...p.rowClues.map((c) => c.length)) * 0.72 + 0.4;
+  const topU = Math.max(1, ...p.colClues.map((c) => c.length)) * 0.72 + 0.4;
+  const cell = Math.min(10, w / (p.cols + leftU), h / (p.rows + topU));
+  const keyH = f.frameH - top - f.mark - (2 * lineMm + 4) - 6;
+  const keyCell = Math.min(10, w / (p.cols + leftU), keyH / (p.rows + topU));
+  return { textPt, top, cell, keyCell };
+});
+
+const problems = computed(() => {
+  const list = [...plan.value.problems];
+  if (ok.value && layout.value.cell < 4.5) list.push({ level: "warning", code: "ng-small-cells", cell: layout.value.cell.toFixed(1) });
+  return list;
+});
+const level = computed(() => (!ok.value ? "err" : problems.value.some((p) => p.level === "warning") ? "warn" : "ok"));
+
+function print() {
+  flush();
+  setTimeout(() => window.print(), 50);
+}
+</script>
+
+<template>
+  <div class="tool" @mouseup="stopPaint" @mouseleave="stopPaint">
+    <aside class="panel">
+      <div>
+        <h2>{{ t("ng.title") }}</h2>
+        <p class="sub">{{ t("ng.intro") }}</p>
+      </div>
+
+      <div class="row">
+        <div>
+          <label for="ng-rows">{{ t("ng.rows") }}</label>
+          <input id="ng-rows" type="number" min="3" max="30" v-model="s.rows" />
+        </div>
+        <div>
+          <label for="ng-cols">{{ t("ng.cols") }}</label>
+          <input id="ng-cols" type="number" min="3" max="30" v-model="s.cols" />
+        </div>
+      </div>
+
+      <div class="source">
+        <label><input type="radio" value="text" v-model="s.source" /> {{ t("ng.fromText") }}</label>
+        <label><input type="radio" value="draw" v-model="s.source" /> {{ t("ng.byHand") }}</label>
+      </div>
+
+      <template v-if="s.source === 'text'">
+        <div class="row">
+          <div>
+            <label for="ng-text">{{ t("ng.text") }}</label>
+            <input id="ng-text" type="text" dir="auto" maxlength="6" v-model="s.text" />
+          </div>
+          <div>
+            <label for="ng-weight">{{ t("ng.weight") }}</label>
+            <select id="ng-weight" v-model="s.weight">
+              <option value="thin">{{ t("ng.thin") }}</option>
+              <option value="normal">{{ t("ng.normal") }}</option>
+              <option value="bold">{{ t("ng.bold") }}</option>
+            </select>
+          </div>
+        </div>
+        <p class="hint">{{ t("ng.textHint") }}</p>
+        <button class="small" @click="editByHand">{{ t("ng.editByHand") }}</button>
+      </template>
+
+      <div v-else>
+        <p class="hint">{{ t("ng.drawHint") }}</p>
+        <div class="editor" :style="{ gridTemplateColumns: `repeat(${cols}, 1fr)` }" dir="ltr">
+          <template v-for="(row, r) in picture" :key="r">
+            <span
+              v-for="(v, c) in row" :key="c"
+              :class="['px', { on: v }]"
+              @mousedown.prevent="paint(r, c, true)"
+              @mouseenter="paint(r, c)"
+            />
+          </template>
+        </div>
+        <button class="small" @click="clearDrawing">{{ t("ng.clear") }}</button>
+      </div>
+
+      <div class="row">
+        <div>
+          <label for="ng-paper">{{ t("ng.paper") }}</label>
+          <select id="ng-paper" v-model="s.paper">
+            <option v-for="(_, name) in PAPER" :key="name" :value="name">{{ name }}</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="checks">
+        <label><input type="checkbox" v-model="s.instructions" /> {{ t("ng.instructions") }}</label>
+        <label><input type="checkbox" v-model="s.answerKey" /> {{ t("ng.answerKey") }}</label>
+      </div>
+
+      <div class="buttons">
+        <button class="primary" @click="print" :disabled="!ok">{{ t("common.print") }}</button>
+        <button v-if="plan.given.length" @click="s.seed = (parseInt(s.seed, 10) || 1) + 1">{{ t("ng.otherGiven") }}</button>
+        <button @click="reset">{{ t("common.reset") }}</button>
+      </div>
+
+      <div class="status" :class="level">
+        <p v-if="ok">{{ t("ng.summary", { rows: plan.rows, cols: plan.cols, filled: picture.flat().filter(Boolean).length }) }}</p>
+        <p v-for="(p, i) in problems" :key="i">{{ t("problem." + p.code, p) }}</p>
+      </div>
+    </aside>
+
+    <main class="pages" v-if="ok">
+      <PrintSheet :geo="frame" :dir="sheetDir" :title="sheetT('ng.sheet.title')" :label="t('ng.pagePuzzle')">
+        <div class="body" :style="{ top: mm(layout.top), left: mm(frame.mark), right: mm(frame.mark), fontSize: `${layout.textPt}pt` }">
+          <p v-if="input.instructions" class="notes">{{ sheetT("ng.sheet.how") }}</p>
+          <NonogramGrid :plan="plan" :picture="picture" :cell="layout.cell" :show-given="input.showGiven" />
+        </div>
+      </PrintSheet>
+
+      <PrintSheet
+        v-if="input.answerKey" role="key"
+        :geo="frame" :dir="sheetDir" :title="sheetT('ng.sheet.keyTitle')" :label="t('ng.pageKey')"
+      >
+        <div class="body" :style="{ top: mm(layout.top), left: mm(frame.mark), right: mm(frame.mark), fontSize: `${layout.textPt}pt` }">
+          <p v-if="input.source === 'text'"><b>{{ sheetT("ng.sheet.code") }}</b> {{ input.text }}</p>
+          <p class="hint-small">{{ plan.given.length ? sheetT("ng.sheet.keyGiven", { n: plan.given.length }) : sheetT("ng.sheet.keyHow") }}</p>
+          <NonogramGrid :plan="plan" :picture="picture" :cell="layout.keyCell" solution />
+        </div>
+      </PrintSheet>
+    </main>
+  </div>
+</template>
+
+<style scoped>
+.hint {
+  margin-top: 4px;
+}
+button.small {
+  margin-top: 6px;
+  padding: 5px 10px;
+  font-size: 13px;
+}
+.source {
+  display: flex;
+  gap: 16px;
+  font-size: 14px;
+}
+.source label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+}
+.editor {
+  display: grid;
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+  margin-top: 6px;
+  user-select: none;
+  max-width: 100%;
+}
+.px {
+  aspect-ratio: 1;
+  background: #fff;
+  cursor: pointer;
+}
+.px.on {
+  background: var(--ink, #1c1917);
+}
+.body {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3mm;
+  font-family: "Frank Ruhl Libre", "David", serif;
+}
+.body p {
+  margin: 0;
+}
+.notes {
+  text-align: center;
+}
+.hint-small {
+  font-size: 0.85em;
+  color: #444;
+}
+</style>
