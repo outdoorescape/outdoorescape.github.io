@@ -20,8 +20,10 @@ import { imposeOn } from "./print/impose.js";
 import { brandOn } from "./print/brand.js";
 import ImposePreview from "./components/ImposePreview.vue";
 import { theme, THEMES } from "./theme.js";
+import { buildInfo } from "./build.js";
 
 // The colour theme menu in the top bar.
+const build = computed(() => buildInfo(lang.value));
 const themeMenu = ref(null);
 const swatchStyle = (info) => ({ background: `linear-gradient(135deg, ${info.swatch[0]} 50%, ${info.swatch[1]} 50%)` });
 function pickTheme(id) {
@@ -261,6 +263,10 @@ onBeforeUnmount(() => {
     <footer class="hub-links">
       <a href="./index.html">⌂ {{ t("nav.home") }}</a>
       <a :href="GAMES_SITE" target="_blank" rel="noopener">🎲 {{ t("nav.gallery") }}</a>
+      <span v-if="build.label || build.sha" class="build">
+        {{ build.label }}<template v-if="build.label && build.sha"> · </template>
+        <a v-if="build.url" :href="build.url" target="_blank" rel="noopener" class="sha">{{ build.sha }}</a>
+      </span>
     </footer>
   </main>
   <ImposePreview />
@@ -709,5 +715,14 @@ a.card:hover {
 }
 .hub-links a:hover {
   text-decoration: underline;
+}
+.hub-links .build {
+  margin-inline-start: auto;
+  color: var(--muted);
+  font-size: 12px;
+}
+.hub-links .build .sha {
+  font-family: ui-monospace, monospace;
+  font-weight: 400;
 }
 </style>
