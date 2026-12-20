@@ -7,6 +7,8 @@ import EventsHome from "./events/EventsHome.vue";
 import EventPage from "./events/EventPage.vue";
 import StationView from "./events/StationView.vue";
 import EventPrint from "./events/EventPrint.vue";
+import GamePage from "./events/GamePage.vue";
+import "./events/pageMessages.js";
 import { challengeOf, findEvent } from "./events/events.js";
 import { imposeOn } from "./print/impose.js";
 import ImposePreview from "./components/ImposePreview.vue";
@@ -33,9 +35,12 @@ onBeforeUnmount(() => window.removeEventListener("hashchange", onHash));
 
 const current = computed(() => CHALLENGES.find((c) => c.id === route.value && c.component) || null);
 
-// Event pages: #/events, #/event/<id>, #/event/<id>/station/<sid>, #/event/<id>/print/<players|gm>
+// Event pages: #/events, #/event/<id>, #/event/<id>/station/<sid>, #/event/<id>/print/<players|gm>,
+// #/event/<id>/page (the game's web pages)
 const eventRoute = computed(() => {
   if (route.value === "events") return { view: "list" };
+  const page = route.value.match(/^event\/([^/]+)\/page$/);
+  if (page) return { view: "page", eventId: page[1] };
   const m = route.value.match(/^event\/([^/]+)(?:\/(station|print)\/([^/]+))?$/);
   if (!m) return null;
   if (!m[2]) return { view: "event", eventId: m[1] };
@@ -54,6 +59,7 @@ const crumbs = computed(() => {
     const i = event.stations.findIndex((s) => s.id === r.stationId);
     if (i >= 0) list.push({ label: `${t("ev.station", { n: i + 1 })} · ${challengeOf(event.stations[i])?.name[lang.value] || ""}` });
   }
+  if (event && r.view === "page") list.push({ label: t("gp.nav") });
   if (event && r.view === "print") list.push({ label: t(r.kind === "gm" ? "ev.printGm" : "ev.printPlayers") });
   return list;
 });
@@ -145,6 +151,7 @@ onBeforeUnmount(() => {
     :event-id="eventRoute.eventId"
     :station-id="eventRoute.stationId"
   />
+  <GamePage v-else-if="eventRoute?.view === 'page'" :event-id="eventRoute.eventId" />
   <EventPrint v-else-if="eventRoute?.view === 'print'" :key="eventRoute.kind" :event-id="eventRoute.eventId" :kind="eventRoute.kind" />
 
   <main v-else class="hub">

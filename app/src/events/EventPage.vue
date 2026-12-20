@@ -2,6 +2,7 @@
 // One event: its name, its stations in order and the print buttons.
 import { computed, ref } from "vue";
 import "./messages.js";
+import "./pageMessages.js";
 import { CHALLENGES } from "../challenges.js";
 import { lang, t } from "../i18n.js";
 import {
@@ -103,6 +104,12 @@ function removeEvent() {
             🖨 {{ t("ev.printGm") }}
           </a>
         </div>
+      </section>
+
+      <section class="web">
+        <h2>{{ t("gp.nav") }}</h2>
+        <p class="hint">{{ t("gp.openHint") }}</p>
+        <div><a class="button" :href="`#/event/${event.id}/page`">{{ t("gp.open") }}</a></div>
       </section>
 
       <section class="share">

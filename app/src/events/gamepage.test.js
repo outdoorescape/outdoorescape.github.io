@@ -1,0 +1,68 @@
+import { describe, expect, it } from "vitest";
+import { buildGameFiles, buildOrganiserPage, buildPublicPage, fileNames, pageProblems, richText } from "./gamepage.js";
+import { sealedDataOf, unseal } from "./seal.js";
+
+const event = () => ({
+  id: "e1",
+  name: "Desert Quest",
+  stations: [
+    { id: "a", type: "wordsearch", title: "The well", location: "By the lake", opens: "Pouch 1", teaser: "Find the hidden words", answer: "SPRING", code: "77746", hints: "Look at the rows\nRead what's left" },
+    { id: "b", type: "crossword", title: "", location: "", opens: "", answer: "", code: "" },
+  ],
+  page: { lang: "en", title: "The Sandstone Cipher", lead: "A day out.\n\nSee https://example.org/a.", facts: "4 stations\n3 hours", cards: "🎒 | A bag | Everything comes with you", passphrase: "secret13", links: "Guide | https://example.org/guide\nBad | javascript:alert(1)", prep: "Charge the torch", timeline: "09:00 | Start" },
+});
+
+describe("game pages", () => {
+  it("names the files from the page setting or the event", () => {
+    expect(fileNames(event())).toEqual({ publicFile: "desert-quest.html", organiserFile: "desert-quest-organisers.html" });
+    expect(fileNames({ name: "צופן", page: {} }).publicFile).toBe("game.html");
+    expect(fileNames({ name: "x", page: { fileName: "Timna 2.html" } }).publicFile).toBe("timna-2.html");
+  });
+
+  it("keeps answers, codes and hints off the public page", () => {
+    const html = buildPublicPage(event());
+    expect(html).toContain("The Sandstone Cipher");
+    expect(html).toContain("Find the hidden words");
+    expect(html).toContain("desert-quest-organisers.html");
+    expect(html).not.toContain("SPRING");
+    expect(html).not.toContain("77746");
+    expect(html).not.toContain("Read what's left");
+    expect(html).not.toContain("javascript:");
+    expect(html).toContain('<a href="https://example.org/a" target="_blank" rel="noopener">https://example.org/a</a>.');
+  });
+
+  it("puts everything on the organisers' page", () => {
+    const html = buildOrganiserPage(event(), { nameOf: (t) => `[${t}]` });
+    for (const s of ["SPRING", "77746", "Read what&#39;s left", "Pouch 1", "Charge the torch", "[crossword]", "09:00"]) expect(html).toContain(s);
+  });
+
+  it("escapes what the organisers type", () => {
+    const ev = event();
+    ev.page.title = "<script>alert(1)</script>";
+    expect(buildPublicPage(ev)).not.toContain("<script>alert");
+    expect(richText("a < b")).toBe("<p>a &lt; b</p>");
+  });
+
+  it("seals the organisers' page with the passphrase", async () => {
+    const files = await buildGameFiles(event(), { nameOf: () => "" });
+    expect(files.map((f) => f.name)).toEqual(["desert-quest.html", "desert-quest-organisers.html"]);
+    expect(files[1].html).not.toContain("SPRING");
+    expect(await unseal(sealedDataOf(files[1].html), "secret13")).toContain("SPRING");
+  }, 20000);
+
+  it("leaves the organisers' page out without a passphrase", async () => {
+    const ev = event();
+    ev.page.passphrase = "";
+    const files = await buildGameFiles(ev);
+    expect(files).toHaveLength(1);
+    expect(files[0].html).not.toContain("organisers.html");
+  });
+
+  it("warns about missing answers and answers that show in public", () => {
+    const ev = event();
+    ev.stations[0].teaser = "The word is spring";
+    const codes = pageProblems(ev).map((p) => p.code);
+    expect(codes).toContain("gp-no-answers");
+    expect(codes).toContain("gp-leak");
+  });
+});
