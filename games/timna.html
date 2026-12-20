@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl" data-theme="desert">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>צופן אבן החול – הרפתקת טיפוס וחידות בתמנע</title>
+<meta name="description" content="הרפתקת שטח משפחתית בפארק תמנע: טיפוס טופרופ, חידות שחמט וכדורגל ו-4 פאוצ'ים נעולים." />
+<style>
+  :root {
+    --bg-canvas: #fbf7f0;
+    --bg-surface: #f2e8d9;
+    --ink-primary: #1c1917;
+    --ink-muted: #5c5349;
+    --accent-primary: #c4532b;
+    --accent-secondary: #3b6e5c;
+    --accent-highlight: #d4952a;
+    --line: color-mix(in srgb, var(--ink-muted) 22%, var(--bg-surface));
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg-canvas); color: var(--ink-primary); font: 16px/1.6 system-ui, "Segoe UI", Arial, sans-serif; }
+  a { color: inherit; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 0 20px; }
+  header.top { border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--bg-canvas) 90%, transparent); position: sticky; top: 0; backdrop-filter: blur(6px); z-index: 5; }
+  header.top .wrap { display: flex; align-items: center; gap: 16px; height: 58px; }
+  .brand { font-weight: 800; text-decoration: none; }
+  .spacer { flex: 1; }
+  .lang { border: 1px solid var(--line); background: #fff; border-radius: 99px; padding: 5px 12px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .hero { background: var(--ink-primary); color: var(--bg-canvas); padding: 56px 0 60px; position: relative; overflow: hidden; }
+  .hero svg.contours { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.18; }
+  .hero .wrap { position: relative; }
+  .badge { display: inline-block; padding: 4px 12px; border-radius: 99px; background: color-mix(in srgb, var(--accent-highlight) 22%, transparent); color: var(--accent-highlight); font-size: 13px; font-weight: 700; margin-bottom: 14px; }
+  h1 { font-size: clamp(30px, 5vw, 48px); line-height: 1.15; margin: 0 0 14px; }
+  .lead { font-size: 18px; max-width: 640px; color: color-mix(in srgb, var(--bg-canvas) 85%, var(--ink-primary)); margin: 0 0 24px; }
+  .facts { display: flex; flex-wrap: wrap; gap: 10px; }
+  .fact { padding: 8px 14px; border-radius: 10px; background: #ffffff14; border: 1px solid #ffffff26; font-size: 14px; font-weight: 600; }
+  .fact b { color: var(--accent-highlight); }
+  section { padding: 48px 0 8px; }
+  h2 { font-size: 26px; margin: 0 0 6px; }
+  .sub { color: var(--ink-muted); margin: 0 0 22px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
+  .card .icon { font-size: 26px; }
+  .card h3 { font-size: 17px; margin: 8px 0 6px; }
+  .card p { margin: 0; color: var(--ink-muted); font-size: 15px; }
+  ol.day { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+  ol.day li { display: grid; grid-template-columns: 62px 1fr; gap: 14px; align-items: start; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
+  .lock { width: 62px; height: 62px; border-radius: 12px; background: var(--bg-surface); display: grid; place-items: center; text-align: center; font-size: 12px; font-weight: 700; color: var(--ink-muted); line-height: 1.2; }
+  .lock span { font-size: 22px; display: block; }
+  ol.day h3 { margin: 0 0 4px; font-size: 17px; }
+  ol.day p { margin: 0; color: var(--ink-muted); font-size: 15px; }
+  .when { color: var(--accent-primary); font-weight: 700; font-size: 13px; }
+  .note { background: color-mix(in srgb, var(--accent-secondary) 10%, #fff); border: 1px solid color-mix(in srgb, var(--accent-secondary) 30%, #fff); border-radius: 14px; padding: 16px 18px; }
+  .note strong { color: var(--accent-secondary); }
+  .org { margin: 48px 0 56px; background: var(--bg-surface); border-radius: 18px; padding: 26px; display: flex; flex-wrap: wrap; gap: 20px; align-items: center; justify-content: space-between; }
+  .org h2 { font-size: 22px; }
+  .org p { margin: 0; color: var(--ink-muted); max-width: 520px; }
+  .btns { display: flex; flex-wrap: wrap; gap: 10px; }
+  .btn { display: inline-block; padding: 12px 18px; border-radius: 12px; font-weight: 700; text-decoration: none; }
+  .btn.primary { background: var(--accent-primary); color: #fff; }
+  .btn.ghost { border: 2px solid var(--ink-primary); }
+  footer { border-top: 1px solid var(--line); padding: 20px 0 30px; color: var(--ink-muted); font-size: 14px; }
+  .ltr { direction: ltr; unicode-bidi: isolate; display: inline-block; }
+  [data-show-lang] { display: none; }
+  html[lang="he"] [data-show-lang="he"], html[lang="en"] [data-show-lang="en"] { display: revert; }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../">Outdoor Escape</a>
+    <span class="spacer"></span>
+    <a href="../studio.html" data-show-lang="he">לסטודיו</a><a href="../studio.html" data-show-lang="en">Studio</a>
+    <button class="lang" id="lang" type="button">English</button>
+  </div>
+</header>
+
+<div class="hero">
+  <svg class="contours" viewBox="0 0 1200 420" preserveAspectRatio="xMidYMid slice" fill="none" aria-hidden="true">
+    <g stroke="#d4952a" stroke-width="1.4">
+      <path d="M-40 120C160 70 300 200 520 170S860 40 1240 90" />
+      <path d="M-40 190C170 140 320 270 540 235S880 110 1240 160" />
+      <path d="M-40 260C180 215 340 340 560 300S900 180 1240 230" />
+      <path d="M-40 330C190 290 360 410 580 365S920 250 1240 300" />
+    </g>
+  </svg>
+  <div class="wrap">
+    <span class="badge" data-show-lang="he">משחק #01 · פארק תמנע</span>
+    <span class="badge" data-show-lang="en">Game #01 · Timna Park</span>
+    <h1 data-show-lang="he">צופן אבן החול</h1>
+    <h1 data-show-lang="en">The Sandstone Cipher</h1>
+    <p class="lead" data-show-lang="he">הרפתקת שטח משפחתית בפארק תמנע: לינה ליד האגם, יום של טיפוס טופרופ על מצוקי אבן החול, וחידות שחמט, כדורגל ולוגיקה שפותחות ארבעה פאוצ'ים נעולים, אחד אחרי השני.</p>
+    <p class="lead" data-show-lang="en">A family outdoor adventure at Timna Park: a night by the lake, a day of top-rope climbing on sandstone cliffs, and chess, football and logic puzzles that open four locked pouches, one after another.</p>
+    <div class="facts">
+      <span class="fact"><b>4</b> <span data-show-lang="he">פאוצ'ים נעולים</span><span data-show-lang="en">locked pouches</span></span>
+      <span class="fact"><b>11</b> <span data-show-lang="he">כרטיסיות חידה</span><span data-show-lang="en">puzzle cards</span></span>
+      <span class="fact"><b class="ltr">4–5c</b> <span data-show-lang="he">טופרופ, ובונוס</span><span data-show-lang="en">top-rope, bonus</span> <b class="ltr">6a</b></span>
+      <span class="fact"><span data-show-lang="he">יום וחצי · ערב + יום שלם</span><span data-show-lang="en">An evening + a full day</span></span>
+    </div>
+  </div>
+</div>
+
+<main class="wrap">
+  <section>
+    <h2 data-show-lang="he">איך זה עובד</h2>
+    <h2 data-show-lang="en">How it works</h2>
+    <p class="sub" data-show-lang="he">כל הציוד מגיע איתכם ויוצא איתכם. שום דבר לא מוטמן בשטח.</p>
+    <p class="sub" data-show-lang="en">Everything comes in with you and leaves with you. Nothing is hidden in the park.</p>
+    <div class="grid">
+      <div class="card"><div class="icon">🎒</div>
+        <h3 data-show-lang="he">תיק משימה נייד</h3><h3 data-show-lang="en">A mission bag</h3>
+        <p data-show-lang="he">מבוגר מלווה נושא תיק ובו 4 פאוצ'ים נעולים במנעולי קומבינציה. כל חידה שנפתרת נותנת קוד לפאוץ' הבא.</p>
+        <p data-show-lang="en">An adult carries a bag with 4 pouches on combination locks. Each solved puzzle gives the code to the next pouch.</p></div>
+      <div class="card"><div class="icon">🧗</div>
+        <h3 data-show-lang="he">רמזים על המסלול</h3><h3 data-show-lang="en">Clues on the route</h3>
+        <p data-show-lang="he">מוביל מוסמך פורס טופרופ, וכרטיסיות מנוילנות מחכות באמצע המסלול ובפסגה.</p>
+        <p data-show-lang="en">A qualified leader sets up top-ropes, and laminated cards wait halfway up the route and at the top.</p></div>
+      <div class="card"><div class="icon">⛺</div>
+        <h3 data-show-lang="he">לינה ליד האגם</h3><h3 data-show-lang="en">Camp by the lake</h3>
+        <p data-show-lang="he">מתחם האגם צמוד לסקטור הארנה ולפארק האתגרי, בלי נסיעות במהלך היום.</p>
+        <p data-show-lang="en">The lake campsite sits next to the Arena sector and the adventure park, so there's no driving during the day.</p></div>
+      <div class="card"><div class="icon">⛅</div>
+        <h3 data-show-lang="he">הולכים עם הצל</h3><h3 data-show-lang="en">Follow the shade</h3>
+        <p data-show-lang="he">בבוקר ובצהריים בארנה המוצלת, ואחר הצהריים במצוק שנכנס לצל.</p>
+        <p data-show-lang="en">Mornings and noon in the shaded Arena, afternoons on a cliff that falls into shade.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2 data-show-lang="he">מהלך המשחק</h2>
+    <h2 data-show-lang="en">The day, stage by stage</h2>
+    <p class="sub" data-show-lang="he">בלי פתרונות ובלי קודים: אלה נמצאים רק בדף המארגנים.</p>
+    <p class="sub" data-show-lang="en">No answers and no codes here: those are only on the organisers' page.</p>
+    <ol class="day">
+      <li><div class="lock"><span>🔒</span>1</div><div>
+        <span class="when" data-show-lang="he">ערב · אגם תמנע</span><span class="when" data-show-lang="en">Evening · Timna Lake</span>
+        <h3 data-show-lang="he">פרולוג: השבועה וכתב החידה</h3><h3 data-show-lang="en">Prologue: the oath and the riddle</h3>
+        <p data-show-lang="he">סביב שולחן הפיקניק נפתח הסיפור, והחידה הראשונה מובילה לפאוץ' הראשון.</p>
+        <p data-show-lang="en">Around the picnic table the story begins, and the first riddle leads to the first pouch.</p></div></li>
+      <li><div class="lock"><span>⚽</span>2</div><div>
+        <span class="when" data-show-lang="he">בוקר · סקטור הארנה</span><span class="when" data-show-lang="en">Morning · the Arena</span>
+        <h3 data-show-lang="he">הבית המשולש</h3><h3 data-show-lang="en">The three-team group</h3>
+        <p data-show-lang="he">טבלת ליגה חסרה: משחזרים את תוצאות המשחקים מתוך מה שידוע.</p>
+        <p data-show-lang="en">A league table with gaps: work out the match results from what you know.</p></div></li>
+      <li><div class="lock"><span>♟️</span>3</div><div>
+        <span class="when" data-show-lang="he">צהריים · סקטור הארנה</span><span class="when" data-show-lang="en">Noon · the Arena</span>
+        <h3 data-show-lang="he">שחמט על המצוק</h3><h3 data-show-lang="en">Chess on the cliff</h3>
+        <p data-show-lang="he">שלושה לוחות של מט במהלך אחד, וספרה רביעית שמסתתרת במקום אחר.</p>
+        <p data-show-lang="en">Three mate-in-one boards, and a fourth digit hiding somewhere else.</p></div></li>
+      <li><div class="lock"><span>🔐</span>4</div><div>
+        <span class="when" data-show-lang="he">אחר הצהריים · הפארק האתגרי</span><span class="when" data-show-lang="en">Afternoon · the adventure park</span>
+        <h3 data-show-lang="he">הכספת של המלך שלמה</h3><h3 data-show-lang="en">King Solomon's safe</h3>
+        <p data-show-lang="he">חידת היגיון של בול-פגיעה פותחת את הפאוץ' האחרון, ובו המפתח והסיום.</p>
+        <p data-show-lang="en">A bulls-and-cows logic puzzle opens the last pouch, with the key and the finale.</p></div></li>
+    </ol>
+  </section>
+
+  <section>
+    <div class="note" data-show-lang="he"><strong>בטיחות:</strong> הטיפוס נעשה עם מוביל מוסמך וציוד אישי בלבד, לפי כללי הפארק והגיידבוק. אין לגלוש ישירות על הטבעות הקבועות, ואין להשאיר דבר בשטח.</div>
+    <div class="note" data-show-lang="en"><strong>Safety:</strong> climbing is led by a qualified leader with personal gear only, following the park's rules and guidebook. Never lower directly off the fixed rings, and leave nothing behind.</div>
+  </section>
+
+  <div class="org">
+    <div>
+      <h2 data-show-lang="he">למארגנים</h2><h2 data-show-lang="en">For organisers</h2>
+      <p data-show-lang="he">דף המארגנים כולל את המסלולים, את כל הכרטיסיות להדפסה, את הפתרונות והקודים, סימולטור מנעולים וצ'ק-ליסט. הוא נעול בסיסמה כדי שהשחקנים לא יציצו.</p>
+      <p data-show-lang="en">The organisers' page has the routes, every card to print, the answers and codes, a lock simulator and a checklist. It's locked with a passphrase so players can't peek.</p>
+    </div>
+    <div class="btns">
+      <a class="btn primary" href="timna-parents.html"><span data-show-lang="he">🔐 לדף המארגנים</span><span data-show-lang="en">🔐 Organisers' page</span></a>
+      <a class="btn ghost" href="../studio.html"><span data-show-lang="he">לבנות משחק משלכם</span><span data-show-lang="en">Build your own game</span></a>
+    </div>
+  </div>
+</main>
+
+<footer><div class="wrap">Outdoor Escape · <span data-show-lang="he">הרפתקאות שטח, טיפוס וחידות</span><span data-show-lang="en">Outdoor adventures, climbing and puzzles</span></div></footer>
+
+<script>
+  // Shares the studio's language choice.
+  const KEY = "outdoorescape.lang";
+  const set = (l) => {
+    document.documentElement.lang = l;
+    document.documentElement.dir = l === "he" ? "rtl" : "ltr";
+    document.getElementById("lang").textContent = l === "he" ? "English" : "עברית";
+    localStorage.setItem(KEY, l);
+  };
+  set(localStorage.getItem(KEY) === "en" ? "en" : "he");
+  document.getElementById("lang").onclick = () => set(document.documentElement.lang === "he" ? "en" : "he");
+</script>
+</body>
+</html>
