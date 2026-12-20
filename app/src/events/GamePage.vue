@@ -9,7 +9,8 @@ import { CHALLENGES } from "../challenges.js";
 import { lang, t, LANGS } from "../i18n.js";
 import { THEMES } from "../theme.js";
 import { findEvent } from "./events.js";
-import { buildOrganiserPage, buildPublicPage, fileNames, pageDefaults, pageProblems } from "./gamepage.js";
+import { buildOrganiserPage, buildPublicPage, challengeLookup, fileNames, pageDefaults, pageProblems } from "./gamepage.js";
+import { SITE } from "../publish/github.js";
 import { sealedPage } from "./seal.js";
 
 const props = defineProps({ eventId: { type: String, required: true } });
@@ -31,7 +32,12 @@ const tab = ref("public");
 const preview = computed(() => {
   if (!page.value) return "";
   return tab.value === "public"
-    ? buildPublicPage(event.value, { ...names.value, withOrganisers: hasPass.value })
+    ? buildPublicPage(event.value, {
+        ...names.value,
+        withOrganisers: hasPass.value,
+        gallery: SITE,
+        challengeOf: challengeLookup(CHALLENGES, page.value.lang || "he"),
+      })
     : buildOrganiserPage(event.value, { nameOf, ...names.value });
 });
 const problems = computed(() => (event.value?.page ? pageProblems(event.value) : []));

@@ -11,6 +11,10 @@ import { placeOf } from "../play/gamelink.js";
 const WORDS = {
   he: {
     studio: "לסטודיו",
+    games: "משחקים",
+    challenges: "האתגרים במשחק",
+    challengesSub: "כל אחד מהם אפשר להכין בסטודיו, בחינם.",
+    locks: { digits: "🔢 מנעול ספרות", letters: "🔤 מנעול אותיות", directions: "↕️ מנעול כיוונים", keypad: "🔘 מנעול לחצנים", key: "🗝️ מנעול עם מפתח", gps: "📍 נפתחת במקום עצמו", compass: "🧭 נפתחת במצפן של הטלפון" },
     play: "לשחק בטלפון",
     home: "Outdoor Escape",
     how: "איך זה עובד",
@@ -43,6 +47,10 @@ const WORDS = {
   },
   en: {
     studio: "Studio",
+    games: "Games",
+    challenges: "The challenges in this game",
+    challengesSub: "Each one can be made in the studio, for free.",
+    locks: { digits: "🔢 Number lock", letters: "🔤 Letter lock", directions: "↕️ Directional lock", keypad: "🔘 Push-button lock", key: "🗝️ Key lock", gps: "📍 Opens at the place itself", compass: "🧭 Opens with the phone's compass" },
     play: "Play on your phone",
     home: "Outdoor Escape",
     how: "How it works",
@@ -74,6 +82,14 @@ const WORDS = {
     links: "Links",
   },
 };
+
+/** A challenge as the public page shows it, from the studio's list. */
+export function challengeLookup(challenges, lang) {
+  return (type) => {
+    const c = challenges.find((x) => x.id === type);
+    return c ? { id: c.id, icon: c.icon, name: c.name[lang] || c.name.en } : null;
+  };
+}
 
 /** The page fields an event starts with. */
 export function pageDefaults(lang = "he") {
@@ -193,6 +209,16 @@ ${themesCss}
   .btn.ghost { border: 2px solid var(--ink-primary); background: transparent; color: inherit; }
   footer { border-top: 1px solid var(--line); padding: 20px 0 30px; color: var(--ink-muted); font-size: 14px; margin-top: 40px; }
   .ltr { direction: ltr; unicode-bidi: isolate; display: inline-block; }
+  header.top nav.links { display: flex; gap: 16px; }
+  .crumbs { font-size: 14px; color: var(--ink-muted); padding: 10px 0; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .crumbs a { color: var(--accent-primary); text-decoration: none; font-weight: 600; }
+  .crumbs a:hover { text-decoration: underline; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px !important; }
+  .tag { font-size: 12px; font-weight: 600; padding: 2px 10px; border-radius: 99px; background: var(--bg-surface); color: var(--ink-primary); }
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; }
+  .chip { display: inline-flex; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 12px; background: var(--bg-card); border: 1px solid var(--line); text-decoration: none; font-weight: 600; }
+  .chip:hover { border-color: var(--accent-primary); }
+  .chip span { font-size: 20px; }
 ${extraCss}
 </style>
 </head>`;
@@ -207,18 +233,40 @@ function stationList(event) {
  * root: where the main site is from this page ("../" from its games/ folder).
  * playUrl: a link to play the game on the phone, when it's published.
  */
-export function buildPublicPage(event, { organiserFile = fileNames(event).organiserFile, withOrganisers = true, root = "../", playUrl = "" } = {}) {
+/**
+ * gallery: the games gallery's address, for the breadcrumbs.
+ * challengeOf(type): { id, icon, name } of a station's challenge, in the page's language.
+ */
+export function buildPublicPage(
+  event,
+  { organiserFile = fileNames(event).organiserFile, withOrganisers = true, root = "../", playUrl = "", gallery = "", challengeOf = () => null } = {},
+) {
   const page = { ...pageDefaults(), ...event.page };
   const w = WORDS[page.lang] || WORDS.en;
   const title = page.title || event.name;
   const cards = lines(page.cards).map((l) => parts(l, 3));
   const links = lines(page.links).map((l) => parts(l, 2)).filter(([, u]) => safeUrl(u));
   const stations = page.showStations ? stationList(event) : [];
+  // The game's challenges, each once, in the order they first come.
+  const kinds = [];
+  for (const st of event.stations) {
+    const c = challengeOf(st.type);
+    if (c && !kinds.some((k) => k.id === c.id)) kinds.push(c);
+  }
+  const sep = page.lang === "he" ? "‹" : "›";
+  const lockOf = (st) => {
+    const type = st.lockType || (st.lockDigits ? "digits" : "none");
+    return w.locks[type] || "";
+  };
   return `${head(page, title)}
 <body>
 <header class="top"><div class="wrap">
-  <a class="brand" href="${esc(root)}">${w.home}</a><span class="spacer"></span><a href="${esc(root)}studio.html">${w.studio}</a>
+  <a class="brand" href="${esc(root)}">${w.home}</a><span class="spacer"></span>
+  <nav class="links">${gallery ? `<a href="${esc(gallery)}">${w.games}</a>` : ""}<a href="${esc(root)}studio.html">${w.studio}</a></nav>
 </div></header>
+<div class="wrap"><nav class="crumbs" aria-label="breadcrumbs">
+  <a href="${esc(root)}">${w.home}</a> ${sep}${gallery ? ` <a href="${esc(gallery)}">${w.games}</a> ${sep}` : ""} <span>${esc(title)}</span>
+</nav></div>
 
 <div class="hero"><div class="wrap">
   ${page.badge ? `<span class="badge">${esc(page.badge)}</span>` : ""}
@@ -251,10 +299,26 @@ ${stations
         ${st.location ? `<span class="when">${esc(st.location)}</span>` : ""}
         <h3>${esc(st.title || w.station(i + 1))}</h3>
         ${st.teaser ? `<p>${esc(st.teaser)}</p>` : ""}
+        ${(() => {
+          const c = challengeOf(st.type);
+          const tags = [c ? `${c.icon} ${c.name}` : "", lockOf(st)].filter(Boolean);
+          return tags.length ? `<p class="tags">${tags.map((x) => `<span class="tag">${esc(x)}</span>`).join("")}</p>` : "";
+        })()}
       </div></li>`,
   )
   .join("\n")}
     </ol>
+  </section>`
+    : ""
+}
+${
+  kinds.length
+    ? `  <section>
+    <h2>${w.challenges}</h2>
+    <p class="sub">${w.challengesSub}</p>
+    <div class="chips">
+${kinds.map((c) => `      <a class="chip" href="${esc(root)}studio.html#/${esc(c.id)}"><span>${esc(c.icon)}</span>${esc(c.name)}</a>`).join("\n")}
+    </div>
   </section>`
     : ""
 }

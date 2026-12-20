@@ -7,11 +7,12 @@ import "./publishMessages.js";
 import { lang, t } from "../i18n.js";
 import { challengeOf, stationKey } from "./events.js";
 import { captureSheets, sheetStyles } from "./capture.js";
-import { buildOrganiserPage, buildPublicPage, pageDefaults } from "./gamepage.js";
+import { buildOrganiserPage, buildPublicPage, challengeLookup, pageDefaults } from "./gamepage.js";
+import { CHALLENGES } from "../challenges.js";
 import { sealedPage } from "./seal.js";
 import { buildPlay } from "../play/gamelink.js";
 import DeleteEventDialog from "./DeleteEventDialog.vue";
-import { gameUrls, MAIN, PLAY, publishFiles, slugOf, unpublish } from "../publish/github.js";
+import { gameUrls, MAIN, PLAY, publishFiles, SITE, slugOf, unpublish } from "../publish/github.js";
 import { token } from "../publish/token.js";
 import { gameEntry } from "../publish/entry.js";
 
@@ -67,6 +68,8 @@ async function publish() {
           organiserFile: "organisers.html",
           withOrganisers: !!page.passphrase.trim(),
           playUrl: target.play,
+          gallery: SITE,
+          challengeOf: challengeLookup(CHALLENGES, page.lang),
         }),
       },
     ];

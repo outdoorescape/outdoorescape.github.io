@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { buildGameFiles, buildOrganiserPage, buildPublicPage, fileNames, pageProblems, richText } from "./gamepage.js";
+import { buildGameFiles, buildOrganiserPage, buildPublicPage, challengeLookup, fileNames, pageProblems, richText } from "./gamepage.js";
+import { CHALLENGES } from "../challenges.js";
 import { sealedDataOf, unseal } from "./seal.js";
 
 const event = () => ({
@@ -71,5 +72,26 @@ describe("game pages", () => {
     const codes = pageProblems(ev).map((p) => p.code);
     expect(codes).toContain("gp-no-answers");
     expect(codes).toContain("gp-leak");
+  });
+
+  it("has breadcrumbs, the game's challenges and each station's kind of lock, but no codes", () => {
+    const ev = {
+      name: "Trail",
+      page: { lang: "en", title: "The trail" },
+      stations: [
+        { type: "codes", title: "Signal", teaser: "Dots", answer: "TREE", lockType: "gps", place: "29.7869, 34.9884" },
+        { type: "knight", title: "Tree", teaser: "Turn", code: "N E S", lockType: "compass" },
+        { type: "codes", title: "Again", teaser: "More", code: "4721", lockType: "digits", lockDigits: "4" },
+      ],
+    };
+    const html = buildPublicPage(ev, { root: "https://main/", gallery: "https://games/", challengeOf: challengeLookup(CHALLENGES, "en") });
+    expect(html).toContain('class="crumbs"');
+    expect(html).toContain('<a href="https://games/">Games</a>');
+    expect(html.match(/class="chip"/g)).toHaveLength(2);
+    expect(html).toContain('href="https://main/studio.html#/knight"');
+    expect(html).toContain("Opens at the place itself");
+    expect(html).toContain("Opens with the phone");
+    expect(html).toContain("Number lock");
+    for (const secret of ["4721", "N E S", "TREE", "29.78"]) expect(html).not.toContain(secret);
   });
 });
