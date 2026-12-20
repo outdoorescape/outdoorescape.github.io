@@ -175,4 +175,16 @@ export const CHALLENGES = [
     },
     component: defineAsyncComponent(() => import("./tools/photoclue/PhotoClueTool.vue")),
   },
+  {
+    id: "route-map",
+    storageKey: "outdoorescape.route-map.v1",
+    imageKey: "outdoorescape.route-map.image",
+    icon: "⤳",
+    name: { he: "מפה עם מסלול", en: "Map with a route" },
+    desc: {
+      he: "מפה או צילום לוויין עם מסלול מסומן עד ה־✗, ואפשר לחתוך אותה לחלקים שצריך להרכיב לפני היציאה.",
+      en: "A map or satellite picture with a marked route to the ✗, optionally cut into pieces to assemble before setting out.",
+    },
+    component: defineAsyncComponent(() => import("./tools/routemap/RouteMapTool.vue")),
+  },
 ];
