@@ -394,4 +394,18 @@ export const CHALLENGES = [
     },
     component: defineAsyncComponent(() => import("./tools/nonogram/NonogramTool.vue")),
   },
+  {
+    id: "matchstick",
+    level: 2,
+    gives: ["number"],
+    prep: "print",
+    storageKey: "outdoorescape.matchstick.v1",
+    icon: "🔥",
+    name: { he: "משוואות גפרורים", en: "Matchstick equations" },
+    desc: {
+      he: "משוואה שגויה מגפרורים: מזיזים, מורידים או מוסיפים גפרור אחד, והתוצאה היא ספרה של הקוד.",
+      en: "A wrong equation in matches: move, take away or add one match, and the result is a digit of the code.",
+    },
+    component: defineAsyncComponent(() => import("./tools/matchstick/MatchstickTool.vue")),
+  },
 ];
