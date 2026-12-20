@@ -264,4 +264,15 @@ export const CHALLENGES = [
     },
     component: defineAsyncComponent(() => import("./tools/numberpuzzle/NumberPuzzleTool.vue")),
   },
+  {
+    id: "letter-maze",
+    storageKey: "outdoorescape.letter-maze.v1",
+    icon: "⌘",
+    name: { he: "מבוך אותיות", en: "Letter maze" },
+    desc: {
+      he: "מבוך עם דרך אחת בלבד, ואותיות המסר מפוזרות לאורכה לפי הסדר בין אותיות מטעות.",
+      en: "A maze with only one way through; the message's letters lie along it in order, among decoy letters.",
+    },
+    component: defineAsyncComponent(() => import("./tools/lettermaze/LetterMazeTool.vue")),
+  },
 ];
