@@ -260,8 +260,8 @@ function desertTemplate(he) {
         type: "codes",
         settings: { message: he ? "לכו אל העץ הבודד" : "Go to the lone tree", code: "morse" },
         fields: he
-          ? { icon: "📡", title: "האיתות", location: "נקודת ההתחלה", teaser: "פענחו את הנקודות והקווים: הם אומרים לאן ללכת. כשתגיעו לשם, הטלפון יפתח את התחנה הבאה", answer: "שיטה48", lockType: "gps", opens: "ליד העץ: דרכו של הפרש", hints: "נקודה היא צליל קצר וקו הוא צליל ארוך\nדף המפתח מראה כל אות", gmNotes: "סמנו כאן את המקום של העץ הבודד. אם המיקום לא עובד, תנו לשחקנים את קוד הגיבוי שיטה48." }
-          : { icon: "📡", title: "The signal", location: "The starting point", teaser: "Decode the dots and dashes: they say where to go. When you get there, the phone opens the next station", answer: "ACACIA48", lockType: "gps", opens: "At the tree: the knight's path", hints: "A dot is a short beep and a dash a long one\nThe key page shows every letter", gmNotes: "Mark the lone tree as this station's place. If the location fails, give the players the backup code ACACIA48." },
+          ? { icon: "📡", title: "האיתות", location: "נקודת ההתחלה", teaser: "פענחו את הנקודות והקווים: הם אומרים לאן ללכת. כשתגיעו לשם, הטלפון יפתח את התחנה הבאה", answer: "העץ הבודד | לכו אל העץ הבודד", code: "שיטה48", lockType: "gps", opens: "ליד העץ: דרכו של הפרש", hints: "נקודה היא צליל קצר וקו הוא צליל ארוך\nדף המפתח מראה כל אות", gmNotes: "סמנו כאן את המקום של העץ הבודד. אם המיקום לא עובד, תנו לשחקנים את קוד הגיבוי שיטה48." }
+          : { icon: "📡", title: "The signal", location: "The starting point", teaser: "Decode the dots and dashes: they say where to go. When you get there, the phone opens the next station", answer: "the lone tree | go to the lone tree", code: "ACACIA48", lockType: "gps", opens: "At the tree: the knight's path", hints: "A dot is a short beep and a dash a long one\nThe key page shows every letter", gmNotes: "Mark the lone tree as this station's place. If the location fails, give the players the backup code ACACIA48." },
       },
       {
         type: "knight",
