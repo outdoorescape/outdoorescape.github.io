@@ -76,7 +76,7 @@ export function fixSecrets({ lat, lon, accuracy = 0 }, grid, { slack = 15, max =
   return list.sort((x, y) => x.d - y.d).slice(0, max).map((x) => x.k);
 }
 
-/** Metres between two points (for the studio's check, never on the phone). */
+/** Metres between two points (the studio's check, and hot and cold on the phone). */
 export function distance(p, q) {
   const dy = (p.lat - q.lat) * M_PER_DEG;
   const dx = (p.lon - q.lon) * M_PER_DEG * Math.cos((((p.lat + q.lat) / 2) * Math.PI) / 180);

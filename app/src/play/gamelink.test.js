@@ -14,6 +14,15 @@ const event = () => ({
 });
 
 describe("phone game links", () => {
+  it("keeps the place in a GPS station only for hot and cold", async () => {
+    const ev = event();
+    ev.stations[1] = { type: "lock-code", title: "Spring", lockType: "gps", place: "29.786912, 34.988437", radius: 40, opens: "Pouch 2" };
+    const open = async () => openBox((await buildPlay(ev)).boxes[1], "undertheacacia", saltFor("game1", 1));
+    expect((await open()).hc).toBeUndefined();
+    ev.stations[1].hotCold = true;
+    expect((await open()).hc).toEqual({ la: 29.78691, lo: 34.98844, r: 40 });
+  }, 30000);
+
   it("tries the whole typed message, then runs of its words", async () => {
     expect(answerTries("חפשו מתחת לשיטה")).toEqual(["חפשומתחתלשיטה", "חפשומתחת", "מתחתלשיטה", "חפשו", "מתחת", "לשיטה"]);
     expect(answerTries("  ")).toEqual([]);

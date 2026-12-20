@@ -10,6 +10,7 @@ import CompassLock from "../locks/CompassLock.vue";
 import { answerCheck, answerTries, normAnswer, normCode, openBox, readHash, saltFor } from "./gamelink.js";
 import { fixSecrets, parseLatLon } from "../locks/geo.js";
 import { readTry } from "./trymode.js";
+import { reading, trend } from "./hotcold.js";
 import { WORDS } from "./words.js";
 import { SITE } from "../publish/github.js";
 
@@ -240,6 +241,44 @@ async function tryFix(i, fix, cancelled = () => false) {
   return false;
 }
 
+// Hot and cold: follow the position and say warmer or colder; at the place
+// itself, try to open the station as "We're here" does.
+const hc = reactive({}); // i -> { heat, trend, anchor }
+const hcWatch = {};
+function startHotCold(i) {
+  if (!navigator.geolocation) return (gps[i] = { state: "none" });
+  hc[i] = { heat: "", trend: "", anchor: null };
+  let opening = false;
+  hcWatch[i] = navigator.geolocation.watchPosition(
+    async (pos) => {
+      const { latitude: lat, longitude: lon, accuracy } = pos.coords;
+      const now = reading({ lat, lon }, state.open[i].hc);
+      const cur = hc[i];
+      if (!cur) return;
+      const t = trend(cur.anchor, now.metres);
+      hc[i] = { heat: now.heat, trend: t || cur.trend, anchor: t || cur.anchor == null ? now.metres : cur.anchor };
+      if (now.heat === "here" && !opening) {
+        opening = true;
+        if (await tryFix(i, { lat, lon, accuracy })) return stopHotCold(i);
+        opening = false;
+      }
+    },
+    (err) => {
+      // A moment without a fix is normal on the move: keep listening. Only a
+      // refusal ends it.
+      if (err.code !== 1) return;
+      stopHotCold(i);
+      gps[i] = { state: "denied" };
+    },
+    { enableHighAccuracy: true, maximumAge: 0 },
+  );
+}
+function stopHotCold(i) {
+  if (hcWatch[i] != null) navigator.geolocation.clearWatch(hcWatch[i]);
+  delete hcWatch[i];
+  delete hc[i];
+}
+
 // In a try-out: stand at the station's place without walking there.
 async function pretendHere(i) {
   const place = parseLatLon(tester.value?.[i]?.place);
@@ -396,6 +435,15 @@ window.addEventListener("hashchange", async () => {
             <button v-if="!state.open[i].ah || state.went?.[i]" class="go wide" :disabled="gps[i]?.state === 'looking'" @click="imHere(i)">
               {{ gps[i]?.state === "looking" ? w.gpsLooking(gps[i].acc) : w.gpsHere }}
             </button>
+            <div v-if="state.open[i].hc && (!state.open[i].ah || state.went?.[i])" class="hotcold" :class="hc[i]?.heat">
+              <button v-if="!hc[i]" class="ghost wide" @click="startHotCold(i)">{{ w.hcStart }}</button>
+              <template v-else>
+                <p class="heat">{{ hc[i].heat ? w.hcHeat[hc[i].heat] : w.hcWait }}</p>
+                <p v-if="hc[i].trend" class="trend">{{ w.hcTrend[hc[i].trend] }}</p>
+                <p v-else class="muted">{{ w.hcHint }}</p>
+                <button class="ghost small" @click="stopHotCold(i)">{{ w.hcStop }}</button>
+              </template>
+            </div>
             <button v-if="tester && (!state.open[i].ah || state.went?.[i])" class="ghost wide" @click="pretendHere(i)">{{ w.tryPretend }}</button>
             <p v-if="gps[i]?.state === 'noplace'" class="nope">{{ w.tryNoPlace }}</p>
             <p v-else-if="gps[i] && gps[i].state !== 'looking' && gps[i].state !== 'here'" class="nope">{{ w.gps[gps[i].state](gps[i].acc) }}</p>
@@ -710,4 +758,27 @@ footer {
   color: #5c3a06;
   font-size: 14px;
 }
+.hotcold {
+  margin-top: 10px;
+  padding: 10px;
+  border-radius: 12px;
+  text-align: center;
+  transition: background 0.6s;
+}
+.hotcold .heat {
+  font-size: 24px;
+  font-weight: 800;
+  margin: 4px 0;
+}
+.hotcold .trend {
+  font-size: 17px;
+  font-weight: 700;
+  margin: 0 0 8px;
+}
+.hotcold.cold { background: #dbeafe; }
+.hotcold.cool { background: #e0f2f1; }
+.hotcold.warm { background: #fef3c7; }
+.hotcold.hot { background: #fed7aa; }
+.hotcold.boiling,
+.hotcold.here { background: #fecaca; }
 </style>

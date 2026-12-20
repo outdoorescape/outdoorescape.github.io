@@ -193,6 +193,10 @@ export async function buildPlay(event, { nameOf = () => "", sheets = [] } = {}) 
       a: await lockBox(after, secretsOf(st), saltFor(id, i + 1)),
     };
     if (sheets[i]?.length) content.sh = sheets[i];
+    // Hot and cold, when the organisers chose it: the place itself, so the
+    // phone can say warmer or colder. Only inside this station's own box.
+    const place = placeOf(st);
+    if (place && st.hotCold) content.hc = { la: +place.lat.toFixed(5), lo: +place.lon.toFixed(5), r: place.r };
     // A GPS station with a backup code: its answer is checked, not used as a key.
     if (lock === "gps" && normAnswer(st.code) && answersOf(st.answer).length)
       content.ah = await Promise.all(answersOf(st.answer).map((a) => answerCheck(a, saltFor(id, i))));
