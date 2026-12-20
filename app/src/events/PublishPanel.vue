@@ -44,21 +44,27 @@ async function publish() {
     ev.play.id ||= Math.random().toString(36).slice(2, 10);
     const page = { ...pageDefaults(lang.value), ...ev.page };
     const target = gameUrls(slug.value, PLAY);
-    // The puzzle pages go in the phone game, each locked in its station's box.
+    // The puzzle pages go in the phone game, each locked in its station's box;
+    // with an organisers' page, the answer keys too, for its print pack.
+    const withOrganisers = !!page.passphrase.trim();
     const sheets = [];
+    const pack = [];
     let css = "";
-    if (ev.play.sheets !== false) {
+    if (ev.play.sheets !== false || withOrganisers) {
+      const roles = withOrganisers ? ["puzzle", "key"] : ["puzzle"];
       for (const [i, st] of ev.stations.entries()) {
         status.value = { ok: true, text: t("pub.copying", { n: i + 1, of: ev.stations.length }) };
         const component = challengeOf(st)?.component;
-        sheets.push(component ? await captureSheets(component, stationKey(ev.id, st.id)) : []);
+        const got = component ? await captureSheets(component, stationKey(ev.id, st.id), roles) : [];
+        pack.push(got);
+        if (ev.play.sheets !== false) sheets.push(got.filter((x) => !x.role || x.role === "puzzle").map(({ html, w, h }) => ({ html, w, h })));
       }
-      if (sheets.some((s) => s.length)) css = sheetStyles();
+      if (pack.some((s) => s.length)) css = sheetStyles();
       status.value = { ok: true, text: t("pub.working") };
     }
     const built = await buildPlay(ev, { nameOf, sheets });
     const game = { v: 1, meta: built.meta, boxes: built.boxes };
-    if (css) game.css = css;
+    if (css && sheets.some((s) => s.length)) game.css = css;
     const files = [
       { name: "game.json", text: JSON.stringify(game) },
       {
@@ -74,7 +80,7 @@ async function publish() {
       },
     ];
     if (page.passphrase.trim()) {
-      const plain = buildOrganiserPage(ev, { nameOf, publicFile: "./" });
+      const plain = buildOrganiserPage(ev, { nameOf, publicFile: "./", pack: withOrganisers && css ? { css, stations: pack } : null });
       const title = `${page.title || ev.name} – ${page.lang === "he" ? "דף המארגנים" : "Organisers' page"}`;
       files.push({ name: "organisers.html", text: await sealedPage(plain, page.passphrase.trim(), title) });
     }

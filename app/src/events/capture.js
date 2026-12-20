@@ -6,8 +6,11 @@ import { createApp, h } from "vue";
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-/** The puzzle sheets of one station: [{ html, w, h }] (w and h in CSS px). */
-export async function captureSheets(component, settingsKey) {
+/**
+ * The puzzle sheets of one station: [{ html, w, h }] (w and h in CSS px).
+ * With roles ["puzzle", "key"], the answer keys come too, each marked { role }.
+ */
+export async function captureSheets(component, settingsKey, roles = ["puzzle"]) {
   const host = document.createElement("div");
   host.className = "capture-host no-impose";
   host.setAttribute("aria-hidden", "true");
@@ -17,7 +20,7 @@ export async function captureSheets(component, settingsKey) {
   app.provide("stationTag", "");
   app.mount(host);
   try {
-    const find = () => [...host.querySelectorAll('.sheet[data-role="puzzle"]')];
+    const find = () => [...host.querySelectorAll(roles.map((r) => `.sheet[data-role="${r}"]`).join(","))];
     let sheets = [];
     for (let t = 0; t < 40 && !sheets.length; t++) {
       await sleep(150);
@@ -27,7 +30,8 @@ export async function captureSheets(component, settingsKey) {
     await sleep(400); // fonts and measuring settle
     return find().map((el) => {
       const r = el.getBoundingClientRect();
-      return { html: clean(el.outerHTML), w: Math.round(r.width), h: Math.round(r.height) };
+      const sheet = { html: clean(el.outerHTML), w: Math.round(r.width), h: Math.round(r.height) };
+      return roles.length > 1 ? { ...sheet, role: el.dataset.role } : sheet;
     });
   } finally {
     app.unmount();
