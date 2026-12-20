@@ -27,6 +27,7 @@ import { prepareTry } from "./tryout.js";
 import { captureSheets, sheetStyles } from "./capture.js";
 import "./publishMessages.js";
 import { checkFlow, lockTypeOf } from "./flow.js";
+import { keysIn } from "../play/gamelink.js";
 import { HAS_CODE, LOCK_TYPES, PHONE_LOCKS, sameCode, symbols } from "../locks/locks.js";
 import GpsPlace from "../locks/GpsPlace.vue";
 import LockSim from "../locks/LockSim.vue";
@@ -245,6 +246,7 @@ function drop(i) {
                   </span>
                 </div>
                 <div class="kind">{{ challengeOf(st)?.icon }} {{ challengeOf(st)?.name[lang] }}</div>
+                <p v-if="keysIn(event.stations, st).length" class="keys-here">{{ t("lock.keysHere", { list: keysIn(event.stations, st).join(", ") }) }}</p>
                 <div class="fields">
                   <label><span>{{ t("ev.location") }}</span><input type="text" dir="auto" v-model="st.location" :placeholder="t('ev.locationPlaceholder')" /></label>
                   <label><span>{{ t("ev.opens") }}</span><input type="text" dir="auto" v-model="st.opens" :placeholder="t('ev.opensPlaceholder')" /></label>
@@ -263,6 +265,15 @@ function drop(i) {
                             <option v-for="k in LOCK_TYPES" :key="k" :value="k">{{ t(`lock.type.${k}`) }}</option>
                           </select>
                         </label>
+                        <label v-if="lockTypeOf(st) === 'key'">
+                          <span>{{ t("lock.keyAt") }}</span>
+                          <select v-model="st.keyAt">
+                            <option value="">{{ t("lock.keyAtNone") }}</option>
+                            <option v-for="(x, k) in event.stations.slice(0, i)" :key="x.id" :value="x.id">
+                              {{ t("lock.keyAtStation", { n: k + 1, title: x.title }) }}
+                            </option>
+                          </select>
+                        </label>
                         <label v-if="HAS_CODE.has(lockTypeOf(st))">
                           <span>{{ t(lockTypeOf(st) === "directions" ? "lock.moves" : lockTypeOf(st) === "compass" ? "lock.compassCount" : "flow.lockDigits") }}</span>
                           <input type="number" min="1" max="16" v-model="st.lockDigits" :placeholder="t('flow.any')" />
@@ -274,7 +285,7 @@ function drop(i) {
                           <span>{{ t("gps.backup") }}</span>
                           <input type="text" dir="auto" v-model="st.code" :placeholder="t('gps.backupPh')" />
                         </label>
-                        <label v-else>
+                        <label v-else-if="lockTypeOf(st) !== 'key'">
                           <span>{{ t("gp.stCode") }}</span>
                           <input type="text" dir="ltr" class="mono" v-model="st.code" :placeholder="lockTypeOf(st) === 'directions' ? 'U D L R / ↑ ↓ ← →' : lockTypeOf(st) === 'compass' ? 'N SE W NE' : ''" />
                         </label>
@@ -295,12 +306,13 @@ function drop(i) {
                       </button>
                     </div>
                   </div>
+                  <p v-if="lockTypeOf(st) === 'key'" class="compass-note">{{ t("lock.keyAtHint") }}</p>
                   <GpsPlace v-if="lockTypeOf(st) === 'gps'" :station="st" />
                   <p v-if="lockTypeOf(st) === 'compass'" class="compass-note">
                     <span v-if="st.code" class="arrows" dir="ltr">{{ symbols(st.code, "compass").join(" ") }}</span>
                     {{ t("lock.compassHow") }}
                   </p>
-                  <div v-if="!PHONE_LOCKS.has(lockTypeOf(st))" class="from-answer">
+                  <div v-if="!PHONE_LOCKS.has(lockTypeOf(st)) && lockTypeOf(st) !== 'key'" class="from-answer">
                     <span>{{ t("flow.fromAnswer") }}</span>
                     <select :value="method[st.id] || 'keypad'" @change="method[st.id] = $event.target.value" :aria-label="t('lc.method')">
                       <option v-for="m in METHODS" :key="m" :value="m">{{ t(`lc.m.${m}`) }}</option>
@@ -753,6 +765,12 @@ label {
   align-self: flex-start;
   color: #a33;
   margin-top: 20px;
+}
+.keys-here {
+  margin: 4px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--rock);
 }
 .compass-note {
   margin: 0;

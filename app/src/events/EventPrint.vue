@@ -8,6 +8,8 @@ import StationFrame from "./StationFrame.vue";
 import { lang, t } from "../i18n.js";
 import { mm, PT_TO_MM, sheetGeometry, usePageSize } from "../print/paper.js";
 import { challengeOf, findEvent, stationKey } from "./events.js";
+import { keysIn } from "../play/gamelink.js";
+import "./flowMessages.js";
 
 const props = defineProps({
   eventId: { type: String, required: true },
@@ -56,7 +58,10 @@ const printNow = () => window.print();
               <td>{{ x.challenge.name[lang] }}</td>
               <td>{{ x.st.title }}</td>
               <td>{{ x.st.location }}</td>
-              <td>{{ x.st.opens }}</td>
+              <td>
+                {{ x.st.opens }}
+                <div v-if="keysIn(event.stations, x.st).length">{{ t("lock.keysHere", { list: keysIn(event.stations, x.st).join(", ") }) }}</div>
+              </td>
               <td class="box">☐</td>
             </tr>
           </tbody>
