@@ -182,8 +182,8 @@ onBeforeUnmount(() => {
       </a>
     </section>
 
-    <h2>{{ t("hub.planned") }}</h2>
-    <section class="cards">
+    <h2 v-if="planned.length">{{ t("hub.planned") }}</h2>
+    <section v-if="planned.length" class="cards">
       <div v-for="c in planned" :key="c.id" class="card planned">
         <span class="icon">{{ c.icon }}</span>
         <strong>{{ c.name[lang] }}</strong>
