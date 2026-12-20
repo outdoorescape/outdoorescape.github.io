@@ -7,6 +7,7 @@ import { computed, onMounted, reactive, ref, watch } from "vue";
 import LockSim from "../locks/LockSim.vue";
 import SheetView from "./SheetView.vue";
 import { normAnswer, normCode, openBox, readHash, saltFor } from "./gamelink.js";
+import { fixSecrets } from "../locks/geo.js";
 import { WORDS } from "./words.js";
 import { SITE } from "../publish/github.js";
 
@@ -133,11 +134,57 @@ async function tryAnswer(i, how) {
     navigator.vibrate?.(120);
     return;
   }
+  await solved(i, input, after);
+}
+
+async function solved(i, secret, after) {
   wrong[i] = 0;
-  state.solved[i] = { secret: input, after };
+  state.solved[i] = { secret, after };
   navigator.vibrate?.([40, 60, 40]);
   await openWhatWeCan();
   setTimeout(() => document.getElementById(`st-${i + 1}`)?.scrollIntoView({ behavior: "smooth", block: "start" }), 700);
+}
+
+// A GPS station: watch the position for a while and try the squares of the
+// map each reading reaches. Stops when it opens, when a precise reading
+// still doesn't, or after 25 seconds.
+const gps = reactive({}); // i -> { state: looking | far | denied | none | error, acc }
+async function imHere(i) {
+  const st = state.open[i];
+  if (!navigator.geolocation) return (gps[i] = { state: "none" });
+  gps[i] = { state: "looking" };
+  let trying = false;
+  let done = false;
+  let best = Infinity;
+  const stop = (next) => {
+    done = true;
+    navigator.geolocation.clearWatch(watchId);
+    clearTimeout(timer);
+    if (next) gps[i] = next;
+  };
+  const timer = setTimeout(() => !done && stop({ state: best < Infinity ? "far" : "error", acc: Math.round(best) }), 25000);
+  const watchId = navigator.geolocation.watchPosition(
+    async (pos) => {
+      if (done || trying) return;
+      trying = true;
+      const { latitude: lat, longitude: lon, accuracy } = pos.coords;
+      best = Math.min(best, accuracy);
+      gps[i] = { state: "looking", acc: Math.round(accuracy) };
+      for (const key of fixSecrets({ lat, lon, accuracy }, st.gp)) {
+        if (done) break;
+        const after = await openBox(st.a, key, saltFor(state.meta.id, i + 1));
+        if (after) {
+          stop({ state: "here" });
+          trying = false;
+          return solved(i, key, after);
+        }
+      }
+      trying = false;
+      if (accuracy <= 12) stop({ state: "far", acc: Math.round(accuracy) });
+    },
+    (err) => stop({ state: err.code === 1 ? "denied" : "error" }),
+    { enableHighAccuracy: true, maximumAge: 0, timeout: 25000 },
+  );
 }
 
 // The start code, when the game has one.
@@ -264,7 +311,14 @@ window.addEventListener("hashchange", async () => {
             </button>
           </div>
 
-          <div v-if="!state.open[i].cd && !state.open[i].an" class="answer">
+          <template v-if="state.open[i].gp">
+            <p class="ask">📍 {{ w.gpsGo }}</p>
+            <button class="go wide" :disabled="gps[i]?.state === 'looking'" @click="imHere(i)">
+              {{ gps[i]?.state === "looking" ? w.gpsLooking(gps[i].acc) : w.gpsHere }}
+            </button>
+            <p v-if="gps[i] && gps[i].state !== 'looking' && gps[i].state !== 'here'" class="nope">{{ w.gps[gps[i].state](gps[i].acc) }}</p>
+          </template>
+          <div v-if="!state.open[i].cd && !state.open[i].an && !state.open[i].gp" class="answer">
             <button class="go wide" :disabled="busy === `s${i}`" @click="tryAnswer(i, 'none')">{{ w.done }}</button>
           </div>
           <template v-if="state.open[i].cd">
@@ -282,6 +336,7 @@ window.addEventListener("hashchange", async () => {
           </template>
           <template v-if="state.open[i].an">
             <p v-if="state.open[i].cd" class="ask or">{{ w.orAnswer }}</p>
+            <p v-else-if="state.open[i].gp" class="ask or">{{ w.gpsOr }}</p>
             <form class="answer" @submit.prevent="tryAnswer(i, 'text')">
               <input v-model="typed[i]" dir="auto" autocomplete="off" :placeholder="w.answerPlaceholder" />
               <button class="go" :disabled="busy === `s${i}`">{{ busy === `s${i}` ? "…" : w.check }}</button>

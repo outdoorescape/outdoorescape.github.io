@@ -2,6 +2,7 @@
 // sorts by. Nothing here gives away an answer.
 import { CHALLENGES } from "../challenges.js";
 import { lockTypeOf } from "../events/flow.js";
+import { PHONE_LOCKS } from "../locks/locks.js";
 import { pageDefaults } from "../events/gamepage.js";
 
 const LEAD_MAX = 220;
@@ -23,7 +24,8 @@ export function gameEntry(event) {
     const c = CHALLENGES.find((x) => x.id === st.type);
     if (c && !kinds.some((k) => k.id === c.id)) kinds.push({ id: c.id, icon: c.icon, he: c.name.he, en: c.name.en });
   }
-  const locks = [...new Set(stations.map(lockTypeOf).filter((l) => l !== "none"))];
+  // Physical locks only: the gallery filters on them (a GPS station has none).
+  const locks = [...new Set(stations.map(lockTypeOf).filter((l) => l !== "none" && !PHONE_LOCKS.has(l)))];
   return {
     title: page.title || event.name || "",
     lang: page.lang,

@@ -5,6 +5,7 @@
 // self-contained HTML files meant for the site's games/ folder.
 import themesCss from "../themes.css?raw";
 import { sealedPage } from "./seal.js";
+import { placeOf } from "../play/gamelink.js";
 
 /** Words printed on the pages themselves, in the page's language. */
 const WORDS = {
@@ -284,6 +285,12 @@ ${links.map(([label, url]) => `      <a class="btn ghost" href="${esc(safeUrl(ur
  * and hints, the preparations and the timeline.
  * nameOf(type) gives a challenge's name in the page's language.
  */
+// What opens a station, for the organisers: its code, or for a GPS station its place.
+function codeOf(st) {
+  const place = placeOf(st);
+  return place ? `📍 ${place.lat.toFixed(6)}, ${place.lon.toFixed(6)} (≤ ${place.r} m)` : st.code || "";
+}
+
 export function buildOrganiserPage(event, { nameOf = () => "", publicFile = fileNames(event).publicFile } = {}) {
   const page = { ...pageDefaults(), ...event.page };
   const w = WORDS[page.lang] || WORDS.en;
@@ -335,7 +342,7 @@ export function buildOrganiserPage(event, { nameOf = () => "", publicFile = file
 ${event.stations
   .map(
     (st, i) =>
-      `      <tr><td>${i + 1}</td><td>${esc(st.title || nameOf(st.type))}</td><td>${esc(st.answer)}</td><td><span class="code">${esc(st.code)}</span></td><td>${esc(st.opens)}</td></tr>`,
+      `      <tr><td>${i + 1}</td><td>${esc(st.title || nameOf(st.type))}</td><td>${esc(st.answer)}</td><td><span class="code">${esc(codeOf(st))}</span></td><td>${esc(st.opens)}</td></tr>`,
   )
   .join("\n")}
     </table>
@@ -355,7 +362,7 @@ ${event.stations
       <dl>
         ${st.teaser ? `<dt>${w.challenge}</dt><dd>${esc(st.teaser)}</dd>` : ""}
         ${st.answer ? `<dt>${w.answer}</dt><dd>${esc(st.answer)}</dd>` : ""}
-        ${st.code ? `<dt>${w.code}</dt><dd><span class="code">${esc(st.code)}</span></dd>` : ""}
+        ${codeOf(st) ? `<dt>${w.code}</dt><dd><span class="code">${esc(codeOf(st))}</span></dd>` : ""}
         ${st.opens ? `<dt>${w.opens}</dt><dd>${esc(st.opens)}</dd>` : ""}
         ${hints.length ? `<dt>${w.hints}</dt><dd>${hints.map((h, j) => `<details class="hint"><summary>${w.hint(j + 1)}</summary><p>${esc(h)}</p></details>`).join("")}</dd>` : ""}
         ${st.gmNotes ? `<dt>${w.gmNotes}</dt><dd>${richText(st.gmNotes)}</dd>` : ""}
@@ -396,7 +403,7 @@ export function pageProblems(event) {
   const list = [];
   if (!page.passphrase.trim()) list.push({ level: "warning", code: "gp-no-pass" });
   else if (page.passphrase.trim().length < 6) list.push({ level: "warning", code: "gp-short-pass" });
-  const missing = event.stations.map((st, i) => (st.code || st.answer ? 0 : i + 1)).filter(Boolean);
+  const missing = event.stations.map((st, i) => (codeOf(st) || st.answer ? 0 : i + 1)).filter(Boolean);
   if (missing.length) list.push({ level: "warning", code: "gp-no-answers", list: missing.join(", ") });
   // An answer or code that shows on the public page would give it away.
   const pub = [page.title, page.lead, page.badge, page.facts, page.cards, page.bring, page.safety, ...event.stations.flatMap((s) => [s.title, s.teaser, s.location])]

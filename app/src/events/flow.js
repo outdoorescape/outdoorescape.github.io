@@ -3,6 +3,7 @@
 // something, and that no two stations open the same thing.
 
 import { checkCode, HAS_CODE } from "../locks/locks.js";
+import { parseLatLon } from "../locks/geo.js";
 
 /** A station's lock type (older stations only had a digit count). */
 export const lockTypeOf = (st) => st.lockType || (parseInt(st.lockDigits, 10) ? "digits" : "none");
@@ -24,8 +25,10 @@ export function checkFlow(stations, { empty = new Set() } = {}) {
     const issues = [];
     if (empty.has(st.id)) issues.push({ level: "error", code: "flow-no-print" });
     const code = String(st.code ?? "").replace(/\s+/g, "");
-    if (!code && !norm(st.answer)) issues.push({ level: "warn", code: "flow-no-answer" });
     const lock = lockTypeOf(st);
+    const gps = lock === "gps";
+    if (gps && !parseLatLon(st.place)) issues.push({ level: "error", code: "flow-gps-no-place" });
+    if (!gps && !code && !norm(st.answer)) issues.push({ level: "warn", code: "flow-no-answer" });
     if (HAS_CODE.has(lock) && !code) issues.push({ level: "warn", code: "flow-lock-no-code" });
     for (const x of checkCode(st.code, lock, st.lockDigits)) issues.push({ level: "error", ...x });
     if (!norm(st.opens) && i < stations.length - 1) issues.push({ level: "warn", code: "flow-no-opens" });

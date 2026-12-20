@@ -4,7 +4,10 @@
 //   directions: a directional lock: a sequence of ↑ ↓ ← → moves
 //   keypad:     a push-button lock (digits pressed, usually each once)
 //   key:        an ordinary key, found somewhere; no code
-export const LOCK_TYPES = ["none", "digits", "letters", "directions", "keypad", "key"];
+//   gps:        no physical lock: the phone game opens the station at a place
+export const LOCK_TYPES = ["none", "digits", "letters", "directions", "keypad", "key", "gps"];
+/** Locks that live only in the phone game. */
+export const PHONE_LOCKS = new Set(["gps"]);
 export const HAS_CODE = new Set(["digits", "letters", "directions", "keypad"]);
 export const DEFAULT_LENGTH = { digits: 4, letters: 5, directions: 6, keypad: 4 };
 

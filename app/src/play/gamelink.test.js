@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { fixSecrets } from "../locks/geo.js";
 import { buildPlay, gameLink, normAnswer, normCode, openBox, readHash, saltFor, secretsOf, stationLink } from "./gamelink.js";
 
 const event = () => ({
@@ -13,6 +14,25 @@ const event = () => ({
 });
 
 describe("phone game links", () => {
+  it("opens a GPS station at its place, and with the fallback answer", async () => {
+    const ev = event();
+    ev.stations[1] = { type: "lock-code", title: "Spring", lockType: "gps", place: "29.7869, 34.9884", radius: 25, answer: "backup", opens: "Pouch 2" };
+    const built = await buildPlay(ev);
+    const st = await openBox(built.boxes[1], "undertheacacia", saltFor("game1", 1));
+    expect(st.gp).toEqual({ a: expect.any(Number), o: expect.any(Number) });
+    expect(JSON.stringify(st)).not.toContain("29.78");
+    const tryAt = async (lat, lon) => {
+      for (const k of fixSecrets({ lat, lon, accuracy: 8 }, st.gp)) if (await openBox(st.a, k, saltFor("game1", 2))) return k;
+      return null;
+    };
+    const key = await tryAt(29.78695, 34.98845);
+    expect(key).toMatch(/^@/);
+    expect(await tryAt(29.79, 34.9884)).toBeNull();
+    // The station after it opens with the same square, or the fallback answer.
+    expect(await openBox(built.boxes[2], key, saltFor("game1", 2))).toMatchObject({ ti: "Last" });
+    expect(await openBox(built.boxes[2], "backup", saltFor("game1", 2))).toMatchObject({ ti: "Last" });
+  });
+
   it("locks each station's puzzle pages in its own box", async () => {
     const page = { html: "<section class=\"sheet\">maze</section>", w: 794, h: 1121 };
     const built = await buildPlay(event(), { sheets: [[page], [], [page, page]] });

@@ -11,6 +11,7 @@
 // The same locked stations travel two ways: all in one link, or one per QR
 // code to stick at each station (then the link holds only the first).
 import { HAS_CODE, symbols } from "../locks/locks.js";
+import { DEFAULT_RADIUS, gridFor, parseLatLon, placeSecrets } from "../locks/geo.js";
 
 const enc = new TextEncoder();
 const dec = new TextDecoder();
@@ -51,9 +52,22 @@ export function normAnswer(text) {
 /** A lock code as compared (arrows kept for directional locks). */
 export const normCode = (code, type) => symbols(code, type).join("").toLowerCase();
 
-/** The secrets that open what follows a station: its answer and its code. */
+/** Where a GPS station is: { lat, lon, r }, or null. */
+export function placeOf(st) {
+  const lock = st?.lockType || (st?.lockDigits ? "digits" : "none");
+  const p = lock === "gps" && parseLatLon(st.place);
+  return p ? { ...p, r: parseInt(st.radius, 10) || DEFAULT_RADIUS } : null;
+}
+
+/**
+ * The secrets that open what follows a station: its answer, its code, and
+ * for a GPS station each square of the map around its place.
+ */
 export function secretsOf(st) {
-  const list = [normAnswer(st?.answer), normCode(st?.code, st?.lockType || (st?.lockDigits ? "digits" : "none"))].filter(Boolean);
+  const lock = st?.lockType || (st?.lockDigits ? "digits" : "none");
+  const list = [normAnswer(st?.answer), lock === "gps" ? "" : normCode(st?.code, lock)].filter(Boolean);
+  const place = placeOf(st);
+  if (place) list.push(...placeSecrets(place));
   return list.length ? [...new Set(list)] : [""];
 }
 
@@ -151,6 +165,8 @@ export async function buildPlay(event, { nameOf = () => "", sheets = [] } = {}) 
       tx: st.playText || st.teaser || "",
       h: String(st.hints || "").split("\n").map((h) => h.trim()).filter(Boolean),
       lk: lock !== "none" ? { t: lock, n: parseInt(st.lockDigits, 10) || 0 } : null,
+      // A GPS station: the grid the phone reads its square from (never the place).
+      gp: placeOf(st) ? gridFor(placeOf(st)) : null,
       // What the phone asks for: the code on the lock, the answer, or both.
       cd: !!normCode(st.code, lock) && HAS_CODE.has(lock),
       an: !!normAnswer(st.answer),

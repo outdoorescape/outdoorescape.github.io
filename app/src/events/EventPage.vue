@@ -24,7 +24,8 @@ import {
   stationKey,
 } from "./events.js";
 import { checkFlow, lockTypeOf } from "./flow.js";
-import { HAS_CODE, LOCK_TYPES, sameCode } from "../locks/locks.js";
+import { HAS_CODE, LOCK_TYPES, PHONE_LOCKS, sameCode } from "../locks/locks.js";
+import GpsPlace from "../locks/GpsPlace.vue";
 import LockSim from "../locks/LockSim.vue";
 import StationThumb from "./StationThumb.vue";
 import PlayPanel from "./PlayPanel.vue";
@@ -217,13 +218,13 @@ function drop(i) {
                       </div>
                       <div class="fields">
                         <label><span>{{ t("gp.stAnswer") }}</span><input type="text" dir="auto" v-model="st.answer" /></label>
-                        <label>
+                        <label v-if="!PHONE_LOCKS.has(lockTypeOf(st))">
                           <span>{{ t("gp.stCode") }}</span>
                           <input type="text" dir="ltr" class="mono" v-model="st.code" :placeholder="lockTypeOf(st) === 'directions' ? 'U D L R / ↑ ↓ ← →' : ''" />
                         </label>
                       </div>
                     </div>
-                    <div v-if="lockTypeOf(st) !== 'none'" class="lock-preview">
+                    <div v-if="lockTypeOf(st) !== 'none' && !PHONE_LOCKS.has(lockTypeOf(st))" class="lock-preview">
                       <LockSim
                         :type="lockTypeOf(st)"
                         :length="st.lockDigits"
@@ -238,7 +239,8 @@ function drop(i) {
                       </button>
                     </div>
                   </div>
-                  <div class="from-answer">
+                  <GpsPlace v-if="lockTypeOf(st) === 'gps'" :station="st" />
+                  <div v-if="!PHONE_LOCKS.has(lockTypeOf(st))" class="from-answer">
                     <span>{{ t("flow.fromAnswer") }}</span>
                     <select :value="method[st.id] || 'keypad'" @change="method[st.id] = $event.target.value" :aria-label="t('lc.method')">
                       <option v-for="m in METHODS" :key="m" :value="m">{{ t(`lc.m.${m}`) }}</option>
