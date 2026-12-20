@@ -151,7 +151,7 @@ const titleStyle = computed(() => ({
   margin-bottom: -12px;
 }
 /* The colours and font a card's content may use (see the short-card tools):
-   plain black and white, or the Timna palette on desert cards. */
+   plain black and white, or the colour theme's palette on coloured cards. */
 .sheet {
   --card-font: "Frank Ruhl Libre", "David", serif;
   --card-ink: #111;
@@ -229,33 +229,63 @@ const titleStyle = computed(() => ({
   overflow: hidden;
 }
 
-/* Desert cards, like the Timna game's: the cut line runs round the page
-   halfway into the margin, rounded and dashed in sandstone. */
+/* Coloured cards ("desert" in the code, after the Timna game's): the cut line
+   runs round the page in the margin, rounded and dashed. Their colours come
+   from the studio's colour theme: its main accent for headings and the cut
+   line, its second accent for the place pill, its surface for the panels. Paper
+   stays light and ink dark whatever the theme. */
 .sheet.desert::before {
   content: "";
   position: absolute;
   inset: var(--cut-inset, 3.5mm);
-  border: 0.55mm dashed #9e3b18;
+  border: 0.55mm dashed var(--card-accent);
   border-radius: 4.5mm;
   pointer-events: none;
 }
 .sheet.desert {
+  --c-accent: var(--accent-primary, #9e3b18);
+  --c-pill: var(--accent-secondary, #1e6b68);
+  --c-ink: var(--ink-primary, #26201d);
+  --c-muted: var(--ink-muted, #6b574c);
+  --c-surface: var(--bg-surface, #efe0d1);
   --card-font: "Heebo", Arial, sans-serif;
-  --card-ink: #26201d;
-  --card-accent: #9e3b18;
+  --card-ink: var(--c-ink);
+  --card-accent: var(--c-accent);
+  --card-pill: var(--c-pill);
+  --card-muted: var(--c-muted);
+  --card-tint: color-mix(in srgb, var(--c-surface) 85%, var(--c-pill));
+  --card-rule: color-mix(in srgb, var(--c-accent) 40%, white);
+  --card-panel: color-mix(in srgb, var(--c-surface) 60%, white);
+  --card-panel-rule: color-mix(in srgb, var(--c-surface) 70%, var(--c-pill));
+  --card-digit-bg: var(--c-ink);
+  --card-digit-ink: #fff;
+  --card-slot-bg: var(--card-panel);
+  --card-slot-rule: var(--c-accent);
+  /* The board in the theme's quiet colours: its surface and its muted ink. */
+  --card-board-light: color-mix(in srgb, var(--c-surface) 55%, white);
+  --card-board-dark: color-mix(in srgb, var(--c-muted) 45%, var(--c-surface));
+  color: var(--card-ink);
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+/* Sandstone: exactly the Timna cards' colours, wooden chess board and all. */
+[data-theme="sandstone"] .sheet.desert {
+  --card-pill: #c86d44;
   --card-tint: #efe0d1;
   --card-rule: #c9a58c;
   --card-panel: #f7ece1;
   --card-panel-rule: #e2c9b5;
-  --card-digit-bg: #26201d;
   --card-digit-ink: #fffdfb;
-  --card-slot-bg: #f7ece1;
-  --card-slot-rule: #9e3b18;
   --card-board-light: #f0d9b5;
   --card-board-dark: #b58863;
-  color: #26201d;
-  print-color-adjust: exact;
-  -webkit-print-color-adjust: exact;
+}
+/* Night is dark on screen; on paper it keeps its warm accents with dark ink. */
+[data-theme="night"] .sheet.desert {
+  --c-accent: #b4562a;
+  --c-pill: #3f7d66;
+  --c-ink: #1f1a16;
+  --c-muted: #5b544c;
+  --c-surface: #f1e9dc;
 }
 /* Scissors on the cut line, as the Timna cards say "cut and laminate". */
 .sheet.desert::after {
@@ -266,7 +296,7 @@ const titleStyle = computed(() => ({
   transform: translateY(-52%);
   padding: 0 0.8mm;
   background: #fff;
-  color: #9e3b18;
+  color: var(--card-accent);
   font-size: 9pt;
   line-height: 1;
 }
@@ -289,7 +319,7 @@ const titleStyle = computed(() => ({
   margin-bottom: 0.15em;
   padding: 0.12em 0.7em;
   border-radius: 999px;
-  background: #c86d44;
+  background: var(--card-pill);
   color: #fff;
   font-family: "Heebo", Arial, sans-serif;
   font-weight: 700;
@@ -301,22 +331,22 @@ const titleStyle = computed(() => ({
 .sheet.desert .sheet-title {
   font-family: "Rubik", "Heebo", Arial, sans-serif;
   font-weight: 800;
-  color: #9e3b18;
-  border-bottom: 0.45mm solid #e2c9b5;
+  color: var(--card-accent);
+  border-bottom: 0.45mm solid var(--card-panel-rule);
 }
 .sheet.desert .place {
-  background: #c86d44;
-  border-color: #c86d44;
+  background: var(--card-pill);
+  border-color: var(--card-pill);
   color: #fff;
   font-family: "Heebo", Arial, sans-serif;
 }
 .sheet.desert .station-tag,
 .sheet.desert .brand {
-  color: #6b574c;
+  color: var(--card-muted);
   font-family: "Heebo", Arial, sans-serif;
 }
 .sheet.desert .reg-mark {
-  color: #c86d44;
+  color: var(--card-pill);
 }
 
 @media print {
