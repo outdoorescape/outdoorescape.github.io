@@ -4,11 +4,19 @@
 // `component` here. storageKey (and imageKey) name where the tool keeps its
 // settings (and picture) when used on its own; a new event station starts
 // from them.
+// For the hub's filters: level 1–3 is how hard it is for players; gives is
+// what its answer can be (number, word, sentence, place: where to go next);
+// prep is what it needs besides printing (print: nothing, cut: scissors,
+// extra: something more, like a transparency, red cellophane, a stick, a
+// book or a compass).
 import { defineAsyncComponent } from "vue";
 
 export const CHALLENGES = [
   {
     id: "grille",
+    level: 2,
+    gives: ["number", "word", "sentence"],
+    prep: "cut",
     storageKey: "outdoorescape.grille.v1",
     icon: "▦",
     name: { he: "צופן סורג", en: "Grille cipher" },
@@ -20,6 +28,9 @@ export const CHALLENGES = [
   },
   {
     id: "scytale",
+    level: 2,
+    gives: ["number", "word", "sentence"],
+    prep: "extra",
     storageKey: "outdoorescape.scytale.v1",
     icon: "⟟",
     name: { he: "סקיטלה (רצועה על מקל)", en: "Scytale strip" },
@@ -31,6 +42,9 @@ export const CHALLENGES = [
   },
   {
     id: "wheel",
+    level: 2,
+    gives: ["number", "word", "sentence"],
+    prep: "cut",
     storageKey: "outdoorescape.wheel.v1",
     icon: "◎",
     name: { he: "גלגל צופן", en: "Cipher wheel" },
@@ -42,6 +56,9 @@ export const CHALLENGES = [
   },
   {
     id: "symbols",
+    level: 1,
+    gives: ["number", "word", "sentence"],
+    prep: "print",
     storageKey: "outdoorescape.symbols.v1",
     icon: "⌗",
     name: { he: "צופן סמלים", en: "Symbol cipher" },
@@ -53,6 +70,9 @@ export const CHALLENGES = [
   },
   {
     id: "red-filter",
+    level: 1,
+    gives: ["number", "word", "sentence"],
+    prep: "extra",
     storageKey: "outdoorescape.redfilter.v1",
     icon: "◐",
     name: { he: "מסר מתחת למסנן אדום", en: "Red filter message" },
@@ -64,6 +84,9 @@ export const CHALLENGES = [
   },
   {
     id: "overlay",
+    level: 1,
+    gives: ["number", "word", "sentence"],
+    prep: "extra",
     storageKey: "outdoorescape.overlay.v1",
     icon: "◫",
     name: { he: "שני שקפים", en: "Two transparencies" },
@@ -75,6 +98,9 @@ export const CHALLENGES = [
   },
   {
     id: "slider",
+    level: 2,
+    gives: ["number", "word"],
+    prep: "cut",
     storageKey: "outdoorescape.slider.v1",
     icon: "⇔",
     name: { he: "מחוון חלונות", en: "Slider decoder" },
@@ -86,6 +112,9 @@ export const CHALLENGES = [
   },
   {
     id: "jigsaw",
+    level: 1,
+    gives: ["number", "word", "sentence"],
+    prep: "cut",
     storageKey: "outdoorescape.jigsaw.v1",
     imageKey: "outdoorescape.jigsaw.image",
     icon: "✂",
@@ -98,6 +127,9 @@ export const CHALLENGES = [
   },
   {
     id: "word-search",
+    level: 2,
+    gives: ["word", "sentence"],
+    prep: "print",
     storageKey: "outdoorescape.wordsearch.v1",
     icon: "⌕",
     name: { he: "תפזורת עם מסר", en: "Word search with a message" },
@@ -109,6 +141,9 @@ export const CHALLENGES = [
   },
   {
     id: "crossword",
+    level: 2,
+    gives: ["number", "word"],
+    prep: "print",
     storageKey: "outdoorescape.crossword.v1",
     icon: "▤",
     name: { he: "תשבץ עם משבצות מסומנות", en: "Crossword with marked squares" },
@@ -120,6 +155,9 @@ export const CHALLENGES = [
   },
   {
     id: "codes",
+    level: 2,
+    gives: ["number", "word", "sentence"],
+    prep: "print",
     storageKey: "outdoorescape.codes.v1",
     icon: "⋯",
     name: { he: "קודים: מורס, ברייל, דגלים ועוד", en: "Codes: Morse, Braille, flags and more" },
@@ -131,6 +169,9 @@ export const CHALLENGES = [
   },
   {
     id: "map",
+    level: 2,
+    gives: ["place", "number"],
+    prep: "print",
     storageKey: "outdoorescape.map.v1",
     imageKey: "outdoorescape.map.image",
     icon: "⌖",
@@ -143,6 +184,9 @@ export const CHALLENGES = [
   },
   {
     id: "book-cipher",
+    level: 3,
+    gives: ["word", "sentence"],
+    prep: "extra",
     storageKey: "outdoorescape.book.v1",
     icon: "❡",
     name: { he: "צופן ספר", en: "Book cipher" },
@@ -154,6 +198,9 @@ export const CHALLENGES = [
   },
   {
     id: "lock-code",
+    level: 1,
+    gives: ["number"],
+    prep: "print",
     storageKey: "outdoorescape.lockcode.v1",
     icon: "⚿",
     name: { he: "מתשובה לקוד מנעול", en: "Answer to lock code" },
@@ -165,6 +212,9 @@ export const CHALLENGES = [
   },
   {
     id: "photo-clue",
+    level: 2,
+    gives: ["place"],
+    prep: "print",
     storageKey: "outdoorescape.photo-clue.v1",
     imageKey: "outdoorescape.photo-clue.image",
     icon: "◳",
@@ -177,6 +227,9 @@ export const CHALLENGES = [
   },
   {
     id: "route-map",
+    level: 1,
+    gives: ["place"],
+    prep: "print",
     storageKey: "outdoorescape.route-map.v1",
     imageKey: "outdoorescape.route-map.image",
     icon: "⤳",
@@ -189,6 +242,9 @@ export const CHALLENGES = [
   },
   {
     id: "riddle-cards",
+    level: 2,
+    gives: ["place"],
+    prep: "print",
     storageKey: "outdoorescape.riddle-cards.v1",
     icon: "☰",
     name: { he: "כרטיסי חידות ניווט", en: "Riddle cards" },
@@ -200,6 +256,9 @@ export const CHALLENGES = [
   },
   {
     id: "classic-ciphers",
+    level: 2,
+    gives: ["number", "word", "sentence"],
+    prep: "print",
     storageKey: "outdoorescape.classic-ciphers.v1",
     icon: "א",
     name: { he: "את״בש, אלב״ם וגימטריה", en: "Atbash, Caesar and gematria" },
@@ -211,6 +270,9 @@ export const CHALLENGES = [
   },
   {
     id: "fold-in",
+    level: 2,
+    gives: ["word", "sentence"],
+    prep: "print",
     storageKey: "outdoorescape.fold-in.v1",
     icon: "⇹",
     name: { he: "קיפול שחושף מסר", en: "Fold-in message" },
@@ -222,6 +284,9 @@ export const CHALLENGES = [
   },
   {
     id: "route",
+    level: 2,
+    gives: ["place", "number"],
+    prep: "extra",
     storageKey: "outdoorescape.route.v1",
     icon: "➶",
     name: { he: "כרטיסי ניווט בין תחנות", en: "Route cards" },
@@ -233,6 +298,9 @@ export const CHALLENGES = [
   },
   {
     id: "sun",
+    level: 3,
+    gives: ["place"],
+    prep: "print",
     storageKey: "outdoorescape.sun.v1",
     icon: "☀",
     name: { he: "כיוונים לפי השמש והצל", en: "Sun and shadow directions" },
@@ -244,6 +312,9 @@ export const CHALLENGES = [
   },
   {
     id: "logic-grid",
+    level: 3,
+    gives: ["word", "number"],
+    prep: "print",
     storageKey: "outdoorescape.logic-grid.v1",
     icon: "🦓",
     name: { he: "חידת זברה", en: "Zebra puzzle" },
@@ -255,6 +326,9 @@ export const CHALLENGES = [
   },
   {
     id: "number-puzzle",
+    level: 2,
+    gives: ["number"],
+    prep: "print",
     storageKey: "outdoorescape.number-puzzle.v1",
     icon: "#",
     name: { he: "סודוקו עם קוד למנעול", en: "Sudoku with a lock code" },
@@ -266,6 +340,9 @@ export const CHALLENGES = [
   },
   {
     id: "letter-maze",
+    level: 1,
+    gives: ["word", "sentence"],
+    prep: "print",
     storageKey: "outdoorescape.letter-maze.v1",
     icon: "⌘",
     name: { he: "מבוך אותיות", en: "Letter maze" },
@@ -277,6 +354,9 @@ export const CHALLENGES = [
   },
   {
     id: "acrostic",
+    level: 2,
+    gives: ["word", "sentence"],
+    prep: "print",
     storageKey: "outdoorescape.acrostic.v1",
     icon: "✒",
     name: { he: "מסר נסתר בטקסט", en: "Hidden message in a text" },
@@ -288,6 +368,9 @@ export const CHALLENGES = [
   },
   {
     id: "knight",
+    level: 2,
+    gives: ["word", "sentence"],
+    prep: "print",
     storageKey: "outdoorescape.knight.v1",
     icon: "♞",
     name: { he: "מסלול הפרש", en: "Knight's path" },
@@ -299,6 +382,9 @@ export const CHALLENGES = [
   },
   {
     id: "nonogram",
+    level: 3,
+    gives: ["number", "word"],
+    prep: "print",
     storageKey: "outdoorescape.nonogram.v1",
     icon: "▩",
     name: { he: "תשבץ ציור (נונוגרם)", en: "Picture puzzle (nonogram)" },

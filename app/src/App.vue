@@ -1,6 +1,7 @@
 <script setup>
-import { computed, onBeforeUnmount, ref } from "vue";
+import { computed, onBeforeUnmount, reactive, ref, watch } from "vue";
 import { CHALLENGES } from "./challenges.js";
+import { FILTERS, filterList } from "./challengeFilter.js";
 import { lang, LANGS, t } from "./i18n.js";
 import "./events/messages.js";
 import EventsHome from "./events/EventsHome.vue";
@@ -74,6 +75,19 @@ const crumbs = computed(() => {
 });
 const ready = CHALLENGES.filter((c) => c.component);
 const planned = CHALLENGES.filter((c) => !c.component);
+
+// The hub's filters, remembered between visits.
+const FILTER_KEY = "outdoorescape.hub.filter";
+const filter = reactive({ level: "", gives: "", prep: "" });
+try {
+  Object.assign(filter, JSON.parse(localStorage.getItem(FILTER_KEY)) || {});
+} catch {
+  // start unfiltered
+}
+watch(filter, () => localStorage.setItem(FILTER_KEY, JSON.stringify(filter)), { deep: true });
+const shown = computed(() => filterList(ready, filter));
+const filtered = computed(() => !!(filter.level || filter.gives || filter.prep));
+const clearFilter = () => Object.assign(filter, { level: "", gives: "", prep: "" });
 
 // The challenge menu: a button in the top bar opens the list.
 const menuOpen = ref(false);
@@ -174,13 +188,33 @@ onBeforeUnmount(() => {
       <span>{{ t("ev.lead") }}</span>
     </a>
 
+    <div class="filters">
+      <div v-for="(values, key) in FILTERS" :key="key" class="filter" role="group" :aria-label="t(`hub.f.${key}`)">
+        <span class="filter-name">{{ t(`hub.f.${key}`) }}</span>
+        <button :class="{ on: !filter[key] }" @click="filter[key] = ''">{{ t("hub.f.any") }}</button>
+        <button v-for="v in values" :key="v" :class="{ on: filter[key] === v }" @click="filter[key] = filter[key] === v ? '' : v">
+          {{ t(`hub.f.${key}.${v}`) }}
+        </button>
+      </div>
+      <p class="filter-count">
+        {{ t("hub.f.count", { n: shown.length, of: ready.length }) }}
+        <button v-if="filtered" class="link" @click="clearFilter">{{ t("hub.f.clear") }}</button>
+      </p>
+    </div>
+
     <section class="cards">
-      <a v-for="c in ready" :key="c.id" class="card" :href="`#/${c.id}`">
+      <a v-for="c in shown" :key="c.id" class="card" :href="`#/${c.id}`">
         <span class="icon">{{ c.icon }}</span>
         <strong>{{ c.name[lang] }}</strong>
         <span>{{ c.desc[lang] }}</span>
+        <span class="tags">
+          <span class="tag level" :title="t('hub.f.level')">{{ t(`hub.f.level.${c.level}`) }}</span>
+          <span v-for="g in c.gives" :key="g" class="tag">{{ t(`hub.f.gives.${g}`) }}</span>
+          <span v-if="c.prep !== 'print'" class="tag prep">{{ t(`hub.f.prep.${c.prep}`) }}</span>
+        </span>
       </a>
     </section>
+    <p v-if="!shown.length" class="none">{{ t("hub.f.none") }} <button class="link" @click="clearFilter">{{ t("hub.f.clear") }}</button></p>
 
     <h2 v-if="planned.length">{{ t("hub.planned") }}</h2>
     <section v-if="planned.length" class="cards">
@@ -478,6 +512,77 @@ a.card:hover {
 .card .icon {
   font-size: 24px;
   color: var(--copper);
+}
+.filters {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0 0 16px;
+}
+.filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.filter-name {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+  min-width: 7.5em;
+}
+.filter button {
+  font: inherit;
+  font-size: 13px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  color: var(--rock);
+  cursor: pointer;
+}
+.filter button.on {
+  background: var(--copper);
+  border-color: var(--copper);
+  color: #fff;
+}
+.filter-count,
+.none {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 2px 0 0;
+}
+.filters .link,
+.none .link {
+  background: none;
+  border: none;
+  padding: 0 6px;
+  color: inherit;
+  text-decoration: underline;
+  font: inherit;
+  cursor: pointer;
+}
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: auto;
+  padding-top: 4px;
+}
+.tag {
+  font-size: 11px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--muted);
+}
+.tag.level {
+  color: var(--rock);
+  font-weight: 700;
+}
+.tag.prep {
+  border-style: dashed;
 }
 .card.planned {
   opacity: 0.7;
