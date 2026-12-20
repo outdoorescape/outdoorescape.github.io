@@ -108,6 +108,7 @@ export function pageDefaults(lang = "he") {
   return {
     lang,
     theme: "desert",
+    where: "",
     fileName: "",
     badge: "",
     title: "",

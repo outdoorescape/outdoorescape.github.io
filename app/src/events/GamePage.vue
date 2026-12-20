@@ -12,6 +12,7 @@ import { findEvent } from "./events.js";
 import { buildOrganiserPage, buildPublicPage, challengeLookup, fileNames, pageDefaults, pageProblems } from "./gamepage.js";
 import { SITE } from "../publish/github.js";
 import { sealedPage } from "./seal.js";
+import { WHERE } from "../publish/entry.js";
 
 const props = defineProps({ eventId: { type: String, required: true } });
 const event = computed(() => findEvent(props.eventId));
@@ -93,6 +94,12 @@ async function downloadOrganisers() {
               </select>
             </label>
           </div>
+          <label>
+            <span>{{ t("gp.where") }}</span>
+            <select v-model="page.where">
+              <option v-for="w in WHERE" :key="w" :value="w">{{ t(`gp.where.${w || "unsaid"}`) }}</option>
+            </select>
+          </label>
           <label><span>{{ t("gp.title") }}</span><input type="text" dir="auto" v-model="page.title" /></label>
           <label><span>{{ t("gp.badge") }}</span><input type="text" dir="auto" v-model="page.badge" :placeholder="t('gp.badgePh')" /></label>
           <label><span>{{ t("gp.lead2") }}</span><textarea dir="auto" rows="4" v-model="page.lead" :placeholder="t('gp.leadPh')" /></label>
