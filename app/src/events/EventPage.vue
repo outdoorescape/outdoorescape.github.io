@@ -274,8 +274,8 @@ function drop(i) {
       </section>
 
       <section v-show="tab === 'web'" class="pane">
-        <PlayPanel :event="event" />
         <PublishPanel :event="event" />
+        <PlayPanel :event="event" />
         <div class="web-page">
           <h3>🌐 {{ t("gp.nav") }}</h3>
           <p class="hint">{{ t("gp.openHint") }}</p>
