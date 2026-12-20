@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { checkToken, gameUrls, publishFiles, slugOf, unpublish } from "./github.js";
 
 // A pretend GitHub: files by path, and a log of the calls.
@@ -30,7 +30,13 @@ function fakeGitHub({ push = true } = {}) {
 
 describe("publishing to the events repository", () => {
   let gh;
-  beforeEach(() => (gh = fakeGitHub()));
+  // A clock that moves a second between publishes, however fast they run.
+  const later = () => vi.setSystemTime(Date.now() + 1000);
+  beforeEach(() => {
+    gh = fakeGitHub();
+    vi.useFakeTimers({ toFake: ["Date"] });
+  });
+  afterEach(() => vi.useRealTimers());
 
   it("names game folders safely", () => {
     expect(slugOf({ name: "Ramon Crater!", page: {} })).toBe("ramon-crater");
@@ -54,6 +60,7 @@ describe("publishing to the events repository", () => {
 
     expect(await publishFiles("t", "ramon", files, { title: "Ramon" }, { fetchFn: gh.fetchFn })).toEqual([]);
     files[1].text = "<p>שלום עולם</p>";
+    later();
     expect(await publishFiles("t", "ramon", files, { title: "Ramon" }, { fetchFn: gh.fetchFn })).toEqual(["index.html", "games.json"]);
 
     await publishFiles("t", "timna", files, { title: "Timna" }, { fetchFn: gh.fetchFn });
@@ -63,6 +70,7 @@ describe("publishing to the events repository", () => {
   it("removes files a game no longer has", async () => {
     const files = [{ name: "game.json", text: "{}" }, { name: "organisers.html", text: "x" }];
     await publishFiles("t", "ramon", files, { title: "R" }, { fetchFn: gh.fetchFn });
+    later();
     const changed = await publishFiles("t", "ramon", files.slice(0, 1), { title: "R" }, { fetchFn: gh.fetchFn, remove: ["organisers.html"] });
     expect(changed).toEqual(["organisers.html", "games.json"]);
     expect(gh.files.has("ramon/organisers.html")).toBe(false);
