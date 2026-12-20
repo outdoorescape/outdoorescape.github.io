@@ -3,6 +3,7 @@
 import { computed, ref } from "vue";
 import "./messages.js";
 import "./flowMessages.js";
+import DeleteEventDialog from "./DeleteEventDialog.vue";
 import { lang, t } from "../i18n.js";
 import {
   challengeOf,
@@ -10,7 +11,6 @@ import {
   createEvent,
   createExampleEvent,
   duplicateEvent,
-  deleteEvent,
   downloadJson,
   events,
   exportEvents,
@@ -65,8 +65,9 @@ function example() {
 function copy(e) {
   duplicateEvent(e.id, t("flow.copyName", { name: e.name }));
 }
+const deleting = ref(null);
 function remove(event) {
-  if (confirm(t("ev.confirmDelete", { name: event.name }))) deleteEvent(event.id);
+  deleting.value = event;
 }
 </script>
 
@@ -116,6 +117,7 @@ function remove(event) {
       <button @click="example">{{ t("flow.example") }}</button>
       <span class="share-hint">{{ t("flow.exampleHint") }}</span>
     </div>
+    <DeleteEventDialog v-if="deleting" :event="deleting" @close="deleting = null" />
   </main>
 </template>
 

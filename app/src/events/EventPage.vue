@@ -12,7 +12,6 @@ import "../tools/lockcode/messages.js";
 import {
   addStation,
   challengeOf,
-  deleteEvent,
   downloadJson,
   duplicateEvent,
   duplicateStation,
@@ -30,6 +29,7 @@ import LockSim from "../locks/LockSim.vue";
 import StationThumb from "./StationThumb.vue";
 import PlayPanel from "./PlayPanel.vue";
 import PublishPanel from "./PublishPanel.vue";
+import DeleteEventDialog from "./DeleteEventDialog.vue";
 
 const props = defineProps({ eventId: { type: String, required: true } });
 const event = computed(() => findEvent(props.eventId));
@@ -64,11 +64,11 @@ function copyEvent() {
   const copy = duplicateEvent(event.value.id, t("flow.copyName", { name: event.value.name }));
   if (copy) location.hash = `#/event/${copy.id}`;
 }
+const deleting = ref(false);
 function removeEvent() {
-  if (!confirm(t("ev.confirmDelete", { name: event.value.name }))) return;
-  deleteEvent(event.value.id);
-  location.hash = "#/events";
+  deleting.value = true;
 }
+const leave = () => (location.hash = "#/events");
 function goTo(st) {
   tab.value = "stations";
   requestAnimationFrame(() => document.getElementById(`st-${st.id}`)?.scrollIntoView({ behavior: "smooth", block: "center" }));
@@ -290,6 +290,7 @@ function drop(i) {
           <button @click="copyEvent">📑 {{ t("flow.duplicateEvent") }}</button>
         </div>
         <button class="delete-event" @click="removeEvent">{{ t("ev.delete") }}</button>
+        <DeleteEventDialog v-if="deleting" :event="event" @close="deleting = false" @done="leave" />
       </section>
     </template>
   </main>

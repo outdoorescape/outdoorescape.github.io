@@ -9,6 +9,7 @@ import { challengeOf } from "./events.js";
 import { buildOrganiserPage, buildPublicPage, pageDefaults } from "./gamepage.js";
 import { sealedPage } from "./seal.js";
 import { buildPlay } from "../play/gamelink.js";
+import DeleteEventDialog from "./DeleteEventDialog.vue";
 import { checkToken, gameUrls, MAIN, PLAY, publishFiles, REPO, savedToken, saveToken, slugOf, unpublish } from "../publish/github.js";
 
 const props = defineProps({ event: { type: Object, required: true } });
@@ -94,18 +95,9 @@ async function publish() {
   }
 }
 
-async function takeDown() {
-  if (!confirm(t("pub.confirmRemove", { slug: props.event.publish.slug }))) return;
-  busy.value = true;
-  try {
-    await unpublish(token.value, props.event.publish.slug, FILES);
-    delete props.event.publish;
-    status.value = { ok: true, text: t("pub.removed") };
-  } catch (e) {
-    status.value = { ok: false, text: t(`pub.err.${e.code || "failed"}`) };
-  } finally {
-    busy.value = false;
-  }
+const takingDown = ref(false);
+function takeDown() {
+  takingDown.value = true;
 }
 const when = computed(() =>
   props.event.publish?.at ? new Date(props.event.publish.at).toLocaleString(lang.value === "he" ? "he-IL" : "en-GB", { dateStyle: "medium", timeStyle: "short" }) : "",
@@ -141,6 +133,7 @@ const when = computed(() =>
       <div class="row">
         <button class="primary" :disabled="busy" @click="publish">{{ published ? t("pub.update") : t("pub.publish") }}</button>
         <button v-if="published" :disabled="busy" @click="takeDown">{{ t("pub.remove") }}</button>
+        <DeleteEventDialog v-if="takingDown" :event="event" mode="unpublish" @close="takingDown = false" @done="status = { ok: true, text: t('pub.removed') }" />
         <button class="link" @click="forgetToken">{{ t("pub.forget") }}</button>
       </div>
       <div v-if="published" class="live">
