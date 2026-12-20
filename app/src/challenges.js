@@ -468,4 +468,19 @@ export const CHALLENGES = [
     },
     component: defineAsyncComponent(() => import("./tools/tricktext/TrickTextTool.vue")),
   },
+  {
+    id: "cube",
+    kind: ["hands"],
+    level: 2,
+    gives: ["number", "word"],
+    prep: "cut",
+    storageKey: "outdoorescape.cube.v1",
+    icon: "🎲",
+    name: { he: "קוביה לקיפול", en: "Fold the cube" },
+    desc: {
+      he: "פריסה של קוביה עם המסר מפוזר על הפאות, הפוך ומסובב. רק כשמקפלים את הקוביה הוא מסתדר מסביב לה.",
+      en: "A cube's net with the message scattered over its faces, turned every which way. Only the folded cube lines it up around itself.",
+    },
+    component: defineAsyncComponent(() => import("./tools/cube/CubeTool.vue")),
+  },
 ];
