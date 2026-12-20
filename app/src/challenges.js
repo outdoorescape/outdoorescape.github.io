@@ -220,4 +220,15 @@ export const CHALLENGES = [
     },
     component: defineAsyncComponent(() => import("./tools/fold-in/FoldInTool.vue")),
   },
+  {
+    id: "route",
+    storageKey: "outdoorescape.route.v1",
+    icon: "➶",
+    name: { he: "כרטיסי ניווט בין תחנות", en: "Route cards" },
+    desc: {
+      he: "כרטיס לכל מקטע: אזימוט על שושנת רוח, מרחק במטרים ובצעדים, ואפשר להסתיר ספרות מהקואורדינטות של התחנה הבאה.",
+      en: "A card for each leg: a bearing on a compass rose, distance in metres and steps, and optionally hidden digits in the next station's coordinates.",
+    },
+    component: defineAsyncComponent(() => import("./tools/route/RouteTool.vue")),
+  },
 ];
