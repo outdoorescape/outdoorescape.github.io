@@ -269,7 +269,8 @@ const printNow = () => {
 .sheetbar button,
 .pill {
   border: 1px solid var(--border);
-  background: #fff;
+  background: var(--bg-field);
+  color: var(--rock);
   border-radius: 8px;
   padding: 6px 12px;
   cursor: pointer;
@@ -278,7 +279,7 @@ const printNow = () => {
 .primary {
   background: var(--copper) !important;
   border-color: transparent !important;
-  color: #fff;
+  color: var(--on-accent) !important;
   font-weight: 600;
 }
 .off {

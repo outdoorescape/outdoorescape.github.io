@@ -161,7 +161,7 @@ h2 {
   width: 26px;
   height: 26px;
   border-radius: 50%;
-  background: var(--rock);
+  background: var(--bg-inverse);
   color: #fff;
   display: grid;
   place-items: center;
@@ -226,7 +226,7 @@ h2 {
 }
 .button.primary {
   background: var(--copper);
-  color: #fff;
+  color: var(--on-accent);
 }
 .button.disabled {
   opacity: 0.45;

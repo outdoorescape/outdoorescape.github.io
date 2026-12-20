@@ -12,6 +12,19 @@ import { imposeOn } from "./print/impose.js";
 import ImposePreview from "./components/ImposePreview.vue";
 import { theme, THEMES } from "./theme.js";
 
+// The colour theme menu in the top bar.
+const themeMenu = ref(null);
+const swatchStyle = (info) => ({ background: `linear-gradient(135deg, ${info.swatch[0]} 50%, ${info.swatch[1]} 50%)` });
+function pickTheme(id) {
+  theme.value = id;
+  themeMenu.value.open = false;
+}
+const closeThemeMenu = (e) => {
+  if (themeMenu.value?.open && !themeMenu.value.contains(e.target)) themeMenu.value.open = false;
+};
+document.addEventListener("click", closeThemeMenu);
+onBeforeUnmount(() => document.removeEventListener("click", closeThemeMenu));
+
 // Hash routing: studio.html is the hub, studio.html#/<id> opens a challenge.
 const route = ref(location.hash.replace(/^#\/?/, ""));
 const onHash = () => (route.value = location.hash.replace(/^#\/?/, ""));
@@ -95,18 +108,23 @@ onBeforeUnmount(() => {
         </a>
       </div>
     </div>
-    <div class="themes" role="radiogroup" :aria-label="t('nav.theme')">
-      <button
-        v-for="(info, id) in THEMES"
-        :key="id"
-        role="radio"
-        :aria-checked="theme === id"
-        :class="['swatch', { active: theme === id }]"
-        :title="info[lang]"
-        :style="{ background: `linear-gradient(135deg, ${info.swatch[0]} 50%, ${info.swatch[1]} 50%)` }"
-        @click="theme = id"
-      />
-    </div>
+    <details class="themes" ref="themeMenu">
+      <summary :title="t('nav.theme')" :aria-label="t('nav.theme')">
+        <span class="swatch" :style="swatchStyle(THEMES[theme])" />
+      </summary>
+      <div class="theme-list" role="menu">
+        <button
+          v-for="(info, id) in THEMES"
+          :key="id"
+          role="menuitemradio"
+          :aria-checked="theme === id"
+          :class="{ active: theme === id }"
+          @click="pickTheme(id)"
+        >
+          <span class="swatch" :style="swatchStyle(info)" />{{ info[lang] }}
+        </button>
+      </div>
+    </details>
     <div class="lang">
       <button
         v-for="(info, code) in LANGS"
@@ -168,7 +186,7 @@ onBeforeUnmount(() => {
   align-items: center;
   gap: 24px;
   padding: 0 18px;
-  background: var(--rock);
+  background: var(--bg-inverse);
   color: #fff;
 }
 .brand {
@@ -210,20 +228,59 @@ onBeforeUnmount(() => {
   margin: 0;
 }
 .themes {
+  position: relative;
+}
+.themes summary {
+  list-style: none;
+  cursor: pointer;
   display: flex;
-  gap: 6px;
+  padding: 4px;
+  border-radius: 50%;
+}
+.themes summary::-webkit-details-marker {
+  display: none;
+}
+.themes summary:hover {
+  background: #fff2;
 }
 .swatch {
-  width: 18px;
-  height: 18px;
-  padding: 0;
+  display: inline-block;
+  width: 20px;
+  height: 20px;
   border-radius: 50%;
-  border: 2px solid transparent;
-  outline: 1px solid #fff5;
+  border: 2px solid #fff;
+  flex-shrink: 0;
 }
-.swatch.active {
-  border-color: #fff;
-  outline-color: transparent;
+.theme-list {
+  position: absolute;
+  top: calc(100% + 8px);
+  inset-inline-end: 0;
+  z-index: 20;
+  min-width: 170px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+}
+.theme-list button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: none;
+  color: var(--rock);
+  text-align: start;
+  font-weight: 500;
+  padding: 7px 10px;
+}
+.theme-list button .swatch {
+  border-color: var(--border);
+}
+.theme-list button.active {
+  background: var(--tint);
+  font-weight: 700;
 }
 .events-btn {
   color: #fff;
@@ -304,7 +361,7 @@ onBeforeUnmount(() => {
 }
 .menu-list a.active {
   background: var(--copper);
-  color: #fff;
+  color: var(--on-accent);
 }
 .menu-list .icon {
   width: 20px;
@@ -312,7 +369,7 @@ onBeforeUnmount(() => {
   color: var(--copper);
 }
 .menu-list a.active .icon {
-  color: #fff;
+  color: var(--on-accent);
 }
 .lang {
   display: flex;

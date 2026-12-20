@@ -39,7 +39,7 @@ function renderStages() {
       b.ariaSelected = String(i === stage);
       b.className =
         "px-2.5 py-2.5 rounded-xl text-xs font-bold text-center transition-colors cursor-pointer " +
-        (i === stage ? "bg-slatecanyon text-sandstone shadow-xs" : "bg-white text-slatecanyon/75 hover:text-slatecanyon border border-slatecanyon/10");
+        (i === stage ? "bg-inverse text-oninverse shadow-xs" : "bg-card text-slatecanyon/75 hover:text-slatecanyon border border-slatecanyon/10");
       b.innerHTML = `<span class="block opacity-70 text-[10px]"></span><span></span>`;
       b.children[0].textContent = s.tag;
       b.children[1].textContent = s.short;
@@ -68,10 +68,10 @@ function renderGrille() {
       d.className =
         "py-2 rounded-lg transition-all " +
         (!grilleOn
-          ? "bg-white border border-slatecanyon/15 text-slatecanyon"
+          ? "bg-card border border-slatecanyon/15 text-slatecanyon"
           : open
             ? "bg-brass/25 border-2 border-dashed border-terracotta text-slatecanyon font-extrabold"
-            : "bg-slatecanyon text-transparent select-none");
+            : "bg-inverse text-transparent select-none");
       return d;
     }),
   );
@@ -84,7 +84,7 @@ function renderTools() {
       a.href = `studio.html#/${c.id}`;
       a.className =
         "group flex gap-3 items-start rounded-2xl bg-white/5 border border-white/12 p-4 hover:border-brass/60 transition-colors";
-      a.innerHTML = `<span class="w-9 h-9 shrink-0 rounded-xl bg-white/10 text-brass flex items-center justify-center text-lg"></span><span><span class="block font-bold text-white text-sm"></span><span class="block text-xs text-sandstone/65 leading-relaxed mt-0.5"></span></span>`;
+      a.innerHTML = `<span class="w-9 h-9 shrink-0 rounded-xl bg-white/10 text-brass flex items-center justify-center text-lg"></span><span><span class="block font-bold text-white text-sm"></span><span class="block text-xs text-oninverse/65 leading-relaxed mt-0.5"></span></span>`;
       a.children[0].textContent = c.icon;
       a.children[1].children[0].textContent = c.name[lang];
       a.children[1].children[1].textContent = c.desc[lang];

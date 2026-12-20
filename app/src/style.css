@@ -16,7 +16,7 @@
   --copper: var(--accent-primary);
   --border: color-mix(in srgb, var(--ink-muted) 26%, var(--bg-surface));
   --tint: color-mix(in srgb, var(--accent-primary) 9%, var(--bg-surface));
-  --on-dark: color-mix(in srgb, var(--bg-canvas) 80%, var(--ink-primary));
+  --on-dark: color-mix(in srgb, var(--ink-inverse) 80%, var(--bg-inverse));
   --ok: #1e7e52;
   --err: #c62828;
   --warn: #b45309;
@@ -51,7 +51,8 @@ select {
   padding: 7px 9px;
   font: inherit;
   font-size: 14px;
-  background: #fff;
+  background: var(--bg-field);
+  color: var(--rock);
 }
 
 button {
@@ -67,7 +68,7 @@ button {
 }
 button.primary {
   background: var(--copper);
-  color: #fff;
+  color: var(--on-accent);
 }
 button:hover:not(:disabled) {
   filter: brightness(0.95);

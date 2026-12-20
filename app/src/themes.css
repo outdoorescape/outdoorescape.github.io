@@ -1,5 +1,17 @@
 /* Colour themes shared by the studio and the site's pages: a light canvas
-   and surface, two inks and three accents each. */
+   and surface, two inks and three accents each.
+   --accent-highlight is for fills and icons; for text on the canvas use
+   --accent-highlight-ink. Printed sheets stay black on white. */
+
+/* Slots every theme starts from (light themes keep these). */
+:root {
+  --on-accent: #fff; /* text on accent-primary buttons */
+  --bg-field: #fff; /* inputs */
+  --bg-card: #fff; /* cards on the canvas */
+  --bg-inverse: var(--ink-primary); /* dark bands: top bar, feature sections */
+  --ink-inverse: var(--bg-canvas);
+}
+
 :root,
 [data-theme="desert"] {
   --bg-canvas: #fbf7f0;
@@ -9,6 +21,7 @@
   --accent-primary: #c4532b;
   --accent-secondary: #3b6e5c;
   --accent-highlight: #d4952a;
+  --accent-highlight-ink: #94650f;
 }
 [data-theme="north"] {
   --bg-canvas: #f4f7f4;
@@ -18,6 +31,7 @@
   --accent-primary: #1f5e43;
   --accent-secondary: #257a82;
   --accent-highlight: #c98a2c;
+  --accent-highlight-ink: #875a12;
 }
 [data-theme="coast"] {
   --bg-canvas: #f5f9fb;
@@ -25,8 +39,9 @@
   --ink-primary: #132638;
   --ink-muted: #4b6073;
   --accent-primary: #1768ac;
-  --accent-secondary: #1a938a;
+  --accent-secondary: #137a72; /* a shade darker than sea-glass #1a938a, for small text */
   --accent-highlight: #e06d2b;
+  --accent-highlight-ink: #a8470f;
 }
 [data-theme="flowers"] {
   --bg-canvas: #fcf8f9;
@@ -36,5 +51,60 @@
   --accent-primary: #c83349;
   --accent-secondary: #2f7a4d;
   --accent-highlight: #dda027;
+  --accent-highlight-ink: #8a6206;
   --accent-extra: #5b4b9a;
+}
+
+/* Dead Sea & Judean Desert: salt crust, mineral water, bitumen. */
+[data-theme="deadsea"] {
+  --bg-canvas: #f8f7f3;
+  --bg-surface: #ebe6dc;
+  --ink-primary: #1f1a16;
+  --ink-muted: #5b544c;
+  --accent-primary: #1f6b8a;
+  --accent-secondary: #7a4e2d;
+  --accent-highlight: #d1a33b;
+  --accent-highlight-ink: #86641a;
+}
+
+/* Eilat & the Red Sea: coral, reef water, Eilat stone. */
+[data-theme="redsea"] {
+  --bg-canvas: #f6fafb;
+  --bg-surface: #e4eff2;
+  --ink-primary: #0f2430;
+  --ink-muted: #45606b;
+  --accent-primary: #c2392f;
+  --accent-secondary: #0e7490;
+  --accent-highlight: #f2a541;
+  --accent-highlight-ink: #9a5a10;
+}
+
+/* Bright sun: phones outdoors at noon. Pure white, black ink, strong accents. */
+[data-theme="sun"] {
+  --bg-canvas: #ffffff;
+  --bg-surface: #eeeeee;
+  --ink-primary: #000000;
+  --ink-muted: #333333;
+  --accent-primary: #b3360f;
+  --accent-secondary: #14632f;
+  --accent-highlight: #e0a106;
+  --accent-highlight-ink: #7a5200;
+}
+
+/* Night: dark and dim, warm accents, for the evening prologue and headlamps. */
+[data-theme="night"] {
+  --bg-canvas: #11161c;
+  --bg-surface: #1a222b;
+  --ink-primary: #ece5d8;
+  --ink-muted: #a99f90;
+  --accent-primary: #e0864f;
+  --accent-secondary: #7fb59e;
+  --accent-highlight: #e3b35a;
+  --accent-highlight-ink: #e3b35a;
+  --on-accent: #11161c;
+  --bg-field: #0c1015;
+  --bg-card: #1f2933;
+  --bg-inverse: #07090c;
+  --ink-inverse: #ece5d8;
+  color-scheme: dark;
 }

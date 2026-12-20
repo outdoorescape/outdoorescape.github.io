@@ -17,7 +17,12 @@
   --color-sandstone: var(--bg-canvas);
   --color-sandcard: var(--bg-surface);
   --color-slatecanyon: var(--ink-primary);
-  --color-slatedeep: color-mix(in srgb, var(--ink-primary) 85%, #000);
+  --color-slatedeep: color-mix(in srgb, var(--bg-inverse) 85%, #000);
+  --color-inverse: var(--bg-inverse);
+  --color-oninverse: var(--ink-inverse);
+  --color-card: var(--bg-card);
+  --color-onaccent: var(--on-accent);
+  --color-brassink: var(--accent-highlight-ink);
   --color-terracotta: var(--accent-primary);
   --color-terracottadark: color-mix(in srgb, var(--accent-primary) 82%, #000);
   --color-sage: var(--accent-secondary);

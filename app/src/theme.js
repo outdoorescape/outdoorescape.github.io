@@ -9,6 +9,10 @@ export const THEMES = {
   north: { he: "צפון", en: "North", swatch: ["#1f5e43", "#e4ece6"] },
   coast: { he: "חוף", en: "Coast", swatch: ["#1768ac", "#eaeff2"] },
   flowers: { he: "פריחה", en: "Flowers", swatch: ["#c83349", "#f3ecef"] },
+  deadsea: { he: "ים המלח", en: "Dead Sea", swatch: ["#1f6b8a", "#ebe6dc"] },
+  redsea: { he: "ים סוף", en: "Red Sea", swatch: ["#c2392f", "#e4eff2"] },
+  sun: { he: "שמש חזקה", en: "Bright sun", swatch: ["#b3360f", "#ffffff"] },
+  night: { he: "לילה", en: "Night", swatch: ["#e0864f", "#11161c"] },
 };
 
 const saved = localStorage.getItem(KEY);
