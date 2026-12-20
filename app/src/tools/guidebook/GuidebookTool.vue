@@ -177,7 +177,7 @@ function print() {
               <span class="word" dir="ltr"><span v-for="k in codeLen" :key="k" class="cell big"></span></span>
             </p>
           </template>
-          <p v-else class="ask"><b>{{ sheetT("gb.sheet.codeAnswers") }}</b>
+          <p v-else class="ask"><b>{{ sheetT(check.questions.length === 1 ? "gb.sheet.answerOne" : "gb.sheet.codeAnswers") }}</b>
             <span class="word" dir="ltr"><span v-for="k in codeLen" :key="k" class="cell big"></span></span>
           </p>
           <p v-if="input.outro" class="outro">{{ input.outro }}</p>
