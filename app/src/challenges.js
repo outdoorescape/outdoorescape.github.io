@@ -242,4 +242,15 @@ export const CHALLENGES = [
     },
     component: defineAsyncComponent(() => import("./tools/sun/SunTool.vue")),
   },
+  {
+    id: "logic-grid",
+    storageKey: "outdoorescape.logic-grid.v1",
+    icon: "⊞",
+    name: { he: "חידת היגיון: מי, מה ואיפה", en: "Logic puzzle: who, what, where" },
+    desc: {
+      he: "רמזים כמו \"נועה לא טיפסה בקיר השקיעה\" וטבלת סימון. לחידה פתרון אחד בלבד, ומהפתרון אפשר לגזור קוד למנעול.",
+      en: "Clues like \"Noa didn't climb Sunset Wall\" and a grid to mark. The puzzle has exactly one solution, and it can give a code for a lock.",
+    },
+    component: defineAsyncComponent(() => import("./tools/logicgrid/LogicGridTool.vue")),
+  },
 ];
