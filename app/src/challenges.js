@@ -209,4 +209,15 @@ export const CHALLENGES = [
     },
     component: defineAsyncComponent(() => import("./tools/classic-ciphers/ClassicCiphersTool.vue")),
   },
+  {
+    id: "fold-in",
+    storageKey: "outdoorescape.fold-in.v1",
+    icon: "⇹",
+    name: { he: "קיפול שחושף מסר", en: "Fold-in message" },
+    desc: {
+      he: "דף טקסט שנראה רגיל. מקפלים אותו כך שקו א פוגש את קו ב, והקצוות מתחברים למסר הסודי.",
+      en: "A page of ordinary-looking text. Fold it so that line A meets line B and the edges join into the secret.",
+    },
+    component: defineAsyncComponent(() => import("./tools/fold-in/FoldInTool.vue")),
+  },
 ];
