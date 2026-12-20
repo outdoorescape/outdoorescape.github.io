@@ -198,4 +198,15 @@ export const CHALLENGES = [
     },
     component: defineAsyncComponent(() => import("./tools/riddlecards/RiddleCardsTool.vue")),
   },
+  {
+    id: "classic-ciphers",
+    storageKey: "outdoorescape.classic-ciphers.v1",
+    icon: "א",
+    name: { he: "את״בש, אלב״ם וגימטריה", en: "Atbash, Caesar and gematria" },
+    desc: {
+      he: "מסר בצופן אותיות קלאסי (את״בש, אלב״ם, הזזה, מספרי אותיות או גימטריה), עם מקום לכתוב את הפתרון וטבלת מפתח לפי הרמה.",
+      en: "A message in a classic letter cipher (Atbash, Albam, Caesar, letter numbers or gematria), with space to write the answer and a key table if wanted.",
+    },
+    component: defineAsyncComponent(() => import("./tools/classic-ciphers/ClassicCiphersTool.vue")),
+  },
 ];
