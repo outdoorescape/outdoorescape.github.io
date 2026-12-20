@@ -48,6 +48,10 @@ function useHere() {
       <span v-if="st.place && !point" class="bad">{{ t("gps.unreadable") }}</span>
       <span v-if="locating" class="note">{{ t(`gps.locating.${locating.split(":")[0]}`, { acc: locating.split(":")[1] }) }}</span>
     </div>
+    <label class="check">
+      <input type="checkbox" v-model="st.hotCold" />
+      <span>{{ t("gps.hotCold") }}</span>
+    </label>
     <p class="note">{{ t("gps.how") }}</p>
   </div>
 </template>
@@ -93,5 +97,11 @@ function useHere() {
 .bad {
   color: var(--err);
   font-size: 12px;
+}
+.check {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  font-size: 14px;
 }
 </style>
