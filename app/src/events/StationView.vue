@@ -29,7 +29,7 @@ onBeforeUnmount(() => touch(event.value));
   </p>
   <template v-else>
     <div class="station-bar">
-      <a :href="`#/event/${event.id}`">← {{ t("ev.back", { name: event.name }) }}</a>
+      <a :href="`#/event/${event.id}`">{{ lang === "he" ? "→" : "←" }} {{ t("ev.back", { name: event.name }) }}</a>
       <span class="what">
         <b>{{ t("ev.station", { n: index + 1 }) }}</b>
         <template v-if="station.title"> · {{ station.title }}</template>

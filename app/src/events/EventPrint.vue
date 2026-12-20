@@ -30,7 +30,7 @@ const printNow = () => window.print();
   <p v-if="!event" class="missing">{{ t("ev.notFound") }} <a href="#/events">{{ t("ev.backToEvents") }}</a></p>
   <div v-else class="bundle">
     <div class="bar">
-      <a :href="`#/event/${event.id}`">← {{ t("ev.back", { name: event.name }) }}</a>
+      <a :href="`#/event/${event.id}`">{{ lang === "he" ? "→" : "←" }} {{ t("ev.back", { name: event.name }) }}</a>
       <strong>{{ t(kind === "gm" ? "ev.gmTitle" : "ev.playersTitle", { name: event.name }) }}</strong>
       <span class="wait">{{ t("ev.printWait") }}</span>
       <button class="primary" @click="printNow">🖨 {{ t("ev.printNow") }}</button>
