@@ -2,7 +2,7 @@ import { addMessages } from "../../i18n.js";
 
 addMessages({
   he: {
-    "lg.title": "חידת היגיון: מי, מה ואיפה",
+    "lg.title": "חידת זברה",
     "lg.intro":
       "כותבים 3–4 קטגוריות (למשל מטפסים, מסלולים וצבעים). הכלי בוחר פתרון סודי וכותב רמזים, רק כמה שצריך כדי שיהיה לחידה פתרון אחד בלבד. השחקנים פותרים בעזרת הטבלה.",
     "lg.categories": "קטגוריות",
@@ -32,13 +32,13 @@ addMessages({
     "lg.pagePuzzle": "החידה",
     "lg.pageGrid": "טבלת עזר",
     "lg.pageKey": "פתרון למנחה",
-    "lg.sheet.title": "חידת היגיון",
+    "lg.sheet.title": "חידת זברה",
     "lg.sheet.how": ({ cat0 }) =>
       `כל פריט ב"${cat0}" הולך יחד עם פריט אחד בדיוק מכל קטגוריה אחרת. קראו את הרמזים וסמנו בטבלה: ✗ כשזה לא מתאים, ✓ כשזה מתאים.`,
     "lg.sheet.clues": "רמזים",
     "lg.sheet.question": ({ item, cat }) => `${cat} – מה הולך יחד עם ${item}?`,
     "lg.sheet.code": ({ subjects, cat }) => `הקוד: לכל אחד לפי הסדר (${subjects}), רשמו את המספר של הפריט שלו ב"${cat}":`,
-    "lg.sheet.keyTitle": "חידת היגיון – פתרון",
+    "lg.sheet.keyTitle": "חידת זברה – פתרון",
     "lg.sheet.answer": "התשובה:",
     "lg.sheet.codeIs": "הקוד:",
     "lg.sheet.keyClues": "הרמזים",
@@ -52,7 +52,7 @@ addMessages({
     "problem.lg-small-cells": ({ cell }) => `המשבצות בטבלה יוצאות קטנות (${cell} מ"מ). כדאי דף גדול יותר או שמות קצרים יותר.`,
   },
   en: {
-    "lg.title": "Logic puzzle: who, what, where",
+    "lg.title": "Zebra puzzle",
     "lg.intro":
       "Enter 3–4 categories (say climbers, routes and colours). The tool picks a secret solution and writes clues, just enough for the puzzle to have exactly one solution. Players solve it with the grid.",
     "lg.categories": "Categories",
@@ -82,13 +82,13 @@ addMessages({
     "lg.pagePuzzle": "Puzzle",
     "lg.pageGrid": "Grid",
     "lg.pageKey": "Answer key",
-    "lg.sheet.title": "Logic puzzle",
+    "lg.sheet.title": "Zebra puzzle",
     "lg.sheet.how": ({ cat0 }) =>
       `Each item of "${cat0}" goes with exactly one item of every other category. Read the clues and mark the grid: ✗ where it doesn't fit, ✓ where it does.`,
     "lg.sheet.clues": "Clues",
     "lg.sheet.question": ({ item, cat }) => `Which ${cat.toLowerCase()} goes with ${item}?`,
     "lg.sheet.code": ({ subjects, cat }) => `The code: for each in order (${subjects}), write the number of their item in "${cat}":`,
-    "lg.sheet.keyTitle": "Logic puzzle – answer key",
+    "lg.sheet.keyTitle": "Zebra puzzle – answer key",
     "lg.sheet.answer": "Answer:",
     "lg.sheet.codeIs": "Code:",
     "lg.sheet.keyClues": "Clues",
