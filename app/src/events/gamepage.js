@@ -740,7 +740,8 @@ export function pageProblems(event) {
   const list = [];
   if (!page.passphrase.trim()) list.push({ level: "warning", code: "gp-no-pass" });
   else if (page.passphrase.trim().length < 6) list.push({ level: "warning", code: "gp-short-pass" });
-  const missing = event.stations.map((st, i) => (codeOf(st) || st.answer ? 0 : i + 1)).filter(Boolean);
+  // A station opened with a key needs no answer or code.
+  const missing = event.stations.map((st, i) => (codeOf(st) || st.answer || lockTypeOfStation(st) === "key" ? 0 : i + 1)).filter(Boolean);
   if (missing.length) list.push({ level: "warning", code: "gp-no-answers", list: missing.join(", ") });
   // An answer or code that shows on the public page would give it away.
   const pub = [page.title, page.lead, page.badge, page.howSub, page.orgText, page.facts, page.cards, page.bring, page.safety, ...event.stations.flatMap((s) => [s.title, s.teaser, s.location])]

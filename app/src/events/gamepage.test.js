@@ -177,4 +177,10 @@ describe("game pages", () => {
     expect(html).toContain('data-i="0"');
     expect(html).toContain("oe-check:");
   });
+
+  it("needs no answer for a station opened with a key", () => {
+    const ev = event();
+    ev.stations[1].lockType = "key";
+    expect(pageProblems(ev).map((p) => p.code)).not.toContain("gp-no-answers");
+  });
 });
