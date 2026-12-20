@@ -169,4 +169,12 @@ describe("game pages", () => {
     ev.page.orgText = "Ask Dana for the passphrase.";
     expect(buildPublicPage(ev)).toContain("<p>Ask Dana for the passphrase.</p>");
   });
+
+  it("counts the ticked preparations and keeps them", () => {
+    const html = buildOrganiserPage(event());
+    expect(html).toContain('id="check-count"');
+    expect(html).toContain('id="check-reset"');
+    expect(html).toContain('data-i="0"');
+    expect(html).toContain("oe-check:");
+  });
 });

@@ -53,6 +53,8 @@ const WORDS = {
     orgHas: (list) => `דף המארגנים כולל ${list}. הוא נעול בסיסמה כדי שהשחקנים לא יציצו.`,
     orgItems: { answers: "את הפתרונות והקודים", hints: "רמזים", places: "איפה תולים כל כרטיס", keys: "איפה כל מפתח", cards: "את כל הכרטיסיות להדפסה", tester: "בודק קודים למנעולים", prep: "צ'ק־ליסט הכנות", timeline: "לוח זמנים" },
     and: (list) => (list.length < 2 ? list.join("") : `${list.slice(0, -1).join(", ")} ו${list[list.length - 1]}`),
+    checkDone: "הושלמו",
+    checkReset: "איפוס סימונים",
     organisersButton: "🔐 לדף המארגנים",
     ownGame: "לבנות משחק משלכם",
     orgTitle: "דף המארגנים",
@@ -125,6 +127,8 @@ const WORDS = {
     orgHas: (list) => `The organisers' page has ${list}. It's locked with a passphrase so players can't peek.`,
     orgItems: { answers: "the answers and codes", hints: "hints", places: "where each card hangs", keys: "where each key waits", cards: "every card to print", tester: "a code tester for the locks", prep: "a preparations checklist", timeline: "a timeline" },
     and: (list) => (list.length < 2 ? list.join("") : `${list.slice(0, -1).join(", ")} and ${list[list.length - 1]}`),
+    checkDone: "done",
+    checkReset: "Clear the ticks",
     organisersButton: "🔐 Organisers' page",
     ownGame: "Build your own game",
     orgTitle: "Organisers' page",
@@ -558,6 +562,10 @@ export function buildOrganiserPage(event, { nameOf = () => "", publicFile = file
   ul.check { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
   ul.check li { display: flex; gap: 10px; align-items: baseline; padding: 10px 14px; background: var(--bg-card); border: 1px solid var(--line); border-radius: 12px; }
   ul.check input { accent-color: var(--accent-primary); width: 18px; height: 18px; }
+  ul.check label { display: flex; gap: 10px; align-items: baseline; cursor: pointer; }
+  ul.check li:has(input:checked) span { text-decoration: line-through; color: var(--ink-muted); }
+  .check-bar { display: flex; align-items: center; gap: 12px; margin: 0 0 10px; }
+  #check-count { font-weight: 800; color: var(--accent-primary); }
   ol.timeline { padding-inline-start: 22px; margin: 0; }
   ol.timeline b { color: var(--accent-primary); }
   @media (max-width: 600px) {
@@ -651,7 +659,7 @@ ${
   sections.some((s) => s[0] === "prep")
     ? `  <section id="prep">
     <h2><span class="n">${num("prep")}.</span> ${w.prepAll}</h2>
-${prep.length ? `    <h3>${w.prep}</h3>\n    <ul class="check">${prep.map((p) => `<li><input type="checkbox" /> <span>${esc(p)}</span></li>`).join("")}</ul>` : ""}
+${prep.length ? `    <h3>${w.prep}</h3>\n    <p class="check-bar"><output id="check-count" data-word="${esc(w.checkDone)}">0 / ${prep.length} ${esc(w.checkDone)}</output> <button type="button" id="check-reset" class="btn ghost small">${esc(w.checkReset)}</button></p>\n    <ul class="check">${prep.map((p, i) => `<li><label><input type="checkbox" data-i="${i}" /> <span>${esc(p)}</span></label></li>`).join("")}</ul>` : ""}
 ${timeline.length ? `    <h3>${w.timeline}</h3>\n    <ol class="timeline">${timeline.map(([a, b]) => `<li>${b ? `<b>${esc(a)}</b> · ${esc(b)}` : esc(a)}</li>`).join("")}</ol>` : ""}
 ${page.safety.trim() ? `    <div class="note" style="margin-top:18px"><strong>${w.safety}</strong> ${richText(page.safety)}</div>` : ""}
   </section>`
@@ -679,6 +687,24 @@ const ORG_SCRIPT = `(function () {
     var on = document.body.classList.toggle("show");
     all.textContent = on ? all.dataset.hide : all.dataset.show;
   });
+  // The checklist: ticks kept on this phone or computer, and how many are done.
+  var boxes = document.querySelectorAll("ul.check input[type=checkbox]");
+  var count = document.getElementById("check-count");
+  var KEY = "oe-check:" + location.pathname;
+  function tally() {
+    var done = 0;
+    boxes.forEach(function (b) { if (b.checked) done++; });
+    if (count) count.textContent = done + " / " + boxes.length + " " + count.dataset.word;
+    try { localStorage.setItem(KEY, JSON.stringify(Array.prototype.map.call(boxes, function (b) { return b.checked; }))); } catch (e) {}
+  }
+  try {
+    var saved = JSON.parse(localStorage.getItem(KEY) || "[]");
+    boxes.forEach(function (b, i) { b.checked = !!saved[i]; });
+  } catch (e) {}
+  boxes.forEach(function (b) { b.addEventListener("change", tally); });
+  var reset = document.getElementById("check-reset");
+  if (reset) reset.addEventListener("click", function () { boxes.forEach(function (b) { b.checked = false; }); tally(); });
+  if (boxes.length) tally();
   var ARROWS = { U: "↑", R: "→", D: "↓", L: "←", "^": "↑", ">": "→", V: "↓", "<": "←" };
   document.querySelectorAll("form.tester").forEach(function (f) {
     f.addEventListener("submit", function (e) {
