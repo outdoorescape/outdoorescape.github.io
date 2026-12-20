@@ -156,11 +156,12 @@ export function duplicateEvent(id, name) {
  * game's own words (the phone game's opening and ending, the game page).
  * Places are left for the organisers: every home and every trail is different.
  */
-export const TEMPLATES = ["example", "birthday", "desert"];
+export const TEMPLATES = ["example", "birthday", "desert", "city"];
 
 function template(id, he) {
   if (id === "birthday") return birthdayTemplate(he);
   if (id === "desert") return desertTemplate(he);
+  if (id === "city") return cityTemplate(he);
   return {
     name: he ? "דוגמה: סוד השיטה" : "Example: the acacia's secret",
     stations: [
@@ -285,6 +286,54 @@ function desertTemplate(he) {
         fields: he
           ? { icon: "🔐", title: "התיבה", location: "סוף השביל", teaser: "מקשי טלפון ישנים", answer: "תמר", code: "747", lockType: "digits", lockDigits: "3", opens: "המפה האבודה והפתעה", hints: "כל אות כתובה על מקש אחד" }
           : { icon: "🔐", title: "The box", location: "The end of the trail", teaser: "Old phone keys", answer: "PALM", code: "7256", lockType: "digits", lockDigits: "4", opens: "The lost map and a surprise", hints: "Each letter is on one key" },
+      },
+    ],
+  };
+}
+
+// A walk in town: a square with a bench, a lookout, a gate. The phone finds
+// the bench with hot and cold, and checks which ways the players face; the
+// organisers mark the bench on their own street and set the box's lock.
+function cityTemplate(he) {
+  return {
+    name: he ? "סיור בעיר: סוד הרחוב" : "City walk: the street's secret",
+    theme: "coast",
+    play: he
+      ? { intro: "מישהו השאיר סימנים ברחובות השכונה. פענחו אותם, לכו בעקבותיהם, ומצאו את מה שמוסתר מאחורי השער.", finale: "גיליתם את סוד הרחוב! 🏙️" }
+      : { intro: "Someone left signs in the streets around here. Decode them, follow them, and find what's hidden behind the gate.", finale: "You found the street's secret! 🏙️" },
+    page: he
+      ? { where: "outdoor", title: "סוד הרחוב", badge: "סיור בעיר", lead: "משחק בריחה ברחובות השכונה: ארבע תחנות, עם \"חם וקר\" בטלפון שמוביל לספסל הנכון ומצפן שבודק לאן מסתכלים.", facts: "גילאים: 8 ומעלה, עם מבוגר\nזמן: כשעה וחצי\nאורך: עד 2 ק\"מ, על מדרכות", bring: "טלפון טעון (פתחו את המשחק פעם אחת כשיש קליטה)\nעיפרון\nבקבוק מים", prep: "סמנו בעורך של תחנה 1 את המקום של הספסל בכיכר.\nהחביאו את דף התחנה השלישית ליד הספסל, ואת התיבה הנעולה ליד שער.\nכוונו את המנעול לקוד שבדף המארגנים.", cards: "🔣 | צופן סמלים | הדף הראשון אומר לאן ללכת.\n🔥 | חם וקר | הטלפון אומר אם מתחממים או מתקררים בדרך לספסל.\n🧭 | מצפן | מכוונים את הטלפון לכיוונים שהמבוך נותן.\n🔐 | תיבה ליד השער | המילה האחרונה הופכת לקוד של המנעול.", timeline: "15 דקות: הסבר בנקודת ההתחלה\nשעה: המשחק\n15 דקות: סיום ליד השער", safety: "חוצים רק במעבר חצייה.\nהולכים בקבוצה, ומבוגר יודע איפה כל קבוצה.\nלא נכנסים לחצרות פרטיות." }
+      : { where: "outdoor", title: "The street's secret", badge: "City walk", lead: "An escape game in the streets around you: four stations, with \"hot and cold\" on the phone leading to the right bench and a compass that checks where you look.", facts: "Ages: 8 and up, with a grown-up\nTime: about an hour and a half\nLength: up to 2 km, on pavements", bring: "A charged phone (open the game once while there is signal)\nA pencil\nA bottle of water", prep: "Mark the bench in the square as station 1's place in the station editor.\nHide station 3's page near the bench, and the locked box near a gate.\nSet the lock to the code on the organisers' page.", cards: "🔣 | Symbol cipher | The first page says where to go.\n🔥 | Hot and cold | The phone says warmer or colder on the way to the bench.\n🧭 | Compass | Point the phone the ways the maze gives.\n🔐 | A box by the gate | The last word turns into the lock's code.", timeline: "15 minutes: briefing at the start\nAn hour: the game\n15 minutes: finish by the gate", safety: "Cross only at crossings.\nWalk as a group, and a grown-up knows where every team is.\nDon't go into private gardens." },
+    stations: [
+      {
+        type: "symbols",
+        settings: { message: he ? "לכו אל הספסל בכיכר" : "Go to the bench in the square", set: "pigpen" },
+        fields: he
+          ? { icon: "📍", title: "הסימנים", location: "נקודת ההתחלה", teaser: "צופן סמלים שאומר לאן ללכת", answer: "הספסל בכיכר | לכו אל הספסל בכיכר", code: "ספסל17", lockType: "gps", radius: 25, hotCold: true, opens: "ליד הספסל: מבוך הכיוונים", hints: "כל סמל הוא אות: חפשו אותו במפתח\nהמילה הראשונה היא פועל" }
+          : { icon: "📍", title: "The signs", location: "The starting point", teaser: "A symbol cipher that says where to go", answer: "the bench in the square | go to the bench in the square", code: "BENCH17", lockType: "gps", radius: 25, hotCold: true, opens: "By the bench: the maze of ways", hints: "Each symbol is a letter: find it in the key\nThe first word is a verb" },
+      },
+      {
+        type: "letter-maze",
+        settings: { message: he ? "מערב צפון" : "West north", level: "easy" },
+        fields: he
+          ? { icon: "🧭", title: "הספסל", location: "הספסל בכיכר", teaser: "מבוך שהדרך בו נותנת שני כיוונים", answer: "מערב צפון", code: "W N", lockType: "compass", lockDigits: "2", opens: "דף השער מחכה מתחת לספסל", hints: "רק האותיות שעל הדרך נחשבות\nכוונו את הטלפון לכל כיוון בתורו" }
+          : { icon: "🧭", title: "The bench", location: "The bench in the square", teaser: "A maze whose path gives two directions", answer: "west north", code: "W N", lockType: "compass", lockDigits: "2", opens: "The gate page waits under the bench", hints: "Only the letters on the path count\nPoint the phone at each direction in turn" },
+      },
+      {
+        type: "word-search",
+        settings: he
+          ? { words: "רחוב\nכיכר\nספסל\nפנס\nמדרכה\nשלט\nגינה\nבית\nחלון", message: "המילה היא שער", level: "easy" }
+          : { words: "STREET\nSQUARE\nBENCH\nLAMP\nSIGN\nGARDEN\nHOUSE\nWINDOW\nCORNER", message: "The word is gate", level: "easy" },
+        fields: he
+          ? { icon: "🔎", title: "תפזורת הרחוב", location: "מתחת לספסל", teaser: "מילים מהרחוב, ומילה שנשארת", answer: "שער", opens: "המילה לתיבה ליד השער", hints: "סמנו כל מילה שמצאתם\nקראו את האותיות שנשארו" }
+          : { icon: "🔎", title: "Street word search", location: "Under the bench", teaser: "Street words, and one word left over", answer: "gate", opens: "The word for the box by the gate", hints: "Cross out every word you find\nRead the letters that are left" },
+      },
+      {
+        type: "lock-code",
+        settings: he ? { answer: "שער", method: "keypad", digits: "3" } : { answer: "GATE", method: "keypad", digits: "4" },
+        fields: he
+          ? { icon: "🔐", title: "השער", location: "ליד השער", teaser: "מקשי טלפון ישנים", answer: "שער", code: "797", lockType: "digits", lockDigits: "3", opens: "סוד הרחוב", hints: "כל אות כתובה על מקש אחד" }
+          : { icon: "🔐", title: "The gate", location: "By the gate", teaser: "Old phone keys", answer: "GATE", code: "4283", lockType: "digits", lockDigits: "4", opens: "The street's secret", hints: "Each letter is on one key" },
       },
     ],
   };
