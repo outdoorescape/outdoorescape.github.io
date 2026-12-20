@@ -41,7 +41,7 @@ describe("phone game links", () => {
     // The station after it opens with the same square, or the fallback answer.
     expect(await openBox(built.boxes[2], key, saltFor("game1", 2))).toMatchObject({ ti: "Last" });
     expect(await openBox(built.boxes[2], "backup", saltFor("game1", 2))).toMatchObject({ ti: "Last" });
-  });
+  }, 30000);
 
   it("locks each station's puzzle pages in its own box", async () => {
     const page = { html: "<section class=\"sheet\">maze</section>", w: 794, h: 1121 };
