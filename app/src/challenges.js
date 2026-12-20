@@ -439,6 +439,21 @@ export const CHALLENGES = [
     component: defineAsyncComponent(() => import("./tools/football/FootballTool.vue")),
   },
   {
+    id: "bulls",
+    kind: ["logic"],
+    level: 2,
+    gives: ["number"],
+    prep: "print",
+    storageKey: "outdoorescape.bulls.v1",
+    icon: "🐂",
+    name: { he: "בול פגיעה", en: "Bulls and cows" },
+    desc: {
+      he: "ניסיונות קודמים לפתוח מנעול, וליד כל אחד כמה ספרות נכונות ובמקומן. מצליבים עד שנשאר קוד אחד. נבדק שיש רק אחד.",
+      en: "Earlier tries at a number lock, each with how many digits are right and in place. Cross them until one code is left. Checked to leave only one.",
+    },
+    component: defineAsyncComponent(() => import("./tools/bulls/BullsTool.vue")),
+  },
+  {
     id: "nonogram",
     kind: ["logic"],
     level: 3,
