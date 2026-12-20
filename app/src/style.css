@@ -1,46 +1,9 @@
+@import "./themes.css";
+
 * {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
-}
-
-:root,
-[data-theme="desert"] {
-  --bg-canvas: #fbf7f0;
-  --bg-surface: #f2e8d9;
-  --ink-primary: #1c1917;
-  --ink-muted: #5c5349;
-  --accent-primary: #c4532b;
-  --accent-secondary: #3b6e5c;
-  --accent-highlight: #d4952a;
-}
-[data-theme="north"] {
-  --bg-canvas: #f4f7f4;
-  --bg-surface: #e4ece6;
-  --ink-primary: #16211d;
-  --ink-muted: #495a52;
-  --accent-primary: #1f5e43;
-  --accent-secondary: #257a82;
-  --accent-highlight: #c98a2c;
-}
-[data-theme="coast"] {
-  --bg-canvas: #f5f9fb;
-  --bg-surface: #eaeff2;
-  --ink-primary: #132638;
-  --ink-muted: #4b6073;
-  --accent-primary: #1768ac;
-  --accent-secondary: #1a938a;
-  --accent-highlight: #e06d2b;
-}
-[data-theme="flowers"] {
-  --bg-canvas: #fcf8f9;
-  --bg-surface: #f3ecef;
-  --ink-primary: #211a24;
-  --ink-muted: #575261;
-  --accent-primary: #c83349;
-  --accent-secondary: #2f7a4d;
-  --accent-highlight: #dda027;
-  --accent-extra: #5b4b9a;
 }
 
 /* The studio's own names, drawn from the theme. Printed sheets keep plain
