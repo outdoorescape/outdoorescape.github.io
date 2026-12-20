@@ -91,4 +91,35 @@ describe("sharing events", () => {
     expect(() => ev.readEventsFile({ format: ev.FILE_FORMAT, events: [{ id: 1 }] })).toThrow();
     expect(ev.exportFileName({ name: 'Desert: day/1' })).toBe("Desert- day-1.escape.json");
   });
+
+  it("makes each ready game in both languages, with codes that match their answers", async () => {
+    const { convert } = await import("../tools/lockcode/lockcode.js");
+    const { checkCode } = await import("../locks/locks.js");
+    for (const id of ev.TEMPLATES)
+      for (const lang of ["he", "en"]) {
+        const event = ev.createFromTemplate(id, lang);
+        expect(event.name).toBeTruthy();
+        expect(event.stations.length).toBeGreaterThan(2);
+        for (const st of event.stations) {
+          expect(ev.challengeOf(st), `${id} ${st.type}`).toBeTruthy();
+          expect(st.answer).toBeTruthy();
+          const settings = JSON.parse(store.get(ev.stationKey(event.id, st.id)));
+          if (st.type === "lock-code") expect(convert(settings.answer, { method: "keypad", digits: +settings.digits }).code).toBe(st.code);
+          if (st.type === "matchstick") {
+            const { planMatchsticks } = await import("../tools/matchstick/matchstick.js");
+            const plan = planMatchsticks({ seed: 1, ops: "both", ...settings });
+            expect(plan.problems.filter((p) => p.level === "error")).toEqual([]);
+          }
+          if (st.type === "word-search" && settings.words) {
+            const { planWordSearch } = await import("../tools/wordsearch/wordsearch.js");
+            expect(planWordSearch(settings).problems.filter((p) => p.level === "error")).toEqual([]);
+          }
+          if (st.code) expect(checkCode(st.code, st.lockType, st.lockDigits), `${id} ${st.code}`).toEqual([]);
+        }
+        if (id !== "example") {
+          expect(event.play.intro).toBeTruthy();
+          expect(event.page.lang).toBe(lang);
+        }
+      }
+  });
 });

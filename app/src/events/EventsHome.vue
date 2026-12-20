@@ -11,7 +11,8 @@ import {
   challengeOf,
   clashes,
   createEvent,
-  createExampleEvent,
+  createFromTemplate,
+  TEMPLATES,
   duplicateEvent,
   downloadJson,
   events,
@@ -61,8 +62,8 @@ function when(ms) {
   if (days < 7) return new Intl.RelativeTimeFormat(loc, { numeric: "auto" }).format(-days, "day");
   return new Date(ms).toLocaleDateString(loc, { day: "numeric", month: "short", year: "numeric" });
 }
-function example() {
-  location.hash = `#/event/${createExampleEvent(lang.value).id}`;
+function fromTemplate(id) {
+  location.hash = `#/event/${createFromTemplate(id, lang.value).id}`;
 }
 function copy(e) {
   duplicateEvent(e.id, t("flow.copyName", { name: e.name }));
@@ -116,10 +117,17 @@ function remove(event) {
         </span>
       </li>
     </ul>
-    <div class="example">
-      <button @click="example">{{ t("flow.example") }}</button>
-      <span class="share-hint">{{ t("flow.exampleHint") }}</span>
-    </div>
+    <section class="templates">
+      <h2>{{ t("flow.templates") }}</h2>
+      <p class="share-hint">{{ t("flow.templatesHint") }}</p>
+      <div class="template-list">
+        <button v-for="id in TEMPLATES" :key="id" class="template" @click="fromTemplate(id)">
+          <span class="t-icon">{{ t(`flow.tpl.${id}.icon`) }}</span>
+          <strong>{{ t(`flow.tpl.${id}`) }}</strong>
+          <span>{{ t(`flow.tpl.${id}.hint`) }}</span>
+        </button>
+      </div>
+    </section>
     <DeleteEventDialog v-if="deleting" :event="deleting" @close="deleting = null" />
   </main>
 </template>
@@ -249,12 +257,42 @@ h1 {
 .actions button {
   padding: 4px 10px;
 }
-.example {
-  margin-top: 18px;
+.templates {
+  margin-top: 28px;
+}
+.templates h2 {
+  font-size: 18px;
+  margin: 0 0 4px;
+}
+.template-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+.template {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  text-align: start;
+  font: inherit;
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  color: var(--rock);
+  cursor: pointer;
+}
+.template:hover {
+  border-color: var(--copper);
+}
+.template span {
+  font-size: 13px;
+  color: var(--muted);
+}
+.template .t-icon {
+  font-size: 24px;
 }
 .open {
   color: var(--copper);

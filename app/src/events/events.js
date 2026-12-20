@@ -151,36 +151,154 @@ export function duplicateEvent(id, name) {
 }
 
 /**
- * A small finished example to start from: three stations that lead one to
- * the next, with their settings, answers and codes filled in.
+ * Ready games to start from, each in Hebrew and English: stations that lead
+ * one to the next, with their settings, answers and codes filled in, and the
+ * game's own words (the phone game's opening and ending, the game page).
+ * Places are left for the organisers: every home and every trail is different.
  */
-export function createExampleEvent(lang = "he") {
+export const TEMPLATES = ["example", "birthday", "desert"];
+
+function template(id, he) {
+  if (id === "birthday") return birthdayTemplate(he);
+  if (id === "desert") return desertTemplate(he);
+  return {
+    name: he ? "דוגמה: סוד השיטה" : "Example: the acacia's secret",
+    stations: [
+      {
+        type: "letter-maze",
+        settings: { message: he ? "חפשו מתחת לשיטה" : "Look under the acacia" },
+        fields: he
+          ? { icon: "🌀", title: "המבוך", location: "נקודת ההתחלה", teaser: "מבוך שהדרך הנכונה בו מספרת לאן ללכת", answer: "מתחת לשיטה", opens: "מוביל לפאוץ' 1 מתחת לשיטה", hints: "רק האותיות שעל הדרך הנכונה נחשבות\nהתחילו מהחץ שבפינה" }
+          : { icon: "🌀", title: "The maze", location: "The starting point", teaser: "A maze whose right path says where to go", answer: "under the acacia", opens: "Leads to pouch 1 under the acacia", hints: "Only the letters on the right path count\nStart at the arrow in the corner" },
+      },
+      {
+        type: "word-search",
+        settings: { message: he ? "המילה היא מעיין" : "The word is spring" },
+        fields: he
+          ? { icon: "🔎", title: "התפזורת", location: "בתוך פאוץ' 1", teaser: "מילים מהמדבר, ומסר שנשאר", answer: "מעיין", opens: "המילה לתחנה הבאה", hints: "מחקו כל מילה שמצאתם\nקראו את האותיות שנשארו, שורה אחרי שורה" }
+          : { icon: "🔎", title: "The word search", location: "Inside pouch 1", teaser: "Desert words, and a message left over", answer: "spring", opens: "The word for the next station", hints: "Cross out every word you find\nRead the letters left, row by row" },
+      },
+      {
+        type: "lock-code",
+        settings: he ? { answer: "מעיין", method: "keypad", digits: "5" } : { answer: "SPRING", method: "keypad", digits: "6" },
+        fields: he
+          ? { icon: "🔐", title: "המנעול", location: "ליד השיטה", teaser: "מקשי טלפון ישנים", answer: "מעיין", code: "49554", lockType: "digits", lockDigits: "5", opens: "פאוץ' 2: הסיום", hints: "כל אות כתובה על מקש אחד\nמ־ע־י־י־ן" }
+          : { icon: "🔐", title: "The lock", location: "By the acacia", teaser: "Old phone keys", answer: "SPRING", code: "777464", lockType: "digits", lockDigits: "6", opens: "Pouch 2: the finale", hints: "Each letter is on one key\nS-P-R-I-N-G" },
+      },
+    ],
+  };
+}
+
+// Indoors, for children of about 7–11: only paper, scissors and one box with
+// a number lock (or a box the grown-ups open when the code is right).
+function birthdayTemplate(he) {
+  return {
+    name: he ? "מסיבת יום הולדת: המתנה הנעלמת" : "Birthday party: the vanishing present",
+    theme: "flowers",
+    play: he
+      ? { intro: "מישהו החביא את המתנה של חתן או כלת השמחה! פתרו את החידות, מצאו את הרמזים שמוסתרים בבית ופתחו את התיבה.", finale: "מצאתם את המתנה! מזל טוב! 🎂" }
+      : { intro: "Someone has hidden the birthday present! Solve the puzzles, find the clues hidden around the house and open the box.", finale: "You found the present! Happy birthday! 🎂" },
+    page: he
+      ? { title: "המתנה הנעלמת", badge: "יום הולדת בבית", lead: "משחק בריחה ביתי למסיבת יום הולדת: חמש חידות שמובילות מחדר לחדר עד לתיבה עם המתנה.", facts: "גילאים: 7–11\nזמן: כ־45 דקות\nקבוצות של 3–5 ילדים", bring: "מספריים ודבק סלוטייפ\nעפרונות\nקופסה עם מנעול מספרים של 3 ספרות (או מבוגר ששומר על התיבה)", prep: "הדפיסו את כל הדפים וגזרו את חלקי הפאזל.\nהחביאו כל דף במקום שהחידה הקודמת מובילה אליו.\nכוונו את המנעול לקוד שבדף המארגנים.", timeline: "10 דקות: הסבר וחלוקה לקבוצות\n30 דקות: המשחק\n5 דקות: פתיחת המתנה", safety: "לא מחביאים רמזים בתנור, בכיריים או בארון התרופות." }
+      : { title: "The vanishing present", badge: "Birthday at home", lead: "A home escape game for a birthday party: five puzzles that lead from room to room to the box with the present.", facts: "Ages: 7–11\nTime: about 45 minutes\nTeams of 3–5 children", bring: "Scissors and sticky tape\nPencils\nA box with a 3-digit number lock (or a grown-up who guards the box)", prep: "Print every page and cut out the jigsaw pieces.\nHide each page where the puzzle before it leads.\nSet the lock to the code on the organisers' page.", timeline: "10 minutes: explain and make teams\n30 minutes: the game\n5 minutes: open the present", safety: "No clues in the oven, on the hob or in the medicine cupboard." },
+    stations: [
+      {
+        type: "symbols",
+        settings: { message: he ? "חפשו מתחת לספה" : "Look under the sofa", set: "pigpen" },
+        fields: he
+          ? { icon: "🔣", title: "המכתב הסודי", location: "ביד של חתן או כלת השמחה", teaser: "מכתב בסימנים מוזרים, ודף מפתח", answer: "מתחת לספה", opens: "התפזורת מחכה מתחת לספה", hints: "כל סימן הוא אות אחת\nמצאו את הסימן בדף המפתח" }
+          : { icon: "🔣", title: "The secret letter", location: "Handed to the birthday child", teaser: "A letter in strange signs, and a key page", answer: "under the sofa", opens: "The word search waits under the sofa", hints: "Each sign is one letter\nFind the sign on the key page" },
+      },
+      {
+        type: "word-search",
+        settings: he
+          ? { words: "עוגה\nבלון\nמתנה\nנרות\nכובע\nממתק\nשיר\nריקוד\nחגיגה", message: "בתוך המקרר", level: "easy" }
+          : { words: "CAKE\nBALLOON\nGIFT\nCANDLES\nHAT\nCANDY\nSONG\nDANCE\nPARTY", message: "Inside the fridge", level: "easy" },
+        fields: he
+          ? { icon: "🔎", title: "תפזורת המסיבה", location: "מתחת לספה", teaser: "מילים של מסיבה, ומסר שנשאר", answer: "בתוך המקרר", opens: "חלקי הפאזל מחכים במקרר", hints: "סמנו כל מילה שמצאתם\nקראו את האותיות שנשארו" }
+          : { icon: "🔎", title: "Party word search", location: "Under the sofa", teaser: "Party words, and a message left over", answer: "inside the fridge", opens: "The jigsaw pieces wait in the fridge", hints: "Cross out every word you find\nRead the letters that are left" },
+      },
+      {
+        type: "jigsaw",
+        settings: { message: he ? "מאחורי השעון" : "Behind the clock", rows: 3, cols: 3 },
+        fields: he
+          ? { icon: "🧩", title: "הפאזל", location: "בתוך המקרר", teaser: "פאזל של תשעה חלקים", answer: "מאחורי השעון", opens: "המבוך מחכה מאחורי השעון", hints: "התחילו מהפינות" }
+          : { icon: "🧩", title: "The jigsaw", location: "Inside the fridge", teaser: "A nine-piece jigsaw", answer: "behind the clock", opens: "The maze waits behind the clock", hints: "Start with the corners" },
+      },
+      {
+        type: "letter-maze",
+        settings: { message: he ? "בארון הנעליים" : "In the shoe cupboard", level: "easy" },
+        fields: he
+          ? { icon: "🌀", title: "המבוך", location: "מאחורי השעון", teaser: "מבוך שהדרך הנכונה בו מספרת לאן ללכת", answer: "בארון הנעליים", opens: "חידת הגפרורים מחכה בארון הנעליים", hints: "רק האותיות שעל הדרך הנכונה נחשבות" }
+          : { icon: "🌀", title: "The maze", location: "Behind the clock", teaser: "A maze whose right path says where to go", answer: "in the shoe cupboard", opens: "The matchstick puzzle waits in the shoe cupboard", hints: "Only the letters on the right path count" },
+      },
+      {
+        type: "matchstick",
+        settings: { code: "385", kind: "add", ops: "plus" },
+        fields: he
+          ? { icon: "🔥", title: "תרגילי הגפרורים", location: "בארון הנעליים", teaser: "תרגילים שגויים: מוסיפים גפרור אחד ומתקנים", answer: "385", code: "385", lockType: "digits", lockDigits: "3", opens: "התיבה עם המתנה!", hints: "בכל תרגיל מוסיפים גפרור אחד בלבד\nהתוצאה של כל תרגיל היא ספרה אחת בקוד" }
+          : { icon: "🔥", title: "Matchstick sums", location: "In the shoe cupboard", teaser: "Wrong sums: add one match to fix each", answer: "385", code: "385", lockType: "digits", lockDigits: "3", opens: "The box with the present!", hints: "Add only one match to each sum\nEach sum's result is one digit of the code" },
+      },
+    ],
+  };
+}
+
+// Outdoors, on a desert trail: the phone game knows where each place is and
+// which way the players face. The organisers set the places on the trail.
+function desertTemplate(he) {
+  return {
+    name: he ? "שביל במדבר: המפה האבודה" : "Desert trail: the lost map",
+    theme: "desert",
+    play: he
+      ? { intro: "לפני שנים איבד נווד במדבר את המפה שלו. הוא השאיר אחריו סימנים לאורך השביל: מצאו אותם, ופתחו את התיבה שבסוף הדרך.", finale: "מצאתם את המפה האבודה! זכרו לשתות מים בדרך חזרה." }
+      : { intro: "Years ago a desert wanderer lost his map. He left signs along the trail: find them, and open the box at the end of the way.", finale: "You found the lost map! Remember to drink water on the way back." },
+    page: he
+      ? { title: "המפה האבודה", badge: "משחק בשטח", lead: "משחק בריחה בשביל מדברי: ארבע תחנות, עם הטלפון שבודק שהגעתם למקום הנכון ושאתם מסתכלים לכיוון הנכון.", facts: "גילאים: 9 ומעלה, עם מבוגר\nזמן: כשעתיים\nאורך: עד 3 ק\"מ", bring: "3 ליטר מים לאדם\nכובע ונעליים סגורות\nטלפון טעון (פתחו את המשחק פעם אחת כשיש קליטה)\nעיפרון", prep: "בחרו בשביל שני מקומות לתחנות 2 ו־3 וסמנו אותם בעורך התחנה.\nהניחו את הדפים בשקיות אטומות במקומות.\nכוונו את המנעול לקוד שבדף המארגנים.", timeline: "בבוקר, לפני החום.\n15 דקות: הסבר בנקודת ההתחלה\nשעה וחצי: המשחק\n15 דקות: סיום בצל", safety: "לא יוצאים לשביל בשעות החמות.\nנשארים על השביל המסומן.\nמבוגר יודע איפה כל קבוצה." }
+      : { title: "The lost map", badge: "Outdoor game", lead: "An escape game on a desert trail: four stations, with the phone checking you reached the right place and face the right way.", facts: "Ages: 9 and up, with a grown-up\nTime: about two hours\nLength: up to 3 km", bring: "3 litres of water each\nA hat and closed shoes\nA charged phone (open the game once while there is signal)\nA pencil", prep: "Choose two places on the trail for stations 2 and 3 and mark them in the station editor.\nLeave the pages in sealed bags at the places.\nSet the lock to the code on the organisers' page.", timeline: "In the morning, before the heat.\n15 minutes: briefing at the start\nAn hour and a half: the game\n15 minutes: finish in the shade", safety: "Don't go out in the hot hours.\nStay on the marked trail.\nA grown-up knows where every team is." },
+    stations: [
+      {
+        type: "codes",
+        settings: { message: he ? "לכו אל העץ הבודד" : "Go to the lone tree", code: "morse" },
+        fields: he
+          ? { icon: "📡", title: "האיתות", location: "נקודת ההתחלה", teaser: "נקודות וקווים שהשאיר הנווד", answer: "העץ הבודד", opens: "השביל לעץ הבודד", hints: "נקודה היא צליל קצר וקו הוא צליל ארוך\nדף המפתח מראה כל אות" }
+          : { icon: "📡", title: "The signal", location: "The starting point", teaser: "Dots and dashes the wanderer left", answer: "the lone tree", opens: "The trail to the lone tree", hints: "A dot is a short beep and a dash a long one\nThe key page shows every letter" },
+      },
+      {
+        type: "knight",
+        settings: { message: he ? "צפון מזרח דרום" : "North east south", how: "picture" },
+        fields: he
+          ? { icon: "♞", title: "העץ הבודד", location: "העץ הבודד (סמנו את המקום)", teaser: "הטלפון ייפתח כשתגיעו לעץ. שם מחכה דרכו של הפרש", answer: "צפון מזרח דרום", lockType: "gps", opens: "שלושה כיוונים למצפן", hints: "הפרש זז כמו האות ר\nהתחילו בכוכב" }
+          : { icon: "♞", title: "The lone tree", location: "The lone tree (mark the place)", teaser: "The phone opens when you reach the tree. There the knight's path waits", answer: "north east south", lockType: "gps", opens: "Three directions for the compass", hints: "The knight moves in an L\nStart at the star" },
+      },
+      {
+        type: "acrostic",
+        settings: he
+          ? { message: "תמר", heading: "המכתב של הנווד", text: "תמיד שתו מים לפני שממשיכים בדרך.\nמי שמחפש בצל הסלעים ימצא מנוחה.\nרק מי שמסתכל היטב רואה את מה שמוסתר." }
+          : { message: "PALM", heading: "The wanderer's letter", text: "Pause in the shade before you walk on.\nAll of the desert keeps a secret somewhere.\nLook closely at what the wind has left behind.\nMany have passed here without noticing." },
+        fields: he
+          ? { icon: "🧭", title: "הסלע הגדול", location: "הסלע הגדול (סמנו את המקום)", teaser: "עמדו ליד הסלע והסתובבו עם הטלפון: צפון, מזרח, דרום. אז ייפתח המכתב", answer: "תמר", code: "N E S", lockType: "compass", opens: "המילה לתיבה שבסוף השביל", hints: "קראו רק את האות הראשונה בכל שורה" }
+          : { icon: "🧭", title: "The big rock", location: "The big rock (mark the place)", teaser: "Stand by the rock and turn with the phone: north, east, south. Then the letter opens", answer: "PALM", code: "N E S", lockType: "compass", opens: "The word for the box at the end of the trail", hints: "Read only the first letter of each line" },
+      },
+      {
+        type: "lock-code",
+        settings: he ? { answer: "תמר", method: "keypad", digits: "3" } : { answer: "PALM", method: "keypad", digits: "4" },
+        fields: he
+          ? { icon: "🔐", title: "התיבה", location: "סוף השביל", teaser: "מקשי טלפון ישנים", answer: "תמר", code: "747", lockType: "digits", lockDigits: "3", opens: "המפה האבודה והפתעה", hints: "כל אות כתובה על מקש אחד" }
+          : { icon: "🔐", title: "The box", location: "The end of the trail", teaser: "Old phone keys", answer: "PALM", code: "7256", lockType: "digits", lockDigits: "4", opens: "The lost map and a surprise", hints: "Each letter is on one key" },
+      },
+    ],
+  };
+}
+
+/** A new event from a ready game, in the studio's language. */
+export function createFromTemplate(id, lang = "he") {
   const he = lang === "he";
-  const event = createEvent(he ? "דוגמה: סוד השיטה" : "Example: the acacia's secret");
-  const stations = [
-    {
-      type: "letter-maze",
-      settings: { message: he ? "חפשו מתחת לשיטה" : "Look under the acacia" },
-      fields: he
-        ? { icon: "🌀", title: "המבוך", location: "נקודת ההתחלה", teaser: "מבוך שהדרך הנכונה בו מספרת לאן ללכת", answer: "מתחת לשיטה", opens: "מוביל לפאוץ' 1 מתחת לשיטה", hints: "רק האותיות שעל הדרך הנכונה נחשבות\nהתחילו מהחץ שבפינה" }
-        : { icon: "🌀", title: "The maze", location: "The starting point", teaser: "A maze whose right path says where to go", answer: "under the acacia", opens: "Leads to pouch 1 under the acacia", hints: "Only the letters on the right path count\nStart at the arrow in the corner" },
-    },
-    {
-      type: "word-search",
-      settings: { message: he ? "המילה היא מעיין" : "The word is spring" },
-      fields: he
-        ? { icon: "🔎", title: "התפזורת", location: "בתוך פאוץ' 1", teaser: "מילים מהמדבר, ומסר שנשאר", answer: "מעיין", opens: "המילה לתחנה הבאה", hints: "מחקו כל מילה שמצאתם\nקראו את האותיות שנשארו, שורה אחרי שורה" }
-        : { icon: "🔎", title: "The word search", location: "Inside pouch 1", teaser: "Desert words, and a message left over", answer: "spring", opens: "The word for the next station", hints: "Cross out every word you find\nRead the letters left, row by row" },
-    },
-    {
-      type: "lock-code",
-      settings: he ? { answer: "מעיין", method: "keypad", digits: "5" } : { answer: "SPRING", method: "keypad", digits: "6" },
-      fields: he
-        ? { icon: "🔐", title: "המנעול", location: "ליד השיטה", teaser: "מקשי טלפון ישנים", answer: "מעיין", code: "49554", lockType: "digits", lockDigits: "5", opens: "פאוץ' 2: הסיום", hints: "כל אות כתובה על מקש אחד\nמ־ע־י־י־ן" }
-        : { icon: "🔐", title: "The lock", location: "By the acacia", teaser: "Old phone keys", answer: "SPRING", code: "777464", lockType: "digits", lockDigits: "6", opens: "Pouch 2: the finale", hints: "Each letter is on one key\nS-P-R-I-N-G" },
-    },
-  ];
-  for (const { type, settings, fields } of stations) {
+  const tpl = template(id, he);
+  const event = createEvent(tpl.name);
+  if (tpl.play) event.play = { intro: "", finale: "", startCode: "", ...tpl.play };
+  // The rest of the game page's fields are filled in when it is opened.
+  if (tpl.page) event.page = { lang, theme: tpl.theme || "desert", ...tpl.page };
+  for (const { type, settings, fields } of tpl.stations) {
     const station = { id: newId(), type, title: "", location: "", opens: "", ...fields };
     localStorage.setItem(stationKey(event.id, station.id), JSON.stringify(settings));
     event.stations.push(station);
