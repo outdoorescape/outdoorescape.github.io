@@ -394,6 +394,21 @@ export const CHALLENGES = [
     component: defineAsyncComponent(() => import("./tools/acrostic/AcrosticTool.vue")),
   },
   {
+    id: "guidebook",
+    kind: ["words"],
+    level: 2,
+    gives: ["number", "word"],
+    prep: "extra",
+    storageKey: "outdoorescape.guidebook.v1",
+    icon: "📖",
+    name: { he: "שאלות מהמדריך", en: "Guidebook questions" },
+    desc: {
+      he: "שאלות על ספר, מפה או עלון אמיתיים שבידי השחקנים. האותיות הראשונות של התשובות מאייתות מילה שמובילה לקוד, או שהתשובות עצמן הן הקוד.",
+      en: "Questions about a real book, map or leaflet the players hold. The answers' first letters spell a word that leads to the code, or the answers themselves are the code.",
+    },
+    component: defineAsyncComponent(() => import("./tools/guidebook/GuidebookTool.vue")),
+  },
+  {
     id: "knight",
     kind: ["logic"],
     level: 2,
