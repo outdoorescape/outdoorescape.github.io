@@ -275,4 +275,15 @@ export const CHALLENGES = [
     },
     component: defineAsyncComponent(() => import("./tools/lettermaze/LetterMazeTool.vue")),
   },
+  {
+    id: "acrostic",
+    storageKey: "outdoorescape.acrostic.v1",
+    icon: "✒",
+    name: { he: "מסר נסתר בטקסט", en: "Hidden message in a text" },
+    desc: {
+      he: "מכתב או שיר רגילים לכאורה, והמסר באות הראשונה של כל שורה או מילה, או בכל אות n. הכלי בודק שהטקסט מאיית אותו.",
+      en: "An ordinary-looking letter or poem with the message in the first letter of each line or word, or every nth letter. The tool checks it spells it.",
+    },
+    component: defineAsyncComponent(() => import("./tools/acrostic/AcrosticTool.vue")),
+  },
 ];
