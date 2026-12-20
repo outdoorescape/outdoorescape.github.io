@@ -258,7 +258,8 @@ const sheetDir = computed(() => (prep.value.rtl ? "rtl" : "ltr"));
 .measure-box {
   position: absolute;
   top: 0;
-  left: -10000px;
+  /* off the start side: in Hebrew, off the left would widen the page */
+  inset-inline-start: -10000px;
   visibility: hidden;
   pointer-events: none;
 }
