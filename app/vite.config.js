@@ -7,6 +7,10 @@ import tailwindcss from "@tailwindcss/vite";
 export default defineConfig({
   plugins: [vue(), tailwindcss()],
   base: "./",
+  // Several pages, no single-page fallback: a missing file is a 404 rather
+  // than the home page under the wrong address. Files in public/ (the games'
+  // pages) are served and copied as they are.
+  appType: "mpa",
   server: { open: "/studio.html" },
   preview: { open: "/studio.html" },
   build: { rollupOptions: { input: ["index.html", "studio.html"] } },

@@ -1,7 +1,7 @@
 // Seal an organisers' page: encrypt it with a passphrase so the public site
 // (and its public repository) only ever hold the encrypted copy.
 //
-//   SEAL_PASS='the passphrase' node scripts/seal.mjs private/timna-parents.src.html games/timna-parents.html "Title"
+//   SEAL_PASS='the passphrase' node scripts/seal.mjs private/timna-parents.src.html app/public/games/timna-parents.html "Title"
 //
 // The page opens in the browser after the passphrase is typed (AES-GCM, key
 // from PBKDF2-SHA256). Keep the source file outside the repository (private/).
