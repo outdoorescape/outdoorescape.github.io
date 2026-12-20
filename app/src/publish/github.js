@@ -1,18 +1,21 @@
-// Publishing games to the site's events repository on GitHub
-// (github.com/outdoorescape/events, served at outdoorescape.github.io/events/).
+// Publishing games to their own site on GitHub
+// (github.com/outdoorescape-games/outdoorescape-games.github.io, served at
+// outdoorescape-games.github.io). It is a separate origin from the studio, so
+// a published page can never read what the studio keeps in the browser.
 //
 // Each game is a folder: game.json (the locked phone game), index.html (the
 // public page) and organisers.html (sealed with the organisers' passphrase).
 // games.json lists every published game.
 //
 // Writing needs a GitHub token. Use a fine-grained token limited to the
-// events repository with "Contents: read and write" and nothing else, so
+// games repository with "Contents: read and write" and nothing else, so
 // even a leaked token can't touch the main site. It is kept only in this
 // browser, and by default only until the tab is closed.
 
-export const REPO = "outdoorescape/events";
+export const OWNER = "outdoorescape-games";
+export const REPO = `${OWNER}/${OWNER}.github.io`;
 export const MAIN = "https://outdoorescape.github.io/";
-export const SITE = `${MAIN}events/`;
+export const SITE = `https://${OWNER}.github.io/`;
 /** Published pages always point at the live studio, wherever they were published from. */
 export const PLAY = `${MAIN}play.html`;
 const API = "https://api.github.com";
@@ -90,7 +93,7 @@ function client(token, fetchFn = globalThis.fetch.bind(globalThis)) {
   };
 }
 
-/** Can this token write to the events repository? */
+/** Can this token write to the games repository? */
 export async function checkToken(token, fetchFn) {
   const repo = await client(token, fetchFn).call("GET", `/repos/${REPO}`);
   if (!repo) throw new PublishError("no-access", 404);

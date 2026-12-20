@@ -1,6 +1,6 @@
 <script setup>
 // Publishing the game to the site: its phone game, public page and sealed
-// organisers' page go to the events repository, under short addresses.
+// organisers' page go to the games' own site, under short addresses.
 import { computed, ref, watch } from "vue";
 import "./playMessages.js";
 import "./publishMessages.js";
@@ -10,7 +10,7 @@ import { buildOrganiserPage, buildPublicPage, pageDefaults } from "./gamepage.js
 import { sealedPage } from "./seal.js";
 import { buildPlay } from "../play/gamelink.js";
 import DeleteEventDialog from "./DeleteEventDialog.vue";
-import { checkToken, gameUrls, MAIN, PLAY, publishFiles, REPO, savedToken, saveToken, slugOf, tokenRemembered, unpublish } from "../publish/github.js";
+import { checkToken, gameUrls, MAIN, OWNER, PLAY, publishFiles, REPO, savedToken, saveToken, slugOf, tokenRemembered, unpublish } from "../publish/github.js";
 
 const props = defineProps({ event: { type: Object, required: true } });
 watch(
@@ -119,7 +119,7 @@ const when = computed(() =>
           {{ t("pub.step1") }}
           <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">{{ t("pub.step1Link") }}</a>
         </li>
-        <li>{{ t("pub.step2", { repo: REPO }) }}</li>
+        <li>{{ t("pub.step2", { owner: OWNER, repo: REPO.split("/")[1] }) }}</li>
         <li>{{ t("pub.step3") }}</li>
       </ol>
       <form class="row" @submit.prevent="useToken">

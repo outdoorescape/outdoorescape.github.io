@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { checkToken, gameUrls, publishFiles, savedToken, saveToken, slugOf, tokenRemembered, unpublish } from "./github.js";
+import { REPO, checkToken, gameUrls, publishFiles, savedToken, saveToken, slugOf, tokenRemembered, unpublish } from "./github.js";
 
 // A pretend GitHub: files by path, and a log of the calls.
 function fakeGitHub({ push = true } = {}) {
@@ -11,8 +11,8 @@ function fakeGitHub({ push = true } = {}) {
     const path = decodeURI(new URL(url).pathname);
     log.push(`${opts.method} ${path}`);
     const json = (status, body) => ({ status, ok: status < 300, json: async () => body });
-    if (path === "/repos/outdoorescape/events") return json(200, { permissions: { push } });
-    const file = path.replace("/repos/outdoorescape/events/contents/", "");
+    if (path === `/repos/${REPO}`) return json(200, { permissions: { push } });
+    const file = path.replace(`/repos/${REPO}/contents/`, "");
     if (opts.method === "GET") return files.has(file) ? json(200, { sha: files.get(file).sha, content: b64(files.get(file).text) }) : json(404, {});
     if (opts.method === "PUT") {
       const body = JSON.parse(opts.body);
@@ -28,7 +28,7 @@ function fakeGitHub({ push = true } = {}) {
   return { files, log, fetchFn };
 }
 
-describe("publishing to the events repository", () => {
+describe("publishing to the games repository", () => {
   let gh;
   // A clock that moves a second between publishes, however fast they run.
   const later = () => vi.setSystemTime(Date.now() + 1000);
@@ -87,7 +87,7 @@ describe("publishing to the events repository", () => {
     const u = gameUrls("ramon", "https://outdoorescape.github.io/play.html");
     expect(u.play).toBe("https://outdoorescape.github.io/play.html?g=ramon");
     expect(u.station(1)).toBe("https://outdoorescape.github.io/play.html?g=ramon&s=2");
-    expect(u.page).toBe("https://outdoorescape.github.io/events/ramon/");
+    expect(u.page).toBe("https://outdoorescape-games.github.io/ramon/");
   });
 });
 
