@@ -28,6 +28,7 @@ import { checkFlow, lockTypeOf } from "./flow.js";
 import { HAS_CODE, LOCK_TYPES, sameCode } from "../locks/locks.js";
 import LockSim from "../locks/LockSim.vue";
 import StationThumb from "./StationThumb.vue";
+import PlayPanel from "./PlayPanel.vue";
 
 const props = defineProps({ eventId: { type: String, required: true } });
 const event = computed(() => findEvent(props.eventId));
@@ -272,8 +273,12 @@ function drop(i) {
       </section>
 
       <section v-show="tab === 'web'" class="pane">
-        <p class="hint">{{ t("gp.openHint") }}</p>
-        <div><a class="button primary" :href="`#/event/${event.id}/page`">{{ t("gp.open") }}</a></div>
+        <PlayPanel :event="event" />
+        <div class="web-page">
+          <h3>🌐 {{ t("gp.nav") }}</h3>
+          <p class="hint">{{ t("gp.openHint") }}</p>
+          <div><a class="button" :href="`#/event/${event.id}/page`">{{ t("gp.open") }}</a></div>
+        </div>
       </section>
 
       <section v-show="tab === 'share'" class="pane">
@@ -668,6 +673,16 @@ label {
 .button.disabled {
   opacity: 0.45;
   pointer-events: none;
+}
+.web-page {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 4px 16px;
+}
+.web-page h3 {
+  font-size: 18px;
+  margin: 0;
 }
 .delete-event {
   align-self: flex-start;
