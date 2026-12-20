@@ -1,10 +1,11 @@
 <script setup>
-import { computed, onBeforeUnmount, reactive, watch } from "vue";
+import { computed, onBeforeUnmount, reactive, ref, watch } from "vue";
 import "./messages.js";
 import PrintSheet from "../../components/PrintSheet.vue";
 import ChessBoard from "./ChessBoard.vue";
 import { useToolSettings } from "../../composables/useToolSettings.js";
 import { lang, t, tIn } from "../../i18n.js";
+import { useFillCard } from "../../print/fillCard.js";
 import { mm, PAPER, PT_TO_MM, sheetGeometry, usePageSize } from "../../print/paper.js";
 import { analyse, answersOf, codeChars, generateMate, LEVEL_NAMES, parseFen } from "./chess.js";
 
@@ -20,10 +21,11 @@ const { s, input, reset, flush } = useToolSettings(props.settingsKey || "outdoor
   layout: "pages", // pages: a board per page, to hang in different places | one: all on one page
   custom: {}, // board index → the organiser's own position (FEN)
   answerKey: true,
-  paper: "A5",
+  paper: "A6",
+  landscape: true, // a board per card: the board beside its words, like the Timna cards
   seed: 1,
 }));
-usePageSize(() => s.paper);
+usePageSize(() => s.paper, () => !!s.landscape);
 s.custom ||= {};
 
 const code = computed(() => codeChars(input.message, input.by));
@@ -105,7 +107,7 @@ const rtl = computed(() => lang.value === "he");
 const sheetDir = computed(() => (rtl.value ? "rtl" : "ltr"));
 const sheetT = (key, params) => tIn(rtl.value ? "he" : "en", key, params);
 
-const frame = computed(() => sheetGeometry(input.paper));
+const frame = computed(() => sheetGeometry(input.paper, !!input.landscape));
 const units = 8 + 2 * 0.55;
 const layout = computed(() => {
   const f = frame.value;
@@ -114,8 +116,12 @@ const layout = computed(() => {
   const top = f.titlePt * PT_TO_MM * 1.9 + f.mark + 4;
   const w = f.frameW - 2 * f.mark;
   const h = f.frameH - top - f.mark - 4;
-  // One board on a page: room for three lines of words under it.
-  const single = Math.min(16, w / units, (h - 3 * lineMm - 6) / units);
+  // One board on a page: room for three lines of words under it, or (on a
+  // landscape card) the board as tall as the card with the words beside it.
+  const side = !!input.landscape;
+  const single = side
+    ? Math.min(16, (h - 2) / units, (w * 0.56) / units)
+    : Math.min(16, w / units, (h - 3 * lineMm - 6) / units);
   // Several on one page: a grid with a line under each board.
   const n = Math.max(1, boards.value.length);
   const fit = (cols) => {
@@ -125,7 +131,7 @@ const layout = computed(() => {
   let cols = 1;
   for (let c = 2; c <= Math.min(n, 4); c++) if (fit(c) > fit(cols)) cols = c;
   const grid = fit(cols);
-  return { textPt, top, w, single, grid, cols, lineMm };
+  return { textPt, top, w, h, side, single, grid, cols, lineMm };
 });
 
 const total = computed(() => boards.value.length);
@@ -142,6 +148,14 @@ function clearOwn(i) {
   delete s.custom[i];
 }
 
+// Beside the board, the words grow to fill their column.
+const root = ref(null);
+useFillCard(
+  root,
+  () => ({ min: 6.5, max: frame.value.maxPt * 1.6 }),
+  () => [input, frame.value, boards.value.map((b) => b.fen)],
+);
+
 function print() {
   flush();
   setTimeout(() => window.print(), 50);
@@ -149,7 +163,7 @@ function print() {
 </script>
 
 <template>
-  <div class="tool">
+  <div class="tool" ref="root">
     <aside class="panel">
       <div>
         <h2>{{ t("ch.title") }}</h2>
@@ -217,6 +231,7 @@ function print() {
       </div>
 
       <div class="checks">
+        <label><input type="checkbox" v-model="s.landscape" /> {{ t("common.landscape") }}</label>
         <label><input type="checkbox" v-model="s.answerKey" /> {{ t("ch.answerKey") }}</label>
       </div>
 
@@ -241,7 +256,19 @@ function print() {
           v-for="b in boards" :key="b.i"
           :geo="frame" :dir="sheetDir" :title="sheetT('ch.sheet.title')" :label="t('ch.pageBoard', { n: b.i + 1 })"
         >
-          <div class="body" :style="{ top: mm(layout.top), left: mm(frame.mark), right: mm(frame.mark), fontSize: `${layout.textPt}pt` }">
+          <div
+            v-if="layout.side" class="body side"
+            :style="{ top: mm(layout.top), bottom: mm(frame.mark + 1), left: mm(frame.mark), right: mm(frame.mark) }"
+          >
+            <ChessBoard :board="b.board" :cell="layout.single" />
+            <div class="words fit">
+              <p class="task">{{ sheetT("ch.sheet.task") }}</p>
+              <p>{{ whichLine(b.i) }}</p>
+              <p class="answer-box"><span class="blank"></span></p>
+              <p class="small">{{ total > 1 ? sheetT("ch.sheet.boardKofN", { k: b.i + 1, n: total }) + " · " : "" }}{{ sheetT("ch.sheet.rules") }}</p>
+            </div>
+          </div>
+          <div v-else class="body" :style="{ top: mm(layout.top), left: mm(frame.mark), right: mm(frame.mark), fontSize: `${layout.textPt}pt` }">
             <ChessBoard :board="b.board" :cell="layout.single" />
             <p class="task">{{ sheetT("ch.sheet.task") }}</p>
             <p>{{ whichLine(b.i) }}</p>
@@ -351,6 +378,29 @@ details summary {
 }
 .task {
   font-weight: 700;
+}
+/* A landscape card: the board on one side, its words filling the other. */
+.body.side {
+  flex-direction: row;
+  align-items: center;
+  gap: 4mm;
+}
+.words {
+  flex: 1;
+  align-self: stretch;
+  min-width: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.6em;
+}
+.answer-box .blank {
+  display: inline-block;
+  width: 1.6em;
+  height: 1.8em;
+  border: 0.35mm solid #000;
+  border-radius: 0.25em;
 }
 .small {
   font-size: 0.8em;
