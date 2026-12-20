@@ -187,4 +187,15 @@ export const CHALLENGES = [
     },
     component: defineAsyncComponent(() => import("./tools/routemap/RouteMapTool.vue")),
   },
+  {
+    id: "riddle-cards",
+    storageKey: "outdoorescape.riddle-cards.v1",
+    icon: "☰",
+    name: { he: "כרטיסי חידות ניווט", en: "Riddle cards" },
+    desc: {
+      he: "חידה קצרה לכל פנייה בדרך, על כרטיסים קטנים וממוספרים עם חץ או סמל.",
+      en: "A short riddle for each turn on the way, on small numbered cards with an arrow or a symbol.",
+    },
+    component: defineAsyncComponent(() => import("./tools/riddlecards/RiddleCardsTool.vue")),
+  },
 ];
