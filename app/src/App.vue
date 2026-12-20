@@ -31,8 +31,11 @@ function pickTheme(id) {
   theme.value = id;
   themeMenu.value.open = false;
 }
+// The print options menu beside it: how pages are laid out and dressed.
+const printMenu = ref(null);
 const closeThemeMenu = (e) => {
   if (themeMenu.value?.open && !themeMenu.value.contains(e.target)) themeMenu.value.open = false;
+  if (printMenu.value?.open && !printMenu.value.contains(e.target)) printMenu.value.open = false;
 };
 document.addEventListener("click", closeThemeMenu);
 onBeforeUnmount(() => document.removeEventListener("click", closeThemeMenu));
@@ -138,15 +141,20 @@ onBeforeUnmount(() => {
       <span aria-hidden="true">{{ navOpen ? "✕" : "☰" }}</span>
     </button>
     <div class="bar-items" :class="{ open: navOpen }">
-    <label class="impose" :title="t('nav.imposeHint')">
-      <input type="checkbox" v-model="imposeOn" /> {{ t("nav.impose") }}
-    </label>
-    <label class="impose" :title="t('nav.brandHint')">
-      <input type="checkbox" v-model="brandOn" /> {{ t("nav.brand") }}
-    </label>
-    <label class="impose" :title="t('nav.cardsHint')">
-      <input type="checkbox" v-model="desertCards" /> {{ t("nav.cards") }}
-    </label>
+    <details class="print-opts" ref="printMenu">
+      <summary>🖨 {{ t("nav.print") }} <span class="caret">▾</span></summary>
+      <div class="print-list">
+        <label class="impose" :title="t('nav.imposeHint')">
+          <input type="checkbox" v-model="imposeOn" /> {{ t("nav.impose") }}
+        </label>
+        <label class="impose" :title="t('nav.brandHint')">
+          <input type="checkbox" v-model="brandOn" /> {{ t("nav.brand") }}
+        </label>
+        <label class="impose" :title="t('nav.cardsHint')">
+          <input type="checkbox" v-model="desertCards" /> {{ t("nav.cards") }}
+        </label>
+      </div>
+    </details>
     <a class="events-btn" href="#/events">{{ t("ev.nav") }}</a>
     <div class="menu" ref="menu">
       <button class="menu-btn" :aria-expanded="menuOpen" @click="menuOpen = !menuOpen">
@@ -337,10 +345,59 @@ onBeforeUnmount(() => {
   color: var(--on-dark);
   opacity: 0.7;
 }
+.crumbs {
+  overflow: hidden;
+}
+.crumbs .sep {
+  flex-shrink: 0;
+}
+/* A long event or station name shrinks, cut short, rather than run under the bar's buttons. */
 .crumbs .link {
   color: var(--on-dark);
   text-decoration: none;
   white-space: nowrap;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.print-opts {
+  position: relative;
+}
+.print-opts summary {
+  list-style: none;
+  cursor: pointer;
+  white-space: nowrap;
+  font-size: 13px;
+  color: var(--on-dark);
+  padding: 5px 10px;
+  border-radius: 8px;
+}
+.print-opts summary::-webkit-details-marker {
+  display: none;
+}
+.print-opts summary:hover,
+.print-opts[open] summary {
+  background: #fff2;
+  color: #fff;
+}
+.print-list {
+  position: absolute;
+  top: calc(100% + 8px);
+  inset-inline-end: 0;
+  z-index: 20;
+  min-width: 190px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.print-list .impose {
+  color: var(--rock);
+  font-size: 14px;
 }
 .crumbs .link:hover {
   color: #fff;
@@ -772,11 +829,13 @@ a.card:hover {
     font-size: 14px;
   }
   .bar-items .menu,
+  .bar-items .print-opts,
   .bar-items .themes {
     position: static;
     align-self: stretch;
   }
   .bar-items .menu-list,
+  .bar-items .print-list,
   .bar-items .theme-list {
     position: static;
     margin-top: 8px;
