@@ -12,6 +12,7 @@
 // code to stick at each station (then the link holds only the first).
 import { HAS_CODE, symbols } from "../locks/locks.js";
 import { hintRule } from "./hinttime.js";
+import { pictureChoices } from "./pickpics.js";
 import { encode } from "../tools/codes/codes.js";
 import { DEFAULT_RADIUS, gridFor, parseLatLon, placeSecrets } from "../locks/geo.js";
 
@@ -206,6 +207,13 @@ export async function buildPlay(event, { nameOf = () => "", sheets = [], setting
   const ha = hintRule(play);
   if (ha) meta.ha = ha;
   const startSecrets = play.startCode?.trim() ? [normAnswer(play.startCode)] : [""];
+  // A station whose answer is a picture: pictures to tap, and the right
+  // one's name opens what follows too.
+  const picks = stations.map((st) => pictureChoices(st, settingsOf(st), meta.l));
+  const secretsAt = stations.map((st, k) => {
+    const list = [...secretsOf(st).filter(Boolean), ...(picks[k] ? [normAnswer(picks[k].name)] : [])];
+    return list.length ? [...new Set(list)] : [""];
+  });
   const boxes = [];
   for (let i = 0; i < stations.length; i++) {
     const st = stations[i];
@@ -231,10 +239,11 @@ export async function buildPlay(event, { nameOf = () => "", sheets = [], setting
       gp: placeOf(st) ? gridFor(placeOf(st)) : null,
       // What the phone asks for: the code on the lock, the answer, or both.
       cd: !!normCode(st.code, lock) && HAS_CODE.has(lock),
-      an: answersOf(st.answer).length > 0,
-      a: await lockBox(after, secretsOf(st), saltFor(id, i + 1)),
+      an: answersOf(st.answer).length > 0 || !!picks[i],
+      a: await lockBox(after, secretsAt[i], saltFor(id, i + 1)),
     };
     if (sheets[i]?.length) content.sh = sheets[i];
+    if (picks[i]) content.pk = picks[i].choices;
     // A Morse station: its signals (not the letters), so the phone can flash them.
     const mo = morseOf(st, settingsOf);
     if (mo) content.mo = mo;
@@ -248,7 +257,7 @@ export async function buildPlay(event, { nameOf = () => "", sheets = [], setting
     // A GPS station with a backup code: its answer is checked, not used as a key.
     if (lock === "gps" && normAnswer(st.code) && answersOf(st.answer).length)
       content.ah = await Promise.all(answersOf(st.answer).map((a) => answerCheck(a, saltFor(id, i))));
-    const secrets = i === 0 ? startSecrets : secretsOf(stations[i - 1]);
+    const secrets = i === 0 ? startSecrets : secretsAt[i - 1];
     boxes.push(await lockBox(content, secrets, saltFor(id, i)));
   }
   return { id, meta, boxes, needsStart: startSecrets[0] !== "" };
