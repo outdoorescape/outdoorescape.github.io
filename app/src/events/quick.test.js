@@ -13,10 +13,11 @@ describe("quickPlan", () => {
             expect(plan.stations).toHaveLength(n);
             // Each puzzle waits where the one before it leads.
             plan.stations.forEach((st, i) => {
-              if (i > 0) expect(st.fields.location).toBe(plan.stations[i - 1].fields.answer);
+              // (An answer may also take the place's picture's name: "place|picture".)
+              if (i > 0) expect(st.fields.location).toBe(plan.stations[i - 1].fields.answer.split("|")[0]);
             });
             const last = plan.stations[n - 1];
-            if (lock === "none") expect(last.fields.answer).toBe(places[n - 1]);
+            if (lock === "none") expect(last.fields.answer.split("|")[0]).toBe(places[n - 1]);
             else {
               expect(last.fields.code).toMatch(new RegExp(`^\\d{${lock}}$`));
               expect(last.fields.lockDigits).toBe(lock);
@@ -74,5 +75,47 @@ describe("teams on different routes", () => {
     expect(maxTeams(5)).toBe(4);
     const { plans } = quickTeamPlans({ lang: "he", lock: "3", n: 3, places: places.slice(0, 2), teams: 4, seed: 1 });
     expect(plans).toHaveLength(2);
+  });
+});
+
+describe("quick games for children who can't read yet", () => {
+  const PHOTO = "data:image/jpeg;base64,AAAA";
+
+  it("finds places by pictures for ages 5–7, taking the picture's name too", () => {
+    const places = ["מתחת למיטה", "ליד העציץ", "בארון הנעליים"];
+    const plan = quickPlan({ lang: "he", ages: "5-7", lock: "3", n: 4, places, seed: 4 });
+    expect(plan.stations.slice(0, 3).map((s) => s.type)).toEqual(["picture-diff", "colour-reveal", "picture-diff"]);
+    expect(plan.stations.slice(0, 3).map((s) => s.settings.answer)).toEqual(["bed", "plant", "shoe"]);
+    expect(plan.stations[0].fields.answer).toBe("מתחת למיטה|מיטה");
+  });
+
+  it("keeps letters for a place without a picture, and for older children", () => {
+    const young = quickPlan({ lang: "he", ages: "5-7", lock: "none", n: 3, places: ["בתוך המקרר", "מתחת למיטה", "ליד הדלת"], seed: 4 });
+    expect(young.stations[0].type).toBe("symbols");
+    const older = quickPlan({ lang: "he", ages: "7-10", lock: "none", n: 3, places: ["מתחת למיטה", "ליד העציץ", "ליד הדלת"], seed: 4 });
+    expect(older.stations.some((s) => s.type === "picture-diff" || s.type === "colour-reveal")).toBe(false);
+  });
+
+  it("lets the organiser choose the picture, or none", () => {
+    const plan = quickPlan({ lang: "en", ages: "5-7", lock: "none", n: 3, places: ["In the fridge", "Under the bed", "By the door"], pictures: ["cereal", "", undefined], seed: 2 });
+    expect(plan.stations[0].settings.answer).toBe("cereal");
+    expect(plan.stations[1].type).not.toMatch(/picture|colour/);
+    expect(plan.stations[2].settings.answer).toBe("door");
+  });
+
+  it("makes a jigsaw of a place's photo, at any age, and asks for the pieces to be cut", () => {
+    const plan = quickPlan({ lang: "en", ages: "10-13", lock: "3", n: 3, places: ["Under the bed", "By the door"], photos: [PHOTO], seed: 2 });
+    expect(plan.stations[0]).toMatchObject({ type: "jigsaw", image: PHOTO, settings: { source: "image", rows: 4, cols: 3 } });
+    expect(plan.stations[1].image).toBeUndefined();
+    expect(plan.page.prep).toContain("jigsaw");
+  });
+
+  it("keeps each photo with its place on every team's route", () => {
+    const places = ["Under the bed", "By the door", "In the bath"];
+    const { plans } = quickTeamPlans({ lang: "en", ages: "7-10", lock: "4", n: 4, places, photos: [PHOTO, "", ""], teams: 3, seed: 6 });
+    for (const p of plans) {
+      const st = p.stations.find((s) => s.type === "jigsaw");
+      expect(st.fields.answer).toBe("Under the bed");
+    }
   });
 });
