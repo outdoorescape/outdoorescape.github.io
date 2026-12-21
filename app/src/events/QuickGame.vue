@@ -4,7 +4,7 @@ import { computed, ref, watch } from "vue";
 import "./quickMessages.js";
 import { lang, t } from "../i18n.js";
 import { createFromPlan } from "./events.js";
-import { AGES, LOCKS, MAX_STATIONS, MIN_STATIONS, PLACES, WHERES, placesNeeded, quickMinutes, quickPlan } from "./quick.js";
+import { AGES, LOCKS, MAX_STATIONS, MIN_STATIONS, PLACES, WHERES, maxTeams, placesNeeded, quickMinutes, quickTeamPlans } from "./quick.js";
 
 const emit = defineEmits(["close"]);
 const name = ref("");
@@ -12,6 +12,9 @@ const where = ref("home");
 const ages = ref("7-10");
 const n = ref(4);
 const lock = ref("3");
+const teams = ref(1);
+const teamsMax = computed(() => maxTeams(n.value));
+watch(teamsMax, (m) => (teams.value = Math.min(teams.value, m)));
 const places = ref(Array(MAX_STATIONS).fill(""));
 const problem = ref(null);
 
@@ -31,7 +34,7 @@ function fill(idea) {
   if (i >= 0) places.value[i] = idea;
 }
 function create() {
-  const plan = quickPlan({
+  const made = quickTeamPlans({
     lang: lang.value,
     where: where.value,
     ages: ages.value,
@@ -39,14 +42,16 @@ function create() {
     n: n.value,
     places: places.value.slice(0, need.value),
     name: name.value,
+    teams: teams.value,
     seed: Date.now() % 100000,
   });
-  if (plan.problems) {
-    const p = plan.problems[0];
+  if (made.problems) {
+    const p = made.problems[0];
     problem.value = t(`quick.err.${p.code}`, { place: p.place || "" });
     return;
   }
-  location.hash = `#/event/${createFromPlan(plan, lang.value).id}`;
+  const created = made.plans.map((plan) => createFromPlan(plan, lang.value));
+  location.hash = `#/event/${created[0].id}`;
 }
 </script>
 
@@ -81,6 +86,13 @@ function create() {
           </button>
         </div>
       </div>
+    </div>
+    <div class="field">
+      <span>{{ t("quick.teams") }}</span>
+      <div class="seg">
+        <button v-for="k in teamsMax" :key="k" :class="{ on: teams === k }" @click="teams = k">{{ k === 1 ? t("quick.oneTeam") : k }}</button>
+      </div>
+      <p v-if="teams > 1" class="hint">{{ t("quick.teamsHint", { n: teams }) }}</p>
     </div>
     <div class="field">
       <span>{{ t("quick.lock") }}</span>
