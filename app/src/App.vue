@@ -1,20 +1,10 @@
 <script setup>
-import { computed, onBeforeUnmount, ref, watch } from "vue";
+import { computed, defineAsyncComponent, onBeforeUnmount, ref, watch } from "vue";
 import { CHALLENGES } from "./challenges.js";
 import { lang, LANGS, t } from "./i18n.js";
 import "./events/messages.js";
-import EventsHome from "./events/EventsHome.vue";
 import StudioHome from "./StudioHome.vue";
-import EventPage from "./events/EventPage.vue";
-import StationView from "./events/StationView.vue";
-import EventPrint from "./events/EventPrint.vue";
-import TeamsPrint from "./events/TeamsPrint.vue";
-import ExtraPrint from "./events/ExtraPrint.vue";
-import GamePage from "./events/GamePage.vue";
-import PlaytestImport from "./events/PlaytestImport.vue";
 import "./events/playtestMessages.js";
-import EventQr from "./events/EventQr.vue";
-import PublishSetup from "./publish/PublishSetup.vue";
 import "./events/publishMessages.js";
 import "./events/pageMessages.js";
 import "./events/playMessages.js";
@@ -29,6 +19,17 @@ import PagesBar from "./components/PagesBar.vue";
 import BrandMark from "./components/BrandMark.vue";
 import { CalendarDays, ChevronDown, LayoutGrid, Menu, Printer, X } from "lucide-vue-next";
 import { theme, THEMES } from "./theme.js";
+// The events' screens load when first opened: a challenge on its own needs none of them.
+const EventsHome = defineAsyncComponent(() => import("./events/EventsHome.vue"));
+const EventPage = defineAsyncComponent(() => import("./events/EventPage.vue"));
+const StationView = defineAsyncComponent(() => import("./events/StationView.vue"));
+const EventPrint = defineAsyncComponent(() => import("./events/EventPrint.vue"));
+const TeamsPrint = defineAsyncComponent(() => import("./events/TeamsPrint.vue"));
+const ExtraPrint = defineAsyncComponent(() => import("./events/ExtraPrint.vue"));
+const GamePage = defineAsyncComponent(() => import("./events/GamePage.vue"));
+const PlaytestImport = defineAsyncComponent(() => import("./events/PlaytestImport.vue"));
+const EventQr = defineAsyncComponent(() => import("./events/EventQr.vue"));
+const PublishSetup = defineAsyncComponent(() => import("./publish/PublishSetup.vue"));
 
 // The colour theme menu in the top bar.
 const themeMenu = ref(null);
