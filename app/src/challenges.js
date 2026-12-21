@@ -531,6 +531,21 @@ export const CHALLENGES = [
     component: defineAsyncComponent(() => import("./tools/picturesums/PictureSumsTool.vue")),
   },
   {
+    id: "picture-diff",
+    kind: ["hands"],
+    level: 1,
+    gives: ["place"],
+    prep: "print",
+    storageKey: "outdoorescape.picture-diff.v1",
+    icon: "🔍",
+    name: { he: "מה חסר?", en: "What's missing?" },
+    desc: {
+      he: "שתי תמונות של אותם דברים, ובשנייה חסר אחד: הוא המקום שאליו הולכים. בלי לקרוא מילה, לילדים קטנים.",
+      en: "Two pictures of the same things, one missing from the second: that's where to go. Not a word to read, for young children.",
+    },
+    component: defineAsyncComponent(() => import("./tools/picturediff/PictureDiffTool.vue")),
+  },
+  {
     id: "trick-text",
     kind: ["hands", "words"],
     level: 1,
