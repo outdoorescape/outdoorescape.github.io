@@ -65,7 +65,7 @@ function renderStages() {
       b.className =
         "px-2.5 py-2.5 rounded-xl text-xs font-bold text-center transition-colors cursor-pointer " +
         (i === stage ? "bg-inverse text-oninverse shadow-xs" : "bg-card text-slatecanyon/75 hover:text-slatecanyon border border-slatecanyon/10");
-      b.innerHTML = `<span class="block opacity-70 text-[10px]"></span><span></span>`;
+      b.innerHTML = `<span class="block text-[11px] font-semibold opacity-90"></span><span></span>`;
       b.children[0].textContent = s.tag;
       b.children[1].textContent = s.short;
       b.onclick = () => {

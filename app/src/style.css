@@ -20,9 +20,9 @@
   --on-dark: color-mix(in srgb, var(--ink-inverse) 80%, var(--bg-inverse));
   --radius-card: 16px;
   --shadow-card: 0 1px 2px rgb(38 32 29 / 0.05), 0 8px 20px -12px rgb(38 32 29 / 0.22);
-  --ok: #1e7e52;
-  --err: #c62828;
-  --warn: #b45309;
+  --ok: #176842;
+  --err: #b42323;
+  --warn: #92400e;
 }
 
 /* Sandstone, as on the Timna pages: off-white cards and panels on a sand

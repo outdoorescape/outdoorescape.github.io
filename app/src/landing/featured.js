@@ -49,7 +49,7 @@ export function featuredCards(items, lang, words) {
       for (const i of g.icons) icons.append(el("span", "w-7 h-7 rounded-lg bg-slatecanyon/6 flex items-center justify-center text-sm", i));
       body.append(icons);
     }
-    body.append(el("span", "text-xs text-slatecanyon/60", words.stations(g.stations || 0)));
+    body.append(el("span", "text-xs text-slatecanyon/75", words.stations(g.stations || 0)));
     const actions = el("div", "flex gap-2");
     const slug = encodeURIComponent(g.slug);
     const page = el("a", "flex-1 text-center px-3 py-2.5 rounded-xl bg-slatecanyon/8 hover:bg-slatecanyon/15 text-sm font-bold transition-colors", words.page);
