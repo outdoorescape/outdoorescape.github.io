@@ -161,5 +161,6 @@ describe("published games against the site", () => {
     expect(ev.publishState({ publish: { slug: "g", at }, updated: at + 60000 }, build)).toBe("changed");
     expect(ev.publishState({ publish: { slug: "g", at }, updated: at }, { time: "2026-12-11T00:00:00Z" })).toBe("studio");
     expect(ev.publishState({ publish: { slug: "g", at }, updated: at }, { time: "" })).toBe("current");
+    expect(ev.publishState({ publish: { slug: "g", at, restored: { sha: "abc", at: 1 } }, updated: at + 60000 }, build)).toBe("restored");
   });
 });

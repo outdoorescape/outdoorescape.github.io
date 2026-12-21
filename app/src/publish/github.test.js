@@ -1,31 +1,49 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { REPO, checkToken, gameUrls, publishFiles, savedToken, saveToken, slugOf, tokenRemembered, unpublish } from "./github.js";
+import { REPO, checkToken, gameUrls, groupVersions, listCommits, publishFiles, restoreVersion, savedToken, saveToken, slugOf, tokenRemembered, unpublish } from "./github.js";
 
-// A pretend GitHub: files by path, and a log of the calls.
+// A pretend GitHub: files by path, a commit for every change (with the files
+// as they were then), and a log of the calls.
 function fakeGitHub({ push = true } = {}) {
   const files = new Map();
+  const commits = [];
   const log = [];
+  const headers = [];
   let n = 0;
   const b64 = (t) => Buffer.from(t, "utf8").toString("base64");
+  const commit = (message) =>
+    commits.unshift({ sha: `c${commits.length + 1}`.padEnd(40, "0"), commit: { message, committer: { date: new Date().toISOString() } }, files: new Map(files) });
   const fetchFn = async (url, opts) => {
-    const path = decodeURI(new URL(url).pathname);
+    const u = new URL(url);
+    const path = decodeURI(u.pathname);
     log.push(`${opts.method} ${path}`);
-    const json = (status, body) => ({ status, ok: status < 300, json: async () => body });
+    headers.push(opts.headers);
+    const json = (status, body) => ({ status, ok: status < 300, json: async () => body, text: async () => body });
     if (path === `/repos/${REPO}`) return json(200, { permissions: { push } });
+    if (path === `/repos/${REPO}/commits`) {
+      const folder = `${u.searchParams.get("path")}/`;
+      return json(200, commits.filter((c, i) => [...c.files.keys(), ...(commits[i + 1]?.files.keys() || [])].some((k) => k.startsWith(folder))));
+    }
     const file = path.replace(`/repos/${REPO}/contents/`, "");
+    const ref = u.searchParams.get("ref");
+    if (opts.method === "GET" && ref) {
+      const old = commits.find((c) => c.sha === ref)?.files.get(file);
+      return old ? json(200, old.text) : json(404, {});
+    }
     if (opts.method === "GET") return files.has(file) ? json(200, { sha: files.get(file).sha, content: b64(files.get(file).text) }) : json(404, {});
     if (opts.method === "PUT") {
       const body = JSON.parse(opts.body);
       if (files.has(file) && body.sha !== files.get(file).sha) return json(409, {});
       files.set(file, { sha: `s${++n}`, text: Buffer.from(body.content, "base64").toString("utf8") });
+      commit(body.message);
       return json(201, {});
     }
     if (opts.method === "DELETE") {
       files.delete(file);
+      commit(JSON.parse(opts.body).message);
       return json(200, {});
     }
   };
-  return { files, log, fetchFn };
+  return { files, commits, log, headers, fetchFn };
 }
 
 describe("publishing to the games repository", () => {
@@ -84,6 +102,59 @@ describe("publishing to the games repository", () => {
     await unpublish("t", "ramon", ["game.json", "index.html"], { fetchFn: gh.fetchFn });
     expect(gh.files.has("ramon/game.json")).toBe(false);
     expect(JSON.parse(gh.files.get("games.json").text)).toEqual([]);
+  });
+
+  it("puts an earlier version back, and takes down files it didn't have", async () => {
+    const v1 = [{ name: "game.json", text: "{\"v\":1}" }, { name: "index.html", text: "<p>one</p>" }];
+    await publishFiles("t", "ramon", v1, { title: "R" }, { fetchFn: gh.fetchFn });
+    vi.setSystemTime(Date.now() + 60 * 60 * 1000);
+    const v2 = [{ name: "game.json", text: "{\"v\":2}" }, { name: "index.html", text: "<p>two</p>" }, { name: "organisers.html", text: "sealed" }];
+    await publishFiles("t", "ramon", v2, { title: "R" }, { fetchFn: gh.fetchFn });
+
+    let versions = groupVersions(await listCommits("ramon", { fetchFn: gh.fetchFn }), "ramon");
+    expect(versions.map((v) => [v.kind, v.files])).toEqual([
+      ["publish", ["organisers.html", "index.html", "game.json"]],
+      ["publish", ["index.html", "game.json"]],
+    ]);
+    expect(gh.headers.at(-1).Authorization).toBeUndefined(); // reading needs no token
+
+    vi.setSystemTime(Date.now() + 60 * 60 * 1000);
+    const changed = await restoreVersion("t", "ramon", versions[1].sha, { title: "R" }, { fetchFn: gh.fetchFn });
+    expect(changed).toEqual(["game.json", "index.html", "organisers.html", "games.json"]);
+    expect(gh.files.get("ramon/index.html").text).toBe("<p>one</p>");
+    expect(gh.files.has("ramon/organisers.html")).toBe(false);
+
+    versions = groupVersions(await listCommits("ramon", { fetchFn: gh.fetchFn }), "ramon");
+    expect(versions[0]).toMatchObject({ kind: "restore", from: versions[2].sha.slice(0, 7), files: ["index.html", "game.json"] });
+    expect(versions).toHaveLength(3);
+  });
+
+  it("won't put back a version that has no game", async () => {
+    await publishFiles("t", "ramon", [{ name: "game.json", text: "{}" }], { title: "R" }, { fetchFn: gh.fetchFn });
+    await unpublish("t", "ramon", ["game.json"], { fetchFn: gh.fetchFn });
+    const [removed] = groupVersions(await listCommits("ramon", { fetchFn: gh.fetchFn }), "ramon");
+    expect(removed.kind).toBe("remove");
+    await expect(restoreVersion("t", "ramon", removed.sha, { title: "R" }, { fetchFn: gh.fetchFn })).rejects.toMatchObject({ code: "no-version" });
+  });
+
+  it("groups commits into versions by kind and time", () => {
+    const c = (sha, message, min) => ({ sha, commit: { message, committer: { date: new Date(Date.UTC(2026, 0, 1, 10, min)).toISOString() } } });
+    const versions = groupVersions(
+      [
+        c("e", "Remove g/game.json", 90),
+        c("d", "Publish g: index.html", 31),
+        c("c", "Remove g/organisers.html", 30), // a publish without a passphrase takes this one down
+        c("b", "Publish g: game.json", 30),
+        c("x", "Publish other: game.json", 20),
+        c("a", "Publish g: game.json", 0),
+      ],
+      "g",
+    );
+    expect(versions.map((v) => [v.sha, v.kind, v.files.join()])).toEqual([
+      ["e", "remove", "game.json"],
+      ["d", "publish", "index.html,game.json"],
+      ["a", "publish", "game.json"],
+    ]);
   });
 
   it("gives short addresses", () => {
