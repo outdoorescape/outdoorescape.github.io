@@ -28,7 +28,7 @@ addMessages({
     "problem.dt-no-answer": "צריך לבחור ציור.",
     "problem.dt-drawing": "מצייר…",
     "problem.dt-no-picture": "הדפדפן לא הצליח לצייר את התמונה הזו. נסו תמונה אחרת.",
-    "problem.dt-weak-shape": "קשה לזהות את הציור הזה רק מקו המתאר שלו. ציורים בלי ⚠ ברשימה יוצאים ברורים יותר.",
+    "problem.dt-weak-shape": "לציור הזה עוד אין שרטוט מוכן, אז הנקודות נלקחות מקו המתאר של האימוג׳י ויוצאות פחות ברורות. ציורים בלי ⚠ ברשימה יוצאים ברורים יותר.",
   },
   en: {
     "dt.title": "Dot to dot",
@@ -57,6 +57,6 @@ addMessages({
     "problem.dt-no-answer": "Choose a drawing.",
     "problem.dt-drawing": "Drawing…",
     "problem.dt-no-picture": "The browser couldn't draw this picture. Try another.",
-    "problem.dt-weak-shape": "This drawing is hard to tell from its outline alone. Drawings without ⚠ in the list come out clearer.",
+    "problem.dt-weak-shape": "This picture has no hand-made drawing yet, so its dots come from the emoji's edge and are less clear. Pictures without ⚠ in the list come out clearer.",
   },
 });

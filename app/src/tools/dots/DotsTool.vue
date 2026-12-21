@@ -7,7 +7,8 @@ import { lang, t } from "../../i18n.js";
 import { mm, PAPER, PT_TO_MM, sheetGeometry, usePageSize } from "../../print/paper.js";
 import { goodOutline, pictureById, picturesFor } from "../pictures/pictures.js";
 import { drawEmoji } from "../pictures/draw.js";
-import { LEVELS, planDots } from "./dots.js";
+import { LEVELS, planDots, planDrawingDots } from "./dots.js";
+import { drawingOf } from "../pictures/drawings.js";
 
 // In an event, each station keeps its own settings under its own key.
 const props = defineProps({ settingsKey: { type: String, default: "" } });
@@ -39,6 +40,13 @@ async function draw() {
   const pic = picture.value;
   if (!pic) {
     plan.value = { dots: [], problems: [{ level: "error", code: "dt-no-answer" }] };
+    return;
+  }
+  // A hand-made drawing when there is one: its corners make clear dots.
+  const drawing = drawingOf(pic.id);
+  if (drawing) {
+    art.value = "";
+    plan.value = planDrawingDots(drawing, { level: input.level });
     return;
   }
   const canvas = await drawEmoji(pic.emoji, PX);
@@ -145,8 +153,10 @@ function print() {
       <PrintSheet :geo="frame" :dir="sheetDir" :title="title" :label="t('dt.pagePuzzle')">
         <div class="body" :style="{ top: mm(layout.top), left: mm(frame.mark), width: mm(layout.w) }">
           <svg :viewBox="`${view.x} ${view.y} ${view.size} ${view.size}`" :style="{ width: mm(Math.min(layout.w, layout.h)), height: mm(Math.min(layout.w, layout.h)) }">
+            <!-- A drawing's details print as they are: they help tell what it is. -->
+            <path v-for="(dd, k) in plan.details || []" :key="`k${k}`" :d="dd" class="detail" :stroke-width="dotR * 0.6" />
             <g v-for="d in plan.dots" :key="d.n">
-              <circle :cx="d.x" :cy="d.y" :r="d.n === 1 ? dotR * 1.5 : dotR" :class="{ first: d.n === 1 }" />
+              <circle :cx="d.x" :cy="d.y" :r="d.n === 1 ? dotR * 1.5 : dotR" :class="{ first: d.n === 1 }" :stroke-width="dotR * 0.45" />
               <text :x="d.lx" :y="d.ly" :font-size="d.n === 1 ? numberPx * 1.25 : numberPx" text-anchor="middle" dominant-baseline="central" :class="{ first: d.n === 1 }">{{ d.n }}</text>
             </g>
           </svg>
@@ -161,7 +171,9 @@ function print() {
       <PrintSheet v-if="input.answerKey" role="key" :geo="frame" :dir="sheetDir" :title="t('dt.sheet.keyTitle')" :label="t('dt.pageKey')">
         <div class="body" :style="{ top: mm(layout.top), left: mm(frame.mark), width: mm(layout.w) }">
           <svg :viewBox="`${view.x} ${view.y} ${view.size} ${view.size}`" :style="{ width: mm(Math.min(layout.w, layout.h) * 0.8), height: mm(Math.min(layout.w, layout.h) * 0.8) }">
-            <image :href="art" x="0" y="0" :width="PX" :height="PX" opacity="0.35" />
+            <image v-if="art" :href="art" x="0" y="0" :width="PX" :height="PX" opacity="0.35" />
+            <polygon v-if="plan.outline" :points="plan.outline.map((p) => p.join(',')).join(' ')" class="filled" />
+            <path v-for="(d, k) in plan.details || []" :key="`k${k}`" :d="d" class="detail" :stroke-width="dotR * 0.7" />
             <polygon :points="line" class="joined" :stroke-width="dotR * 0.8" />
             <circle v-for="d in plan.dots" :key="d.n" :cx="d.x" :cy="d.y" :r="dotR" />
           </svg>
@@ -188,7 +200,17 @@ circle {
 circle.first {
   fill: #fff;
   stroke: #111;
-  stroke-width: 1.4;
+}
+.detail {
+  fill: none;
+  stroke: #333;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.filled {
+  fill: #f1ece2;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
 }
 text {
   font-family: Arial, sans-serif;
