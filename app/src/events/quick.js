@@ -1,0 +1,271 @@
+// A quick game: a chain of puzzles through the organiser's own hiding places.
+// The players get the first puzzle in hand; each puzzle's answer is the place
+// where the next one waits. The last one gives the code of the locked box, or
+// (with no lock) the place of the treasure itself.
+//
+// quickPlan() only builds a template-shaped plan; createFromPlan() in
+// events.js turns it into an event.
+import { planSymbols } from "../tools/symbols/symbols.js";
+import { planWordSearch } from "../tools/wordsearch/wordsearch.js";
+import { planLetterMaze } from "../tools/lettermaze/maze.js";
+import { planCiphers } from "../tools/classic-ciphers/ciphers.js";
+import { planPictureSums } from "../tools/picturesums/picturesums.js";
+import { planMatchsticks } from "../tools/matchstick/matchstick.js";
+import { planBulls } from "../tools/bulls/bulls.js";
+
+export const WHERES = ["home", "garden", "park"];
+export const AGES = ["5-7", "7-10", "10-13", "13+"];
+export const LOCKS = ["none", "3", "4"];
+export const MIN_STATIONS = 3;
+export const MAX_STATIONS = 5;
+
+/** Ideas for hiding places; none of them near heat, water or medicine. */
+export const PLACES = {
+  he: {
+    home: ["מתחת לכרית בסלון", "בתוך המקרר", "בארון הנעליים", "מאחורי הווילון", "מתחת למיטה", "בסל הכביסה", "במגירת הגרביים", "מתחת לשטיח", "ליד העציץ", "בתוך קופסת הדגנים"],
+    garden: ["מתחת לעציץ הגדול", "ליד השער", "בתיבת הדואר", "מתחת לספסל", "בתוך המשפך", "מאחורי העץ", "בארגז הצעצועים"],
+    park: ["מתחת לספסל", "ליד המגלשה", "מאחורי העץ הגדול", "ליד ברזיית המים", "ליד הנדנדות", "מאחורי השלט"],
+  },
+  en: {
+    home: ["Under the sofa cushion", "Inside the fridge", "In the shoe cupboard", "Behind the curtain", "Under the bed", "In the laundry basket", "In the sock drawer", "Under the rug", "By the plant pot", "In the cereal box"],
+    garden: ["Under the big flower pot", "By the gate", "In the letterbox", "Under the bench", "In the watering can", "Behind the tree", "In the toy box"],
+    park: ["Under the bench", "By the slide", "Behind the big tree", "By the water fountain", "By the swings", "Behind the sign"],
+  },
+};
+
+// Words for the word search, by where the game is played.
+const WORDS = {
+  he: {
+    home: "כרית\nספה\nמנורה\nשטיח\nכיסא\nשולחן\nחלון\nדלת\nמיטה",
+    garden: "פרח\nעץ\nדשא\nציפור\nעלה\nשער\nגדר\nזרעים\nפרפר",
+    park: "ספסל\nמגלשה\nנדנדה\nכדור\nעץ\nשביל\nחול\nציפור\nפרח",
+  },
+  en: {
+    home: "PILLOW\nSOFA\nLAMP\nRUG\nCHAIR\nTABLE\nWINDOW\nDOOR\nBED",
+    garden: "FLOWER\nTREE\nGRASS\nBIRD\nLEAF\nGATE\nFENCE\nSEEDS\nMOTH",
+    park: "BENCH\nSLIDE\nSWING\nBALL\nTREE\nPATH\nSAND\nBIRD\nKITE",
+  },
+};
+
+// The puzzles that lead to a place, easiest first, for each age.
+const MESSAGE_TOOLS = {
+  "5-7": ["symbols", "letter-maze", "word-search", "symbols", "letter-maze"],
+  "7-10": ["symbols", "word-search", "letter-maze", "codes", "symbols"],
+  "10-13": ["symbols", "word-search", "codes", "letter-maze", "classic-ciphers"],
+  "13+": ["classic-ciphers", "codes", "word-search", "letter-maze", "symbols"],
+};
+// The puzzle that gives the lock's code.
+const CODE_TOOL = { "5-7": "picture-sums", "7-10": "matchstick", "10-13": "matchstick", "13+": "bulls" };
+const LEVEL = { "5-7": "easy", "7-10": "easy", "10-13": "medium", "13+": "hard" };
+// Rough minutes a team spends on one puzzle, with the walk to the next place.
+const MINUTES = { "5-7": 8, "7-10": 7, "10-13": 7, "13+": 6 };
+
+const TEXT = {
+  he: {
+    "symbols": { icon: "🔣", title: "המכתב הסודי", teaser: "מכתב בסימנים מוזרים, ודף מפתח", hints: "כל סימן הוא אות אחת\nמצאו את הסימן בדף המפתח" },
+    "letter-maze": { icon: "🌀", title: "המבוך", teaser: "מבוך שהדרך הנכונה בו מספרת לאן ללכת", hints: "רק האותיות שעל הדרך הנכונה נחשבות" },
+    "word-search": { icon: "🔎", title: "התפזורת", teaser: "מילים מוסתרות, ומסר שנשאר", hints: "סמנו כל מילה שמצאתם\nקראו לפי הסדר את האותיות שנשארו" },
+    "codes": { icon: "📡", title: "הודעה במורס", teaser: "נקודות וקווים, ולוח מורס", hints: "כל קבוצה של נקודות וקווים היא אות\nמצאו אותה בלוח" },
+    "classic-ciphers": { icon: "🔐", title: "צופן אתב״ש", teaser: "מילים שהאותיות שלהן הוחלפו", hints: "א מתחלפת ב־ת, ב ב־ש, וכן הלאה\nכתבו את הא״ב פעמיים, פעם הפוך" },
+    "picture-sums": { icon: "🍎", title: "תרגילי התמונות", teaser: "כל תמונה שווה מספר", hints: "התחילו מהשורה שיש בה רק תמונה אחת\nכל תשובה היא ספרה בקוד" },
+    "matchstick": { icon: "🔥", title: "תרגילי הגפרורים", teaser: "תרגילים שגויים: משנים גפרור אחד ומתקנים", hints: "בכל תרגיל משנים גפרור אחד בלבד\nהתוצאה של כל תרגיל היא ספרה בקוד" },
+    "bulls": { icon: "🐂", title: "בול פגיעה", teaser: "ניחושים ורמזים: איזה קוד פותח את התיבה?", hints: "בול: ספרה נכונה במקום הנכון\nפגיעה: ספרה נכונה במקום אחר" },
+    start: "ביד השחקנים בהתחלה",
+    next: (p) => `החידה הבאה מחכה ${lower(p)}`,
+    box: "התיבה הנעולה!",
+    treasure: (p) => `האוצר מחכה ${lower(p)}!`,
+    name: { home: "משחק מהיר בבית", garden: "משחק מהיר בחצר", park: "משחק מהיר בפארק" },
+    intro: "מישהו החביא אוצר! פתרו את החידה, לכו למקום שהיא מגלה ומצאו שם את החידה הבאה.",
+    finale: "מצאתם את האוצר! כל הכבוד! 🎉",
+    lead: (n) => `${n} חידות מודפסות שמובילות ממקום למקום עד לאוצר.`,
+    facts: (ages, min) => `גילאים: ${ages}\nזמן: כ־${min} דקות\nקבוצות של 2–5`,
+    bring: (lock) => (lock === "none" ? "עפרונות\nאוצר קטן (ממתקים, מדבקות)" : `עפרונות\nקופסה עם מנעול מספרים של ${lock} ספרות\nאוצר קטן לתוך הקופסה`),
+    prep: (lock) =>
+      "הדפיסו את הדפים.\nהחביאו כל חידה במקום שהחידה שלפניה מגלה." +
+      (lock === "none" ? "\nהחביאו את האוצר במקום שהחידה האחרונה מגלה." : "\nכוונו את המנעול לקוד שבדף המארגנים ושימו את הקופסה במקום גלוי."),
+    safety: "לא מחביאים חידות בתנור, בכיריים, ליד שקעים או בארון התרופות.",
+  },
+  en: {
+    "symbols": { icon: "🔣", title: "The secret letter", teaser: "A letter in strange signs, and a key page", hints: "Each sign is one letter\nFind the sign on the key page" },
+    "letter-maze": { icon: "🌀", title: "The maze", teaser: "A maze whose right path says where to go", hints: "Only the letters on the right path count" },
+    "word-search": { icon: "🔎", title: "The word search", teaser: "Hidden words, and a message left over", hints: "Cross out every word you find\nRead the letters that are left, in order" },
+    "codes": { icon: "📡", title: "A Morse message", teaser: "Dots and dashes, and a Morse table", hints: "Each group of dots and dashes is a letter\nFind it in the table" },
+    "classic-ciphers": { icon: "🔐", title: "The Atbash cipher", teaser: "Words whose letters were swapped", hints: "A swaps with Z, B with Y, and so on\nWrite the alphabet twice, once backwards" },
+    "picture-sums": { icon: "🍎", title: "Picture sums", teaser: "Each picture stands for a number", hints: "Start with the row that has only one picture\nEach answer is one digit of the code" },
+    "matchstick": { icon: "🔥", title: "Matchstick sums", teaser: "Wrong sums: change one match to fix each", hints: "Change only one match in each sum\nEach sum's result is one digit of the code" },
+    "bulls": { icon: "🐂", title: "Bulls and cows", teaser: "Guesses and clues: which code opens the box?", hints: "A bull: a right digit in the right place\nA cow: a right digit in another place" },
+    start: "Handed to the players at the start",
+    next: (p) => `The next puzzle waits ${lower(p)}`,
+    box: "The locked box!",
+    treasure: (p) => `The treasure waits ${lower(p)}!`,
+    name: { home: "A quick game at home", garden: "A quick game in the garden", park: "A quick game in the park" },
+    intro: "Someone has hidden a treasure! Solve the puzzle, go to the place it names and find the next puzzle there.",
+    finale: "You found the treasure! Well done! 🎉",
+    lead: (n) => `${n} printed puzzles that lead from place to place to the treasure.`,
+    facts: (ages, min) => `Ages: ${ages}\nTime: about ${min} minutes\nTeams of 2–5`,
+    bring: (lock) => (lock === "none" ? "Pencils\nA small treasure (sweets, stickers)" : `Pencils\nA box with a ${lock}-digit number lock\nA small treasure for the box`),
+    prep: (lock) =>
+      "Print the pages.\nHide each puzzle where the puzzle before it leads." +
+      (lock === "none" ? "\nHide the treasure where the last puzzle leads." : "\nSet the lock to the code on the organisers' page and put the box in plain sight."),
+    safety: "No puzzles in the oven, on the hob, by sockets or in the medicine cupboard.",
+  },
+};
+
+// "Under the bed" reads well after "waits": "waits under the bed".
+function lower(p) {
+  return /^[A-Z][a-z]/.test(p) ? p[0].toLowerCase() + p.slice(1) : p;
+}
+
+function mulberry32(a) {
+  return () => {
+    a |= 0;
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const hasError = (plan) => (plan.problems || []).some((p) => p.level === "error");
+
+/** Settings for a puzzle whose message is a place, or null if it doesn't fit. */
+function messageSettings(tool, message, { lang, where, age, seed }) {
+  const level = LEVEL[age];
+  if (tool === "symbols") {
+    const s = { message, set: "pigpen", shuffle: age === "10-13" || age === "13+", seed };
+    return hasError(planSymbols(s)) ? null : s;
+  }
+  if (tool === "letter-maze") {
+    const s = { message, level, seed };
+    return hasError(planLetterMaze(s)) ? null : s;
+  }
+  if (tool === "word-search") {
+    const s = { words: WORDS[lang][where], message, level, seed };
+    return hasError(planWordSearch(s)) ? null : s;
+  }
+  if (tool === "codes") return message.trim() ? { message, code: "morse" } : null;
+  if (tool === "classic-ciphers") {
+    const s = { message, method: "atbash", help: age !== "13+" };
+    return hasError(planCiphers(s)) ? null : s;
+  }
+  return null;
+}
+
+/** Settings and code for the puzzle that opens the lock. */
+function codeSettings(tool, digits, { age, rng }) {
+  for (let tries = 0; tries < 40; tries++) {
+    let code = "";
+    while (code.length < digits) {
+      const d = String(Math.floor(rng() * 10));
+      // Distinct digits: needed for bulls and cows, kinder for everyone.
+      if (!code.includes(d) && !(code === "" && d === "0")) code += d;
+    }
+    const seed = 1 + Math.floor(rng() * 9999);
+    let s;
+    if (tool === "picture-sums") s = { code, level: "easy", set: "fruit", seed };
+    else if (tool === "matchstick") s = { code, kind: age === "7-10" ? "add" : "mix", ops: age === "7-10" ? "plus" : "both", seed };
+    else s = { message: code, level: LEVEL[age], seed };
+    const plan = tool === "picture-sums" ? planPictureSums(s) : tool === "matchstick" ? planMatchsticks(s) : planBulls({ code, level: s.level, seed });
+    if (!hasError(plan)) return { code, settings: s };
+  }
+  return null;
+}
+
+/** How many places the organiser names for n puzzles. */
+export function placesNeeded(n, lock) {
+  return lock === "none" ? n : n - 1;
+}
+
+/** Minutes the game takes, roughly. */
+export function quickMinutes(n, age) {
+  return Math.round((n * (MINUTES[age] || 7) + 5) / 5) * 5;
+}
+
+/**
+ * The plan of a quick game.
+ * places: the hiding places in order, placesNeeded(n, lock) of them.
+ * Returns a template ({ name, theme, play, page, stations }) or { problems }.
+ */
+export function quickPlan({ lang = "he", where = "home", ages = "7-10", lock = "3", n = 4, places = [], name = "", seed = Date.now() }) {
+  const L = lang === "he" ? "he" : "en";
+  const T = TEXT[L];
+  const age = AGES.includes(ages) ? ages : "7-10";
+  const w = WHERES.includes(where) ? where : "home";
+  const count = Math.min(MAX_STATIONS, Math.max(MIN_STATIONS, n | 0));
+  const want = placesNeeded(count, lock);
+  const spots = places.map((p) => String(p || "").trim());
+  const missing = [];
+  for (let i = 0; i < want; i++) if (!spots[i]) missing.push(i);
+  if (missing.length) return { problems: [{ level: "error", code: "quick-missing-place", places: missing }] };
+  const dupes = spots.slice(0, want).filter((p, i, a) => a.indexOf(p) !== i);
+  if (dupes.length) return { problems: [{ level: "error", code: "quick-same-place", place: dupes[0] }] };
+
+  const rng = mulberry32(seed >>> 0 || 1);
+  const tools = MESSAGE_TOOLS[age];
+  const stations = [];
+  const messages = lock === "none" ? count : count - 1;
+  for (let i = 0; i < messages; i++) {
+    const place = spots[i];
+    const s = 1 + Math.floor(rng() * 9999);
+    let tool = tools[i];
+    let settings = messageSettings(tool, place, { lang: L, where: w, age, seed: s });
+    // A place that doesn't fit this puzzle goes in signs instead.
+    if (!settings) {
+      tool = "symbols";
+      settings = messageSettings(tool, place, { lang: L, where: w, age, seed: s });
+    }
+    if (!settings) return { problems: [{ level: "error", code: "quick-bad-place", place }] };
+    const last = i === count - 1;
+    stations.push({
+      type: tool,
+      settings,
+      fields: {
+        icon: T[tool].icon,
+        title: T[tool].title,
+        location: i === 0 ? T.start : spots[i - 1],
+        teaser: T[tool].teaser,
+        answer: place,
+        opens: last ? T.treasure(place) : T.next(place),
+        hints: T[tool].hints,
+      },
+    });
+  }
+  if (lock !== "none") {
+    const tool = CODE_TOOL[age];
+    const made = codeSettings(tool, Number(lock), { age, rng });
+    if (!made) return { problems: [{ level: "error", code: "quick-no-code" }] };
+    stations.push({
+      type: tool,
+      settings: made.settings,
+      fields: {
+        icon: T[tool].icon,
+        title: T[tool].title,
+        location: count === 1 ? T.start : spots[count - 2],
+        teaser: T[tool].teaser,
+        answer: made.code,
+        code: made.code,
+        lockType: "digits",
+        lockDigits: lock,
+        opens: T.box,
+        hints: T[tool].hints,
+      },
+    });
+  }
+  const minutes = quickMinutes(count, age);
+  const title = name.trim() || T.name[w];
+  return {
+    name: title,
+    theme: w === "home" ? "flowers" : "desert",
+    play: { intro: T.intro, finale: T.finale },
+    page: {
+      where: w === "home" ? "indoor" : "outdoor",
+      title,
+      lead: T.lead(count),
+      facts: T.facts(age, minutes),
+      bring: T.bring(lock),
+      prep: T.prep(lock),
+      safety: T.safety,
+    },
+    stations,
+  };
+}
