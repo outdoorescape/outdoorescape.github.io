@@ -46,13 +46,13 @@ export async function publishGame(ev, token, progress = () => {}) {
       pack.push(got);
       if (ev.play.sheets !== false) sheets.push(got.filter((x) => !x.role || x.role === "puzzle").map(({ html, w, h }) => ({ html, w, h })));
     }
-    if (pack.some((s) => s.length)) css = sheetStyles();
+    if (pack.some((s) => s.length)) css = await sheetStyles();
     // The organisers' page can print the game day's sheet and the box labels too.
     if (withOrganisers) {
       const keyOnly = async (component) => (await captureSheets(component, "", ["key"], { event: ev }, { cardTheme: gameTheme(ev) })).map((x) => ({ ...x, role: "key" }));
       extras.day = await keyOnly(DaySheet);
       if (locksNeeded(ev).locks.length) extras.labels = await keyOnly(BoxLabels);
-      if (!css && (extras.day.length || extras.labels?.length)) css = sheetStyles();
+      if (!css && (extras.day.length || extras.labels?.length)) css = await sheetStyles();
     }
     progress(t("pub.working"));
   }

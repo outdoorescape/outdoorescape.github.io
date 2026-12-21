@@ -92,7 +92,7 @@ async function tryGame() {
       }
     }
     tryStatus.value = "…";
-    const css = sheets.some((s) => s.length) ? sheetStyles() : "";
+    const css = sheets.some((s) => s.length) ? await sheetStyles() : "";
     const url = await prepareTry(ev, { nameOf, sheets, css });
     if (win) win.location.href = url;
     else window.open(url, "_blank");

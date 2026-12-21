@@ -30,6 +30,7 @@ export async function captureSheets(component, settingsKey, roles = ["puzzle"], 
     }
     if (!sheets.length) return [];
     await sleep(400); // fonts and measuring settle
+    await document.fonts?.ready;
     return find().map((el) => {
       const r = el.getBoundingClientRect();
       const sheet = { html: clean(el.outerHTML), w: Math.round(r.width), h: Math.round(r.height) };
@@ -49,8 +50,13 @@ export function clean(html) {
     .replace(/<!--[\s\S]*?-->/g, "");
 }
 
-/** The styles the sheets need: every rule on the page that may touch a sheet. */
-export function sheetStyles(doc = document) {
+/**
+ * The styles the sheets need: every rule on the page that may touch a sheet.
+ * The fonts go inside, as data: addresses, since the phone shows the copies
+ * where nothing else may be loaded (and they must look the same offline).
+ * Only their Hebrew and Latin parts, to keep the game small.
+ */
+export async function sheetStyles(doc = document) {
   const out = [];
   for (const sheet of doc.styleSheets) {
     let rules;
@@ -59,7 +65,55 @@ export function sheetStyles(doc = document) {
     } catch {
       continue; // another site's stylesheet
     }
-    for (const rule of rules) out.push(rule.cssText);
+    for (const rule of rules) {
+      const text = rule.cssText;
+      if (!/^@font-face/i.test(text)) out.push(text);
+      else if (keepFace(text)) out.push(await inlineFonts(text, sheet.href || doc.baseURI));
+    }
   }
   return out.join("\n");
+}
+
+/** A font face the sheets need: the Hebrew or Latin letters (not Cyrillic, Greek, Latin's extras...). */
+export function keepFace(text) {
+  return [...text.matchAll(/url\(\s*["']?([^"')]+)/g)].some((m) => /-(hebrew|latin)-\d/.test(m[1]));
+}
+
+const fontCache = new Map();
+
+/**
+ * A @font-face rule with its font as a data: address: the woff2 file only
+ * (every browser that plays the game reads it). Left as it is if the file
+ * can't be had.
+ */
+export async function inlineFonts(text, base, get = fetch) {
+  const srcs = [...text.matchAll(/url\(\s*(["']?)([^"')]+)\1\s*\)/g)].map((m) => m[2]);
+  const src = srcs.find((u) => /\.woff2(\?|#|$)/.test(u)) || srcs[0];
+  if (!src || src.startsWith("data:")) return text;
+  let href;
+  try {
+    href = new URL(src, base).href;
+  } catch {
+    return text;
+  }
+  if (!fontCache.has(href)) fontCache.set(href, fontData(href, get));
+  const data = await fontCache.get(href);
+  if (!data) return text;
+  const format = data.startsWith("data:font/woff2") ? "woff2" : data.startsWith("data:font/woff") ? "woff" : "truetype";
+  return text.replace(/src\s*:[^;}]*/i, `src: url("${data}") format("${format}")`);
+}
+
+async function fontData(href, get) {
+  try {
+    const res = await get(href);
+    if (!res.ok) return "";
+    const bytes = new Uint8Array(await res.arrayBuffer());
+    let bin = "";
+    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    const path = href.split(/[?#]/)[0];
+    const type = path.endsWith(".woff2") ? "font/woff2" : path.endsWith(".woff") ? "font/woff" : "font/ttf";
+    return `data:${type};base64,${btoa(bin)}`;
+  } catch {
+    return "";
+  }
 }
