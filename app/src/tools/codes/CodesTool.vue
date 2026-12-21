@@ -286,7 +286,7 @@ function print() {
 }
 .write {
   align-self: stretch;
-  border-bottom: 0.3pt solid #888;
+  border-bottom: var(--write-line, 0.3pt solid #888);
 }
 .word-mark {
   display: flex;

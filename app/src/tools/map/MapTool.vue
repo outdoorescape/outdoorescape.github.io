@@ -258,7 +258,7 @@ function print() {
 .write {
   align-self: stretch;
   height: 7mm;
-  border-bottom: 0.4pt solid #888;
+  border-bottom: var(--write-line, 0.4pt solid #888);
 }
 .word-sep {
   color: #777;

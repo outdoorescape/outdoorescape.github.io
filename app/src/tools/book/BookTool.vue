@@ -351,7 +351,7 @@ function print() {
 .write {
   align-self: stretch;
   height: 6mm;
-  border-bottom: 0.4pt solid #888;
+  border-bottom: var(--write-line, 0.4pt solid #888);
 }
 .write.wide {
   min-width: 22mm;
