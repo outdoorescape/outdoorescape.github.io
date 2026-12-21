@@ -1,5 +1,6 @@
 <script setup>
 import { toast } from "../composables/toast.js";
+import { Copy, Download, FolderOpen, Sparkles, Trash2, Zap } from "lucide-vue-next";
 // The list of events, and a form to start a new one.
 import { computed, nextTick, onMounted, ref } from "vue";
 import "./messages.js";
@@ -126,10 +127,10 @@ onMounted(async () => {
     </form>
 
     <div class="share">
-      <button class="primary" @click="quick = !quick">{{ t("quick.button") }}</button>
-      <button class="primary" @click="templatesEl?.scrollIntoView({ behavior: 'smooth' })">{{ t("flow.jumpTemplates") }}</button>
-      <button @click="fileInput.click()">📂 {{ t("ev.import") }}</button>
-      <button @click="backup" :disabled="!events.length">💾 {{ t("ev.backup") }}</button>
+      <button class="primary" @click="quick = !quick"><Zap :size="16" />{{ t("quick.button").replace(/^\S*\s/, "") }}</button>
+      <button @click="templatesEl?.scrollIntoView({ behavior: 'smooth' })"><Sparkles :size="16" />{{ t("flow.jumpTemplates").replace(/^\S*\s/, "") }}</button>
+      <button class="ghost" @click="fileInput.click()"><FolderOpen :size="16" />{{ t("ev.import") }}</button>
+      <button class="ghost" @click="backup" :disabled="!events.length"><Download :size="16" />{{ t("ev.backup") }}</button>
       <input ref="fileInput" type="file" accept=".json,application/json" hidden @change="importFile" />
       <span class="share-hint">{{ t("ev.shareHint") }}</span>
       <button v-if="token && stale.length" class="primary" :disabled="republishing" @click="republishAll">🚀 {{ t("pub.all", { n: stale.length }) }}</button>
@@ -156,8 +157,8 @@ onMounted(async () => {
         </a>
         <span class="actions">
           <a :href="`#/event/${e.id}`" class="open">{{ t("ev.open") }}</a>
-          <button @click="copy(e)" :title="t('flow.duplicateEvent')">📑</button>
-          <button class="delete" @click="remove(e)" :title="t('ev.delete')">✕</button>
+          <button class="ghost small icon-only" @click="copy(e)" :title="t('flow.duplicateEvent')" :aria-label="t('flow.duplicateEvent')"><Copy :size="16" /></button>
+          <button class="ghost small icon-only delete" @click="remove(e)" :title="t('ev.delete')" :aria-label="t('ev.delete')"><Trash2 :size="16" /></button>
         </span>
       </li>
     </ul>
@@ -301,7 +302,11 @@ h1 {
   gap: 6px;
 }
 .actions button {
-  padding: 4px 10px;
+  color: var(--muted);
+}
+.actions button.delete:hover:not(:disabled) {
+  color: var(--err);
+  background: var(--err-bg);
 }
 .templates {
   margin-top: 28px;
@@ -346,11 +351,8 @@ h1 {
   text-decoration: none;
   margin-inline-end: 6px;
 }
-.delete {
-  padding: 4px 10px;
-}
 .meta .stale {
-  color: #8a5a00;
+  color: var(--warn);
   font-weight: 700;
 }
 .meta .live {
