@@ -10,6 +10,8 @@ import { symbols } from "../locks/locks.js";
 import { clock, duration, summarize } from "../play/report.js";
 import { shoppingList, shoppingText } from "./shopping.js";
 import { imposer } from "../print/imposeCore.js";
+import { morseOf } from "../play/gamelink.js";
+import { morseFlasher } from "../play/morse.js";
 
 /** Words printed on the pages themselves, in the page's language. */
 const WORDS = {
@@ -91,6 +93,10 @@ const WORDS = {
     hints: "רמזים",
     hint: (n) => `רמז ${n}`,
     gmNotes: "למנחה",
+    morse: "📡 מורס",
+    morseButton: "🔦 לאותת מהטלפון",
+    morseHint: "המסך מהבהב את האותות שוב ושוב: מכוונים אותו אל השחקנים מרחוק. אפשר להוסיף צפצוף, ובחלק מהטלפונים גם את הפנס.",
+    morseWords: { title: "מכוונים את הטלפון אל השחקנים", stop: "■ עצירה", sound: "🔊 צפצוף", torch: "🔦 פנס", slow: "🐢 לאט", medium: "רגיל", fast: "🐇 מהר", noTorch: "בטלפון הזה אי אפשר להדליק את הפנס מהדפדפן. המסך מהבהב במקומו.", round: "סבב {n}" },
     summary: "כל הקודים במבט אחד",
     publicPage: "הדף הציבורי",
     print: "הדפסה",
@@ -185,6 +191,10 @@ const WORDS = {
     hints: "Hints",
     hint: (n) => `Hint ${n}`,
     gmNotes: "For the game master",
+    morse: "📡 Morse",
+    morseButton: "🔦 Flash it from the phone",
+    morseHint: "The screen flashes the signals over and over: point it at the players from afar. A beep can go with it, and on some phones the flashlight.",
+    morseWords: { title: "Point the phone at the players", stop: "■ Stop", sound: "🔊 Beep", torch: "🔦 Flashlight", slow: "🐢 Slow", medium: "Normal", fast: "🐇 Fast", noTorch: "This phone doesn't let the browser turn on the flashlight. The screen flashes instead.", round: "Round {n}" },
     summary: "Every code at a glance",
     publicPage: "The public page",
     print: "Print",
@@ -723,6 +733,7 @@ ${event.stations
     const places = lines(st.cardPlaces);
     const holder = lock === "key" ? keyHolder(event.stations, st) : -1;
     const keys = keysIn(event.stations, st);
+    const morse = morseOf(st, settingsOf);
     const tested = testCode(st);
     return `    <div class="st">
       <div class="st-head"><div class="lock"><span>${esc(st.icon || "🔒")}</span>${i + 1}</div><div>
@@ -740,6 +751,7 @@ ${event.stations
         ${keys.length ? `<dt>🔑</dt><dd>${esc(w.keysHere(keys.join(", ")))}</dd>` : ""}
         ${hints.length ? `<dt>${w.hints}</dt><dd>${hints.map((h, j) => `<details class="hint"><summary>${w.hint(j + 1)}</summary><p>${esc(h)}</p></details>`).join("")}</dd>` : ""}
         ${st.gmNotes ? `<dt>${w.gmNotes}</dt><dd>${richText(st.gmNotes)}</dd>` : ""}
+        ${morse ? `<dt>${w.morse}</dt><dd><button type="button" class="btn ghost small morse-flash" data-morse="${esc(JSON.stringify(morse))}" data-words="${esc(JSON.stringify(w.morseWords))}">${w.morseButton}</button><p class="sub" style="margin:6px 0 0">${esc(w.morseHint)}</p></dd>` : ""}
       </dl>
     </div>`;
   })
@@ -838,6 +850,14 @@ const ORG_SCRIPT = `(function () {
       out.textContent = ok ? out.dataset.ok : out.dataset.no;
     });
   });
+  // A Morse station: the phone flashes its signals (see play/morse.js).
+  var flash = document.querySelectorAll(".morse-flash");
+  if (flash.length) {
+    var mf = (${morseFlasher.toString()})();
+    flash.forEach(function (b) {
+      b.addEventListener("click", function () { mf.start(JSON.parse(b.dataset.morse), JSON.parse(b.dataset.words), document.documentElement.dir || "rtl"); });
+    });
+  }
 })();`;
 
 /** Both files, the organisers' page sealed with the event's passphrase. */
