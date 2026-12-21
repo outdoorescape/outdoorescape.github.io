@@ -221,4 +221,20 @@ describe("game pages", () => {
     expect(pub).not.toContain("DAYSHEET");
     expect(pub).not.toContain('data-pack="day"');
   });
+
+  it("sums up the playtests on the organisers' page, and nowhere else", () => {
+    const ev = event();
+    expect(buildOrganiserPage(ev)).not.toContain('id="playtests"');
+    ev.playtests = [
+      { at: 1, total: 900, s: [[300, 1, 2], [600, 0, 0]] },
+      { at: 2, total: 1100, s: [[500, 2, 0], [600, 1, 1]] },
+    ];
+    const org = buildOrganiserPage(ev);
+    expect(org).toContain('id="playtests"');
+    expect(org).toContain("2 playtests");
+    expect(org).toContain("<td>6:40</td>"); // station 1: the median of 5:00 and 8:20
+    expect(org).toContain("🐢 slowest");
+    expect(org).toContain("<b>16:40</b>");
+    expect(buildPublicPage(ev)).not.toContain("playtests");
+  });
 });

@@ -7,6 +7,7 @@ import themesCss from "../themes.css?raw";
 import { sealedPage } from "./seal.js";
 import { keyHolder, keysIn, placeOf } from "../play/gamelink.js";
 import { symbols } from "../locks/locks.js";
+import { clock, summarize } from "../play/report.js";
 
 /** Words printed on the pages themselves, in the page's language. */
 const WORDS = {
@@ -44,6 +45,13 @@ const WORDS = {
     keyPage: "פתרון",
     prepAll: "הכנות ובטיחות",
     locksHead: "מנעולים",
+    ptHead: "⏱️ ממבחני המשחק",
+    ptSub: (n) => `${n === 1 ? "מבחן משחק אחד" : `${n} מבחני משחק`}: הזמן החציוני בכל תחנה, וכמה רמזים ותשובות שגויות בממוצע.`,
+    ptTime: "זמן",
+    ptHints: "רמזים",
+    ptWrong: "שגויות",
+    ptTotal: "כל המשחק",
+    ptSlowest: "🐢 הכי איטית",
     locksBuy: "צריך להכין:",
     lockKind: (type, size) =>
       ({ digits: `🔢 מנעול ${size} ספרות`, letters: `🔤 מנעול ${size} אותיות`, directions: "↕️ מנעול כיוונים", keypad: `🔘 מנעול לחצנים (${size} לחיצות)`, key: "🗝️ מנעול עם מפתח" })[type],
@@ -127,6 +135,13 @@ const WORDS = {
     keyPage: "Answer key",
     prepAll: "Preparations and safety",
     locksHead: "Locks",
+    ptHead: "⏱️ From the playtests",
+    ptSub: (n) => `${n === 1 ? "1 playtest" : `${n} playtests`}: the median time at each station, and how many hints and wrong answers on average.`,
+    ptTime: "Time",
+    ptHints: "Hints",
+    ptWrong: "Wrong",
+    ptTotal: "The whole game",
+    ptSlowest: "🐢 slowest",
     locksBuy: "You need:",
     lockKind: (type, size) =>
       ({ digits: `🔢 ${size}-digit lock`, letters: `🔤 ${size}-letter lock`, directions: "↕️ Directional lock", keypad: `🔘 Push-button lock (${size} presses)`, key: "🗝️ Key lock" })[type],
@@ -550,6 +565,7 @@ export function buildOrganiserPage(event, { nameOf = () => "", publicFile = file
   const title = `${gameTitle} – ${w.orgTitle}`;
   const prep = lines(page.prep);
   const needed = locksNeeded(event);
+  const tests = summarize(event.playtests, event.stations.length);
   const checks = needed.locks.length + prep.length;
   const timeline = lines(page.timeline).map((l) => parts(l, 2));
   const links = lines(page.links).map((l) => parts(l, 2)).filter(([, u]) => safeUrl(u));
@@ -557,6 +573,7 @@ export function buildOrganiserPage(event, { nameOf = () => "", publicFile = file
   const sections = [
     ["codes", w.summary],
     ["stations", w.stations],
+    tests.count ? ["playtests", w.ptHead.replace(/^\S+\s/, "")] : null,
     hasPack ? ["cards", w.cards] : null,
     checks || timeline.length || page.safety.trim() ? ["prep", w.prepAll] : null,
   ].filter(Boolean);
@@ -610,6 +627,8 @@ export function buildOrganiserPage(event, { nameOf = () => "", publicFile = file
   ul.check li:has(input:checked) span { text-decoration: line-through; color: var(--ink-muted); }
   .check-bar { display: flex; align-items: center; gap: 12px; margin: 0 0 10px; }
   #check-count { font-weight: 800; color: var(--accent-primary); }
+  tr.slow td { background: color-mix(in srgb, var(--accent-highlight) 16%, transparent); }
+  .slow-tag { font-size: 12px; color: var(--accent-highlight); }
   .lock-kinds { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
   .lock-kind { background: var(--bg-card); border: 1px solid var(--line); border-radius: 99px; padding: 3px 12px; font-weight: 700; font-size: 14px; }
   ul.check.locks li { flex-wrap: wrap; justify-content: space-between; }
@@ -697,6 +716,21 @@ ${event.stations
   })
   .join("\n")}
   </section>
+
+${tests.count ? `  <section id="playtests">
+    <h2><span class="n">${num("playtests")}.</span> ${w.ptHead}</h2>
+    <p class="sub">${esc(w.ptSub(tests.count))}</p>
+    <table class="codes">
+      <tr><th>#</th><th>${w.station("").trim()}</th><th>${w.ptTime}</th><th>${w.ptHints}</th><th>${w.ptWrong}</th></tr>
+${tests.stations
+  .map(
+    (x, i) =>
+      `      <tr${i === tests.slowest ? ' class="slow"' : ""}><td>${i + 1}</td><td>${esc(event.stations[i]?.title || nameOf(event.stations[i]?.type))}${i === tests.slowest ? ` <b class="slow-tag">${w.ptSlowest}</b>` : ""}</td><td>${clock(x.time)}</td><td>${x.hints || ""}</td><td>${x.wrong || ""}</td></tr>`,
+  )
+  .join("\n")}
+${tests.total != null ? `      <tr><td></td><td><b>${w.ptTotal}</b></td><td><b>${clock(tests.total)}</b></td><td></td><td></td></tr>` : ""}
+    </table>
+  </section>` : ""}
 
 ${hasPack ? `  <section id="cards">
     <h2><span class="n">${num("cards")}.</span> ${w.cards}</h2>
