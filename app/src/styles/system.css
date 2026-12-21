@@ -28,7 +28,8 @@ a {
   outline: 2px solid var(--accent-primary);
   outline-offset: 2px;
 }
-input:focus-visible,
+/* Fields show the ring as a glow (below); checkboxes, radios and sliders keep the outline. */
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):focus-visible,
 textarea:focus-visible,
 select:focus-visible {
   outline: none;

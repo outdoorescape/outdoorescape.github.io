@@ -4,6 +4,7 @@
 // The hint crops show as dashed frames.
 import { ref } from "vue";
 import { dragCrop } from "./photoclue.js";
+import { t } from "../../i18n.js";
 
 const props = defineProps({
   image: { type: String, required: true },
@@ -47,6 +48,17 @@ function move(e) {
   emit("update", next);
 }
 
+// From the keyboard: arrows move the frame by 1% of the photo (5% with
+// Alt); with Shift they move its bottom-right corner, to resize it.
+const STEP = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+function key(e) {
+  const d = STEP[e.key];
+  if (!d) return;
+  e.preventDefault();
+  const k = e.altKey ? 0.05 : 0.01;
+  emit("update", dragCrop(props.crop, e.shiftKey ? "se" : "move", d[0] * k, d[1] * k, props.shape === "circle" ? props.aspect : 0));
+}
+
 function end(e) {
   if (drag && el.value.hasPointerCapture?.(e.pointerId)) el.value.releasePointerCapture(e.pointerId);
   drag = null;
@@ -68,7 +80,11 @@ function end(e) {
     <div
       class="frame" :class="{ round: shape === 'circle' }"
       :style="{ left: pct(crop.x), top: pct(crop.y), width: pct(crop.w), height: pct(crop.h) }"
+      tabindex="0"
+      role="application"
+      :aria-label="t('common.cropKeys')"
       @pointerdown="start($event, 'move')"
+      @keydown="key"
     >
       <i v-for="corner in ['nw', 'ne', 'sw', 'se']" :key="corner" :class="['handle', corner]" @pointerdown="start($event, corner)" />
     </div>

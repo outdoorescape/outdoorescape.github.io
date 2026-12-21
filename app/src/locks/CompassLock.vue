@@ -137,7 +137,11 @@ const slots = computed(() => {
           :d="`M${R} ${R} L${R + 96 * Math.sin(((l.k * 45 - 22.5) * Math.PI) / 180)} ${R - 96 * Math.cos(((l.k * 45 - 22.5) * Math.PI) / 180)} A96 96 0 0 1 ${R + 96 * Math.sin(((l.k * 45 + 22.5) * Math.PI) / 180)} ${R - 96 * Math.cos(((l.k * 45 + 22.5) * Math.PI) / 180)} Z`"
           class="wedge" :class="{ hold: holding === l.k }"
           :style="holding === l.k ? { fillOpacity: 0.15 + 0.6 * progress } : null"
+          :tabindex="mode === 'compass' ? null : 0"
+          :role="mode === 'compass' ? null : 'button'"
+          :aria-label="mode === 'compass' ? null : l.name"
           @click="mode !== 'compass' && add(l.k)"
+          @keydown.enter.space.prevent="mode !== 'compass' && add(l.k)"
         />
         <text
           v-for="l in labels" :key="l.k" :x="l.x" :y="l.y"
@@ -198,6 +202,12 @@ const slots = computed(() => {
   fill: var(--bg-surface, #f2e8d9);
   stroke: var(--ink-primary);
   stroke-width: 2;
+}
+.wedge:focus-visible {
+  outline: none;
+  fill-opacity: 0.25;
+  stroke: var(--accent-primary);
+  stroke-width: 2.5;
 }
 .wedge {
   fill: var(--accent-primary);

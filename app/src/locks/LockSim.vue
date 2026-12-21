@@ -15,6 +15,8 @@ const props = defineProps({
   size: { type: Number, default: 1 }, // scale
 });
 const emit = defineEmits(["update:modelValue"]);
+// For screen readers, in the page's language (the phone game has no studio dictionary).
+const wheelName = (i) => `${document.documentElement.lang === "he" ? "גלגל" : "Wheel"} ${i + 1}`;
 
 const DIGITS = "0123456789".split("");
 const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
@@ -111,6 +113,13 @@ watch(
             v-for="(_, i) in wheels"
             :key="i"
             class="wheel"
+            :tabindex="readonly ? null : 0"
+            role="spinbutton"
+            :aria-label="wheelName(i)"
+            :aria-valuetext="sym(i, 0)"
+            :aria-readonly="readonly || null"
+            @keydown.up.prevent="!readonly && turn(i, -1)"
+            @keydown.down.prevent="!readonly && turn(i, 1)"
             @pointerdown="down(i, $event)"
             @pointermove="move"
             @pointerup="up"
@@ -203,6 +212,10 @@ watch(
   padding: 0.2em 0.35em;
   background: #2b2620;
   border-radius: 0.4em;
+}
+.wheel:focus-visible {
+  outline: 3px solid var(--accent-primary, #c4532b);
+  outline-offset: 2px;
 }
 .wheel {
   width: 1.9em;

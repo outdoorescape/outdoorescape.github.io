@@ -100,7 +100,7 @@ const count = (pred) => papers.value.filter(pred).length;
     <ol v-if="open" class="grid">
       <li v-for="(p, i) in papers" :key="p.key">
         <button class="paper-btn" :title="t('pack.goto')" @click="go(p)">
-          <span :ref="(el) => (holders[i] = el)" class="paper" :class="{ key: p.answers }" :style="frame(p)" />
+          <span :ref="(el) => (holders[i] = el)" inert class="paper" :class="{ key: p.answers }" :style="frame(p)" />
         </button>
         <span class="cap">
           <b>{{ i + 1 }}</b>
