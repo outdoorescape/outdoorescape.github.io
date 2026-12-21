@@ -14,6 +14,7 @@ import { reading, trend } from "./hotcold.js";
 import { WORDS } from "./words.js";
 import { morseFlasher } from "./morse.js";
 import { hintsDue, nextHintIn } from "./hinttime.js";
+import SpeakButton from "./SpeakButton.vue";
 import { SITE } from "../publish/github.js";
 import { clock, encodeReport, makeReport } from "./report.js";
 
@@ -334,6 +335,18 @@ async function tryPrevious(i) {
   save();
 }
 
+// What the 🔊 buttons read: a station as it opens, and where to go once solved.
+function openText(i) {
+  const o = state.open[i];
+  return [o.ti, o.wh, o.tx].filter(Boolean).join(". ");
+}
+function afterText(i) {
+  const a = state.solved[i].after;
+  const parts = [a.o];
+  if (a.k?.length) parts.push(w.value.keysFor(a.k));
+  if (a.nx) parts.push(`${w.value.goTo} ${a.nx.ti}${a.nx.wh ? `, ${a.nx.wh}` : ""}`);
+  return parts.filter(Boolean).join(". ");
+}
 function showHint(i) {
   state.hints[i] = (state.hints[i] || 0) + 1;
   save();
@@ -445,7 +458,7 @@ window.addEventListener("hashchange", async () => {
         <button class="ghost small" @click="showAnswers = !showAnswers">{{ showAnswers ? w.tryHide : w.tryShow }}</button>
       </div>
       <p v-if="offline" class="offline">📵 {{ w.offline }}</p>
-      <p v-if="state.meta.in" class="intro">{{ state.meta.in }}</p>
+      <p v-if="state.meta.in" class="intro"><SpeakButton id="intro" :text="state.meta.in" :lang="state.meta.l" :label="w.readAloud" />{{ state.meta.in }}</p>
 
       <section v-if="state.needsStart && !state.open[0]" class="card start">
         <h2>🔑 {{ w.startTitle }}</h2>
@@ -466,7 +479,7 @@ window.addEventListener("hashchange", async () => {
       >
         <!-- Solved: what it opened, and where next. -->
         <template v-if="state.solved[i]?.after">
-          <h2><span class="num">✓</span> {{ state.open[i]?.ti || w.station(i + 1) }}</h2>
+          <h2><SpeakButton :id="`after-${i}`" :text="afterText(i)" :lang="state.meta.l" :label="w.readAloud" /><span class="num">✓</span> {{ state.open[i]?.ti || w.station(i + 1) }}</h2>
           <p v-if="state.solved[i].after.o" class="opens">🔓 {{ state.solved[i].after.o }}</p>
           <p v-if="state.solved[i].after.k?.length" class="opens">🔑 {{ w.keysFor(state.solved[i].after.k) }}</p>
           <p v-if="state.solved[i].after.nx" class="next">
@@ -476,7 +489,7 @@ window.addEventListener("hashchange", async () => {
 
         <!-- Open: the challenge, hints and the answer. -->
         <template v-else-if="state.open[i]">
-          <h2><span class="num">{{ i + 1 }}</span> {{ state.open[i].ic }} {{ state.open[i].ti }}</h2>
+          <h2><SpeakButton :id="`open-${i}`" :text="openText(i)" :lang="state.meta.l" :label="w.readAloud" /><span class="num">{{ i + 1 }}</span> {{ state.open[i].ic }} {{ state.open[i].ti }}</h2>
           <p v-if="state.open[i].wh" class="where">📍 {{ state.open[i].wh }}</p>
           <p v-if="state.open[i].tx" class="text">{{ state.open[i].tx }}</p>
           <p v-if="state.open[i].ky" class="where">🔑 {{ w.keyFrom(state.open[i].ky.n, state.open[i].ky.ti) }}</p>
@@ -492,7 +505,7 @@ window.addEventListener("hashchange", async () => {
           <SheetView v-if="state.open[i].sh?.length" :sheets="state.open[i].sh" :css="css" :dir="state.meta.l === 'he' ? 'rtl' : 'ltr'" :words="w.sheets" />
 
           <div v-if="state.open[i].h.length" class="hints">
-            <p v-for="(h, j) in state.open[i].h.slice(0, state.hints[i] || 0)" :key="j" class="hint">💡 {{ h }}</p>
+            <p v-for="(h, j) in state.open[i].h.slice(0, state.hints[i] || 0)" :key="j" class="hint"><SpeakButton :id="`hint-${i}-${j}`" :text="h" :lang="state.meta.l" :label="w.readAloud" />💡 {{ h }}</p>
             <button v-if="hintReady(i)" class="ghost" @click="showHint(i)">
               💡 {{ w.hint(state.hints[i] || 0) }}
             </button>
@@ -584,7 +597,7 @@ window.addEventListener("hashchange", async () => {
       <section v-if="finale" class="card finale">
         <div class="party">🎉</div>
         <h2>{{ w.finaleTitle }}</h2>
-        <p>{{ finale }}</p>
+        <p><SpeakButton id="finale" :text="`${w.finaleTitle} ${finale}`" :lang="state.meta.l" :label="w.readAloud" />{{ finale }}</p>
       </section>
 
       <section v-if="report" class="card report">
