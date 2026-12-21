@@ -259,3 +259,65 @@ export function planDots(data, w, h, { level = "medium" } = {}) {
   });
   return { dots: out, box: { x: x0, y: y0, w: x1 - x0, h: y1 - y0 }, problems: [] };
 }
+
+// --- Hand-made drawings ---------------------------------------------------------
+
+/** Whether a point is inside a closed outline (even–odd). */
+export function insideOutline([x, y], outline) {
+  let inside = false;
+  for (let i = 0, j = outline.length - 1; i < outline.length; j = i++) {
+    const [xi, yi] = outline[i];
+    const [xj, yj] = outline[j];
+    if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
+}
+
+// The outline with a point every `step` along each side, its corners kept.
+function densify(outline, step = 1) {
+  const out = [];
+  outline.forEach((a, k) => {
+    const b = outline[(k + 1) % outline.length];
+    const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    const parts = Math.max(1, Math.round(len / step));
+    for (let j = 0; j < parts; j++) out.push(j ? [a[0] + ((b[0] - a[0]) * j) / parts, a[1] + ((b[1] - a[1]) * j) / parts] : a);
+  });
+  return out;
+}
+
+/**
+ * The puzzle from a drawing (drawings.js): the same as planDots gives, in
+ * the drawing's 100 × 100 box, with its details to draw as they are.
+ */
+export function planDrawingDots(drawing, { level = "medium" } = {}) {
+  const n = LEVELS[level] || LEVELS.medium;
+  if (!drawing?.outline?.length) return { dots: [], problems: [{ level: "error", code: "dt-no-picture" }] };
+  const outline = drawing.outline;
+  let dots = dotsOn(densify(outline), n);
+  let top = 0;
+  dots.forEach((d, k) => {
+    if (d[1] < dots[top][1] - 1e-9 || (Math.abs(d[1] - dots[top][1]) < 1e-9 && d[0] < dots[top][0])) top = k;
+  });
+  dots = [...dots.slice(top), ...dots.slice(0, top)];
+  const xs = outline.map((p) => p[0]);
+  const ys = outline.map((p) => p[1]);
+  const box = { x: Math.min(...xs), y: Math.min(...ys), w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys) };
+  const gap = 5.5;
+  const out = dots.map(([x, y], k) => {
+    const [px, py] = dots[(k - 1 + dots.length) % dots.length];
+    const [nx, ny] = dots[(k + 1) % dots.length];
+    let ax = ny - py;
+    let ay = -(nx - px);
+    const len = Math.hypot(ax, ay) || 1;
+    ax /= len;
+    ay /= len;
+    // The number goes outside the drawing: across the outline if it can,
+    // else (in a tight corner) whichever way round is clear.
+    const tries = [[ax, ay], [-ax, -ay], ...Array.from({ length: 8 }, (_, j) => [Math.cos((j * Math.PI) / 4), Math.sin((j * Math.PI) / 4)])];
+    const clear = ([dx, dy]) => !insideOutline([x + dx * gap, y + dy * gap], outline) && !insideOutline([x + dx * 2, y + dy * 2], outline);
+    [ax, ay] = tries.find(clear) || tries.find(([dx, dy]) => !insideOutline([x + dx * gap, y + dy * gap], outline)) || tries[0];
+    const r = (v) => Math.round(v * 100) / 100;
+    return { x: r(x), y: r(y), n: k + 1, lx: r(x + ax * gap), ly: r(y + ay * gap) };
+  });
+  return { dots: out, box, details: drawing.details || [], outline, problems: [] };
+}
