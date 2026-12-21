@@ -2,6 +2,8 @@
 // can solve: the picture shows where to go. Each has its name in Hebrew and
 // English and the words that name it in a place's description.
 
+import { drawingOf } from "./drawings.js";
+
 export const PICTURES = [
   // At home
   { id: "sofa", emoji: "🛋️", where: "home", he: "ספה", en: "sofa", words: { he: ["ספה", "כרית", "סלון", "כורסה"], en: ["sofa", "couch", "cushion", "armchair"] } },
@@ -37,11 +39,8 @@ export const PICTURES = [
 
 export const pictureById = (id) => PICTURES.find((p) => p.id === id) || null;
 
-// Pictures whose outline alone doesn't show what they are (thin parts,
-// gaps, or a plain circle): no good for dot to dot.
-const WEAK_OUTLINE = new Set(["sofa", "socks", "bath", "clock", "chair", "slide", "fountain", "sign", "ball", "bike"]);
-/** Whether a picture's outline alone shows what it is. */
-export const goodOutline = (p) => !!p && !WEAK_OUTLINE.has(p.id);
+/** Whether a picture has a hand-made drawing, so a dot to dot can show it clearly. */
+export const goodOutline = (p) => !!p && !!drawingOf(p.id);
 
 /** The pictures of a setting first (home, or outside for garden and park), then the rest. */
 export function picturesFor(where) {
