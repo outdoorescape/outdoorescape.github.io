@@ -17,6 +17,8 @@ import { hintsDue, nextHintIn } from "./hinttime.js";
 import SpeakButton from "./SpeakButton.vue";
 import AdventureMap from "./AdventureMap.vue";
 import Burst from "./Burst.vue";
+import { feedback, prefs } from "./feedback.js";
+import { Moon, Sun, Volume2, VolumeX, ALargeSmall } from "lucide-vue-next";
 import { SITE } from "../publish/github.js";
 import { clock, encodeReport, makeReport } from "./report.js";
 
@@ -184,7 +186,7 @@ async function tryAnswer(i, how, picked = "") {
     state.tries[i] = (state.tries[i] || 0) + 1;
     save();
     locks.value[i]?.shake?.();
-    navigator.vibrate?.(120);
+    feedback.wrong();
     return;
   }
   await solved(i, secret, after);
@@ -205,7 +207,7 @@ async function checkPlace(i) {
     wrong[`g${i}`] = (wrong[`g${i}`] || 0) + 1;
     state.tries[i] = (state.tries[i] || 0) + 1;
     save();
-    navigator.vibrate?.(120);
+    feedback.wrong();
   }
 }
 
@@ -218,7 +220,8 @@ async function solved(i, secret, after) {
   burstAt.value = Date.now();
   state.solved[i] = { secret, after };
   mark(i, "s");
-  navigator.vibrate?.([40, 60, 40]);
+  if (after.nx) feedback.right();
+  else feedback.treasure();
   await openWhatWeCan();
   setTimeout(() => document.getElementById(`st-${i + 1}`)?.scrollIntoView({ behavior: "smooth", block: "start" }), 700);
 }
@@ -440,9 +443,16 @@ watch(
     if (!m) return;
     document.documentElement.lang = m.l;
     document.documentElement.dir = m.l === "he" ? "rtl" : "ltr";
-    document.documentElement.dataset.theme = m.th || "desert";
     document.title = m.t;
   },
+);
+// The game's colours, or night colours when the players ask for them.
+watch(
+  () => [state.meta?.th, prefs.night],
+  ([th, night]) => {
+    if (state.meta) document.documentElement.dataset.theme = night ? "night" : th || "desert";
+  },
+  { immediate: true },
 );
 
 onMounted(async () => {
@@ -457,12 +467,25 @@ window.addEventListener("hashchange", async () => {
 </script>
 
 <template>
-  <div class="play">
+  <div class="play" :class="{ big: prefs.big }">
     <p v-if="problem === 'noGame'" class="empty">{{ WORDS.he.noGame }}<br /><span dir="ltr">{{ WORDS.en.noGame }}</span></p>
 
     <template v-else-if="state.meta">
       <header class="top">
-        <h1>{{ state.meta.t }}</h1>
+        <div class="top-row">
+          <h1>{{ state.meta.t }}</h1>
+          <div class="prefs">
+            <button class="pref" :aria-pressed="prefs.sound" :aria-label="w.prefSound" :title="w.prefSound" @click="prefs.sound = !prefs.sound">
+              <component :is="prefs.sound ? Volume2 : VolumeX" :size="18" />
+            </button>
+            <button class="pref" :aria-pressed="prefs.night" :aria-label="w.prefNight" :title="w.prefNight" @click="prefs.night = !prefs.night">
+              <component :is="prefs.night ? Sun : Moon" :size="18" />
+            </button>
+            <button class="pref" :aria-pressed="prefs.big" :aria-label="w.prefBig" :title="w.prefBig" @click="prefs.big = !prefs.big">
+              <ALargeSmall :size="18" />
+            </button>
+          </div>
+        </div>
         <div class="progress" :aria-label="w.progress(doneCount, state.meta.n)">
           <span v-for="i in stations" :key="i" :class="{ done: state.solved[i]?.after, open: state.open[i] && !state.solved[i]?.after }" />
         </div>
@@ -691,7 +714,7 @@ body {
   background: var(--bg-canvas) var(--texture, none);
   background-attachment: fixed;
   color: var(--ink-primary);
-  font: 17px/1.55 "Heebo", system-ui, "Segoe UI", Arial, sans-serif;
+  font: 18px/1.55 "Heebo", system-ui, "Segoe UI", Arial, sans-serif;
   -webkit-tap-highlight-color: transparent;
 }
 </style>
@@ -713,9 +736,55 @@ body {
 }
 h1 {
   font-family: "Rubik", "Heebo", system-ui, sans-serif;
-  font-size: 22px;
-  margin: 0 0 8px;
+  font-size: 23px;
+  margin: 0;
   line-height: 1.2;
+}
+.top-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.prefs {
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.pref {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--ink-inverse) 12%, transparent);
+  color: var(--ink-inverse);
+  cursor: pointer;
+}
+.pref[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--ink-inverse) 24%, transparent);
+}
+/* Larger text for the players who want it. */
+.play.big {
+  zoom: 1.15;
+}
+/* A station that opens slides into place. */
+.card:not(.locked) {
+  animation: rise 0.45s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card:not(.locked) {
+    animation: none;
+  }
 }
 .progress {
   display: flex;
@@ -747,8 +816,9 @@ h1 {
 .card {
   background: var(--bg-card);
   border: 1px solid color-mix(in srgb, var(--ink-muted) 22%, var(--bg-surface));
-  border-radius: 16px;
-  padding: 16px 18px;
+  border-radius: 18px;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.05), 0 10px 24px -16px rgb(0 0 0 / 0.35);
+  padding: 18px 18px;
   margin-bottom: 14px;
   scroll-margin-top: 90px;
 }
@@ -761,7 +831,7 @@ h1 {
 }
 h2 {
   font-family: "Rubik", "Heebo", system-ui, sans-serif;
-  font-size: 19px;
+  font-size: 21px;
   margin: 0 0 8px;
   display: flex;
   align-items: center;
