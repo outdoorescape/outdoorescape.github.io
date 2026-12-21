@@ -398,9 +398,18 @@ export function createFromPlan(tpl, lang = "he") {
   if (tpl.placeNotes) event.placeNotes = true;
   // One of several teams' games on different routes (quick games).
   if (tpl.team) event.team = { ...tpl.team };
-  for (const { type, settings, fields } of tpl.stations) {
+  for (const { type, settings, fields, image } of tpl.stations) {
     const station = { id: newId(), type, title: "", location: "", opens: "", ...fields };
     localStorage.setItem(stationKey(event.id, station.id), JSON.stringify(settings));
+    // A station's picture (a photo jigsaw's photo). No room left: the station
+    // says it has no picture, and one can be chosen again there.
+    if (image) {
+      try {
+        localStorage.setItem(`${stationKey(event.id, station.id)}.image`, image);
+      } catch {
+        localStorage.removeItem(`${stationKey(event.id, station.id)}.image`);
+      }
+    }
     event.stations.push(station);
   }
   // A key lock names the station its key waits at, by place in the list.
