@@ -133,6 +133,14 @@ describe("quick games for children who can't read yet", () => {
     }
   });
 
+  it("opens with the chosen story, on the phone too", () => {
+    const plan = quickPlan({ lang: "en", ages: "5-7", lock: "none", n: 3, places: ["Under the bed", "By the door", "In the bath"], story: "dragon", seed: 2 });
+    expect(plan.story).toBe("dragon");
+    expect(plan.play.intro).toContain("little dragon");
+    const plain = quickPlan({ lang: "en", ages: "5-7", lock: "none", n: 3, places: ["Under the bed", "By the door", "In the bath"], seed: 2 });
+    expect(plain.story).toBeUndefined();
+  });
+
   it("makes a close-up of a place's photo, with hint cards kept by the organiser", () => {
     const crop = { x: 0.1, y: 0.2, w: 0.3, h: 0.4 };
     const plan = quickPlan({ lang: "en", ages: "7-10", lock: "none", n: 3, places: ["Under the bed", "By the door", "In the bath"], photos: ["", { src: PHOTO, use: "closeup", crop }], seed: 3 });

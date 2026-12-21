@@ -14,6 +14,7 @@ import { planCount } from "../tools/count/count.js";
 import { planMatchsticks } from "../tools/matchstick/matchstick.js";
 import { planBulls } from "../tools/bulls/bulls.js";
 import { goodOutline, pictureById, pictureFor } from "../tools/pictures/pictures.js";
+import { storyById, storyText } from "./stories.js";
 
 export const WHERES = ["home", "garden", "park"];
 export const AGES = ["5-7", "7-10", "10-13", "13+"];
@@ -217,9 +218,10 @@ export function quickMinutes(n, age) {
  * photos: for each place, a photo of it or nothing: a data URL (a jigsaw of
  * the photo) or { src, use: "jigsaw" | "closeup", crop } (closeup: a small
  * part of it, crop as photo-clue keeps it). Any age.
+ * story: a story's id (stories.js), told on a card and as the phone game's opening.
  * Returns a template ({ name, theme, play, page, stations }) or { problems }.
  */
-export function quickPlan({ lang = "he", where = "home", ages = "7-10", lock = "3", n = 4, places = [], pictures = [], photos = [], name = "", seed = Date.now(), code = "" }) {
+export function quickPlan({ lang = "he", where = "home", ages = "7-10", lock = "3", n = 4, places = [], pictures = [], photos = [], story = "", name = "", seed = Date.now(), code = "" }) {
   const L = lang === "he" ? "he" : "en";
   const T = TEXT[L];
   const age = AGES.includes(ages) ? ages : "7-10";
@@ -318,7 +320,8 @@ export function quickPlan({ lang = "he", where = "home", ages = "7-10", lock = "
   return {
     name: title,
     theme: w === "home" ? "flowers" : "desert",
-    play: { intro: T.intro, finale: T.finale },
+    play: { intro: storyById(story) ? storyText(story, L) : T.intro, finale: T.finale },
+    ...(storyById(story) ? { story } : {}),
     page: {
       where: w === "home" ? "indoor" : "outdoor",
       title,

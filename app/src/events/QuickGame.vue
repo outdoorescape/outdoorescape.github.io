@@ -6,6 +6,7 @@ import { lang, t } from "../i18n.js";
 import { createFromPlan } from "./events.js";
 import { pictureFor, picturesFor } from "../tools/pictures/pictures.js";
 import { detailCrop } from "../tools/photoclue/photoclue.js";
+import { STORIES } from "./stories.js";
 import { AGES, LOCKS, MAX_STATIONS, MIN_STATIONS, PLACES, WHERES, maxTeams, placesNeeded, quickMinutes, quickTeamPlans } from "./quick.js";
 
 const emit = defineEmits(["close"]);
@@ -15,6 +16,11 @@ const ages = ref("7-10");
 const n = ref(4);
 const lock = ref("3");
 const teams = ref(1);
+// A story to start with: picked for the youngest, open to everyone.
+const story = ref("");
+watch(ages, (a) => {
+  if (a === "5-7" && !story.value) story.value = STORIES[0].id;
+});
 const teamsMax = computed(() => maxTeams(n.value));
 watch(teamsMax, (m) => (teams.value = Math.min(teams.value, m)));
 const places = ref(Array(MAX_STATIONS).fill(""));
@@ -97,6 +103,7 @@ function create() {
     n: n.value,
     places: places.value.slice(0, need.value),
     pictures: pictures.value.slice(0, need.value).map((v) => (v === "auto" ? undefined : v)),
+    story: story.value,
     photos: photos.value.slice(0, need.value).map((src, i) => (src ? { src, use: photoUse.value[i], crop: crops.value[i] } : "")),
     name: name.value,
     teams: teams.value,
@@ -151,6 +158,13 @@ function create() {
       </div>
       <p v-if="teams > 1" class="hint">{{ t("quick.teamsHint", { n: teams }) }}</p>
     </div>
+    <label class="field">
+      <span>{{ t("quick.story") }}</span>
+      <select v-model="story">
+        <option value="">{{ t("quick.storyOff") }}</option>
+        <option v-for="st in STORIES" :key="st.id" :value="st.id">{{ st.icon }} {{ st[lang === "he" ? "he" : "en"].title }}</option>
+      </select>
+    </label>
     <div class="field">
       <span>{{ t("quick.lock") }}</span>
       <div class="seg">
