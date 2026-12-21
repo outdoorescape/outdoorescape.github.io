@@ -126,6 +126,17 @@ describe("game pages", () => {
     expect(codes).toContain("gp-leak");
   });
 
+  it("leaves out a station's place when it is another station's answer, and checks every answer a station takes", () => {
+    const ev = event();
+    ev.stations[0].answer = "Under the bed|bed";
+    ev.stations[1].location = "Under the bed";
+    const html = buildPublicPage(ev);
+    expect(html).not.toContain("Under the bed");
+    expect(pageProblems(ev).map((p) => p.code)).not.toContain("gp-leak");
+    ev.page.lead = "Start by the bed";
+    expect(pageProblems(ev).find((p) => p.code === "gp-leak").list).toBe("1");
+  });
+
   it("has breadcrumbs, the game's challenges and each station's kind of lock, but no codes", () => {
     const ev = {
       name: "Trail",
