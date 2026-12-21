@@ -5,6 +5,7 @@ import "./messages.js";
 import "./flowMessages.js";
 import DeleteEventDialog from "./DeleteEventDialog.vue";
 import QuickGame from "./QuickGame.vue";
+import { publishGame } from "./publishGame.js";
 import "./quickMessages.js";
 import "./publishMessages.js";
 import { token } from "../publish/token.js";
@@ -71,6 +72,28 @@ function fromTemplate(id) {
 function copy(e) {
   duplicateEvent(e.id, t("flow.copyName", { name: e.name }));
 }
+// Games on the site that changed here since: republish them all in one go.
+const stale = computed(() => events.filter((e) => publishState(e) === "changed"));
+const republishing = ref(false);
+async function republishAll() {
+  const list = [...stale.value];
+  if (!list.length || !confirm(t("pub.allAsk", { n: list.length, names: list.map((e) => e.name).join("\n") }))) return;
+  republishing.value = true;
+  const failed = [];
+  for (const [k, ev] of list.entries()) {
+    const head = t("pub.allWorking", { k: k + 1, n: list.length, name: ev.name });
+    notice.value = { ok: true, text: head };
+    try {
+      await publishGame(ev, token.value, (text) => (notice.value = { ok: true, text: `${head} · ${text}` }));
+    } catch (e) {
+      failed.push(`${ev.name}: ${t(`pub.err.${e.code || "failed"}`)}`);
+    }
+  }
+  republishing.value = false;
+  notice.value = failed.length
+    ? { ok: false, text: t("pub.allFailed", { n: list.length - failed.length, of: list.length }) + " " + failed.join(" · ") }
+    : { ok: true, text: t("pub.allDone", { n: list.length }) };
+}
 const deleting = ref(null);
 const quick = ref(false);
 const templatesEl = ref(null);
@@ -99,6 +122,7 @@ function remove(event) {
       <button @click="backup" :disabled="!events.length">💾 {{ t("ev.backup") }}</button>
       <input ref="fileInput" type="file" accept=".json,application/json" hidden @change="importFile" />
       <span class="share-hint">{{ t("ev.shareHint") }}</span>
+      <button v-if="token && stale.length" class="primary" :disabled="republishing" @click="republishAll">🚀 {{ t("pub.all", { n: stale.length }) }}</button>
       <a :class="['pub-chip', token ? 'on' : '']" href="#/publishing">🚀 {{ token ? t("pub.chipOn") : t("pub.chipOff") }}</a>
     </div>
     <QuickGame v-if="quick" @close="quick = false" />
