@@ -1,8 +1,26 @@
+import { imposer } from "../print/imposeCore.js";
+
 // The document a station's puzzle pages are shown in, on the phone. It runs
 // in a sandboxed frame; its policy allows inline styles and pictures only,
 // plus one script (by nonce) that prints when the page asks it to.
 
 const nonce = () => [...globalThis.crypto.getRandomValues(new Uint8Array(12))].map((b) => b.toString(16).padStart(2, "0")).join("");
+
+// Printing: the sheets go onto A4 pages (small ones sharing a page, see
+// print/imposeCore.js) just for the print, then back as they were.
+const PRINT_SCRIPT = `var imp=(${imposer.toString()})();
+addEventListener("message",function(e){
+  if(e.data!=="print")return;
+  var before=document.body.innerHTML;
+  var sheets=[].slice.call(document.querySelectorAll(".one .sheet")).map(function(el){return {html:el.outerHTML,w:el.offsetWidth,h:el.offsetHeight};});
+  var out=imp.imposedBody(sheets,document.documentElement.dir==="rtl");
+  var style=document.createElement("style");
+  style.textContent=out.css+"body{padding:0!important;display:block!important}";
+  document.head.append(style);
+  document.body.innerHTML=out.html;
+  addEventListener("afterprint",function(){document.body.innerHTML=before;style.remove();},{once:true});
+  print();
+});`;
 
 export function sheetDoc(sheets, css, dir, gap = 16) {
   const n = nonce();
@@ -18,6 +36,6 @@ body{padding:${gap}px;display:flex;flex-direction:column;align-items:center;gap:
 .one .sheet{box-shadow:0 2px 10px rgba(0,0,0,.18);}
 @media print{body{padding:0;gap:0;display:block}.one .sheet{box-shadow:none;margin:0}}
 </style>
-<script nonce="${n}">addEventListener("message",function(e){if(e.data==="print")print();});</script>
+<script nonce="${n}">${PRINT_SCRIPT}</script>
 </head><body>${body}</body></html>`;
 }

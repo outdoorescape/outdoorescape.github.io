@@ -9,6 +9,7 @@ import { keyHolder, keysIn, placeOf } from "../play/gamelink.js";
 import { symbols } from "../locks/locks.js";
 import { clock, duration, summarize } from "../play/report.js";
 import { shoppingList, shoppingText } from "./shopping.js";
+import { imposer } from "../print/imposeCore.js";
 
 /** Words printed on the pages themselves, in the page's language. */
 const WORDS = {
@@ -305,6 +306,7 @@ function head(page, title, { root = "../", extraCss = "" } = {}) {
 ${themesCss}
   :root { --line: color-mix(in srgb, var(--ink-muted) 22%, var(--bg-surface)); --shadow: 0 1px 2px rgb(38 32 29 / 0.05), 0 10px 24px -14px rgb(38 32 29 / 0.28); }
   [data-theme="sandstone"] { --line: #e2c9b5; }
+  @page { size: A4 portrait; margin: 14mm 12mm; }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg-canvas); color: var(--ink-primary); font: 16px/1.65 "Heebo", system-ui, "Segoe UI", Arial, sans-serif; }
   h1, h2, h3, .brand { font-family: "Rubik", "Heebo", system-ui, sans-serif; }
@@ -930,8 +932,10 @@ const PACK_SCRIPT = `(function () {
   var data = JSON.parse(document.getElementById("pack-data").textContent);
   var extras = data.extras || [];
   function extra(id) { return extras.filter(function (x) { return x.id === id; })[0]; }
+  // Printing: on A4 paper, small cards sharing pages (see print/imposeCore.js).
+  var imp = (${imposer.toString()})();
   function doc(role) {
-    var sizes = {}, body = "";
+    var list = [];
     // Everything: the game day's sheet first, the stations, then the labels.
     var only = extra(role);
     var day = extra("day"), labels = extra("labels");
@@ -940,15 +944,13 @@ const PACK_SCRIPT = `(function () {
     groups.forEach(function (st) {
       st.forEach(function (s) {
         if (role !== "all" && (s.role || "puzzle") !== role) return;
-        var name = "p" + s.w + "x" + s.h;
-        sizes[name] = "@page " + name + " { size: " + s.w + "px " + s.h + "px; margin: 0; } .one." + name + " { page: " + name + "; }";
-        body += '<div class="one ' + name + '">' + s.html + "</div>";
+        list.push(s);
       });
     });
+    var out = imp.imposedBody(list, data.dir === "rtl");
     var css = String(data.css).replace(/<\\/style/gi, "<\\\\/style");
-    return '<!DOCTYPE html><html dir="' + data.dir + '"><head><meta charset="utf-8"><style>' + css + "</style><style>" +
-      Object.keys(sizes).map(function (k) { return sizes[k]; }).join("\\n") +
-      "html,body{margin:0;background:#fff}.one{break-after:page}.one:last-child{break-after:auto}.one .sheet{box-shadow:none;margin:0}</style></head><body>" + body + "</body></html>";
+    return '<!DOCTYPE html><html dir="' + data.dir + '"><head><meta charset="utf-8"><style>' + css + "</style><style>" + out.css +
+      "html,body{margin:0;background:#fff}</style></head><body>" + out.html + "</body></html>";
   }
   // The cards themselves, small, station by station (the organisers' page).
   var thumbs = document.getElementById("pack-thumbs");
