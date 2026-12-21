@@ -24,9 +24,10 @@ export function printedSheets(root = document) {
 
 export function planFor(sheets) {
   const rtl = sheets.length > 0 && sheets[0].getAttribute("dir") === "rtl";
+  // Answers and players' cards never share a page.
   return planImposition(
     sheets.map((el) => el.style.page),
-    { rtl },
+    { rtl, groups: sheets.map((el) => el.dataset.role || "puzzle") },
   );
 }
 

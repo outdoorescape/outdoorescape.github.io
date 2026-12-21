@@ -37,17 +37,21 @@ export function imposer() {
    * Returns the pages ({ page, w, h, first, slots: [{ index, x, y, w, h, rotate }],
    * cuts: [{ x1, y1, x2, y2 }] }) and, for every sheet, its page or -1 when it
    * prints on its own (A4 portrait). rtl: fill each half from the right.
+   * groups: one name per sheet; only sheets of a group share a page (the
+   * players' cards never share paper with the answers).
    */
   function planImposition(formats, opts) {
     const rtl = !!(opts && opts.rtl);
+    const groups = (opts && opts.groups) || [];
     const pages = [];
     // What each page holds: per half, "" (free), "a5", or the A6s in it (1 or 2).
     const halves = [];
     const pageOf = formats.map((format, index) => {
       const F = FORMATS[format];
       if (!F) return -1;
+      const group = groups[index] || "";
       const newPage = () => {
-        pages.push({ page: PAGE.page, w: PAGE.w, h: PAGE.h, first: index, slots: [], cuts: [] });
+        pages.push({ page: PAGE.page, w: PAGE.w, h: PAGE.h, first: index, group, slots: [], cuts: [] });
         halves.push(F.size === "page" ? ["full", "full"] : ["", ""]);
         return pages.length - 1;
       };
@@ -61,11 +65,13 @@ export function imposer() {
       let half = -1;
       if (F.size === "quarter") {
         for (let i = 0; i < pages.length && p < 0; i++) {
+          if (pages[i].group !== group) continue;
           const h = halves[i].indexOf(1);
           if (h >= 0) [p, half] = [i, h];
         }
       }
       for (let i = 0; i < pages.length && p < 0; i++) {
+        if (pages[i].group !== group) continue;
         const h = halves[i].indexOf("");
         if (h >= 0) [p, half] = [i, h];
       }
@@ -117,7 +123,8 @@ export function imposer() {
    * and landscape sheets share and turn; A4 portrait sheets print as they are.
    */
   function imposedBody(sheets, rtl) {
-    const { pages, pageOf } = planImposition(sheets.map((s) => formatOf(s.w, s.h)), { rtl });
+    const groups = sheets.map((s) => s.role || "puzzle");
+    const { pages, pageOf } = planImposition(sheets.map((s) => formatOf(s.w, s.h)), { rtl, groups });
     let html = "";
     sheets.forEach((s, i) => {
       const p = pageOf[i];
