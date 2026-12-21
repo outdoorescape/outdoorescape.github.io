@@ -25,6 +25,7 @@ import {
   stationKey,
 } from "./events.js";
 import { prepareTry } from "./tryout.js";
+import { STORIES } from "./stories.js";
 import { captureSheets, sheetStyles } from "./capture.js";
 import "./publishMessages.js";
 import { checkFlow, lockTypeOf } from "./flow.js";
@@ -395,6 +396,20 @@ const teamGames = computed(() =>
           <a class="button" :class="{ disabled: !event.stations.length }" :href="`#/event/${event.id}/print/day`">📋 {{ t("ev.printDay") }}</a>
           <a class="button" :class="{ disabled: !event.stations.length }" :href="`#/event/${event.id}/print/labels`">🏷️ {{ t("ev.printLabels") }}</a>
         </div>
+        <h3 class="extras-head">{{ t("ev.extras") }}</h3>
+        <p class="hint">{{ t("ev.extrasHint") }}</p>
+        <div class="row">
+          <label class="story-pick">
+            {{ t("ev.story") }}
+            <select v-model="event.story">
+              <option :value="undefined">{{ t("ev.storyOff") }}</option>
+              <option v-for="st in STORIES" :key="st.id" :value="st.id">{{ st.icon }} {{ st[event.page?.lang === "en" ? "en" : "he"].title }}</option>
+            </select>
+          </label>
+          <a class="button" :class="{ disabled: !event.story }" :href="`#/event/${event.id}/print/story`">📖 {{ t("ev.storyCard") }}</a>
+          <a class="button" :href="`#/event/${event.id}/print/certificate`">🏆 {{ t("ev.certificate") }}</a>
+        </div>
+        <p v-if="event.story" class="hint">{{ t("ev.storyIntro") }}</p>
         <p class="hint">{{ t("ev.printMoreHint") }}</p>
         <div class="row all">
           <a class="button primary" :class="{ disabled: !event.stations.length }" :href="`#/event/${event.id}/print/all`">🖨 {{ t("ev.printAll") }}</a>
@@ -817,6 +832,15 @@ label {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
+}
+.extras-head {
+  margin: 18px 0 4px;
+  font-size: 15px;
+}
+.story-pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
 }
 .row.all {
   align-items: center;

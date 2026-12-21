@@ -398,6 +398,8 @@ export function createFromPlan(tpl, lang = "he") {
   if (tpl.placeNotes) event.placeNotes = true;
   // One of several teams' games on different routes (quick games).
   if (tpl.team) event.team = { ...tpl.team };
+  // The story told at the start (a card, and the phone game's opening).
+  if (tpl.story) event.story = tpl.story;
   for (const { type, settings, fields, image } of tpl.stations) {
     const station = { id: newId(), type, title: "", location: "", opens: "", ...fields };
     localStorage.setItem(stationKey(event.id, station.id), JSON.stringify(settings));

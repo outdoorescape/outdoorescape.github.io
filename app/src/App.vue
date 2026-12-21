@@ -9,6 +9,7 @@ import EventPage from "./events/EventPage.vue";
 import StationView from "./events/StationView.vue";
 import EventPrint from "./events/EventPrint.vue";
 import TeamsPrint from "./events/TeamsPrint.vue";
+import ExtraPrint from "./events/ExtraPrint.vue";
 import GamePage from "./events/GamePage.vue";
 import PlaytestImport from "./events/PlaytestImport.vue";
 import "./events/playtestMessages.js";
@@ -73,6 +74,9 @@ const eventRoute = computed(() => {
   // All the teams' games of a group together: the hiding sheet, or the cards by place.
   const teams = route.value.match(/^teams\/([\w-]+)\/print\/(hide|cards)$/);
   if (teams) return { view: "teams", group: teams[1], kind: teams[2] };
+  // A game's story card and certificate.
+  const extra = route.value.match(/^event\/([^/]+)\/print\/(certificate|story)$/);
+  if (extra) return { view: "extra", eventId: extra[1], kind: extra[2] };
   const page = route.value.match(/^event\/([^/]+)\/(page|qr)$/);
   if (page) return { view: page[2], eventId: page[1] };
   const m = route.value.match(/^event\/([^/]+)(?:\/(station|print)\/([^/]+))?$/);
@@ -98,6 +102,7 @@ const crumbs = computed(() => {
   if (r.view === "playtest") list.push({ label: t("pt.nav") });
   if (event && r.view === "page") list.push({ label: t("gp.nav") });
   if (event && r.view === "qr") list.push({ label: t("play.qr") });
+  if (event && r.view === "extra") list.push({ label: t(r.kind === "certificate" ? "ev.certificate" : "ev.storyCard") });
   if (event && r.view === "print") list.push({ label: t({ gm: "ev.printGm", labels: "ev.printLabels", day: "ev.printDay" }[r.kind] || "ev.printPlayers") });
   return list;
 });
@@ -246,6 +251,7 @@ onBeforeUnmount(() => {
   <EventQr v-else-if="eventRoute?.view === 'qr'" :event-id="eventRoute.eventId" />
   <PublishSetup v-else-if="eventRoute?.view === 'publishing'" :back-to="eventRoute.backTo" />
   <TeamsPrint v-else-if="eventRoute?.view === 'teams'" :key="eventRoute.kind" :group="eventRoute.group" :kind="eventRoute.kind" />
+  <ExtraPrint v-else-if="eventRoute?.view === 'extra'" :key="`x-${eventRoute.kind}`" :event-id="eventRoute.eventId" :kind="eventRoute.kind" />
   <EventPrint v-else-if="eventRoute?.view === 'print'" :key="eventRoute.kind" :event-id="eventRoute.eventId" :kind="eventRoute.kind" />
 
   <main v-else class="hub">
