@@ -28,7 +28,8 @@ export function sheetGeometry(paper, landscape = false) {
 export function usePageSize(getPaper, getLandscape = () => false) {
   watchEffect(() => {
     const tag = document.getElementById("page-size-style");
-    if (tag) tag.textContent = `@page { size: ${getPaper()} ${getLandscape() ? "landscape" : "portrait"}; margin: 0; }`;
+    const paper = PAPER[getPaper()] ? getPaper() : "A4";
+    if (tag) tag.textContent = `@page { size: ${paper} ${getLandscape() ? "landscape" : "portrait"}; margin: 0; }`;
   });
 }
 

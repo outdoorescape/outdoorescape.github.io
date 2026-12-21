@@ -139,6 +139,9 @@ button:disabled {
   print-color-adjust: exact;
 }
 
+/* ISO A4 unless a sheet asks otherwise: never the printer's Letter. */
+@page { size: A4 portrait; margin: 0; }
+
 /* Named pages: every sheet asks for its own paper size and orientation, so
    one print job can mix them (an event's pages come from many tools). */
 @page A4-portrait { size: A4 portrait; margin: 0; }
