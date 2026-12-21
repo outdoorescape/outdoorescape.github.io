@@ -9,6 +9,7 @@ import "./messages.js";
 import PrintSheet from "../components/PrintSheet.vue";
 import StationFrame from "./StationFrame.vue";
 import BoxLabels from "./BoxLabels.vue";
+import PackPreview from "./PackPreview.vue";
 import DaySheet from "./DaySheet.vue";
 import { lang, t } from "../i18n.js";
 import { mm, PT_TO_MM, sheetGeometry, usePageSize } from "../print/paper.js";
@@ -69,11 +70,13 @@ function placesOf(st) {
       <button class="primary" @click="printNow">🖨 {{ t("ev.printNow") }}</button>
     </div>
 
-    <DaySheet v-if="has('day')" :event="event" />
-    <BoxLabels v-if="has('labels')" :event="event" />
+    <PackPreview />
+
+    <div v-if="has('day')" data-pack="day"><DaySheet :event="event" /></div>
+    <div v-if="has('labels')" data-pack="labels"><BoxLabels :event="event" /></div>
 
     <!-- Game master: the station list first -->
-    <div v-if="has('gm')" class="pages list-page">
+    <div v-if="has('gm')" class="pages list-page" data-pack="list">
       <PrintSheet :geo="listGeo" :dir="dir" :title="t('ev.sheet.list', { name: event.name })" role="key">
         <table class="station-list" :style="{ top: mm(titleMm + listGeo.mark + 4), left: mm(listGeo.mark), right: mm(listGeo.mark) }">
           <thead>
@@ -107,6 +110,7 @@ function placesOf(st) {
       <StationFrame
         v-for="x in stations"
         :key="`p-${x.st.id}`"
+        :data-pack="`p${x.n}`"
         :number="x.n"
         :component="x.challenge.component"
         :settings-key="stationKey(event.id, x.st.id)"
@@ -120,6 +124,7 @@ function placesOf(st) {
       <StationFrame
         v-for="x in stations"
         :key="`k-${x.st.id}`"
+        :data-pack="`k${x.n}`"
         :number="x.n"
         :component="x.challenge.component"
         :settings-key="stationKey(event.id, x.st.id)"
@@ -183,6 +188,21 @@ function placesOf(st) {
 }
 .missing {
   padding: 40px;
+}
+@media (max-width: 700px) {
+  .bar {
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    padding: 8px 12px;
+  }
+  .bar strong {
+    display: none;
+  }
+  .wait {
+    order: 3;
+    flex-basis: 100%;
+    font-size: 12px;
+  }
 }
 @media print {
   .bar {
