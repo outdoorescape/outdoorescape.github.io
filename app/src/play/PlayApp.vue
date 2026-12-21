@@ -531,6 +531,7 @@ window.addEventListener("hashchange", async () => {
           <div v-if="!state.open[i].cd && !state.open[i].an && !state.open[i].gp" class="answer">
             <button class="go wide" :disabled="busy === `s${i}`" @click="tryAnswer(i, 'none')">{{ w.done }}</button>
           </div>
+          <p v-if="state.open[i].lk?.re" class="reuse">🔁 {{ w.lockReuse(state.open[i].lk.re.n, state.open[i].lk.re.ti) }}</p>
           <template v-if="state.open[i].cd">
             <p class="ask">{{ state.open[i].lk.t === "compass" ? w.compassAsk : w.dial }}</p>
             <div class="lock-wrap">
@@ -752,6 +753,12 @@ h2 {
 }
 .hints {
   margin: 6px 0 12px;
+}
+.reuse {
+  font-size: 14px;
+  border-inline-start: 3px solid var(--accent-highlight);
+  padding: 4px 10px;
+  margin: 8px 0;
 }
 .hint-wait {
   font-size: 13px;

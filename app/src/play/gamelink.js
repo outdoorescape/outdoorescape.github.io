@@ -164,6 +164,23 @@ export function morseOf(st, settingsOf) {
   return words.length ? words : null;
 }
 
+const lockTypeOf = (st) => st.lockType || (parseInt(st.lockDigits, 10) ? "digits" : "none");
+
+/**
+ * A lock taken off an earlier station's box and set to a new code:
+ * { re: { n, ti } } naming that station (and its size, if this one has none).
+ */
+function reusedLock(stations, i, lock, nameOf) {
+  const st = stations[i];
+  if (!st.lockFrom) return {};
+  const j = stations.findIndex((x) => x.id === st.lockFrom);
+  if (j < 0 || j >= i || lockTypeOf(stations[j]) !== lock) return {};
+  const from = stations[j];
+  const out = { re: { n: j + 1, ti: from.title || nameOf(from.type) } };
+  if (!parseInt(st.lockDigits, 10) && parseInt(from.lockDigits, 10)) out.n = parseInt(from.lockDigits, 10);
+  return out;
+}
+
 /**
  * The phone game of an event: { id, meta, boxes } where boxes[i] is station
  * i's locked content. event.play holds { id, intro, finale, startCode }.
@@ -193,7 +210,7 @@ export async function buildPlay(event, { nameOf = () => "", sheets = [], setting
   for (let i = 0; i < stations.length; i++) {
     const st = stations[i];
     const next = stations[i + 1];
-    const lock = st.lockType || (parseInt(st.lockDigits, 10) ? "digits" : "none");
+    const lock = lockTypeOf(st);
     const after = {
       o: st.opens || "",
       nx: next ? { ti: next.title || nameOf(next.type), wh: next.location || "" } : null,
@@ -209,7 +226,7 @@ export async function buildPlay(event, { nameOf = () => "", sheets = [], setting
       wh: st.location || "",
       tx: st.playText || st.teaser || "",
       h: String(st.hints || "").split("\n").map((h) => h.trim()).filter(Boolean),
-      lk: lock !== "none" ? { t: lock, n: parseInt(st.lockDigits, 10) || 0 } : null,
+      lk: lock !== "none" ? { t: lock, n: parseInt(st.lockDigits, 10) || 0, ...reusedLock(stations, i, lock, nameOf) } : null,
       // A GPS station: the grid the phone reads its square from (never the place).
       gp: placeOf(st) ? gridFor(placeOf(st)) : null,
       // What the phone asks for: the code on the lock, the answer, or both.
