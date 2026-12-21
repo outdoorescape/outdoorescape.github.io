@@ -26,7 +26,8 @@ import { bwPreview, bwProblems, readCardColours } from "./print/bwCheck.js";
 import ImposePreview from "./components/ImposePreview.vue";
 import ToastHost from "./components/ToastHost.vue";
 import PagesBar from "./components/PagesBar.vue";
-import { CalendarDays, ChevronDown, House, LayoutGrid, Menu, Printer, X } from "lucide-vue-next";
+import BrandMark from "./components/BrandMark.vue";
+import { CalendarDays, ChevronDown, LayoutGrid, Menu, Printer, X } from "lucide-vue-next";
 import { theme, THEMES } from "./theme.js";
 
 // The colour theme menu in the top bar.
@@ -135,7 +136,7 @@ onBeforeUnmount(() => {
 
 <template>
   <header class="topbar" ref="bar">
-    <a class="home" href="./index.html" :title="t('nav.home')"><House :size="15" aria-hidden="true" /><span class="home-name">Outdoor Escape</span></a>
+    <a class="home" href="./index.html" :title="t('nav.home')"><BrandMark :size="32" /><span class="home-name">Outdoor Escape</span></a>
     <a class="brand" href="#/">{{ t("app.title") }}</a>
     <nav class="crumbs" :class="{ none: !crumbs.length }">
       <template v-for="(c, i) in crumbs" :key="i">
@@ -257,28 +258,27 @@ onBeforeUnmount(() => {
 .home {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 4px 10px;
-  border: 1px solid rgb(255 255 255 / 0.25);
-  border-radius: 999px;
-  font-size: 13px;
-  font-weight: 600;
+  gap: 9px;
+  padding-inline-end: 12px;
+  border-inline-end: 1px solid rgb(255 255 255 / 0.22);
+  font-family: "Rubik", "Heebo", sans-serif;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
   white-space: nowrap;
-  color: var(--on-dark);
+  color: #fff;
   text-decoration: none;
 }
-.home span {
-  font-size: 16px;
-  line-height: 1;
+.home .mark {
+  transition: transform var(--t) var(--ease);
 }
-.home:hover {
-  color: #fff;
-  border-color: rgb(255 255 255 / 0.6);
+.home:hover .mark {
+  transform: rotate(-8deg);
 }
 .brand {
-  font-size: 17px;
-  font-weight: 700;
-  color: #fff;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--on-dark);
   text-decoration: none;
 }
 .crumbs {
@@ -634,7 +634,7 @@ onBeforeUnmount(() => {
     padding: 8px 10px;
   }
   .home {
-    padding: 4px 8px;
+    padding-inline-end: 8px;
   }
   .home-name {
     display: none;

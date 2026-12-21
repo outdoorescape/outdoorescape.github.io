@@ -3,6 +3,7 @@
 // the address, keeps progress on this phone, opens each station with the
 // answer to the one before, and shows what a solved station opens and
 // where to go next.
+import BrandMark from "../components/BrandMark.vue";
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from "vue";
 import LockSim from "../locks/LockSim.vue";
 import SheetView from "./SheetView.vue";
@@ -473,6 +474,7 @@ window.addEventListener("hashchange", async () => {
     <template v-else-if="state.meta">
       <header class="top">
         <div class="top-row">
+          <BrandMark :size="30" />
           <h1>{{ state.meta.t }}</h1>
           <div class="prefs">
             <button class="pref" :aria-pressed="prefs.sound" :aria-label="w.prefSound" :title="w.prefSound" @click="prefs.sound = !prefs.sound">
@@ -746,6 +748,10 @@ h1 {
   justify-content: space-between;
   gap: 10px;
   margin-bottom: 10px;
+}
+.top-row h1 {
+  flex: 1;
+  min-width: 0;
 }
 .prefs {
   display: flex;
