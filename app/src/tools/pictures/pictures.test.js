@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PICTURES, pictureFor, picturesFor } from "./pictures.js";
+import { PICTURES, goodOutline, pictureById, pictureFor, picturesFor } from "./pictures.js";
 import { PLACES } from "../../events/quick.js";
 
 describe("pictures of places", () => {
@@ -28,5 +28,13 @@ describe("pictures of places", () => {
     expect(home[0].where).toBe("home");
     expect(picturesFor("park")[0].where).toBe("out");
     expect(new Set(home.map((p) => p.id)).size).toBe(PICTURES.length);
+  });
+});
+
+describe("goodOutline", () => {
+  it("knows which drawings a dot to dot can show", () => {
+    expect(goodOutline(pictureById("tree"))).toBe(true);
+    expect(goodOutline(pictureById("bike"))).toBe(false);
+    expect(goodOutline(null)).toBe(false);
   });
 });
