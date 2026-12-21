@@ -33,6 +33,7 @@ export function hidingPlan(games) {
     }),
   }));
   const last = games[0].stations.at(-1);
-  const end = last?.code ? { box: last.code } : last?.answer ? { treasure: last.answer } : null;
+  // An answer may also take the place's picture's name: "place|picture".
+  const end = last?.code ? { box: last.code } : last?.answer ? { treasure: last.answer.split("|")[0] } : null;
   return { rows, end };
 }
