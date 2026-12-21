@@ -13,9 +13,15 @@ import { readTry } from "./trymode.js";
 import { reading, trend } from "./hotcold.js";
 import { WORDS } from "./words.js";
 import { SITE } from "../publish/github.js";
+import { clock, encodeReport, makeReport } from "./report.js";
 
 // went: GPS stations whose place the players have worked out (now walking there).
-const state = reactive({ meta: null, boxes: {}, open: {}, solved: {}, hints: {}, went: {}, needsStart: false });
+// times: when each station opened and was solved, tries: wrong answers (for the playtest report).
+const state = reactive({ meta: null, boxes: {}, open: {}, solved: {}, hints: {}, went: {}, times: {}, tries: {}, needsStart: false });
+function mark(i, what) {
+  const t = (state.times[i] ||= {});
+  if (!t[what]) t[what] = Date.now();
+}
 // The styles of the puzzle pages (published games only), kept apart from the progress.
 const css = ref("");
 const cssKey = (id) => `outdoorescape.play.css.${id}`;
@@ -131,8 +137,10 @@ async function openWhatWeCan() {
     const secret = i === 0 ? "" : state.solved[i - 1]?.secret;
     if (secret == null) continue;
     const content = await openBox(state.boxes[i], secret, saltFor(state.meta.id, i));
-    if (content) state.open[i] = content;
-    else if (i === 0) state.needsStart = true;
+    if (content) {
+      state.open[i] = content;
+      mark(i, "o");
+    } else if (i === 0) state.needsStart = true;
   }
   save();
 }
@@ -161,6 +169,8 @@ async function tryAnswer(i, how) {
   busy.value = "";
   if (!after) {
     wrong[i] = (wrong[i] || 0) + 1;
+    state.tries[i] = (state.tries[i] || 0) + 1;
+    save();
     locks.value[i]?.shake?.();
     navigator.vibrate?.(120);
     return;
@@ -181,6 +191,8 @@ async function checkPlace(i) {
     state.went = { ...state.went, [i]: true };
   } else {
     wrong[`g${i}`] = (wrong[`g${i}`] || 0) + 1;
+    state.tries[i] = (state.tries[i] || 0) + 1;
+    save();
     navigator.vibrate?.(120);
   }
 }
@@ -188,6 +200,7 @@ async function checkPlace(i) {
 async function solved(i, secret, after) {
   wrong[i] = 0;
   state.solved[i] = { secret, after };
+  mark(i, "s");
   navigator.vibrate?.([40, 60, 40]);
   await openWhatWeCan();
   setTimeout(() => document.getElementById(`st-${i + 1}`)?.scrollIntoView({ behavior: "smooth", block: "start" }), 700);
@@ -310,6 +323,7 @@ async function tryPrevious(i) {
     return;
   }
   state.open[i] = content;
+  mark(i, "o");
   state.solved[i - 1] ||= { secret: input, after: null };
   save();
 }
@@ -320,7 +334,7 @@ function showHint(i) {
 }
 function restart() {
   if (!confirm(w.value.restartAsk)) return;
-  Object.assign(state, { open: {}, solved: {}, hints: {}, needsStart: false });
+  Object.assign(state, { open: {}, solved: {}, hints: {}, times: {}, tries: {}, needsStart: false });
   save();
   openWhatWeCan();
 }
@@ -331,6 +345,29 @@ const finale = computed(() => {
   const last = (state.meta?.n || 0) - 1;
   return state.solved[last]?.after ? state.solved[last].after.f || w.value.wellDone : null;
 });
+// The playtest report at the end: each station's time, hints and wrong
+// answers, and a link that brings them to the organisers' studio.
+const report = computed(() => (finale.value ? makeReport(state) : null));
+const reportLink = computed(() => (report.value ? `${new URL("studio.html", location.href).href.split("?")[0]}#/playtest/${encodeReport(report.value)}` : ""));
+const sent = ref("");
+async function sendReport() {
+  const url = reportLink.value;
+  try {
+    if (navigator.share) {
+      await navigator.share({ title: w.value.reportTitle, text: `${state.meta.t}: ${w.value.reportTitle}`, url });
+      return;
+    }
+  } catch (e) {
+    if (e?.name === "AbortError") return;
+  }
+  try {
+    await navigator.clipboard.writeText(url);
+    sent.value = "copied";
+  } catch {
+    sent.value = "show";
+  }
+}
+
 // Where the next station is, as the solved one before it told us.
 const whereNext = (i) => state.solved[i - 1]?.after?.nx?.wh || "";
 const scrollTo = ref(null);
@@ -506,6 +543,29 @@ window.addEventListener("hashchange", async () => {
         <div class="party">🎉</div>
         <h2>{{ w.finaleTitle }}</h2>
         <p>{{ finale }}</p>
+      </section>
+
+      <section v-if="report" class="card report">
+        <h2>⏱️ {{ w.reportTitle }}</h2>
+        <p v-if="report.total != null" class="total">{{ w.reportTotal(clock(report.total)) }}</p>
+        <table>
+          <thead>
+            <tr><th>#</th><th>{{ w.reportTime }}</th><th>💡</th><th>✗</th></tr>
+          </thead>
+          <tbody>
+            <tr v-for="(r, i) in report.s" :key="i">
+              <td>{{ i + 1 }}</td>
+              <td>{{ clock(r[0]) }}</td>
+              <td>{{ r[1] || "" }}</td>
+              <td>{{ r[2] || "" }}</td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="muted">💡 {{ w.reportHints }} · ✗ {{ w.reportWrong }}</p>
+        <button class="go wide" @click="sendReport">📤 {{ w.reportSend }}</button>
+        <p v-if="sent === 'copied'" class="ask right">✓ {{ w.reportCopied }}</p>
+        <p v-else-if="sent === 'show'" class="link-out" dir="ltr">{{ reportLink }}</p>
+        <p class="muted">{{ w.reportWhat }}</p>
       </section>
 
       <footer>
@@ -719,6 +779,31 @@ button {
 }
 .finale h2 {
   justify-content: center;
+}
+.report table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 8px 0;
+  font-variant-numeric: tabular-nums;
+}
+.report th,
+.report td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--line, #ddd);
+  text-align: start;
+}
+.report .total {
+  font-weight: 800;
+  font-size: 18px;
+  margin: 0;
+}
+.report .link-out {
+  word-break: break-all;
+  font-size: 12px;
+  background: var(--bg-canvas, #f5f5f5);
+  padding: 8px;
+  border-radius: 8px;
+  user-select: all;
 }
 footer {
   display: flex;
