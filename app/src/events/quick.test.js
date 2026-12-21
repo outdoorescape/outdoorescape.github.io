@@ -84,7 +84,7 @@ describe("quick games for children who can't read yet", () => {
   it("finds places by pictures for ages 5–7, taking the picture's name too", () => {
     const places = ["מתחת למיטה", "ליד העציץ", "בארון הנעליים"];
     const plan = quickPlan({ lang: "he", ages: "5-7", lock: "3", n: 4, places, seed: 4 });
-    expect(plan.stations.slice(0, 3).map((s) => s.type)).toEqual(["picture-diff", "colour-reveal", "picture-diff"]);
+    expect(plan.stations.slice(0, 3).map((s) => s.type)).toEqual(["picture-diff", "dots", "shadows"]);
     expect(plan.stations.slice(0, 3).map((s) => s.settings.answer)).toEqual(["bed", "plant", "shoe"]);
     expect(plan.stations[0].fields.answer).toBe("מתחת למיטה|מיטה");
   });
@@ -93,13 +93,13 @@ describe("quick games for children who can't read yet", () => {
     const young = quickPlan({ lang: "he", ages: "5-7", lock: "none", n: 3, places: ["בתוך המקרר", "מתחת למיטה", "ליד הדלת"], seed: 4 });
     expect(young.stations[0].type).toBe("symbols");
     const older = quickPlan({ lang: "he", ages: "7-10", lock: "none", n: 3, places: ["מתחת למיטה", "ליד העציץ", "ליד הדלת"], seed: 4 });
-    expect(older.stations.some((s) => s.type === "picture-diff" || s.type === "colour-reveal")).toBe(false);
+    expect(older.stations.some((s) => ["picture-diff", "colour-reveal", "dots", "shadows"].includes(s.type))).toBe(false);
   });
 
   it("lets the organiser choose the picture, or none", () => {
     const plan = quickPlan({ lang: "en", ages: "5-7", lock: "none", n: 3, places: ["In the fridge", "Under the bed", "By the door"], pictures: ["cereal", "", undefined], seed: 2 });
     expect(plan.stations[0].settings.answer).toBe("cereal");
-    expect(plan.stations[1].type).not.toMatch(/picture|colour/);
+    expect(plan.stations[1].type).toBe("letter-maze");
     expect(plan.stations[2].settings.answer).toBe("door");
   });
 
@@ -108,6 +108,28 @@ describe("quick games for children who can't read yet", () => {
     expect(plan.stations[0]).toMatchObject({ type: "jigsaw", image: PHOTO, settings: { source: "image", rows: 4, cols: 3 } });
     expect(plan.stations[1].image).toBeUndefined();
     expect(plan.page.prep).toContain("jigsaw");
+  });
+
+  it("takes turns between the four picture puzzles", () => {
+    const places = ["מתחת למיטה", "ליד העציץ", "בארון הנעליים", "מאחורי הווילון", "ליד הדלת"];
+    const plan = quickPlan({ lang: "he", ages: "5-7", lock: "none", n: 5, places, seed: 1 });
+    expect(plan.stations.map((s) => s.type)).toEqual(["picture-diff", "dots", "shadows", "colour-reveal", "picture-diff"]);
+    expect(plan.stations[1].settings).toMatchObject({ answer: "plant", level: "easy" });
+    expect(plan.stations[2].settings).toMatchObject({ answer: "shoe", where: "home" });
+  });
+
+  it("gives dot to dot only drawings whose outline shows what they are", () => {
+    const plan = quickPlan({ lang: "he", ages: "5-7", lock: "none", n: 3, places: ["מתחת למיטה", "מתחת לכרית בסלון", "ליד הדלת"], seed: 1 });
+    expect(plan.stations.map((s) => s.type)).toEqual(["picture-diff", "shadows", "colour-reveal"]);
+  });
+
+  it("makes a close-up of a place's photo, with hint cards kept by the organiser", () => {
+    const crop = { x: 0.1, y: 0.2, w: 0.3, h: 0.4 };
+    const plan = quickPlan({ lang: "en", ages: "7-10", lock: "none", n: 3, places: ["Under the bed", "By the door", "In the bath"], photos: ["", { src: PHOTO, use: "closeup", crop }], seed: 3 });
+    expect(plan.stations[1]).toMatchObject({ type: "photo-clue", image: PHOTO, settings: { location: "By the door", hints: 2, cropX: 0.1, cropY: 0.2, cropW: 0.3, cropH: 0.4 } });
+    expect(plan.stations[1].fields.answer).toBe("By the door");
+    expect(plan.page.prep).toContain("hint cards");
+    expect(plan.page.prep).not.toContain("jigsaw");
   });
 
   it("keeps each photo with its place on every team's route", () => {
