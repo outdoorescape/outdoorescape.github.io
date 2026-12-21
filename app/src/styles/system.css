@@ -2,57 +2,7 @@
    controls, drawn from the colour theme (themes.css), so every screen looks
    and behaves alike. Printed sheets keep their own black-on-white styles. */
 
-:root {
-  /* Type: one scale for everything on screen. */
-  --fs-xs: 12px;
-  --fs-sm: 13px;
-  --fs-md: 14px;
-  --fs-lg: 16px;
-  --fs-xl: 19px;
-  --fs-2xl: 24px;
-  --fs-3xl: 32px;
-  --fs-4xl: 42px;
-  --lh-tight: 1.2;
-  --lh: 1.55;
-
-  /* Space: steps of 4 px. */
-  --sp-1: 4px;
-  --sp-2: 8px;
-  --sp-3: 12px;
-  --sp-4: 16px;
-  --sp-5: 20px;
-  --sp-6: 24px;
-  --sp-8: 32px;
-  --sp-10: 40px;
-  --sp-12: 48px;
-
-  /* Corners and depth. */
-  --r-sm: 8px;
-  --r-md: 10px;
-  --r-lg: 16px;
-  --r-xl: 22px;
-  --r-pill: 999px;
-  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.06);
-  --shadow-pop: 0 14px 34px -10px rgb(0 0 0 / 0.3), 0 2px 6px rgb(0 0 0 / 0.08);
-  --ring: 0 0 0 3px color-mix(in srgb, var(--accent-primary) 28%, transparent);
-
-  /* Motion. */
-  --ease: cubic-bezier(0.2, 0.7, 0.3, 1);
-  --t-fast: 120ms;
-  --t: 200ms;
-
-  /* Messages: their colour, and a soft background of it on the theme's card. */
-  --ok-bg: color-mix(in srgb, var(--ok) 11%, var(--bg-card));
-  --err-bg: color-mix(in srgb, var(--err) 10%, var(--bg-card));
-  --warn-bg: color-mix(in srgb, var(--warn) 12%, var(--bg-card));
-  --info-bg: color-mix(in srgb, var(--accent-secondary) 10%, var(--bg-card));
-}
-/* Messages stay readable on the dark theme. */
-[data-theme="night"][data-theme] {
-  --ok: #6fcf97;
-  --err: #ff8a80;
-  --warn: #f6c26b;
-}
+@import "./tokens.css";
 
 body {
   font-size: var(--fs-md);
