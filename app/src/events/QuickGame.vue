@@ -222,4 +222,31 @@ h2 {
 .actions .ghost {
   margin-inline-start: auto;
 }
+/* On a phone: full-width choices big enough for a thumb. */
+@media (max-width: 560px) {
+  .quick {
+    padding: 14px 12px;
+    margin-inline: -4px;
+  }
+  .seg button {
+    flex: 1 1 auto;
+    min-height: 42px;
+  }
+  .places label span {
+    min-width: 0;
+    flex-basis: 100%;
+  }
+  .places input {
+    min-width: 0;
+    width: 100%;
+    font-size: 16px; /* no zoom on focus */
+  }
+  .chip {
+    min-height: 34px;
+  }
+  .actions .primary {
+    flex: 1 1 100%;
+    min-height: 46px;
+  }
+}
 </style>
