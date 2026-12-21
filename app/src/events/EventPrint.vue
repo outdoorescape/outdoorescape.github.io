@@ -35,6 +35,8 @@ const has = (part) => props.kind === part || props.kind === "all";
 const dir = computed(() => (lang.value === "he" ? "rtl" : "ltr"));
 const titleMm = listGeo.titlePt * PT_TO_MM * 1.9;
 const printNow = () => window.print();
+// One of several teams' games: every card carries the team's colour and mark.
+provide("teamMark", event.value?.team || null);
 // The players' cards are numbered through the whole game, with its name.
 provide("gameCards", !has("players") ? null : {
   role: "puzzle",

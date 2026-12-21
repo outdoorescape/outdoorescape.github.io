@@ -22,6 +22,9 @@ const stationTagBase = inject("stationTag", "");
 const cards = inject("stationCards", null);
 // In a whole game's packet: every puzzle card numbered through the game, with its name.
 const game = inject("gameCards", null);
+// A team's game (teams on different routes): its colour and mark on the players' cards.
+const teamMark = inject("teamMark", null);
+const team = computed(() => (props.role === "puzzle" && teamMark ? teamMark : null));
 const sheetEl = ref(null);
 const mine = () => cards && props.role === cards.role;
 const inGame = () => game && props.role === game.role;
@@ -141,6 +144,9 @@ const titleStyle = computed(() => ({
       <bdi>Outdoor Escape · {{ BRAND_TEXT }}</bdi>
     </a>
     <div v-if="place && !desertCards" class="place" :style="placeStyle"><bdi>📍 {{ place }}</bdi></div>
+    <div v-if="team" class="team-mark" :style="{ top: mm(cutAt + 1.6), '--team': team.colour }">
+      <span class="team-shape">{{ team.mark }}</span> {{ team.name }}
+    </div>
     <div v-if="night" class="glow-spot" :style="{ top: mm(Math.max(2, band - 7)) }" aria-hidden="true">✦</div>
     <div v-if="stationTag" class="station-tag" :style="{ bottom: mm(Math.max(2, band - 1.5)) }">{{ night ? "🌙 " : "" }}{{ stationTag }}</div>
   </section>
@@ -410,6 +416,25 @@ const titleStyle = computed(() => ({
 .sheet.night .brand {
   color: #000;
   font-weight: 700;
+}
+/* A team's card: its colour and its shape (for black-and-white printers). */
+.team-mark {
+  position: absolute;
+  inset-inline-start: 9mm;
+  padding: 0.6mm 3mm;
+  border-radius: 999px;
+  background: var(--team);
+  color: #fff;
+  font-family: "Heebo", Arial, sans-serif;
+  font-weight: 800;
+  font-size: 9pt;
+  line-height: 1.3;
+  white-space: nowrap;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+.team-shape {
+  font-size: 10pt;
 }
 .glow-spot {
   position: absolute;

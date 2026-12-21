@@ -11,7 +11,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
  * With roles ["puzzle", "key"], the answer keys come too, each marked { role }.
  * props: more for the component (the event, for the game's own sheets).
  */
-export async function captureSheets(component, settingsKey, roles = ["puzzle"], props = {}) {
+export async function captureSheets(component, settingsKey, roles = ["puzzle"], props = {}, provides = {}) {
   const host = document.createElement("div");
   host.className = "capture-host no-impose";
   host.setAttribute("aria-hidden", "true");
@@ -19,6 +19,7 @@ export async function captureSheets(component, settingsKey, roles = ["puzzle"], 
   document.body.append(host);
   const app = createApp({ render: () => h(component, { settingsKey, ...props }) });
   app.provide("stationTag", "");
+  for (const [key, value] of Object.entries(provides)) app.provide(key, value);
   app.mount(host);
   try {
     const find = () => [...host.querySelectorAll(roles.map((r) => `.sheet[data-role="${r}"]`).join(","))];

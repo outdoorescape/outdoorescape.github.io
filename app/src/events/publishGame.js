@@ -42,7 +42,7 @@ export async function publishGame(ev, token, progress = () => {}) {
     for (const [i, st] of ev.stations.entries()) {
       progress(t("pub.copying", { n: i + 1, of: ev.stations.length }));
       const component = challengeOf(st)?.component;
-      const got = component ? await captureSheets(component, stationKey(ev.id, st.id), roles) : [];
+      const got = component ? await captureSheets(component, stationKey(ev.id, st.id), roles, {}, { teamMark: ev.team || null }) : [];
       pack.push(got);
       if (ev.play.sheets !== false) sheets.push(got.filter((x) => !x.role || x.role === "puzzle").map(({ html, w, h }) => ({ html, w, h })));
     }
