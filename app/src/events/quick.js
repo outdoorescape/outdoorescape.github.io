@@ -12,7 +12,7 @@ import { planCiphers } from "../tools/classic-ciphers/ciphers.js";
 import { planPictureSums } from "../tools/picturesums/picturesums.js";
 import { planMatchsticks } from "../tools/matchstick/matchstick.js";
 import { planBulls } from "../tools/bulls/bulls.js";
-import { pictureById, pictureFor } from "../tools/pictures/pictures.js";
+import { goodOutline, pictureById, pictureFor } from "../tools/pictures/pictures.js";
 
 export const WHERES = ["home", "garden", "park"];
 export const AGES = ["5-7", "7-10", "10-13", "13+"];
@@ -58,6 +58,8 @@ const MESSAGE_TOOLS = {
 // The puzzle that gives the lock's code.
 const CODE_TOOL = { "5-7": "picture-sums", "7-10": "matchstick", "10-13": "matchstick", "13+": "bulls" };
 const LEVEL = { "5-7": "easy", "7-10": "easy", "10-13": "medium", "13+": "hard" };
+// The picture puzzles for children who can't read yet, taking turns.
+const PICTURE_TOOLS = ["picture-diff", "dots", "shadows", "colour-reveal"];
 // A photo jigsaw's pieces: rows × columns.
 const PIECES = { "5-7": [3, 2], "7-10": [3, 3], "10-13": [4, 3], "13+": [4, 4] };
 // Rough minutes a team spends on one puzzle, with the walk to the next place.
@@ -76,6 +78,10 @@ const TEXT = {
     "picture-diff": { icon: "🔍", title: "מה חסר?", teaser: "שתי תמונות: מה חסר בשנייה?", hints: "הסתכלו על כל דבר בתמונה הראשונה\nחפשו אותו בתמונה השנייה" },
     "colour-reveal": { icon: "🖍️", title: "צובעים ומגלים", teaser: "צובעים את המשבצות ומגלים ציור", hints: "צובעים רק את המשבצות עם עיגול\nהסתכלו על הציור מרחוק" },
     "jigsaw": { icon: "🧩", title: "פאזל תמונה", teaser: "מרכיבים את התמונה ומגלים את המקום", hints: "התחילו מהפינות\nאיפה בבית צילמו את התמונה?" },
+    "dots": { icon: "✏️", title: "מחברים את הנקודות", teaser: "מחברים לפי הסדר ומגלים ציור", hints: "התחילו מהנקודה 1 והמשיכו ל־2, ל־3…\nבסוף חוזרים לנקודה 1" },
+    "shadows": { icon: "👤", title: "של מי הצל?", teaser: "צל שחור: של איזה ציור הוא?", hints: "הסתכלו על הצורה של הצל\nאיזה ציור הוא בדיוק בצורה הזו?" },
+    "photo-clue": { icon: "🔎", title: "איפה זה?", teaser: "חלק קטן מתמונה: איפה צילמו אותו?", hints: "חפשו מסביב את הצבעים והצורות שבתמונה\nבקשו כרטיס רמז: הוא מראה יותר מהתמונה" },
+    closeup: { question: "איפה זה?", caption: "מצאו את המקום שבתמונה. שם מחכה לכם הרמז הבא." },
     start: "ביד השחקנים בהתחלה",
     next: (p) => `החידה הבאה מחכה ${lower(p)}`,
     box: "התיבה הנעולה!",
@@ -87,6 +93,7 @@ const TEXT = {
     facts: (ages, min) => `גילאים: ${ages}\nזמן: כ־${min} דקות\nקבוצות של 2–5`,
     bring: (lock) => (lock === "none" ? "עפרונות\nאוצר קטן (ממתקים, מדבקות)" : `עפרונות\nקופסה עם מנעול מספרים של ${lock} ספרות\nאוצר קטן לתוך הקופסה`),
     cutPieces: "גזרו את חלקי פאזל התמונה לפני שמחביאים.",
+    hintCards: "את כרטיסי הרמז של ״איפה זה?״ שומרים אצלכם, ונותנים לפי הסדר רק למי שנתקע.",
     prep: (lock) =>
       "הדפיסו את הדפים.\nהחביאו כל חידה במקום שהחידה שלפניה מגלה." +
       (lock === "none" ? "\nהחביאו את האוצר במקום שהחידה האחרונה מגלה." : "\nכוונו את המנעול לקוד שבדף המארגנים ושימו את הקופסה במקום גלוי."),
@@ -104,6 +111,10 @@ const TEXT = {
     "picture-diff": { icon: "🔍", title: "What's missing?", teaser: "Two pictures: what's missing from the second?", hints: "Look at each thing in the first picture\nFind it in the second picture" },
     "colour-reveal": { icon: "🖍️", title: "Colour and reveal", teaser: "Colour the squares to find a drawing", hints: "Colour only the squares with a circle\nLook at the drawing from far away" },
     "jigsaw": { icon: "🧩", title: "Photo jigsaw", teaser: "Put the photo together to find the place", hints: "Start with the corners\nWhere was the photo taken?" },
+    "dots": { icon: "✏️", title: "Dot to dot", teaser: "Join the dots in order to find a drawing", hints: "Start at dot 1, then 2, then 3…\nAt the end, go back to dot 1" },
+    "shadows": { icon: "👤", title: "Whose shadow?", teaser: "A black shadow: which drawing is it?", hints: "Look at the shadow's shape\nWhich drawing has exactly that shape?" },
+    "photo-clue": { icon: "🔎", title: "Where is this?", teaser: "A small part of a photo: where was it taken?", hints: "Look around for the colours and shapes in the photo\nAsk for a hint card: it shows more of the photo" },
+    closeup: { question: "Where is this?", caption: "Find the place in the picture. Your next clue is waiting there." },
     start: "Handed to the players at the start",
     next: (p) => `The next puzzle waits ${lower(p)}`,
     box: "The locked box!",
@@ -115,6 +126,7 @@ const TEXT = {
     facts: (ages, min) => `Ages: ${ages}\nTime: about ${min} minutes\nTeams of 2–5`,
     bring: (lock) => (lock === "none" ? "Pencils\nA small treasure (sweets, stickers)" : `Pencils\nA box with a ${lock}-digit number lock\nA small treasure for the box`),
     cutPieces: "Cut out the photo jigsaw's pieces before hiding them.",
+    hintCards: "Keep the \"Where is this?\" hint cards with you, and give them in order only to a team that's stuck.",
     prep: (lock) =>
       "Print the pages.\nHide each puzzle where the puzzle before it leads." +
       (lock === "none" ? "\nHide the treasure where the last puzzle leads." : "\nSet the lock to the code on the organisers' page and put the box in plain sight."),
@@ -197,8 +209,9 @@ export function quickMinutes(n, age) {
  * places: the hiding places in order, placesNeeded(n, lock) of them.
  * pictures: for each place a picture id, "" for none, or nothing to find it
  * from the place's words (pictures are used for ages 5–7, who can't read).
- * photos: for each place, a photo of it (a data URL) or nothing: a place
- * with a photo is found by putting the photo together, at any age.
+ * photos: for each place, a photo of it or nothing: a data URL (a jigsaw of
+ * the photo) or { src, use: "jigsaw" | "closeup", crop } (closeup: a small
+ * part of it, crop as photo-clue keeps it). Any age.
  * Returns a template ({ name, theme, play, page, stations }) or { problems }.
  */
 export function quickPlan({ lang = "he", where = "home", ages = "7-10", lock = "3", n = 4, places = [], pictures = [], photos = [], name = "", seed = Date.now(), code = "" }) {
@@ -223,20 +236,31 @@ export function quickPlan({ lang = "he", where = "home", ages = "7-10", lock = "
   for (let i = 0; i < messages; i++) {
     const place = spots[i];
     const s = 1 + Math.floor(rng() * 9999);
-    const photo = typeof photos[i] === "string" && photos[i].startsWith("data:image/") ? photos[i] : "";
+    const ph = typeof photos[i] === "string" ? { src: photos[i], use: "jigsaw" } : photos[i] || {};
+    const photo = typeof ph.src === "string" && ph.src.startsWith("data:image/") ? ph.src : "";
     const pic = age === "5-7" && !photo ? (pictures[i] === undefined ? pictureFor(place) : pictureById(pictures[i])) : null;
     let tool = tools[i];
     let settings;
     let answer = place;
-    if (photo) {
+    if (photo && ph.use === "closeup") {
+      // A small part of the photo, and two hint cards that show more of it.
+      tool = "photo-clue";
+      const c = ph.crop || { x: 0.35, y: 0.35, w: 0.3, h: 0.3 };
+      settings = { ...T.closeup, location: place, hints: 2, shape: "rect", gray: false, paper: "A5", landscape: false, answerKey: true, cropX: c.x, cropY: c.y, cropW: c.w, cropH: c.h };
+    } else if (photo) {
       tool = "jigsaw";
       const [rows, cols] = PIECES[age];
       settings = { source: "image", message: "", rows, cols, tabs: true, labels: "none", cutStyle: "solid", paper: "A4", landscape: false, answerKey: true, seed: s };
     } else if (pic) {
       // No reading: the picture shows the place. Typed on a phone, its name will do too.
-      tool = drawn++ % 2 === 0 ? "picture-diff" : "colour-reveal";
+      tool = PICTURE_TOOLS[drawn++ % PICTURE_TOOLS.length];
+      // A shape that dots can't draw well gets the next puzzle instead.
+      if (tool === "dots" && !goodOutline(pic)) tool = PICTURE_TOOLS[drawn++ % PICTURE_TOOLS.length];
       const scene = w === "home" ? "home" : "garden";
-      settings = tool === "picture-diff" ? { answer: pic.id, where: scene, level: "easy", mode: "missing", seed: s } : { answer: pic.id, where: scene, level: "medium", mode: "shapes", seed: s };
+      const base = { answer: pic.id, where: scene, seed: s };
+      if (tool === "picture-diff") settings = { ...base, level: "easy", mode: "missing" };
+      else if (tool === "colour-reveal") settings = { ...base, level: "medium", mode: "shapes" };
+      else settings = { ...base, level: "easy" };
       if (pic[L] !== place) answer = `${place}|${pic[L]}`;
     } else {
       settings = messageSettings(tool, place, { lang: L, where: w, age, seed: s });
@@ -296,7 +320,10 @@ export function quickPlan({ lang = "he", where = "home", ages = "7-10", lock = "
       lead: T.lead(count),
       facts: T.facts(age, minutes),
       bring: T.bring(lock),
-      prep: T.prep(lock) + (stations.some((st) => st.type === "jigsaw") ? `\n${T.cutPieces}` : ""),
+      prep:
+        T.prep(lock) +
+        (stations.some((st) => st.type === "jigsaw") ? `\n${T.cutPieces}` : "") +
+        (stations.some((st) => st.type === "photo-clue") ? `\n${T.hintCards}` : ""),
       safety: T.safety,
     },
     stations,
