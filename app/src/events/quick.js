@@ -12,6 +12,7 @@ import { planCiphers } from "../tools/classic-ciphers/ciphers.js";
 import { planPictureSums } from "../tools/picturesums/picturesums.js";
 import { planMatchsticks } from "../tools/matchstick/matchstick.js";
 import { planBulls } from "../tools/bulls/bulls.js";
+import { pictureById, pictureFor } from "../tools/pictures/pictures.js";
 
 export const WHERES = ["home", "garden", "park"];
 export const AGES = ["5-7", "7-10", "10-13", "13+"];
@@ -57,6 +58,8 @@ const MESSAGE_TOOLS = {
 // The puzzle that gives the lock's code.
 const CODE_TOOL = { "5-7": "picture-sums", "7-10": "matchstick", "10-13": "matchstick", "13+": "bulls" };
 const LEVEL = { "5-7": "easy", "7-10": "easy", "10-13": "medium", "13+": "hard" };
+// A photo jigsaw's pieces: rows × columns.
+const PIECES = { "5-7": [3, 2], "7-10": [3, 3], "10-13": [4, 3], "13+": [4, 4] };
 // Rough minutes a team spends on one puzzle, with the walk to the next place.
 const MINUTES = { "5-7": 8, "7-10": 7, "10-13": 7, "13+": 6 };
 
@@ -70,6 +73,9 @@ const TEXT = {
     "picture-sums": { icon: "🍎", title: "תרגילי התמונות", teaser: "כל תמונה שווה מספר", hints: "התחילו מהשורה שיש בה רק תמונה אחת\nכל תשובה היא ספרה בקוד" },
     "matchstick": { icon: "🔥", title: "תרגילי הגפרורים", teaser: "תרגילים שגויים: משנים גפרור אחד ומתקנים", hints: "בכל תרגיל משנים גפרור אחד בלבד\nהתוצאה של כל תרגיל היא ספרה בקוד" },
     "bulls": { icon: "🐂", title: "בול פגיעה", teaser: "ניחושים ורמזים: איזה קוד פותח את התיבה?", hints: "בול: ספרה נכונה במקום הנכון\nפגיעה: ספרה נכונה במקום אחר" },
+    "picture-diff": { icon: "🔍", title: "מה חסר?", teaser: "שתי תמונות: מה חסר בשנייה?", hints: "הסתכלו על כל דבר בתמונה הראשונה\nחפשו אותו בתמונה השנייה" },
+    "colour-reveal": { icon: "🖍️", title: "צובעים ומגלים", teaser: "צובעים את המשבצות ומגלים ציור", hints: "צובעים רק את המשבצות עם עיגול\nהסתכלו על הציור מרחוק" },
+    "jigsaw": { icon: "🧩", title: "פאזל תמונה", teaser: "מרכיבים את התמונה ומגלים את המקום", hints: "התחילו מהפינות\nאיפה בבית צילמו את התמונה?" },
     start: "ביד השחקנים בהתחלה",
     next: (p) => `החידה הבאה מחכה ${lower(p)}`,
     box: "התיבה הנעולה!",
@@ -80,6 +86,7 @@ const TEXT = {
     lead: (n) => `${n} חידות מודפסות שמובילות ממקום למקום עד לאוצר.`,
     facts: (ages, min) => `גילאים: ${ages}\nזמן: כ־${min} דקות\nקבוצות של 2–5`,
     bring: (lock) => (lock === "none" ? "עפרונות\nאוצר קטן (ממתקים, מדבקות)" : `עפרונות\nקופסה עם מנעול מספרים של ${lock} ספרות\nאוצר קטן לתוך הקופסה`),
+    cutPieces: "גזרו את חלקי פאזל התמונה לפני שמחביאים.",
     prep: (lock) =>
       "הדפיסו את הדפים.\nהחביאו כל חידה במקום שהחידה שלפניה מגלה." +
       (lock === "none" ? "\nהחביאו את האוצר במקום שהחידה האחרונה מגלה." : "\nכוונו את המנעול לקוד שבדף המארגנים ושימו את הקופסה במקום גלוי."),
@@ -94,6 +101,9 @@ const TEXT = {
     "picture-sums": { icon: "🍎", title: "Picture sums", teaser: "Each picture stands for a number", hints: "Start with the row that has only one picture\nEach answer is one digit of the code" },
     "matchstick": { icon: "🔥", title: "Matchstick sums", teaser: "Wrong sums: change one match to fix each", hints: "Change only one match in each sum\nEach sum's result is one digit of the code" },
     "bulls": { icon: "🐂", title: "Bulls and cows", teaser: "Guesses and clues: which code opens the box?", hints: "A bull: a right digit in the right place\nA cow: a right digit in another place" },
+    "picture-diff": { icon: "🔍", title: "What's missing?", teaser: "Two pictures: what's missing from the second?", hints: "Look at each thing in the first picture\nFind it in the second picture" },
+    "colour-reveal": { icon: "🖍️", title: "Colour and reveal", teaser: "Colour the squares to find a drawing", hints: "Colour only the squares with a circle\nLook at the drawing from far away" },
+    "jigsaw": { icon: "🧩", title: "Photo jigsaw", teaser: "Put the photo together to find the place", hints: "Start with the corners\nWhere was the photo taken?" },
     start: "Handed to the players at the start",
     next: (p) => `The next puzzle waits ${lower(p)}`,
     box: "The locked box!",
@@ -104,6 +114,7 @@ const TEXT = {
     lead: (n) => `${n} printed puzzles that lead from place to place to the treasure.`,
     facts: (ages, min) => `Ages: ${ages}\nTime: about ${min} minutes\nTeams of 2–5`,
     bring: (lock) => (lock === "none" ? "Pencils\nA small treasure (sweets, stickers)" : `Pencils\nA box with a ${lock}-digit number lock\nA small treasure for the box`),
+    cutPieces: "Cut out the photo jigsaw's pieces before hiding them.",
     prep: (lock) =>
       "Print the pages.\nHide each puzzle where the puzzle before it leads." +
       (lock === "none" ? "\nHide the treasure where the last puzzle leads." : "\nSet the lock to the code on the organisers' page and put the box in plain sight."),
@@ -184,9 +195,13 @@ export function quickMinutes(n, age) {
 /**
  * The plan of a quick game.
  * places: the hiding places in order, placesNeeded(n, lock) of them.
+ * pictures: for each place a picture id, "" for none, or nothing to find it
+ * from the place's words (pictures are used for ages 5–7, who can't read).
+ * photos: for each place, a photo of it (a data URL) or nothing: a place
+ * with a photo is found by putting the photo together, at any age.
  * Returns a template ({ name, theme, play, page, stations }) or { problems }.
  */
-export function quickPlan({ lang = "he", where = "home", ages = "7-10", lock = "3", n = 4, places = [], name = "", seed = Date.now(), code = "" }) {
+export function quickPlan({ lang = "he", where = "home", ages = "7-10", lock = "3", n = 4, places = [], pictures = [], photos = [], name = "", seed = Date.now(), code = "" }) {
   const L = lang === "he" ? "he" : "en";
   const T = TEXT[L];
   const age = AGES.includes(ages) ? ages : "7-10";
@@ -203,28 +218,46 @@ export function quickPlan({ lang = "he", where = "home", ages = "7-10", lock = "
   const rng = mulberry32(seed >>> 0 || 1);
   const tools = MESSAGE_TOOLS[age];
   const stations = [];
+  let drawn = 0; // picture puzzles so far: they take turns
   const messages = lock === "none" ? count : count - 1;
   for (let i = 0; i < messages; i++) {
     const place = spots[i];
     const s = 1 + Math.floor(rng() * 9999);
+    const photo = typeof photos[i] === "string" && photos[i].startsWith("data:image/") ? photos[i] : "";
+    const pic = age === "5-7" && !photo ? (pictures[i] === undefined ? pictureFor(place) : pictureById(pictures[i])) : null;
     let tool = tools[i];
-    let settings = messageSettings(tool, place, { lang: L, where: w, age, seed: s });
-    // A place that doesn't fit this puzzle goes in signs instead.
-    if (!settings) {
-      tool = "symbols";
+    let settings;
+    let answer = place;
+    if (photo) {
+      tool = "jigsaw";
+      const [rows, cols] = PIECES[age];
+      settings = { source: "image", message: "", rows, cols, tabs: true, labels: "none", cutStyle: "solid", paper: "A4", landscape: false, answerKey: true, seed: s };
+    } else if (pic) {
+      // No reading: the picture shows the place. Typed on a phone, its name will do too.
+      tool = drawn++ % 2 === 0 ? "picture-diff" : "colour-reveal";
+      const scene = w === "home" ? "home" : "garden";
+      settings = tool === "picture-diff" ? { answer: pic.id, where: scene, level: "easy", mode: "missing", seed: s } : { answer: pic.id, where: scene, level: "medium", mode: "shapes", seed: s };
+      if (pic[L] !== place) answer = `${place}|${pic[L]}`;
+    } else {
       settings = messageSettings(tool, place, { lang: L, where: w, age, seed: s });
+      // A place that doesn't fit this puzzle goes in signs instead.
+      if (!settings) {
+        tool = "symbols";
+        settings = messageSettings(tool, place, { lang: L, where: w, age, seed: s });
+      }
     }
     if (!settings) return { problems: [{ level: "error", code: "quick-bad-place", place }] };
     const last = i === count - 1;
     stations.push({
       type: tool,
       settings,
+      ...(photo ? { image: photo } : {}),
       fields: {
         icon: T[tool].icon,
         title: T[tool].title,
         location: i === 0 ? T.start : spots[i - 1],
         teaser: T[tool].teaser,
-        answer: place,
+        answer,
         opens: last ? T.treasure(place) : T.next(place),
         hints: T[tool].hints,
       },
@@ -263,7 +296,7 @@ export function quickPlan({ lang = "he", where = "home", ages = "7-10", lock = "
       lead: T.lead(count),
       facts: T.facts(age, minutes),
       bring: T.bring(lock),
-      prep: T.prep(lock),
+      prep: T.prep(lock) + (stations.some((st) => st.type === "jigsaw") ? `\n${T.cutPieces}` : ""),
       safety: T.safety,
     },
     stations,
@@ -325,8 +358,9 @@ export function quickTeamPlans(args) {
   const plans = [];
   let code = "";
   for (let k = 0; k < teams; k++) {
-    const order = spots.slice(0, m).map((_, j) => spots[(j + k) % m]).concat(spots.slice(m));
-    const plan = quickPlan({ ...args, places: order, seed: seed + k * 7919, code });
+    // Each place keeps its own picture and photo on every team's route.
+    const turn = (list = []) => Array.from({ length: want }, (_, j) => (j < m ? list[(j + k) % m] : list[j]));
+    const plan = quickPlan({ ...args, places: turn(spots), pictures: args.pictures ? turn(args.pictures) : [], photos: turn(args.photos), seed: seed + k * 7919, code });
     if (plan.problems) return plan;
     if (args.lock !== "none") code = plan.stations[plan.stations.length - 1].fields.code;
     const team = { group, k, of: teams, ...TEAMS[L][k] };
