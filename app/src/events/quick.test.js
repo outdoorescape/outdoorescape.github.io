@@ -123,6 +123,16 @@ describe("quick games for children who can't read yet", () => {
     expect(plan.stations.map((s) => s.type)).toEqual(["picture-diff", "shadows", "colour-reveal"]);
   });
 
+  it("opens the box by counting for ages 5–7, with no 0 in the code", () => {
+    for (let seed = 1; seed < 30; seed++) {
+      const plan = quickPlan({ lang: "he", ages: "5-7", lock: "4", n: 4, places: ["מתחת למיטה", "ליד העציץ", "בארון הנעליים"], seed });
+      const last = plan.stations.at(-1);
+      expect(last.type).toBe("count");
+      expect(last.fields.code).toMatch(/^[1-9]{4}$/);
+      expect(last.settings.code).toBe(last.fields.code);
+    }
+  });
+
   it("makes a close-up of a place's photo, with hint cards kept by the organiser", () => {
     const crop = { x: 0.1, y: 0.2, w: 0.3, h: 0.4 };
     const plan = quickPlan({ lang: "en", ages: "7-10", lock: "none", n: 3, places: ["Under the bed", "By the door", "In the bath"], photos: ["", { src: PHOTO, use: "closeup", crop }], seed: 3 });
