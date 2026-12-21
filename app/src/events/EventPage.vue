@@ -450,6 +450,8 @@ const teamGames = computed(() =>
 }
 .night-toggle {
   display: inline-flex;
+  flex-direction: row;
+  color: inherit;
   align-items: center;
   gap: 6px;
   font-size: 14px;
@@ -905,5 +907,39 @@ label {
 .try-row .hint {
   font-size: 13px;
   color: var(--muted);
+}
+/* On a phone: the station's picture above its fields, the tools on their
+   own line, and one field to a row, so nothing runs off the screen. */
+@media (max-width: 560px) {
+  .card {
+    flex-wrap: wrap;
+  }
+  .handle {
+    display: none;
+  }
+  .main {
+    flex-basis: 100%;
+  }
+  .head {
+    flex-wrap: wrap;
+  }
+  .head .title-in {
+    flex: 1 1 140px;
+    min-width: 0;
+  }
+  .head .tools {
+    flex-basis: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .fields,
+  .fields.three {
+    grid-template-columns: 1fr;
+  }
+  .name {
+    max-width: 100%;
+    min-width: 0;
+  }
 }
 </style>
