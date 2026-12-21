@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cropDpi, dragCrop, expandCrop, normalizeCrop, planCrops } from "./photoclue.js";
+import { cropDpi, detailCrop, dragCrop, expandCrop, normalizeCrop, planCrops } from "./photoclue.js";
 
 const inside = (c) => c.x >= -1e-9 && c.y >= -1e-9 && c.x + c.w <= 1 + 1e-9 && c.y + c.h <= 1 + 1e-9;
 
@@ -85,5 +85,27 @@ describe("dragCrop", () => {
 describe("cropDpi", () => {
   it("relates the crop's pixels to its printed width", () => {
     expect(cropDpi({ w: 0.25 }, 4000, 25.4 * 10)).toBeCloseTo(100);
+  });
+});
+
+describe("detailCrop", () => {
+  it("finds the busy part of a plain photo, square in pixels", () => {
+    const w = 120;
+    const h = 80;
+    const gray = new Float64Array(w * h).fill(128);
+    // A chequered patch at the bottom right.
+    for (let y = 50; y < 74; y++) for (let x = 85; x < 109; x++) gray[y * w + x] = (x + y) % 2 ? 0 : 255;
+    const c = detailCrop(gray, w, h, 0.3);
+    expect(c.w * w).toBeCloseTo(24);
+    expect(c.h * h).toBeCloseTo(24);
+    expect(c.x * w).toBeGreaterThan(75);
+    expect(c.y * h).toBeGreaterThan(40);
+    expect(inside(c)).toBe(true);
+  });
+
+  it("takes the middle of a photo with no detail at all", () => {
+    const c = detailCrop(new Float64Array(100 * 100).fill(50), 100, 100, 0.2);
+    expect(c.x).toBeCloseTo(0.4);
+    expect(c.y).toBeCloseTo(0.4);
   });
 });
