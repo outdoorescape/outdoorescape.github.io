@@ -18,7 +18,10 @@ const em = (v) => `${v}em`;
 
 <template>
   <div class="cells" :dir="dir" :style="{ fontSize: `${sizePt}pt`, columnGap: em(CELL.wordGap), rowGap: em(CELL.rowGap) }">
-    <div v-for="(word, w) in words" :key="w" class="word" :style="{ gap: em(CELL.gap) }">
+    <template v-for="(word, w) in words" :key="w">
+    <!-- An Enter in the message: a new row, with a little more space -->
+    <span v-if="word.br" class="row-break" />
+    <div class="word" :style="{ gap: em(CELL.gap) }">
       <div
         v-for="(it, i) in word" :key="i"
         class="cell" :class="{ pass: !it.letter }"
@@ -33,6 +36,7 @@ const em = (v) => `${v}em`;
         <bdi dir="ltr">= {{ sums[w] }}</bdi>
       </div>
     </div>
+    </template>
   </div>
 </template>
 
@@ -41,6 +45,10 @@ const em = (v) => `${v}em`;
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
+}
+.row-break {
+  flex-basis: 100%;
+  height: 0;
 }
 .word {
   display: flex;

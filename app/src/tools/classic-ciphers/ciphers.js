@@ -3,6 +3,7 @@
 // Hebrew final forms (ך ם ן ף ץ) count as their regular letters; when a
 // message is decoded, a regular כ מ נ פ צ at the end of a word goes back to
 // its final form. Anything that isn't a letter passes through unchanged.
+import { joinRows, markRow, messageWords, rowBreaks } from "../../print/rows.js";
 
 export const ALPHABETS = {
   he: [..."אבגדהוזחטיכלמנסעפצקרשת"],
@@ -87,24 +88,24 @@ export function encodeMessage(message, method, shift = 0) {
   const table = cipherTable(method, script, shift);
   const map = new Map(table.map((r) => [r.plain, r.code]));
   const unsupported = new Set();
-  const words = text
-    .split(/\s+/)
-    .filter(Boolean)
-    .map((w) =>
+  const words = messageWords(text).map(({ text: w, br }) =>
+    markRow(
       [...w].map((ch) => {
         const c = toLetter(ch, script);
         if (c) return { plain: c, code: String(map.get(c)), letter: true };
         if (/\p{L}/u.test(ch)) unsupported.add(ch);
         return { plain: ch, code: ch, letter: false };
       }),
-    );
+      br,
+    ),
+  );
   return { script, rtl: script === "he", numeric: NUMERIC.has(method), table, words, unsupported: [...unsupported] };
 }
 
 /** Decode encoded words (as from encodeMessage) back to text, with Hebrew finals. */
 export function decodeWords(words, table) {
   const back = new Map(table.map((r) => [String(r.code), r.plain]));
-  const text = words.map((w) => w.map((it) => (it.letter ? back.get(it.code) : it.code)).join("")).join(" ");
+  const text = joinRows(words, (w) => w.map((it) => (it.letter ? back.get(it.code) : it.code)).join(""));
   return applyFinals(text);
 }
 
@@ -179,7 +180,7 @@ export function countRows(words, cellW, width, sums = null) {
   let used = 0;
   words.forEach((word, i) => {
     const w = wordWidth(word, cellW, sums ? sums[i] : null);
-    if (used > 0 && used + CELL.wordGap + w > width) {
+    if (used > 0 && (word.br || used + CELL.wordGap + w > width)) {
       rows++;
       used = 0;
     }
@@ -215,7 +216,7 @@ export function fitCells({ words, cellW, sums = null, width, height, maxPt, ptTo
   const top = whole >= maxPt * 0.5 ? Math.min(maxPt, whole) : maxPt;
   const fits = (pt) => {
     const em = pt * ptToMm;
-    return countRows(words, cellW, width / em, sums) * lineEm * em - CELL.rowGap * em <= height;
+    return (countRows(words, cellW, width / em, sums) * lineEm - CELL.rowGap + rowBreaks(words) * CELL.rowGap) * em <= height;
   };
   if (fits(top)) return top;
   let lo = 1;

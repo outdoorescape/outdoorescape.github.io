@@ -1,6 +1,7 @@
 // Symbol cipher: every letter is drawn as a symbol. Symbols are described in
 // a unit square (0..1) so they can be drawn at any size.
 import { ALPHABETS, alphabetFor } from "../wheel/wheel.js";
+import { markRow, messageWords, rowBreaks } from "../../print/rows.js";
 
 const FINALS = { ך: "כ", ם: "מ", ן: "נ", ף: "פ", ץ: "צ" };
 
@@ -81,16 +82,15 @@ export function makeKey(name, set, shuffle, seed) {
 /** The message as words of tokens: { symbol, letter } or { char } for anything not in the key. */
 export function encodeMessage(text, key, name) {
   const byLetter = new Map(key.map((k) => [k.letter, k.symbol]));
-  return text
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean)
-    .map((word) =>
+  return messageWords(text).map(({ text: word, br }) =>
+    markRow(
       [...word].map((ch) => {
         let c = name === "he" ? FINALS[ch] || ch : ch.toUpperCase();
         return byLetter.has(c) ? { letter: c, symbol: byLetter.get(c) } : { char: ch };
       }),
-    );
+      br,
+    ),
+  );
 }
 
 export function planSymbols({ message = "", set = "pigpen", shuffle = false, seed = 1 }) {
@@ -117,14 +117,14 @@ export function fitSizes(words, keyCount, { size = 12, width, height, keyHeight 
     let x = 0;
     for (const word of words) {
       const w = wordWidth(word, s);
-      if (x && x + s * 0.9 + w > width) {
+      if (x && (word.br || x + s * 0.9 + w > width)) {
         n++;
         x = w;
       } else x += (x ? s * 0.9 : 0) + w;
     }
     return n;
   };
-  const fits = (s) => Math.max(0, ...words.map((w) => wordWidth(w, s))) <= width && lines(s) * s * 1.35 <= height;
+  const fits = (s) => Math.max(0, ...words.map((w) => wordWidth(w, s))) <= width && lines(s) * s * 1.35 + rowBreaks(words) * s * 0.35 <= height;
   let s = Math.max(min, size);
   while (s > min && !fits(s)) s = Math.max(min, s - 0.5);
   const keyFits = (k) => {

@@ -47,7 +47,7 @@ const hintText = computed(() => sheetT("cc.sheet.hint." + plan.value.method, { s
 const codeLabel = computed(() => sheetT(plan.value.numeric ? "cc.sheet.value" : "cc.sheet.code"));
 const showSums = computed(() => plan.value.numeric && input.sums);
 // The answer as the players would write it, letter by letter (finals restored).
-const answerLetters = computed(() => (ok.value ? plan.value.decoded.split(" ").map((w) => [...w]) : []));
+const answerLetters = computed(() => (ok.value ? plan.value.decoded.split(/\s+/).map((w) => [...w]) : []));
 
 // Layout: the cells as large as fit, the hint and key table at the bottom.
 const layout = computed(() => {
@@ -187,7 +187,7 @@ function print() {
         :geo="frame" :dir="sheetDir" :title="sheetT('cc.sheet.keyTitle')" :label="t('cc.pageKey')"
       >
         <div class="body answer" :style="{ top: mm(layout.top), left: mm(frame.mark), right: mm(frame.mark), fontSize: `${layout.textPt}pt` }">
-          <p><strong>{{ sheetT("cc.sheet.message") }}</strong> {{ input.message.trim() }}</p>
+          <p class="rows"><strong>{{ sheetT("cc.sheet.message") }}</strong> {{ input.message.trim() }}</p>
           <p><strong>{{ sheetT("cc.sheet.method") }}</strong> {{ sheetT("cc.sheet.methodName." + plan.method, { shift: shownShift }) }}</p>
           <template v-if="plan.numeric">
             <p>
@@ -211,6 +211,9 @@ function print() {
 </template>
 
 <style scoped>
+.rows {
+  white-space: pre-line;
+}
 .panel textarea.short {
   min-height: 80px;
 }

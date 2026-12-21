@@ -4,6 +4,7 @@
 // unpointed text: final forms share the regular letter's cell, and it reads
 // left to right). Tap code has no Hebrew standard: the 22 letters fill a
 // 5 × 5 square in order, printed on the key sheet.
+import { markRow, messageWords } from "../../print/rows.js";
 
 export const MORSE = {
   A: ".-", B: "-...", C: "-.-.", D: "-..", E: ".", F: "..-.", G: "--.", H: "....", I: "..", J: ".---",
@@ -142,7 +143,9 @@ export function encode(message, code) {
   const script = HEBREW.test(text) ? "he" : "en";
   const unsupported = new Set();
   const words = [];
-  for (const raw of text.split(/\s+/).filter(Boolean)) {
+  let br = false; // an Enter before a word that turned out empty still breaks the row
+  for (const { text: raw, br: newRow } of messageWords(text)) {
+    br ||= newRow;
     const word = [];
     let inNumber = false;
     for (const ch of prepare(raw)) {
@@ -177,7 +180,10 @@ export function encode(message, code) {
       }
       word.push({ char: ch, sym });
     }
-    if (word.length) words.push(word);
+    if (word.length) {
+      words.push(markRow(word, br && words.length > 0));
+      br = false;
+    }
   }
   return { words, unsupported: [...unsupported], script, rtl: script === "he" };
 }
@@ -239,7 +245,12 @@ export function countLines(words, code, width, { writeLines = true, wordMark = f
   let lines = 1;
   let x = 0;
   words.forEach((word, i) => {
-    const mark = wordMark && i < words.length - 1 ? 2 + gap : 0;
+    // An Enter in the message: a new row.
+    if (word.br && x > 0) {
+      lines++;
+      x = 0;
+    }
+    const mark = wordMark && i < words.length - 1 && !words[i + 1].br ? 2 + gap : 0;
     const ww = word.reduce((s, l) => s + letterW(l), 0) + (word.length - 1) * gap + mark;
     if (ww <= width) {
       if (x > 0 && x + WORD_GAP + ww > width) {

@@ -6,6 +6,7 @@ import CodeSymbol from "./CodeSymbol.vue";
 import { useToolSettings } from "../../composables/useToolSettings.js";
 import { lang, t, tIn } from "../../i18n.js";
 import { mm, PAPER, PT_TO_MM, sheetGeometry, usePageSize } from "../../print/paper.js";
+import { joinRows, rowBreaks } from "../../print/rows.js";
 import { countLines, encode, keyTable, LAYOUT, lineHeight, ROW_GAP, TAP, WORD_GAP, WRITE_H } from "./codes.js";
 
 // In an event, each station keeps its own settings under its own key.
@@ -68,7 +69,7 @@ const fitU = computed(() => {
   const H = frame.value.frameH - messageTop.value - frame.value.mark - 2;
   const fits = (u) =>
     countLines(enc.value.words, input.code, W / u, { writeLines: writeOn.value, wordMark: wordMarksOn.value }) *
-      lineHeight(input.code, writeOn.value) * u - ROW_GAP * u <= H;
+      lineHeight(input.code, writeOn.value) * u - ROW_GAP * u + rowBreaks(enc.value.words) * ROW_GAP * u <= H;
   if (fits(chosenU.value)) return chosenU.value;
   let lo = 0.3;
   let hi = chosenU.value;
@@ -94,7 +95,7 @@ const keyU = computed(() => {
 
 const keyRows = computed(() => keyTable(input.code, enc.value.script));
 const tapSquare = computed(() => TAP[enc.value.script].map((row) => [...row]));
-const decoded = computed(() => enc.value.words.map((w) => w.map((l) => l.char).join("")).join(" "));
+const decoded = computed(() => joinRows(enc.value.words, (w) => w.map((l) => l.char).join("")));
 
 function print() {
   flush();
@@ -168,7 +169,7 @@ function print() {
       </div>
 
       <div class="status" :class="!ok ? 'err' : problems.length ? 'warn' : 'ok'">
-        <p v-if="ok">{{ t("codes.summary", { letters: decoded.replace(/ /g, "").length, words: enc.words.length }) }}</p>
+        <p v-if="ok">{{ t("codes.summary", { letters: decoded.replace(/\s/g, "").length, words: enc.words.length }) }}</p>
         <p v-for="(p, i) in problems" :key="i">{{ t("problem." + p.code, p) }}</p>
       </div>
 
@@ -188,6 +189,8 @@ function print() {
           }"
         >
           <template v-for="(word, w) in enc.words" :key="w">
+            <!-- An Enter in the message: a new row, with a little more space -->
+            <span v-if="word.br" class="row-break" />
             <div class="word" :style="{ gap: mm(embossing ? 6.2 - 2.5 - 1.2 : u * LAYOUT[input.code].letterGap) }">
               <div v-for="(l, i) in word" :key="i" class="letter">
                 <div class="sym" :style="{ height: mm(embossing ? 6.2 : u * LAYOUT[input.code].symH) }">
@@ -196,7 +199,7 @@ function print() {
                 <div v-if="writeOn" class="write" :style="{ height: mm(u * WRITE_H), minWidth: mm(u * WRITE_H) }" />
               </div>
               <!-- Word mark: kept with its word, so it never starts a line -->
-              <span v-if="wordMarksOn && w < enc.words.length - 1" class="word-mark" :style="{ fontSize: mm(u * 2.4), height: mm(u * LAYOUT[input.code].symH) }">/</span>
+              <span v-if="wordMarksOn && w < enc.words.length - 1 && !enc.words[w + 1].br" class="word-mark" :style="{ fontSize: mm(u * 2.4), height: mm(u * LAYOUT[input.code].symH) }">/</span>
             </div>
           </template>
         </div>
@@ -238,8 +241,8 @@ function print() {
         :geo="frame" :dir="sheetDir" :title="sheetT('codes.sheet.answerTitle')" :label="t('codes.pageAnswer')"
       >
         <div class="key" :style="{ top: mm(titleMm + frame.mark + 4), left: mm(frame.mark), right: mm(frame.mark), fontSize: `${textPt}pt` }">
-          <p><strong>{{ sheetT("codes.sheet.message") }}</strong> {{ input.message.trim() }}</p>
-          <p><strong>{{ sheetT("codes.sheet.decoded") }}</strong> {{ decoded }}</p>
+          <p class="rows"><strong>{{ sheetT("codes.sheet.message") }}</strong> {{ input.message.trim() }}</p>
+          <p class="rows"><strong>{{ sheetT("codes.sheet.decoded") }}</strong> {{ decoded }}</p>
           <p v-if="enc.unsupported.length">{{ sheetT("codes.sheet.left", { chars: enc.unsupported.join(" ") }) }}</p>
         </div>
       </PrintSheet>
@@ -256,6 +259,13 @@ function print() {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
+}
+.row-break {
+  flex-basis: 100%;
+  height: 0;
+}
+.rows {
+  white-space: pre-line;
 }
 .word {
   display: flex;

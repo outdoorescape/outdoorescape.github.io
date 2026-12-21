@@ -122,12 +122,16 @@ function print() {
       <PrintSheet :geo="frame" :dir="sheetDir" :title="input.title.trim()" :label="t('symbols.pageMessage')">
         <div class="area" :style="{ top: mm(msgTop) }">
           <div class="words" :style="{ gap: `${size * 0.35}mm ${size * 0.9}mm` }">
-            <span v-for="(word, wi) in plan.words" :key="wi" class="word">
-              <template v-for="(tk, i) in word" :key="i">
-                <SymbolGlyph v-if="tk.symbol" :symbol="tk.symbol" :size="size" />
-                <span v-else class="plain" :style="{ fontSize: `${size * 0.7}mm` }">{{ tk.char }}</span>
-              </template>
-            </span>
+            <template v-for="(word, wi) in plan.words" :key="wi">
+              <!-- An Enter in the message: a new row, with a little more space -->
+              <span v-if="word.br" class="row-break" />
+              <span class="word">
+                <template v-for="(tk, i) in word" :key="i">
+                  <SymbolGlyph v-if="tk.symbol" :symbol="tk.symbol" :size="size" />
+                  <span v-else class="plain" :style="{ fontSize: `${size * 0.7}mm` }">{{ tk.char }}</span>
+                </template>
+              </span>
+            </template>
           </div>
         </div>
       </PrintSheet>
@@ -148,7 +152,7 @@ function print() {
         :geo="frame" :dir="sheetDir" :title="sheetT('symbols.sheet.answerTitle')" :label="t('symbols.pageAnswer')"
       >
         <div class="area answer" :style="{ top: mm(titleMm + frame.mark + 4) }">
-          <p><strong>{{ sheetT("symbols.sheet.message") }}</strong> {{ input.message.trim() }}</p>
+          <p class="rows"><strong>{{ sheetT("symbols.sheet.message") }}</strong> {{ input.message.trim() }}</p>
         </div>
       </PrintSheet>
     </main>
@@ -167,6 +171,13 @@ function print() {
 .words {
   display: flex;
   flex-wrap: wrap;
+}
+.rows {
+  white-space: pre-line;
+}
+.row-break {
+  flex-basis: 100%;
+  height: 0;
 }
 .word {
   display: inline-flex;
