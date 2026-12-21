@@ -119,7 +119,7 @@ describe("quick games for children who can't read yet", () => {
   });
 
   it("gives dot to dot only drawings whose outline shows what they are", () => {
-    const plan = quickPlan({ lang: "he", ages: "5-7", lock: "none", n: 3, places: ["מתחת למיטה", "מתחת לכרית בסלון", "ליד הדלת"], seed: 1 });
+    const plan = quickPlan({ lang: "he", ages: "5-7", lock: "none", n: 3, places: ["מתחת למיטה", "ליד האופניים", "ליד הדלת"], seed: 1 });
     expect(plan.stations.map((s) => s.type)).toEqual(["picture-diff", "shadows", "colour-reveal"]);
   });
 
