@@ -53,4 +53,10 @@ describe("planImposition", () => {
   it("does nothing for A4 portrait sheets", () => {
     expect(planImposition(["A4-portrait", "A4-portrait"]).pages).toEqual([]);
   });
+
+  it("never puts sheets of different groups on one page", () => {
+    const { pages, pageOf } = planImposition(["A6-portrait", "A6-portrait", "A6-portrait"], { groups: ["puzzle", "key", "puzzle"] });
+    expect(pageOf).toEqual([0, 1, 0]);
+    expect(pages.map((p) => p.group)).toEqual(["puzzle", "key"]);
+  });
 });
