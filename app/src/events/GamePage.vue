@@ -111,6 +111,7 @@ async function downloadOrganisers() {
           <label><span>{{ t("gp.howSub") }}</span><input type="text" dir="auto" v-model="page.howSub" :placeholder="t('gp.howSubPh')" /></label>
           <label><span>{{ t("gp.cards") }}</span><textarea dir="auto" rows="3" v-model="page.cards" :placeholder="t('gp.cardsPh')" /></label>
           <label class="check"><input type="checkbox" v-model="page.showStations" /> {{ t("gp.showStations") }}</label>
+          <label class="check"><input type="checkbox" v-model="page.showLength" /> {{ t("gp.showLength") }}</label>
           <label><span>{{ t("gp.bring") }}</span><textarea dir="auto" rows="3" v-model="page.bring" :placeholder="t('gp.bringPh')" /></label>
           <label><span>{{ t("gp.safety") }}</span><textarea dir="auto" rows="2" v-model="page.safety" :placeholder="t('gp.safetyPh')" /></label>
           <label><span>{{ t("gp.links") }}</span><textarea dir="auto" rows="2" v-model="page.links" :placeholder="t('gp.linksPh')" /></label>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clock, decodeReport, encodeReport, makeReport, summarize } from "./report.js";
+import { clock, decodeReport, duration, encodeReport, makeReport, summarize } from "./report.js";
 
 const t0 = Date.parse("2026-12-20T16:00:00Z");
 const state = {
@@ -44,6 +44,23 @@ describe("playtest reports", () => {
     expect(sum.stations[1].time).toBe(450);
     expect(sum.slowest).toBe(1);
     expect(summarize([], 2).slowest).toBe(-1);
+  });
+
+  it("marks a station much slower than the others", () => {
+    const one = { total: 2000, s: [[200, 0, 0], [240, 0, 0], [900, 3, 4], [180, 0, 0]] };
+    expect(summarize([one], 4).tooSlow).toEqual([2]);
+    // Short games: a station of a minute and a half is never too slow.
+    expect(summarize([{ total: 200, s: [[20, 0, 0], [30, 0, 0], [90, 0, 0]] }], 3).tooSlow).toEqual([]);
+  });
+
+  it("says how long in words", () => {
+    expect(duration(80 * 60, "he")).toBe("כשעה ו־20 דקות");
+    expect(duration(90 * 60, "he")).toBe("כשעה וחצי");
+    expect(duration(121 * 60, "he")).toBe("כשעתיים");
+    expect(duration(40 * 60, "he")).toBe("כ־40 דקות");
+    expect(duration(3 * 3600 + 15 * 60, "he")).toBe("כ־3 שעות ורבע");
+    expect(duration(80 * 60, "en")).toBe("about 1 h 20 min");
+    expect(duration(60, "en")).toBe("about 5 min");
   });
 
   it("shows times as a clock", () => {

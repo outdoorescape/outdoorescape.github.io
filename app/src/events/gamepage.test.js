@@ -237,7 +237,10 @@ describe("game pages", () => {
     expect(org).toContain("<td>6:40</td>"); // station 1: the median of 5:00 and 8:20
     expect(org).toContain("🐢 slowest");
     expect(org).toContain("<b>16:40</b>");
-    expect(buildPublicPage(ev)).not.toContain("playtests");
+    // Only the game's length goes public (see below): never the stations' times.
+    const pub = buildPublicPage(ev);
+    expect(pub).not.toContain('id="playtests"');
+    expect(pub).not.toContain("6:40");
   });
 
   it("lists what to get and bring, with the details from the stations' settings", () => {
@@ -248,5 +251,16 @@ describe("game pages", () => {
     expect(html).toContain("Scissors · station 2");
     expect(html).toContain("A split pin");
     expect(buildPublicPage(ev)).toContain("a shopping list");
+  });
+
+  it("tells the game's length from its playtests, unless asked not to", () => {
+    const ev = event();
+    expect(buildPublicPage(ev)).not.toContain("⏱️");
+    ev.playtests = [{ at: 1, total: 4700, s: [[300, 0, 0], [500, 0, 0], [400, 0, 0], [1600, 3, 2]] }];
+    ev.stations = [...ev.stations, { id: "c", type: "x" }, { id: "d", type: "x", title: "Slow" }];
+    expect(buildPublicPage(ev)).toContain("⏱️ about <b>1</b> h 20 min (from 1 playtest)");
+    expect(buildOrganiserPage(ev)).toContain("worth another hint");
+    ev.page.showLength = false;
+    expect(buildPublicPage(ev)).not.toContain("⏱️");
   });
 });

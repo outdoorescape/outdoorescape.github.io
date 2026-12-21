@@ -7,7 +7,7 @@ import themesCss from "../themes.css?raw";
 import { sealedPage } from "./seal.js";
 import { keyHolder, keysIn, placeOf } from "../play/gamelink.js";
 import { symbols } from "../locks/locks.js";
-import { clock, summarize } from "../play/report.js";
+import { clock, duration, summarize } from "../play/report.js";
 import { shoppingList, shoppingText } from "./shopping.js";
 
 /** Words printed on the pages themselves, in the page's language. */
@@ -26,6 +26,8 @@ const WORDS = {
     factLocks: (n) => (n === 1 ? "מנעול אחד" : `${n} מנעולים`),
     factPages: (n) => `${n} כרטיסיות חידה`,
     factKinds: (n) => `${n} סוגי אתגרים`,
+    factLength: (d, n) => `⏱️ ${d} (לפי ${n === 1 ? "מבחן משחק אחד" : `${n} מבחני משחק`})`,
+    ptTooSlow: "💡 איטית בהרבה משאר התחנות: שווה להוסיף רמז או להקל את החידה.",
     orgLead: "כל הפתרונות, הקודים והרמזים, איפה כל כרטיס ומפתח, ובסוף רשימת הכנות. התשובות מוסתרות: הקישו עליהן כדי לראות.",
     summarySub: "הקישו על תשובה או קוד כדי לחשוף אותם.",
     stationsOrgSub: "תחנה אחרי תחנה: האתגר, איפה מניחים כל דף, התשובה, ובודק קוד למנעול.",
@@ -117,6 +119,8 @@ const WORDS = {
     factLocks: (n) => (n === 1 ? "1 lock" : `${n} locks`),
     factPages: (n) => `${n} puzzle cards`,
     factKinds: (n) => `${n} kinds of challenge`,
+    factLength: (d, n) => `⏱️ ${d} (from ${n === 1 ? "1 playtest" : `${n} playtests`})`,
+    ptTooSlow: "💡 Much slower than the other stations: worth another hint or an easier puzzle.",
     orgLead: "Every answer, code and hint, where each card and key goes, and a checklist at the end. Answers are hidden: tap one to see it.",
     summarySub: "Tap an answer or a code to reveal it.",
     stationsOrgSub: "Station by station: the challenge, where each page goes, the answer, and a code tester for the lock.",
@@ -216,6 +220,7 @@ export function pageDefaults(lang = "he") {
     lead: "",
     facts: "",
     cards: "",
+    showLength: true,
     howSub: "",
     orgText: "",
     showStations: true,
@@ -414,6 +419,9 @@ export function buildPublicPage(
     const pages = (pack?.stations || []).flat().filter((s) => (s.role || "puzzle") === "puzzle").length;
     facts = [w.factStations(event.stations.length), locks ? w.factLocks(locks) : "", pages ? w.factPages(pages) : "", kinds.length ? w.factKinds(kinds.length) : ""].filter(Boolean);
   }
+  // How long the game takes, measured in its playtests.
+  const tested = summarize(event.playtests, event.stations.length);
+  if (page.showLength !== false && tested.total != null) facts = [w.factLength(duration(tested.total, page.lang), tested.count), ...facts];
   return `${head(page, title, { root })}
 <body>
 <header class="top"><div class="wrap">
@@ -635,6 +643,7 @@ export function buildOrganiserPage(event, { nameOf = () => "", publicFile = file
   #check-count { font-weight: 800; color: var(--accent-primary); }
   tr.slow td { background: color-mix(in srgb, var(--accent-highlight) 16%, transparent); }
   .slow-tag { font-size: 12px; color: var(--accent-highlight); }
+  .too-slow { font-size: 13px; color: var(--ink-muted); margin-top: 2px; }
   .lock-kinds { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
   .lock-kind { background: var(--bg-card); border: 1px solid var(--line); border-radius: 99px; padding: 3px 12px; font-weight: 700; font-size: 14px; }
   ul.check.locks li { flex-wrap: wrap; justify-content: space-between; }
@@ -731,7 +740,7 @@ ${tests.count ? `  <section id="playtests">
 ${tests.stations
   .map(
     (x, i) =>
-      `      <tr${i === tests.slowest ? ' class="slow"' : ""}><td>${i + 1}</td><td>${esc(event.stations[i]?.title || nameOf(event.stations[i]?.type))}${i === tests.slowest ? ` <b class="slow-tag">${w.ptSlowest}</b>` : ""}</td><td>${clock(x.time)}</td><td>${x.hints || ""}</td><td>${x.wrong || ""}</td></tr>`,
+      `      <tr${i === tests.slowest ? ' class="slow"' : ""}><td>${i + 1}</td><td>${esc(event.stations[i]?.title || nameOf(event.stations[i]?.type))}${i === tests.slowest ? ` <b class="slow-tag">${w.ptSlowest}</b>` : ""}${tests.tooSlow.includes(i) ? `<div class="too-slow">${w.ptTooSlow}</div>` : ""}</td><td>${clock(x.time)}</td><td>${x.hints || ""}</td><td>${x.wrong || ""}</td></tr>`,
   )
   .join("\n")}
 ${tests.total != null ? `      <tr><td></td><td><b>${w.ptTotal}</b></td><td><b>${clock(tests.total)}</b></td><td></td><td></td></tr>` : ""}

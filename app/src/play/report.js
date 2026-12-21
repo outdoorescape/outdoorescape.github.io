@@ -76,7 +76,23 @@ export function summarize(playtests, n) {
   });
   const times = stations.map((s) => s.time ?? -1);
   const slowest = list.length && Math.max(...times) > 0 ? times.indexOf(Math.max(...times)) : -1;
-  return { count: list.length, total: median(list.map((p) => p.total)), stations, slowest };
+  // Much slower than the game's usual station (and over two minutes): worth
+  // a look, perhaps another hint or an easier puzzle.
+  const usual = median(stations.map((s) => s.time));
+  const known = stations.filter((s) => s.time != null).length;
+  const tooSlow = known >= 3 && usual ? stations.map((s, i) => (s.time != null && s.time > 120 && s.time > usual * 1.8 ? i : -1)).filter((i) => i >= 0) : [];
+  return { count: list.length, total: median(list.map((p) => p.total)), stations, slowest, tooSlow };
+}
+
+/** How long, in words, rounded to five minutes: "כשעה ו־20 דקות", "about 1 h 20 min". */
+export function duration(sec, lang = "he") {
+  const all = Math.max(5, Math.round(sec / 300) * 5);
+  const h = Math.floor(all / 60);
+  const m = all % 60;
+  if (lang !== "he") return `about ${h ? `${h} h` : ""}${h && m ? " " : ""}${m ? `${m} min` : ""}`;
+  if (!h) return `כ־${m} דקות`;
+  const hours = h === 1 ? "כשעה" : h === 2 ? "כשעתיים" : `כ־${h} שעות`;
+  return m === 0 ? hours : m === 30 ? `${hours} וחצי` : m === 15 ? `${hours} ורבע` : `${hours} ו־${m} דקות`;
 }
 
 /** 75 seconds → "1:15"; an hour or more → "1:02:05". */

@@ -4,7 +4,7 @@
 import { computed } from "vue";
 import "./playtestMessages.js";
 import { lang, t } from "../i18n.js";
-import { clock, summarize } from "../play/report.js";
+import { clock, duration, summarize } from "../play/report.js";
 
 const props = defineProps({ event: { type: Object, required: true } });
 const list = computed(() => props.event.playtests || []);
@@ -24,6 +24,7 @@ function remove(p) {
       <p class="hint">
         <b>{{ t("pt.count", { n: list.length }) }}</b> · {{ t("pt.sub") }}
       </p>
+      <p v-if="sum.total != null" class="length">⏱️ {{ t("pt.length", { d: duration(sum.total, lang) }) }}</p>
       <table>
         <thead>
           <tr>
@@ -40,6 +41,7 @@ function remove(p) {
             <td>
               {{ event.stations[i]?.icon }} {{ event.stations[i]?.title || t("pt.station") + ` ${i + 1}` }}
               <span v-if="i === sum.slowest" class="tag">🐢 {{ t("pt.slowest") }}</span>
+              <div v-if="sum.tooSlow.includes(i)" class="too-slow">💡 {{ t("pt.tooSlow") }}</div>
             </td>
             <td class="num">{{ clock(s.time) }}</td>
             <td class="num">{{ s.hints || "" }}</td>
@@ -74,6 +76,10 @@ function remove(p) {
   gap: 8px;
   padding: 4px 16px;
 }
+.length {
+  margin: 0;
+  font-weight: 700;
+}
 h3 {
   font-size: 18px;
   margin: 0;
@@ -103,6 +109,10 @@ tr.slow td {
 }
 tr.total td {
   font-weight: 700;
+}
+.too-slow {
+  font-size: 12px;
+  color: var(--muted);
 }
 .tag {
   font-size: 12px;
