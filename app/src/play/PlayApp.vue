@@ -157,9 +157,12 @@ const typed = reactive({});
 const dialled = reactive({});
 const wrong = reactive({});
 const locks = ref({});
-async function tryAnswer(i, how) {
+// A tapped picture: its name is the answer. The last one tapped, to mark it.
+const tapped = reactive({});
+async function tryAnswer(i, how, picked = "") {
   const st = state.open[i];
-  const input = how === "lock" ? normCode(dialled[i], st.lk.t) : how === "none" ? "" : normAnswer(typed[i]);
+  if (how === "pick") tapped[i] = picked;
+  const input = how === "lock" ? normCode(dialled[i], st.lk.t) : how === "none" ? "" : how === "pick" ? normAnswer(picked) : normAnswer(typed[i]);
   if (how !== "none" && !input) return;
   busy.value = `s${i}`;
   // A typed answer: the whole of it, then the runs of its words.
@@ -494,7 +497,7 @@ window.addEventListener("hashchange", async () => {
           <p v-if="state.open[i].tx" class="text">{{ state.open[i].tx }}</p>
           <p v-if="state.open[i].ky" class="where">🔑 {{ w.keyFrom(state.open[i].ky.n, state.open[i].ky.ti) }}</p>
           <p v-if="tester && showAnswers && tester[i]" class="notes">
-            <span v-if="tester[i].answer">🔑 {{ w.tryAnswer }}: <b dir="auto">{{ tester[i].answer }}</b></span>
+            <span v-if="tester[i].answer">🔑 {{ w.tryAnswer }}: <b dir="auto">{{ tester[i].answer.split("|").join(" / ") }}</b></span>
             <span v-if="tester[i].code">⚿ {{ w.tryCode }}: <b dir="auto">{{ tester[i].code }}</b></span>
             <span v-if="tester[i].place">📍 {{ w.tryPlace }}: <b dir="ltr">{{ tester[i].place }}</b></span>
           </p>
@@ -566,8 +569,26 @@ window.addEventListener("hashchange", async () => {
             </div>
             <button class="go wide" :disabled="busy === `s${i}`" @click="tryAnswer(i, 'lock')">{{ busy === `s${i}` ? "…" : w.openLock }}</button>
           </template>
+          <template v-if="state.open[i].pk">
+            <p class="ask">👆 {{ w.pickAsk }}</p>
+            <div class="picks">
+              <button
+                v-for="p in state.open[i].pk"
+                :key="p.n"
+                type="button"
+                class="pick"
+                :class="{ miss: wrong[i] && tapped[i] === p.n }"
+                :disabled="busy === `s${i}`"
+                :aria-label="p.n"
+                @click="tryAnswer(i, 'pick', p.n)"
+              >
+                {{ p.e }}
+              </button>
+            </div>
+          </template>
           <template v-if="state.open[i].an">
-            <p v-if="state.open[i].cd" class="ask or">{{ w.orAnswer }}</p>
+            <p v-if="state.open[i].pk" class="ask or">{{ w.orType }}</p>
+            <p v-else-if="state.open[i].cd" class="ask or">{{ w.orAnswer }}</p>
             <p v-else-if="state.open[i].gp" class="ask or">{{ w.gpsOr }}</p>
             <form class="answer" @submit.prevent="tryAnswer(i, 'text')">
               <input v-model="typed[i]" dir="auto" autocomplete="off" :placeholder="w.answerPlaceholder" />
@@ -837,6 +858,29 @@ button {
   display: flex;
   justify-content: center;
   margin: 8px 0 16px;
+}
+.picks {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: 6px 0 12px;
+}
+.pick {
+  aspect-ratio: 1;
+  font-size: 44px;
+  line-height: 1;
+  border-radius: 16px;
+  border: 2px solid var(--line, #ddd);
+  background: var(--card, #fff);
+  cursor: pointer;
+  font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", sans-serif;
+}
+.pick:active {
+  transform: scale(0.95);
+}
+.pick.miss {
+  border-color: #c0392b;
+  opacity: 0.45;
 }
 .nope {
   color: #c62828;
