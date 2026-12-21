@@ -15,6 +15,7 @@ import {
   downloadJson,
   duplicateEvent,
   duplicateStation,
+  events as allEvents,
   exportEvents,
   exportFileName,
   findEvent,
@@ -157,6 +158,10 @@ function drop(i) {
   if (dragFrom.value >= 0) moveStationTo(event.value, dragFrom.value, i);
   dragFrom.value = dragOver.value = -1;
 }
+// Teams on different routes: the other teams' games, in order.
+const teamGames = computed(() =>
+  event.value?.team ? allEvents.filter((e) => e.team?.group === event.value.team.group).sort((a, b) => a.team.k - b.team.k) : [],
+);
 </script>
 
 <template>
@@ -164,6 +169,18 @@ function drop(i) {
     <p v-if="!event" class="none">{{ t("ev.notFound") }} <a href="#/events">{{ t("ev.backToEvents") }}</a></p>
     <template v-else>
       <input type="text" dir="auto" v-model="event.name" class="name" :aria-label="t('ev.name')" />
+      <nav v-if="event.team" class="teams" :aria-label="t('ev.teams')">
+        <span>{{ t("ev.teams") }}:</span>
+        <a
+          v-for="x in teamGames"
+          :key="x.id"
+          :href="`#/event/${x.id}`"
+          :class="{ here: x.id === event.id }"
+          :style="{ '--team': x.team.colour }"
+          ><span aria-hidden="true">{{ x.team.mark }}</span> {{ x.team.name }}</a
+        >
+        <small class="hint">{{ t("ev.teamsHint") }}</small>
+      </nav>
 
       <!-- The game at a glance: each station, its code and what it opens. -->
       <section v-if="event.stations.length" class="flow" :aria-label="t('flow.heading')">
@@ -408,6 +425,29 @@ function drop(i) {
 </template>
 
 <style scoped>
+.teams {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  margin: 4px 0 12px;
+  font-size: 14px;
+}
+.teams a {
+  padding: 3px 12px;
+  border-radius: 999px;
+  border: 2px solid var(--team);
+  color: var(--team);
+  font-weight: 700;
+  text-decoration: none;
+}
+.teams a.here {
+  background: var(--team);
+  color: #fff;
+}
+.teams small {
+  flex-basis: 100%;
+}
 .night-toggle {
   display: inline-flex;
   align-items: center;
