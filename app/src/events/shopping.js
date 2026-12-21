@@ -18,7 +18,8 @@ const NEEDS = {
   route: ["compass"],
   cube: ["scissors", "tape"],
   "trick-text": [(s) => (s.mode === "mirror" ? ["mirror"] : null)],
-  guidebook: [(s) => ["book", { name: s.book || "" }]],
+  // The book, map or brochure the questions are about, when there is one.
+  guidebook: [(s) => (String(s.book || "").trim() ? ["source", { name: String(s.book).trim() }] : null)],
 };
 
 const PHYSICAL = new Set(["digits", "letters", "directions", "keypad", "key"]);
@@ -35,6 +36,7 @@ const WORDS = {
     colour: () => "מדפסת צבעונית",
     transparency: () => "שקפים להדפסה, שמתאימים למדפסת",
     book: ({ name }) => (name ? `הספר: ${name}` : "הספר שהחידה מבוססת עליו"),
+    source: ({ name }) => `${name} (השאלות מתבססות עליו)`,
     compass: () => "מצפן",
     mirror: () => "מראה קטנה",
     boxes: ({ n }) => (n === 1 ? "קופסה או פאוץ' שאפשר לנעול" : `${n} קופסאות או פאוצ'ים שאפשר לנעול`),
@@ -52,6 +54,7 @@ const WORDS = {
     colour: () => "A colour printer",
     transparency: () => "Transparencies that suit your printer",
     book: ({ name }) => (name ? `The book: ${name}` : "The book the puzzle is built on"),
+    source: ({ name }) => `${name} (the questions are about it)`,
     compass: () => "A compass",
     mirror: () => "A small mirror",
     boxes: ({ n }) => (n === 1 ? "A box or pouch that can be locked" : `${n} boxes or pouches that can be locked`),

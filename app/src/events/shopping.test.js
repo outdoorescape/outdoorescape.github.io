@@ -18,7 +18,7 @@ describe("the shopping list", () => {
   it("gathers what each station's tool needs, once per thing", () => {
     const list = shoppingList(event, (st) => settings[st.id]);
     const line = (id) => list.find((x) => x.id === id);
-    expect(line("book").params.name).toBe("Park guide");
+    expect(line("source").params.name).toBe("Park guide");
     expect(line("scissors").stations).toEqual([2, 3]);
     expect(line("pin").stations).toEqual([3]);
     expect(line("stick").params.d).toBe(40);
@@ -32,7 +32,7 @@ describe("the shopping list", () => {
 
   it("does without the settings, and says each line in the game's language", () => {
     const list = shoppingList(event);
-    expect(list.find((x) => x.id === "book").params.name).toBe("");
+    expect(list.find((x) => x.id === "source")).toBeUndefined(); // no source named: nothing to bring
     expect(list.find((x) => x.id === "tape")).toBeTruthy(); // the scytale's printed roll
     expect(shoppingText(list.find((x) => x.id === "scissors"), "he")).toBe("מספריים · תחנה 2, 3");
     expect(shoppingText({ id: "boxes", params: { n: 2 }, stations: [] }, "en")).toBe("2 boxes or pouches that can be locked");

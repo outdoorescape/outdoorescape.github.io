@@ -244,7 +244,7 @@ describe("game pages", () => {
     const ev = event();
     ev.stations = [{ id: "g", type: "guidebook", title: "Q" }, { id: "w", type: "wheel", title: "W" }];
     const html = buildOrganiserPage(ev, { settingsOf: (st) => (st.id === "g" ? { book: "The park map" } : {}) });
-    expect(html).toContain("The book: The park map · station 1");
+    expect(html).toContain("The park map (the questions are about it) · station 1");
     expect(html).toContain("Scissors · station 2");
     expect(html).toContain("A split pin");
     expect(buildPublicPage(ev)).toContain("a shopping list");
