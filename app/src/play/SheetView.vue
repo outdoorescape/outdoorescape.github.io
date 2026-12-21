@@ -36,16 +36,14 @@ const print = () => frame.value?.contentWindow?.postMessage("print", "*");
 <template>
   <div class="sheets">
     <div ref="box" class="view" :class="{ big }">
-      <div :style="{ width: `${(pageW + 2 * GAP) * scale}px`, height: `${pageH * scale}px` }">
-        <iframe
-          ref="frame"
-          :srcdoc="doc"
-          sandbox="allow-scripts allow-modals"
-          referrerpolicy="no-referrer"
-          :title="words.puzzle"
-          :style="{ width: `${pageW + 2 * GAP}px`, height: `${pageH}px`, transform: `scale(${scale})` }"
-        />
-      </div>
+      <iframe
+        ref="frame"
+        :srcdoc="doc"
+        sandbox="allow-scripts allow-modals"
+        referrerpolicy="no-referrer"
+        :title="words.puzzle"
+        :style="{ width: `${Math.ceil((pageW + 2 * GAP) * scale)}px`, height: `${Math.ceil(pageH * scale)}px` }"
+      />
     </div>
     <div class="tools">
       <button class="tool-btn" @click="big = !big">{{ big ? words.fit : words.zoom }}</button>
@@ -70,11 +68,8 @@ const print = () => frame.value?.contentWindow?.postMessage("print", "*");
 iframe {
   display: block;
   border: 0;
-  transform-origin: 0 0;
   background: transparent;
-}
-[dir="rtl"] iframe {
-  transform-origin: 100% 0;
+  margin-inline: auto;
 }
 .tool-btn {
   border: 1.5px solid color-mix(in srgb, var(--ink-muted) 40%, transparent);

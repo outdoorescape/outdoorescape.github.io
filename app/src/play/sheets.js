@@ -22,6 +22,14 @@ addEventListener("message",function(e){
   print();
 });`;
 
+// On screen the pages shrink to the frame's width (CSS zoom, inside the
+// frame): a frame scaled down from outside is drawn with scrollbars and cut
+// off on some phones. Printing is not zoomed.
+function fitScript(sheets, gap) {
+  const w = Math.max(1, ...sheets.map((s) => Number(s.w) || 0)) + 2 * gap;
+  return `(function(){function fit(){document.documentElement.style.setProperty("--fit",String(Math.min(1,innerWidth/${w})));}fit();addEventListener("resize",fit);})();`;
+}
+
 export function sheetDoc(sheets, css, dir, gap = 16) {
   const n = nonce();
   const policy = `default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:; script-src 'nonce-${n}'`;
@@ -34,8 +42,10 @@ export function sheetDoc(sheets, css, dir, gap = 16) {
 html,body{margin:0;background:transparent;}
 body{padding:${gap}px;display:flex;flex-direction:column;align-items:center;gap:${gap}px;}
 .one .sheet{box-shadow:0 2px 10px rgba(0,0,0,.18);}
+@media screen{html{zoom:var(--fit,1);}}
 @media print{body{padding:0;gap:0;display:block}.one .sheet{box-shadow:none;margin:0}}
 </style>
 <script nonce="${n}">${PRINT_SCRIPT}</script>
+<script nonce="${n}">${fitScript(sheets, gap)}</script>
 </head><body>${body}</body></html>`;
 }
