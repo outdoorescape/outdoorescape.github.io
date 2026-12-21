@@ -168,7 +168,7 @@ const titleStyle = computed(() => ({
   color-scheme: light;
 }
 .sheet {
-  --card-font: "Frank Ruhl Libre", "David", serif;
+  --card-font: "Heebo", Arial, sans-serif;
   --card-ink: #111;
   --card-accent: #111;
   --card-tint: #e6e6e6;
@@ -197,7 +197,7 @@ const titleStyle = computed(() => ({
   padding: 0 2.2mm;
   border: 0.3mm solid #444;
   border-radius: 999px;
-  font-family: Arial, sans-serif;
+  font-family: "Heebo", Arial, sans-serif;
   font-weight: 700;
   color: #222;
   white-space: nowrap;
@@ -207,7 +207,7 @@ const titleStyle = computed(() => ({
 .station-tag {
   position: absolute;
   inset-inline-end: 6mm;
-  font-family: Arial, sans-serif;
+  font-family: "Heebo", Arial, sans-serif;
   font-size: 7pt;
   color: #888;
 }
@@ -219,7 +219,7 @@ const titleStyle = computed(() => ({
   gap: 0.35em;
   color: #666;
   text-decoration: none;
-  font-family: Arial, sans-serif;
+  font-family: "Heebo", Arial, sans-serif;
   white-space: nowrap;
 }
 .brand svg {
@@ -232,13 +232,13 @@ const titleStyle = computed(() => ({
   text-align: center;
   font-weight: bold;
   color: #000;
-  font-family: Arial, sans-serif;
+  font-family: "Heebo", Arial, sans-serif;
   user-select: none;
 }
 .sheet-title {
   position: absolute;
   border-bottom: 1.2pt solid #222;
-  font-family: "David", "Frank Ruhl Libre", "Times New Roman", serif;
+  font-family: "Heebo", Arial, sans-serif;
   font-weight: bold;
   white-space: nowrap;
   overflow: hidden;

@@ -176,7 +176,7 @@ button:disabled {
 .imposed-cut {
   position: absolute;
   color: #222;
-  font: 15pt Arial, sans-serif;
+  font: 15pt "Heebo", Arial, sans-serif;
   -webkit-print-color-adjust: exact;
   print-color-adjust: exact;
 }

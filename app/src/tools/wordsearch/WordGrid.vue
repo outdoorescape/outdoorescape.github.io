@@ -72,7 +72,7 @@ const bands = computed(() =>
   stroke-width: 0.4;
 }
 .ch {
-  font-family: "Frank Ruhl Libre", "David", serif;
+  font-family: "Heebo", Arial, sans-serif;
   font-weight: 700;
   text-anchor: middle;
   fill: #000;

@@ -75,11 +75,11 @@ const arc = computed(() => {
     <polygon points="0,-47 -3.2,-40 3.2,-40" fill="#222" />
     <text
       v-for="c in cardinals" :key="c.k" :x="c.x" :y="c.y"
-      text-anchor="middle" dominant-baseline="central" font-size="8" font-weight="700" font-family="Arial, sans-serif"
+      text-anchor="middle" dominant-baseline="central" font-size="8" font-weight="700" font-family="Heebo, Arial, sans-serif"
     >{{ c.text }}</text>
     <text
       v-for="n in numbers" :key="n.d" :x="n.x" :y="n.y"
-      text-anchor="middle" dominant-baseline="central" font-size="4.6" fill="#444" font-family="Arial, sans-serif"
+      text-anchor="middle" dominant-baseline="central" font-size="4.6" fill="#444" font-family="Heebo, Arial, sans-serif"
     >{{ n.d }}</text>
     <path v-if="showArc && arc" :d="arc" fill="none" stroke="#888" stroke-width="0.8" stroke-dasharray="1.6 1.2" />
     <line :x1="arrow.tail.x" :y1="arrow.tail.y" :x2="arrow.tip.x" :y2="arrow.tip.y" stroke="#111" stroke-width="2.4" stroke-linecap="round" />

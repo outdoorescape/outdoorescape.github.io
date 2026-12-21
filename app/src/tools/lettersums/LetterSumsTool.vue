@@ -161,7 +161,7 @@ function print() {
   flex-direction: column;
   align-items: center;
   gap: 5mm;
-  font-family: "Frank Ruhl Libre", "David", serif;
+  font-family: "Heebo", Arial, sans-serif;
 }
 .body p {
   margin: 0;
@@ -173,7 +173,7 @@ function print() {
 .sum {
   display: flex;
   flex-direction: column;
-  font-family: Arial, "Noto Sans Hebrew", sans-serif;
+  font-family: "Heebo", Arial, sans-serif;
   font-weight: 700;
 }
 .sum-row {
@@ -202,7 +202,7 @@ function print() {
   align-items: baseline;
 }
 .clue {
-  font-family: Arial, "Noto Sans Hebrew", sans-serif;
+  font-family: "Heebo", Arial, sans-serif;
   font-weight: 700;
   font-size: 1.2em;
 }
@@ -224,7 +224,7 @@ function print() {
   gap: 1mm;
 }
 .code-letter {
-  font-family: Arial, "Noto Sans Hebrew", sans-serif;
+  font-family: "Heebo", Arial, sans-serif;
   font-weight: 700;
 }
 .box {
@@ -236,13 +236,13 @@ function print() {
   font-size: 1.2em;
 }
 .key-sum {
-  font-family: Arial, sans-serif;
+  font-family: "Heebo", Arial, sans-serif;
   font-size: 1.2em;
 }
 .key-letters {
   display: flex;
   flex-wrap: wrap;
   gap: 2mm 6mm;
-  font-family: Arial, "Noto Sans Hebrew", sans-serif;
+  font-family: "Heebo", Arial, sans-serif;
 }
 </style>

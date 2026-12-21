@@ -284,7 +284,7 @@ function print() {
   display: flex;
   flex-direction: column;
   gap: 2mm;
-  font-family: "Frank Ruhl Libre", "David", serif;
+  font-family: "Heebo", Arial, sans-serif;
   font-size: 11pt;
 }
 .key-art {

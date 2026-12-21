@@ -32,7 +32,7 @@ watch(
     const token = ++measureToken;
     if (input.mode !== "flow" || prep.value.problems.length) return;
     const weight = prep.value.bold ? 700 : 400;
-    await document.fonts.load(`${weight} 16px "Frank Ruhl Libre"`, "אבג abc 123");
+    await document.fonts.load(`${weight} 16px "Heebo"`, "אבג abc 123");
     await nextTick(); // the hidden copy now shows the current paragraphs
     if (token !== measureToken || !measurer.value) return;
     flowLayout.value = { prep: prep.value, layout: measureFlow(measurer.value.$el, prep.value) };

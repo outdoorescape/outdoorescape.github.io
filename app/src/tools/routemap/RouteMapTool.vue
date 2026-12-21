@@ -303,7 +303,7 @@ function print() {
 .note {
   margin: 0;
   text-align: center;
-  font-family: "Frank Ruhl Libre", "David", serif;
+  font-family: "Heebo", Arial, sans-serif;
   font-weight: 700;
   line-height: 1.5;
 }
@@ -312,7 +312,7 @@ function print() {
   flex-direction: column;
   align-items: center;
   gap: 2mm;
-  font-family: "Frank Ruhl Libre", "David", serif;
+  font-family: "Heebo", Arial, sans-serif;
 }
 .key p {
   margin: 0;

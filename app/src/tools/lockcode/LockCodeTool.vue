@@ -203,7 +203,7 @@ function print() {
   flex-direction: column;
   align-items: center;
   gap: 3mm;
-  font-family: "Frank Ruhl Libre", "David", serif;
+  font-family: "Heebo", Arial, sans-serif;
   text-align: center;
 }
 .body p {
@@ -262,7 +262,7 @@ function print() {
   font-weight: 700;
 }
 .val {
-  font-family: "Inter", sans-serif;
+  font-family: "Heebo", Arial, sans-serif;
   font-size: 0.85em;
 }
 .label {

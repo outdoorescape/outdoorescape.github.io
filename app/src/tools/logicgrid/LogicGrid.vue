@@ -148,12 +148,12 @@ const left = (x, w) => (props.plan.rtl ? size.value.W - x - w : x);
   stroke-width: 0.5;
 }
 .cat {
-  font-family: "Frank Ruhl Libre", "David", serif;
+  font-family: "Heebo", Arial, sans-serif;
   font-weight: 700;
   fill: #000;
 }
 .item {
-  font-family: "Frank Ruhl Libre", "David", serif;
+  font-family: "Heebo", Arial, sans-serif;
   fill: #111;
 }
 .tick {

@@ -222,7 +222,7 @@ function print() {
   color: #fff;
   display: grid;
   place-items: center;
-  font: 700 13pt Arial, sans-serif;
+  font: 700 13pt "Heebo", Arial, sans-serif;
   print-color-adjust: exact;
   -webkit-print-color-adjust: exact;
 }

@@ -301,7 +301,7 @@ input:disabled {
   left: 0;
   right: 0;
   text-align: center;
-  font-family: "Frank Ruhl Libre", "David", serif;
+  font-family: "Heebo", Arial, sans-serif;
   font-weight: 700;
   color: #000;
 }
@@ -358,7 +358,7 @@ input:disabled {
   gap: 3mm;
   font-size: 10.5pt;
   line-height: 1.5;
-  font-family: "Frank Ruhl Libre", "David", serif;
+  font-family: "Heebo", Arial, sans-serif;
 }
 .key-message {
   font-weight: 700;

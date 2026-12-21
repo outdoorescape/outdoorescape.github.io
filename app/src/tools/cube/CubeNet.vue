@@ -107,11 +107,11 @@ const faces = computed(() =>
   text-anchor: middle;
   dominant-baseline: central;
   fill: #777;
-  font-family: Arial, sans-serif;
+  font-family: "Heebo", Arial, sans-serif;
 }
 .piece {
   text-anchor: middle;
-  font-family: Arial, "Noto Sans Hebrew", sans-serif;
+  font-family: "Heebo", Arial, sans-serif;
   font-weight: 700;
   fill: #000;
 }
@@ -122,7 +122,7 @@ const faces = computed(() =>
 .order {
   text-anchor: middle;
   fill: #b3360f;
-  font-family: Arial, sans-serif;
+  font-family: "Heebo", Arial, sans-serif;
   font-weight: 700;
 }
 </style>

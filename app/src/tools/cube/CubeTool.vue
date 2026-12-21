@@ -149,7 +149,7 @@ function print() {
   flex-direction: column;
   align-items: center;
   gap: 4mm;
-  font-family: "Frank Ruhl Libre", "David", serif;
+  font-family: "Heebo", Arial, sans-serif;
 }
 .body p {
   margin: 0;

@@ -319,7 +319,7 @@ function print() {
   gap: 3mm;
 }
 .num {
-  font-family: Arial, sans-serif;
+  font-family: "Heebo", Arial, sans-serif;
   font-weight: bold;
   font-size: 7mm;
   line-height: 1;
@@ -331,7 +331,7 @@ function print() {
 .card-title {
   flex: 1;
   text-align: center;
-  font-family: "Frank Ruhl Libre", "David", serif;
+  font-family: "Heebo", Arial, sans-serif;
   font-weight: 700;
   font-size: 5mm;
 }
@@ -359,13 +359,13 @@ function print() {
   justify-content: center;
   align-items: center;
   text-align: center;
-  font-family: "Frank Ruhl Libre", "David", serif;
+  font-family: "Heebo", Arial, sans-serif;
   font-weight: 700;
   white-space: nowrap;
 }
 .key {
   border-collapse: collapse;
-  font-family: "Frank Ruhl Libre", "David", serif;
+  font-family: "Heebo", Arial, sans-serif;
   font-size: 11pt;
 }
 .key th,
@@ -379,7 +379,7 @@ function print() {
   border-bottom: 0.5mm solid #222;
 }
 .key .n {
-  font-family: Arial, sans-serif;
+  font-family: "Heebo", Arial, sans-serif;
   font-weight: bold;
   white-space: nowrap;
 }

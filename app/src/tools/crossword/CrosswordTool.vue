@@ -209,7 +209,7 @@ function print() {
   flex-direction: column;
   align-items: center;
   gap: 4mm;
-  font-family: "Frank Ruhl Libre", "David", serif;
+  font-family: "Heebo", Arial, sans-serif;
 }
 .body > p {
   margin: 0;
@@ -235,7 +235,7 @@ function print() {
   position: absolute;
   bottom: 0.4mm;
   inset-inline-end: 0.8mm;
-  font-family: Arial, sans-serif;
+  font-family: "Heebo", Arial, sans-serif;
   font-size: 6pt;
   font-weight: bold;
 }

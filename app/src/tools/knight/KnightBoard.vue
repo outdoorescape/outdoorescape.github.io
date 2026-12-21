@@ -75,7 +75,7 @@ const files = computed(() => [..."abcdefghij"].slice(0, props.plan.n));
   direction: ltr;
 }
 .letter {
-  font-family: "Frank Ruhl Libre", "David", serif;
+  font-family: "Heebo", Arial, sans-serif;
   font-weight: 700;
 }
 .step {

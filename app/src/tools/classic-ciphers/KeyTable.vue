@@ -36,7 +36,7 @@ table {
   border-collapse: collapse;
 }
 th {
-  font-family: Arial, sans-serif;
+  font-family: "Heebo", Arial, sans-serif;
   font-size: 0.55em;
   font-weight: 600;
   color: #444;
@@ -49,7 +49,7 @@ td {
   text-align: center;
   padding: 0.12em 0.18em;
   min-width: 1.15em;
-  font-family: "Frank Ruhl Libre", "David", serif;
+  font-family: "Heebo", Arial, sans-serif;
   white-space: nowrap;
 }
 td.plain {

@@ -120,13 +120,13 @@ const marked = computed(() => {
   stroke-width: 0.4;
 }
 .label {
-  font-family: Arial, sans-serif;
+  font-family: "Heebo", Arial, sans-serif;
   font-weight: bold;
   text-anchor: middle;
   fill: #333;
 }
 .ch {
-  font-family: "Frank Ruhl Libre", "David", serif;
+  font-family: "Heebo", Arial, sans-serif;
   font-weight: 700;
   text-anchor: middle;
   fill: #000;
@@ -141,7 +141,7 @@ const marked = computed(() => {
   fill-opacity: 0.85;
 }
 .order {
-  font-family: Arial, sans-serif;
+  font-family: "Heebo", Arial, sans-serif;
   fill: #b04a1a;
   font-weight: bold;
 }

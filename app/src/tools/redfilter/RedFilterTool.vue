@@ -179,7 +179,7 @@ function print() {
   display: flex;
   flex-direction: column;
   gap: 3mm;
-  font-family: "Frank Ruhl Libre", "David", serif;
+  font-family: "Heebo", Arial, sans-serif;
   font-size: 10.5pt;
   line-height: 1.45;
 }

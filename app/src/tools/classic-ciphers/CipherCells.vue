@@ -65,7 +65,7 @@ const em = (v) => `${v}em`;
 }
 .code {
   font-weight: 700;
-  font-family: "Frank Ruhl Libre", "David", serif;
+  font-family: "Heebo", Arial, sans-serif;
   white-space: nowrap;
 }
 .write {

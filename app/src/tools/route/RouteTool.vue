@@ -467,7 +467,7 @@ button.small {
   border-top: 0.4pt dashed #999;
 }
 .key {
-  font-family: Arial, "Noto Sans Hebrew", sans-serif;
+  font-family: "Heebo", Arial, sans-serif;
   font-size: 10pt;
   display: flex;
   flex-direction: column;

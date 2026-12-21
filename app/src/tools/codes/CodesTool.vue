@@ -293,13 +293,13 @@ function print() {
   align-items: center;
   line-height: 1;
   color: #555;
-  font-family: Arial, sans-serif;
+  font-family: "Heebo", Arial, sans-serif;
 }
 .key {
   display: flex;
   flex-direction: column;
   gap: 4mm;
-  font-family: "Frank Ruhl Libre", "David", serif;
+  font-family: "Heebo", Arial, sans-serif;
 }
 .key p {
   margin: 0;
@@ -336,7 +336,7 @@ function print() {
 }
 .tap-square th {
   color: #555;
-  font-family: Arial, sans-serif;
+  font-family: "Heebo", Arial, sans-serif;
   font-size: 0.7em;
 }
 </style>

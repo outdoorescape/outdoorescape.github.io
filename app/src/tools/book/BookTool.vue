@@ -31,12 +31,12 @@ usePageSize(() => s.paper);
 
 // Lines are broken here, with the printed font's real widths, so that line
 // and word numbers on the clue sheet match the printed page exactly.
-const FONT = '"Frank Ruhl Libre"';
+const FONT = '"Heebo"';
 const fontsReady = ref(false);
-document.fonts.load(`400 20px ${FONT}`).then(() => (fontsReady.value = true));
+document.fonts.load(`400 20px ${FONT}`, "אבג abc 123").then(() => (fontsReady.value = true));
 const ctx = document.createElement("canvas").getContext("2d");
 const measureAt100 = (text) => {
-  ctx.font = `400 100px ${FONT}, serif`;
+  ctx.font = `400 100px ${FONT}, Arial, sans-serif`;
   return ctx.measureText(text).width / 100; // in font sizes
 };
 
@@ -296,7 +296,7 @@ function print() {
 .text,
 .running-head,
 .folio {
-  font-family: "Frank Ruhl Libre", "David", serif;
+  font-family: "Heebo", Arial, sans-serif;
   font-weight: 400;
 }
 .line {
@@ -306,7 +306,7 @@ function print() {
 .num {
   flex: none;
   color: #777;
-  font-family: Arial, sans-serif;
+  font-family: "Heebo", Arial, sans-serif;
   font-size: 0.6em;
   text-align: center;
 }
@@ -323,7 +323,7 @@ function print() {
 }
 .clues-wrap,
 .key {
-  font-family: Arial, sans-serif;
+  font-family: "Heebo", Arial, sans-serif;
   font-size: 11pt;
 }
 .legend {
@@ -360,7 +360,7 @@ function print() {
   color: #777;
 }
 .key {
-  font-family: "Frank Ruhl Libre", "David", serif;
+  font-family: "Heebo", Arial, sans-serif;
 }
 .key table {
   border-collapse: collapse;

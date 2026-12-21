@@ -87,7 +87,7 @@ const separators = computed(() =>
   stroke-width: 0.2;
 }
 .letter {
-  font-family: "Frank Ruhl Libre", "David", serif;
+  font-family: "Heebo", Arial, sans-serif;
   font-weight: 700;
   fill: #000;
 }
@@ -97,7 +97,7 @@ const separators = computed(() =>
   stroke-width: 0.25;
 }
 .label {
-  font-family: "Frank Ruhl Libre", "David", serif;
+  font-family: "Heebo", Arial, sans-serif;
   fill: #555;
 }
 </style>

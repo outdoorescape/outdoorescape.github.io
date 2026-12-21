@@ -101,13 +101,13 @@ const route = computed(() => {
   fill: #000;
 }
 .label {
-  font-family: "Frank Ruhl Libre", "David", serif;
+  font-family: "Heebo", Arial, sans-serif;
   font-weight: 700;
   text-anchor: middle;
   fill: #000;
 }
 .ch {
-  font-family: "Frank Ruhl Libre", "David", serif;
+  font-family: "Heebo", Arial, sans-serif;
   font-weight: 700;
   text-anchor: middle;
   fill: #000;

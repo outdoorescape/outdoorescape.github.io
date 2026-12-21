@@ -188,7 +188,7 @@ function print() {
   white-space: nowrap;
 }
 .plain {
-  font-family: "Frank Ruhl Libre", "David", serif;
+  font-family: "Heebo", Arial, sans-serif;
   font-weight: 700;
   padding: 0 0.6mm;
 }
@@ -203,11 +203,11 @@ function print() {
   border: 0.4pt solid #bbb;
   border-radius: 1.5mm;
   padding: 1.5mm 2mm;
-  font-family: "Frank Ruhl Libre", "David", serif;
+  font-family: "Heebo", Arial, sans-serif;
   font-weight: 700;
 }
 .answer {
-  font-family: "Frank Ruhl Libre", "David", serif;
+  font-family: "Heebo", Arial, sans-serif;
   font-size: 12pt;
 }
 </style>

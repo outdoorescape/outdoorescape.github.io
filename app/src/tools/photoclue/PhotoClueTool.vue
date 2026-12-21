@@ -312,7 +312,7 @@ function print() {
 .caption {
   margin: 0;
   text-align: center;
-  font-family: "Frank Ruhl Libre", "David", serif;
+  font-family: "Heebo", Arial, sans-serif;
   font-weight: 700;
   line-height: 1.5;
 }
@@ -321,7 +321,7 @@ function print() {
   flex-direction: column;
   align-items: center;
   gap: 2mm;
-  font-family: "Frank Ruhl Libre", "David", serif;
+  font-family: "Heebo", Arial, sans-serif;
 }
 .key p {
   margin: 0;
@@ -344,7 +344,7 @@ function print() {
   stroke: #e11d48;
 }
 .mark text {
-  font-family: Arial, sans-serif;
+  font-family: "Heebo", Arial, sans-serif;
   font-weight: bold;
   fill: #fde047;
   stroke: #000;

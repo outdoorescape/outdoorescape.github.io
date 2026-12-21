@@ -100,7 +100,7 @@ function up(e) {
   fill: #fde047;
 }
 .n {
-  font: bold 3.2px Arial, sans-serif;
+  font: bold 3.2px "Heebo", Arial, sans-serif;
   text-anchor: middle;
   fill: #111;
   pointer-events: none;

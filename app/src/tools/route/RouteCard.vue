@@ -94,7 +94,7 @@ const title = computed(() => props.opts.title || T("route.sheet.title"));
   display: flex;
   flex-direction: column;
   gap: 0.6em;
-  font-family: Arial, "Noto Sans Hebrew", sans-serif;
+  font-family: "Heebo", Arial, sans-serif;
   overflow: hidden;
 }
 .head {
@@ -107,7 +107,7 @@ const title = computed(() => props.opts.title || T("route.sheet.title"));
   letter-spacing: 0.02em;
 }
 .names {
-  font-family: "David", "Frank Ruhl Libre", serif;
+  font-family: "Heebo", Arial, sans-serif;
   font-weight: 700;
   font-size: 1.35em;
   line-height: 1.2;
@@ -173,7 +173,7 @@ const title = computed(() => props.opts.title || T("route.sheet.title"));
   border: 1pt solid #111;
   border-radius: 1.5pt;
   text-align: center;
-  font-family: Arial, sans-serif;
+  font-family: "Heebo", Arial, sans-serif;
   line-height: 1.15;
 }
 .legend {

@@ -81,14 +81,14 @@ const markX = (c) => (props.plan.rtl ? x(c) + small.value * 0.35 : x(c) + props.
 }
 .num,
 .mark-index {
-  font-family: Arial, sans-serif;
+  font-family: "Heebo", Arial, sans-serif;
   fill: #222;
 }
 .mark-index {
   font-weight: bold;
 }
 .letter {
-  font-family: "Frank Ruhl Libre", "David", serif;
+  font-family: "Heebo", Arial, sans-serif;
   font-weight: 700;
   text-anchor: middle;
   fill: #000;

@@ -93,7 +93,7 @@ const small = computed(() => props.cell * 0.27);
 }
 .given,
 .filled {
-  font-family: Arial, "Heebo", sans-serif;
+  font-family: "Heebo", Arial, sans-serif;
   text-anchor: middle;
 }
 .given {
@@ -104,7 +104,7 @@ const small = computed(() => props.cell * 0.27);
   fill: #1f5fbf;
 }
 .label {
-  font-family: Arial, sans-serif;
+  font-family: "Heebo", Arial, sans-serif;
   font-weight: 700;
   fill: #000;
 }

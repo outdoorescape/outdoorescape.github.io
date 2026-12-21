@@ -89,7 +89,7 @@ const filterId = `redview-${Math.random().toString(36).slice(2, 8)}`;
   display: block;
 }
 .msg {
-  font-family: "Frank Ruhl Libre", "David", serif;
+  font-family: "Heebo", Arial, sans-serif;
   font-weight: 700;
 }
 .msg.secret {

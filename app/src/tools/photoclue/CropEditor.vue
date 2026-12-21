@@ -111,7 +111,7 @@ function end(e) {
   position: absolute;
   top: 2px;
   left: 4px;
-  font: 700 11px/1 Arial, sans-serif;
+  font: 700 11px/1 "Heebo", Arial, sans-serif;
   color: #fde047;
   text-shadow: 0 0 2px #000;
 }

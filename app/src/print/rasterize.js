@@ -2,7 +2,7 @@
 // it on a hidden canvas.
 import { fitMessage } from "./fitText.js";
 
-const FONT = '"Frank Ruhl Libre", "David", serif';
+const FONT = '"Heebo", Arial, sans-serif';
 const OVERSAMPLE = 6;
 
 /**

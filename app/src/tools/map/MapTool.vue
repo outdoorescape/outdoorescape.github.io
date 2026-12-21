@@ -241,7 +241,7 @@ function print() {
   flex-wrap: wrap;
   align-items: flex-start;
   gap: 6mm 4mm;
-  font-family: Arial, sans-serif;
+  font-family: "Heebo", Arial, sans-serif;
 }
 .word {
   display: flex;
@@ -269,7 +269,7 @@ function print() {
   flex-direction: column;
   align-items: center;
   gap: 2mm;
-  font-family: "Frank Ruhl Libre", "David", serif;
+  font-family: "Heebo", Arial, sans-serif;
 }
 .key p {
   margin: 0;

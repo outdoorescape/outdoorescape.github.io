@@ -186,13 +186,13 @@ function print() {
   flex-direction: column;
   align-items: center;
   gap: 4mm;
-  font-family: "Frank Ruhl Libre", "David", serif;
+  font-family: "Heebo", Arial, sans-serif;
 }
 .body p {
   margin: 0;
 }
 .tilt text {
-  font-family: Arial, "Noto Sans Hebrew", sans-serif;
+  font-family: "Heebo", Arial, sans-serif;
   font-weight: 700;
   fill: #000;
 }

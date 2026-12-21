@@ -87,7 +87,7 @@ const labelR = computed(() => Math.min(props.plan.pieceW, props.plan.pieceH) * 0
   overflow: visible; /* the outer cut line sits on the edge */
 }
 .msg {
-  font-family: "Frank Ruhl Libre", "David", serif;
+  font-family: "Heebo", Arial, sans-serif;
   font-weight: 700;
   fill: #000;
 }
@@ -112,7 +112,7 @@ const labelR = computed(() => Math.min(props.plan.pieceW, props.plan.pieceH) * 0
   stroke-width: 0.25;
 }
 .label text {
-  font-family: Arial, sans-serif;
+  font-family: "Heebo", Arial, sans-serif;
   text-anchor: middle;
   fill: #444;
 }

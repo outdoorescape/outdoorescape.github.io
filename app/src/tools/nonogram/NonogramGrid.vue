@@ -77,7 +77,7 @@ const fs = computed(() => props.cell * 0.52);
   direction: ltr;
 }
 .clues {
-  font-family: system-ui, "Arial", sans-serif;
+  font-family: "Heebo", Arial, sans-serif;
   font-weight: 600;
 }
 </style>

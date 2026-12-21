@@ -213,7 +213,7 @@ circle.first {
   -webkit-print-color-adjust: exact;
 }
 text {
-  font-family: Arial, sans-serif;
+  font-family: "Heebo", Arial, sans-serif;
   font-weight: 700;
   fill: #333;
 }
@@ -235,7 +235,7 @@ text.first {
   color: #333;
 }
 .ask b {
-  font: 700 13pt Arial, sans-serif;
+  font: 700 13pt "Heebo", Arial, sans-serif;
 }
 .pencil {
   font-size: 18pt;

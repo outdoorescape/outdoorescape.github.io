@@ -209,7 +209,7 @@ function print() {
   flex-direction: column;
   align-items: center;
   gap: 3mm;
-  font-family: "Frank Ruhl Libre", "David", serif;
+  font-family: "Heebo", Arial, sans-serif;
 }
 .notes {
   margin: 0;

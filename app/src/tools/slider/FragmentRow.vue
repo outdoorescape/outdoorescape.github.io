@@ -89,14 +89,14 @@ defineExpose({ width, height });
   stroke-width: 0.3;
 }
 .ch {
-  font-family: "Frank Ruhl Libre", "David", serif;
+  font-family: "Heebo", Arial, sans-serif;
   font-weight: 700;
   fill: #000;
 }
 .num {
   font-size: 3px;
   text-anchor: middle;
-  font-family: Arial, sans-serif;
+  font-family: "Heebo", Arial, sans-serif;
   fill: #444;
 }
 </style>

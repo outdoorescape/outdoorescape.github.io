@@ -195,7 +195,7 @@ function print() {
   border-radius: 2mm;
   display: grid;
   place-items: center;
-  font: 700 1em Arial, sans-serif;
+  font: 700 1em "Heebo", Arial, sans-serif;
   color: #c0392b;
 }
 .ask {
@@ -223,12 +223,12 @@ function print() {
   position: absolute;
   inset-inline-end: 2mm;
   bottom: 1mm;
-  font: 700 16pt Arial, sans-serif;
+  font: 700 16pt "Heebo", Arial, sans-serif;
   color: #c0392b;
 }
 .key-answer {
   margin: 3mm 0 0;
-  font: 700 16pt Arial, sans-serif;
+  font: 700 16pt "Heebo", Arial, sans-serif;
   letter-spacing: 2mm;
 }
 </style>

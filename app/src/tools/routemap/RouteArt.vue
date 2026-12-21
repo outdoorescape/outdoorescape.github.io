@@ -142,14 +142,14 @@ const startSide = computed(() => {
 }
 .num,
 .piece-label text {
-  font-family: Arial, sans-serif;
+  font-family: "Heebo", Arial, sans-serif;
   font-weight: bold;
   text-anchor: middle;
   fill: #111;
 }
 .start-label,
 .north-letter {
-  font-family: "Frank Ruhl Libre", "David", Arial, sans-serif;
+  font-family: "Heebo", Arial, sans-serif;
   font-weight: bold;
   fill: #111;
   stroke: #fff;

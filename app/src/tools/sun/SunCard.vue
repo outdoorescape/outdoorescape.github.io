@@ -73,7 +73,7 @@ const rays = Array.from({ length: 8 }, (_, i) => {
       <circle :cx="0" :cy="-shadowLen" r="3.6" fill="#9a9a9a" />
       <text
         :x="ins.rel > 0 ? -6 : 6" :y="-shadowLen / 2" :text-anchor="ins.rel > 0 ? 'end' : 'start'"
-        font-size="5.5" fill="#666" font-family="Arial, sans-serif" dominant-baseline="central"
+        font-size="5.5" fill="#666" font-family="Heebo, Arial, sans-serif" dominant-baseline="central"
       >{{ T("sun.sheet.shadow") }}</text>
       <circle cx="0" cy="42" r="4.6" fill="#fff" stroke="#111" stroke-width="1.1" />
       <line v-for="(r, i) in rays" :key="i" :x1="r.x1" :y1="r.y1" :x2="r.x2" :y2="r.y2" stroke="#111" stroke-width="1" stroke-linecap="round" />
@@ -82,7 +82,7 @@ const rays = Array.from({ length: 8 }, (_, i) => {
       <polygon :points="arrow.head" fill="#fff" stroke="#fff" stroke-width="2.4" stroke-linejoin="round" />
       <line :x1="arrow.tail.x" :y1="arrow.tail.y" :x2="arrow.tip.x" :y2="arrow.tip.y" stroke="#111" stroke-width="2.6" stroke-linecap="round" />
       <polygon :points="arrow.head" fill="#111" />
-      <text v-if="arc" :x="arc.lx" :y="arc.ly" font-size="6" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" stroke="#fff" stroke-width="2.2" paint-order="stroke">{{ arc.label }}</text>
+      <text v-if="arc" :x="arc.lx" :y="arc.ly" font-size="6" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="Heebo, Arial, sans-serif" stroke="#fff" stroke-width="2.2" paint-order="stroke">{{ arc.label }}</text>
       <!-- The walker, seen from above: shoulders and head. -->
       <ellipse cx="0" cy="0" rx="5" ry="2.6" fill="#111" />
       <circle cx="0" cy="0" r="2.3" fill="#fff" stroke="#111" stroke-width="1" />
@@ -107,7 +107,7 @@ const rays = Array.from({ length: 8 }, (_, i) => {
   align-items: center;
   gap: 0.45em;
   text-align: center;
-  font-family: Arial, "Noto Sans Hebrew", sans-serif;
+  font-family: "Heebo", Arial, sans-serif;
   overflow: hidden;
 }
 .head {
@@ -123,7 +123,7 @@ const rays = Array.from({ length: 8 }, (_, i) => {
 .time {
   font-size: 2.1em;
   font-weight: 700;
-  font-family: "David", "Frank Ruhl Libre", serif;
+  font-family: "Heebo", Arial, sans-serif;
 }
 p {
   margin: 0;

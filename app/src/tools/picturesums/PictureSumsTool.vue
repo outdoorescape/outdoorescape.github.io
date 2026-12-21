@@ -170,7 +170,7 @@ function print() {
   display: flex;
   flex-direction: column;
   gap: 4mm;
-  font-family: "Frank Ruhl Libre", "David", serif;
+  font-family: "Heebo", Arial, sans-serif;
 }
 .body p {
   margin: 0;
@@ -196,13 +196,13 @@ function print() {
   line-height: 1;
 }
 .op {
-  font-family: Arial, sans-serif;
+  font-family: "Heebo", Arial, sans-serif;
   font-weight: 700;
   font-size: 0.8em;
   padding: 0 0.08em;
 }
 .num {
-  font-family: Arial, sans-serif;
+  font-family: "Heebo", Arial, sans-serif;
   font-weight: 700;
   font-size: 0.85em;
 }

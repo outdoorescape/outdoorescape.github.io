@@ -60,7 +60,7 @@ const grid = computed(() => {
   const textPt = f.maxPt;
   const notesH = input.instructions ? textPt * PT_TO_MM * 1.45 * 2 + 4 : 0;
   const availH = f.frameH - top - f.mark - 2 * pad - notesH;
-  const font = letters ? "'Frank Ruhl Libre', 'David', serif" : "'Courier New', 'Liberation Mono', 'DejaVu Sans Mono', monospace";
+  const font = letters ? "'Heebo', Arial, sans-serif" : "'Courier New', 'Liberation Mono', 'DejaVu Sans Mono', monospace";
   return { W, pt, fontMm, cw, lh, cols, pad, top, textPt, font, maxRows: Math.max(1, Math.floor(availH / lh)) };
 });
 
@@ -244,7 +244,7 @@ function print() {
   flex-direction: column;
   align-items: center;
   gap: 3mm;
-  font-family: "Frank Ruhl Libre", "David", serif;
+  font-family: "Heebo", Arial, sans-serif;
 }
 .notes {
   margin: 0;

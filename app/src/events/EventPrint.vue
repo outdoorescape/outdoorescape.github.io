@@ -163,7 +163,7 @@ function placesOf(st) {
 .station-list {
   position: absolute;
   border-collapse: collapse;
-  font-family: "Frank Ruhl Libre", "David", serif;
+  font-family: "Heebo", Arial, sans-serif;
   font-size: 11pt;
 }
 .station-list th,

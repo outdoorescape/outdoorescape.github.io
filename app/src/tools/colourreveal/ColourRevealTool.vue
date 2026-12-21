@@ -225,7 +225,7 @@ function print() {
   border: 0.2mm solid #9a9a9a;
   display: grid;
   place-items: center;
-  font-family: Arial, sans-serif;
+  font-family: "Heebo", Arial, sans-serif;
   font-weight: 700;
   color: #444;
   line-height: 1;
@@ -257,7 +257,7 @@ function print() {
   -webkit-print-color-adjust: exact;
 }
 .swatch b {
-  font: 700 12pt Arial, sans-serif;
+  font: 700 12pt "Heebo", Arial, sans-serif;
   color: #fff;
   text-shadow: 0 0 2px #000, 0 0 2px #000;
 }

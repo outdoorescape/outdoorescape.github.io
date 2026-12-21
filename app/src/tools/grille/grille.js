@@ -22,7 +22,7 @@ const ROW_H_RATIO = 1.47;
 const PARA_GAP_ROWS = 0.5;
 
 // flow mode
-export const FLOW_FONT = '"Frank Ruhl Libre", "David", serif';
+export const FLOW_FONT = '"Heebo", Arial, sans-serif';
 export const FLOW_LINE_HEIGHT = 1.65;
 export const FLOW_PARA_GAP_EM = 0.5;
 

@@ -32,8 +32,13 @@ const clamp = (v, lo, hi, d) => Math.max(lo, Math.min(hi, parseInt(v, 10) || d))
 const rows = computed(() => clamp(input.rows, 3, 30, 14));
 const cols = computed(() => clamp(input.cols, 3, 30, 26));
 
+// The letters are drawn in the site's font: draw again once it has loaded.
+const fontReady = ref(0);
+document.fonts?.load?.('800 100px "Heebo"', "אבג abc 123").then(() => fontReady.value++);
 const picture = computed(() =>
-  input.source === "draw" ? textToPicture(input.drawing, rows.value, cols.value) : rasterize(input.text, rows.value, cols.value, input.weight),
+  input.source === "draw"
+    ? textToPicture(input.drawing, rows.value, cols.value)
+    : (fontReady.value, rasterize(input.text, rows.value, cols.value, input.weight)),
 );
 const plan = computed(() => planNonogram(picture.value, { seed: Math.max(1, parseInt(input.seed, 10) || 1) }));
 const ok = computed(() => !plan.value.problems.some((p) => p.level === "error"));
@@ -242,7 +247,7 @@ button.small {
   flex-direction: column;
   align-items: center;
   gap: 3mm;
-  font-family: "Frank Ruhl Libre", "David", serif;
+  font-family: "Heebo", Arial, sans-serif;
 }
 .body p {
   margin: 0;

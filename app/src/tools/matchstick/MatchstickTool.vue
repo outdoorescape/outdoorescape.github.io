@@ -173,7 +173,7 @@ function print() {
 .list,
 .key {
   position: absolute;
-  font-family: "Frank Ruhl Libre", "David", serif;
+  font-family: "Heebo", Arial, sans-serif;
 }
 .card {
   display: flex;
@@ -227,7 +227,7 @@ function print() {
   gap: 5mm;
 }
 .eqs {
-  font-family: Arial, sans-serif;
+  font-family: "Heebo", Arial, sans-serif;
   font-size: 0.9em;
 }
 .code {
