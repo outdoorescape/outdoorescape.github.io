@@ -262,6 +262,9 @@ function drop(i) {
                   <label><span>{{ t("ev.location") }}</span><input type="text" dir="auto" v-model="st.location" :placeholder="t('ev.locationPlaceholder')" /></label>
                   <label><span>{{ t("ev.opens") }}</span><input type="text" dir="auto" v-model="st.opens" :placeholder="t('ev.opensPlaceholder')" /></label>
                 </div>
+                <label class="night-toggle" :title="t('ev.nightHint')">
+                  <input type="checkbox" v-model="st.night" /> 🌙 {{ t("ev.night") }}
+                </label>
                 <details class="card-places" :open="!!st.cardPlaces">
                   <summary>📍 {{ t("ev.cardPlaces") }}</summary>
                   <textarea dir="auto" rows="3" v-model="st.cardPlaces" :placeholder="t('ev.cardPlacesPh')" />
@@ -405,6 +408,13 @@ function drop(i) {
 </template>
 
 <style scoped>
+.night-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  margin: 4px 0;
+}
 .event-page {
   max-width: 940px;
   margin: 0 auto;
