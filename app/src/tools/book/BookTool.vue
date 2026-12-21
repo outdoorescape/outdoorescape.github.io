@@ -124,6 +124,7 @@ function print() {
         <p class="sub">{{ t("book.intro") }}</p>
       </div>
 
+      <h3 class="group">{{ t("common.group.content") }}</h3>
       <div>
         <label for="bk-source">{{ t("book.source") }}</label>
         <select id="bk-source" v-model="s.source">
@@ -166,6 +167,7 @@ function print() {
         </div>
       </div>
 
+      <h3 class="group">{{ t("common.group.page") }}</h3>
       <div class="row" v-if="s.source === 'print'">
         <div v-if="s.refBy === 'line'">
           <label for="bk-nums">{{ t("book.lineNumbers") }}</label>

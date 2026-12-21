@@ -94,12 +94,14 @@ function print() {
         <p class="sub">{{ t("kn.intro") }}</p>
       </div>
 
+      <h3 class="group">{{ t("common.group.content") }}</h3>
       <div>
         <label for="kn-msg">{{ t("kn.message") }}</label>
         <input id="kn-msg" type="text" dir="auto" v-model="s.message" />
         <p class="hint">{{ t("kn.messageHint") }}</p>
       </div>
 
+      <h3 class="group">{{ t("common.group.page") }}</h3>
       <div class="row">
         <div>
           <label for="kn-size">{{ t("kn.size") }}</label>

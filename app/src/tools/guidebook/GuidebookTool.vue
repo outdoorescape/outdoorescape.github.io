@@ -83,11 +83,13 @@ function print() {
         <p class="sub">{{ t("gb.intro") }}</p>
       </div>
 
+      <h3 class="group">{{ t("common.group.content") }}</h3>
       <div>
         <label for="gb-book">{{ t("gb.book") }}</label>
         <input id="gb-book" type="text" dir="auto" v-model="s.book" :placeholder="t('gb.bookPh')" />
       </div>
 
+      <h3 class="group">{{ t("common.group.page") }}</h3>
       <div class="row">
         <div>
           <label for="gb-mode">{{ t("gb.mode") }}</label>

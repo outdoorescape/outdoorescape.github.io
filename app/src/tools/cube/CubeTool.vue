@@ -77,12 +77,14 @@ function print() {
         <p class="sub">{{ t("cube.intro") }}</p>
       </div>
 
+      <h3 class="group">{{ t("common.group.content") }}</h3>
       <div>
         <label for="cube-msg">{{ t("cube.message") }}</label>
         <input id="cube-msg" type="text" dir="auto" v-model="s.message" />
         <p class="hint">{{ t("cube.messageHint", { max: MAX_CHARS }) }}</p>
       </div>
 
+      <h3 class="group">{{ t("common.group.page") }}</h3>
       <div class="row">
         <div>
           <label for="cube-hint">{{ t("cube.hint") }}</label>

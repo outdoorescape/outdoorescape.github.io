@@ -84,6 +84,7 @@ function print() {
         <p class="sub">{{ t("ac.intro") }}</p>
       </div>
 
+      <h3 class="group">{{ t("common.group.content") }}</h3>
       <div>
         <label for="ac-msg">{{ t("ac.message") }}</label>
         <input id="ac-msg" type="text" dir="auto" v-model="s.message" />
@@ -128,6 +129,7 @@ function print() {
         </div>
       </div>
 
+      <h3 class="group">{{ t("common.group.page") }}</h3>
       <div class="row">
         <div>
           <label for="ac-hint">{{ t("ac.hint") }}</label>

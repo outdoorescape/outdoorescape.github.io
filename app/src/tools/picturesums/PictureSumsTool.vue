@@ -64,6 +64,7 @@ function print() {
         <p class="sub">{{ t("ps.intro") }}</p>
       </div>
 
+      <h3 class="group">{{ t("common.group.content") }}</h3>
       <div>
         <label for="ps-code">{{ t("ps.code") }}</label>
         <input id="ps-code" type="text" dir="ltr" inputmode="numeric" v-model="s.code" />
@@ -77,6 +78,7 @@ function print() {
         </select>
       </div>
 
+      <h3 class="group">{{ t("common.group.page") }}</h3>
       <div class="row">
         <div>
           <label for="ps-set">{{ t("ps.set") }}</label>

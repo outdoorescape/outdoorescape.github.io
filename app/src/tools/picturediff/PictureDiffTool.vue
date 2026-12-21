@@ -83,6 +83,7 @@ function print() {
         <p class="sub">{{ t("pd.intro") }}</p>
       </div>
 
+      <h3 class="group">{{ t("common.group.content") }}</h3>
       <div class="row">
         <div>
           <label for="pd-where">{{ t("pd.where") }}</label>
@@ -115,6 +116,7 @@ function print() {
         </div>
       </div>
 
+      <h3 class="group">{{ t("common.group.page") }}</h3>
       <div class="row">
         <div>
           <label for="pd-paper">{{ t("pd.paper") }}</label>

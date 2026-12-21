@@ -170,6 +170,7 @@ function print() {
         <p class="sub">{{ t("ch.intro") }}</p>
       </div>
 
+      <h3 class="group">{{ t("common.group.content") }}</h3>
       <div>
         <label for="ch-msg">{{ t("ch.code") }}</label>
         <input id="ch-msg" type="text" dir="ltr" v-model="s.message" />
@@ -192,6 +193,7 @@ function print() {
         </div>
       </div>
 
+      <h3 class="group">{{ t("common.group.page") }}</h3>
       <div class="row">
         <div>
           <label for="ch-layout">{{ t("ch.layout") }}</label>

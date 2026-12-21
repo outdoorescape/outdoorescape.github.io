@@ -71,6 +71,7 @@ function print() {
         <p class="sub">{{ t("ls.intro") }}</p>
       </div>
 
+      <h3 class="group">{{ t("common.group.content") }}</h3>
       <div>
         <label for="ls-code">{{ t("ls.code") }}</label>
         <input id="ls-code" type="text" dir="ltr" inputmode="numeric" v-model="s.code" />
@@ -84,6 +85,7 @@ function print() {
         </select>
       </div>
 
+      <h3 class="group">{{ t("common.group.page") }}</h3>
       <div class="row">
         <div>
           <label for="ls-title">{{ t("ls.sheetTitle") }}</label>

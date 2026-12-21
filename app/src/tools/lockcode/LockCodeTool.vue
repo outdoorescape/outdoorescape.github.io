@@ -79,6 +79,7 @@ function print() {
         <p class="sub">{{ t("lc.intro") }}</p>
       </div>
 
+      <h3 class="group">{{ t("common.group.content") }}</h3>
       <div>
         <label for="lc-answer">{{ t("lc.answer") }}</label>
         <input id="lc-answer" type="text" dir="auto" v-model="s.answer" />
@@ -100,6 +101,7 @@ function print() {
         </select>
       </div>
 
+      <h3 class="group">{{ t("common.group.page") }}</h3>
       <div class="row">
         <div>
           <label for="lc-digits">{{ t("lc.digits") }}</label>

@@ -91,6 +91,7 @@ function print() {
         <p class="sub">{{ t("bc.intro") }}</p>
       </div>
 
+      <h3 class="group">{{ t("common.group.page") }}</h3>
       <div class="row">
         <div>
           <label for="bc-msg">{{ t("bc.code") }}</label>

@@ -66,6 +66,7 @@ function print() {
         <p class="sub">{{ t("cn.intro") }}</p>
       </div>
 
+      <h3 class="group">{{ t("common.group.content") }}</h3>
       <div>
         <label for="cn-code">{{ t("cn.code") }}</label>
         <input id="cn-code" type="text" inputmode="numeric" dir="ltr" v-model="s.code" maxlength="6" />
@@ -87,6 +88,7 @@ function print() {
         </div>
       </div>
 
+      <h3 class="group">{{ t("common.group.page") }}</h3>
       <div class="row">
         <div>
           <label for="cn-paper">{{ t("cn.paper") }}</label>

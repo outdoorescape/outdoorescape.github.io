@@ -247,6 +247,9 @@ h1 {
   background: var(--tint);
   color: var(--accent-primary);
 }
+.way-icon .lucide {
+  margin: 0;
+}
 .way.main .way-icon {
   background: var(--accent-primary);
   color: var(--on-accent);

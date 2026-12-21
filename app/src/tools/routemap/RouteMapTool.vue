@@ -136,6 +136,7 @@ function print() {
         <p class="sub">{{ t("rm.intro") }}</p>
       </div>
 
+      <h3 class="group">{{ t("common.group.content") }}</h3>
       <div>
         <label for="rm-image">{{ t("rm.map") }}</label>
         <input id="rm-image" type="file" accept="image/*" @change="pickImage" />
@@ -197,6 +198,7 @@ function print() {
       </div>
       <p class="hint">{{ t("rm.piecesHint") }}</p>
 
+      <h3 class="group">{{ t("common.group.page") }}</h3>
       <div class="row">
         <div>
           <label for="rm-paper">{{ t("rm.paper") }}</label>

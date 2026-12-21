@@ -110,6 +110,7 @@ function print() {
         <p class="sub">{{ t("ws.intro") }}</p>
       </div>
 
+      <h3 class="group">{{ t("common.group.content") }}</h3>
       <div>
         <label for="ws-words">{{ t("ws.words") }}</label>
         <textarea id="ws-words" v-model="s.words" dir="auto" />
@@ -122,6 +123,7 @@ function print() {
         <p class="hint">{{ t("ws.messageHint") }}</p>
       </div>
 
+      <h3 class="group">{{ t("common.group.page") }}</h3>
       <div class="row">
         <div>
           <label for="ws-level">{{ t("ws.level") }}</label>

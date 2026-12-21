@@ -142,6 +142,7 @@ function print() {
         <p class="sub">{{ t("sun.intro") }}</p>
       </div>
 
+      <h3 class="group">{{ t("common.group.content") }}</h3>
       <div>
         <label for="sun-place">{{ t("sun.place") }}</label>
         <input id="sun-place" type="text" dir="ltr" v-model="s.place" />
@@ -225,6 +226,7 @@ function print() {
         <button type="button" @click="addClue">{{ t("sun.addClue") }}</button>
       </div>
 
+      <h3 class="group">{{ t("common.group.page") }}</h3>
       <div class="row">
         <div>
           <label for="sun-step">{{ t("sun.stepCm") }}</label>

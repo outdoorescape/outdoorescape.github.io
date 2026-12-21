@@ -68,6 +68,7 @@ function print() {
         <p class="sub">{{ t("symbols.intro") }}</p>
       </div>
 
+      <h3 class="group">{{ t("common.group.content") }}</h3>
       <div>
         <label for="sy-msg">{{ t("symbols.message") }}</label>
         <textarea id="sy-msg" v-model="s.message" dir="auto" class="short" />
@@ -86,6 +87,7 @@ function print() {
         </select>
       </div>
 
+      <h3 class="group">{{ t("common.group.page") }}</h3>
       <div class="row">
         <div>
           <label for="sy-size">{{ t("symbols.size") }}</label>

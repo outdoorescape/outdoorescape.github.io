@@ -129,6 +129,7 @@ function print() {
         <p class="sub">{{ t("slider.intro") }}</p>
       </div>
 
+      <h3 class="group">{{ t("common.group.content") }}</h3>
       <div>
         <label for="sl-msg">{{ t("slider.message") }}</label>
         <input id="sl-msg" type="text" dir="auto" v-model="s.message" />
@@ -152,6 +153,7 @@ function print() {
         </select>
       </div>
 
+      <h3 class="group">{{ t("common.group.page") }}</h3>
       <div class="row">
         <div>
           <label for="sl-extra">{{ t("slider.extra") }}</label>

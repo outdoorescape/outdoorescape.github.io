@@ -168,7 +168,7 @@ button:disabled {
   flex-shrink: 0;
   vertical-align: -0.2em;
 }
-:is(button, a, summary, label, span) > .lucide:not(:last-child) {
+:is(button, a, summary, label, span):not(.icon-only) > .lucide:first-child {
   margin-inline-end: 6px;
 }
 

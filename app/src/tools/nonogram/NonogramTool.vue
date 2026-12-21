@@ -106,6 +106,7 @@ function print() {
         <p class="sub">{{ t("ng.intro") }}</p>
       </div>
 
+      <h3 class="group">{{ t("common.group.content") }}</h3>
       <div class="row">
         <div>
           <label for="ng-rows">{{ t("ng.rows") }}</label>
@@ -156,6 +157,7 @@ function print() {
         <button class="small" @click="clearDrawing">{{ t("ng.clear") }}</button>
       </div>
 
+      <h3 class="group">{{ t("common.group.page") }}</h3>
       <div class="row">
         <div>
           <label for="ng-paper">{{ t("ng.paper") }}</label>

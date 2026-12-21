@@ -81,6 +81,7 @@ function print() {
         <p class="sub">{{ t("tt.intro") }}</p>
       </div>
 
+      <h3 class="group">{{ t("common.group.content") }}</h3>
       <div>
         <label for="tt-msg">{{ t("tt.message") }}</label>
         <textarea id="tt-msg" dir="auto" rows="3" v-model="s.message" />
@@ -102,6 +103,7 @@ function print() {
         </select>
       </div>
 
+      <h3 class="group">{{ t("common.group.page") }}</h3>
       <div class="row">
         <div>
           <label for="tt-hint">{{ t("tt.hint") }}</label>

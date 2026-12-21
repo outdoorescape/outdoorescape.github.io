@@ -57,11 +57,13 @@ function print() {
         <p class="sub">{{ t("wheel.intro") }}</p>
       </div>
 
+      <h3 class="group">{{ t("common.group.content") }}</h3>
       <div>
         <label for="wh-msg">{{ t("wheel.message") }}</label>
         <textarea id="wh-msg" v-model="s.message" dir="auto" class="short" />
       </div>
 
+      <h3 class="group">{{ t("common.group.page") }}</h3>
       <div class="row">
         <div>
           <label for="wh-shift">{{ t("wheel.shift") }} <span class="hint">{{ t("wheel.shiftHint") }}</span></label>

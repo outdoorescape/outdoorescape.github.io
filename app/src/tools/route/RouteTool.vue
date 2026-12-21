@@ -159,6 +159,7 @@ function print() {
         <p class="sub">{{ t("route.intro") }}</p>
       </div>
 
+      <h3 class="group">{{ t("common.group.content") }}</h3>
       <div class="legs">
         <label>{{ t("route.legs") }}</label>
         <div v-for="(leg, i) in s.legs" :key="i" class="leg">
@@ -270,6 +271,7 @@ function print() {
       </div>
       <p class="hint">{{ t("route.declinationHint") }}</p>
 
+      <h3 class="group">{{ t("common.group.page") }}</h3>
       <div class="row">
         <div>
           <label for="rt-title">{{ t("route.cardTitle") }}</label>

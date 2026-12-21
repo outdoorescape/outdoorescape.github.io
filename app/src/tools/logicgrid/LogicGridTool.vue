@@ -132,6 +132,7 @@ function print() {
         <p class="sub">{{ t("lg.intro") }}</p>
       </div>
 
+      <h3 class="group">{{ t("common.group.content") }}</h3>
       <div>
         <label for="lg-cats">{{ t("lg.categories") }}</label>
         <textarea id="lg-cats" v-model="s.categories" dir="auto" />
@@ -147,6 +148,7 @@ function print() {
         <p class="hint">{{ t("lg.orderedHint") }}</p>
       </div>
 
+      <h3 class="group">{{ t("common.group.page") }}</h3>
       <div class="row">
         <div>
           <label for="lg-level">{{ t("lg.level") }}</label>

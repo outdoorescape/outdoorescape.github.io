@@ -148,6 +148,7 @@ function print() {
         <p class="sub">{{ t("jigsaw.intro") }}</p>
       </div>
 
+      <h3 class="group">{{ t("common.group.content") }}</h3>
       <div>
         <label for="jg-source">{{ t("jigsaw.source") }}</label>
         <select id="jg-source" v-model="s.source">
@@ -204,6 +205,7 @@ function print() {
         </div>
       </div>
 
+      <h3 class="group">{{ t("common.group.page") }}</h3>
       <div class="row">
         <div>
           <label for="jg-paper">{{ t("jigsaw.paper") }}</label>

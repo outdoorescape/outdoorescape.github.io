@@ -95,12 +95,14 @@ function print() {
         <p class="sub">{{ t("lm.intro") }}</p>
       </div>
 
+      <h3 class="group">{{ t("common.group.content") }}</h3>
       <div>
         <label for="lm-msg">{{ t("lm.message") }}</label>
         <input id="lm-msg" type="text" dir="auto" v-model="s.message" />
         <p class="hint">{{ t("lm.messageHint") }}</p>
       </div>
 
+      <h3 class="group">{{ t("common.group.page") }}</h3>
       <div class="row">
         <div>
           <label for="lm-level">{{ t("lm.level") }}</label>

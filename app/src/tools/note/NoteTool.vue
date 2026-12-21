@@ -61,6 +61,7 @@ function print() {
         <p class="sub">{{ t("nt.intro") }}</p>
       </div>
 
+      <h3 class="group">{{ t("common.group.page") }}</h3>
       <div class="row">
         <div class="icon-field">
           <label for="nt-icon">{{ t("nt.icon") }}</label>

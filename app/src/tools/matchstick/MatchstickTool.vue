@@ -77,6 +77,7 @@ function print() {
         <p class="sub">{{ t("mt.intro") }}</p>
       </div>
 
+      <h3 class="group">{{ t("common.group.content") }}</h3>
       <div>
         <label for="mt-code">{{ t("mt.code") }}</label>
         <input id="mt-code" type="text" dir="ltr" inputmode="numeric" v-model="s.code" />
@@ -103,6 +104,7 @@ function print() {
         </div>
       </div>
 
+      <h3 class="group">{{ t("common.group.page") }}</h3>
       <div class="row">
         <div>
           <label for="mt-title">{{ t("mt.sheetTitle") }}</label>

@@ -10,6 +10,7 @@
 .panel {
   background: var(--panel);
   border-inline-end: 1px solid var(--border);
+  box-shadow: 1px 0 0 rgb(0 0 0 / 0.02);
   padding: 18px;
   position: sticky;
   top: 52px;
@@ -19,8 +20,33 @@
   flex-direction: column;
   gap: 14px;
 }
+/* The tool's name and what it makes, above its settings. */
+.panel > div:first-child {
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+}
 .panel h2 {
-  font-size: 20px;
+  font-size: var(--fs-2xl);
+  font-weight: 800;
+}
+/* A heading between groups of settings (Content, Look, Page and printing). */
+.panel h3.group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 6px;
+  font-family: "Heebo", sans-serif;
+  font-size: var(--fs-xs);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent-secondary);
+}
+.panel h3.group::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--border);
 }
 .panel .sub {
   font-size: 13px;
@@ -43,20 +69,44 @@
 .panel .checks {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  font-size: 13px;
+  gap: 2px;
+  font-size: var(--fs-md);
+  padding: 6px;
+  border-radius: var(--r-md);
+  background: color-mix(in srgb, var(--bg-surface) 55%, transparent);
+  border: 1px solid var(--border);
 }
 .panel .checks label {
   font-weight: 400;
+  font-size: var(--fs-md);
   display: flex;
-  gap: 6px;
+  gap: 10px;
   align-items: center;
   margin: 0;
+  padding: 5px 6px;
+  border-radius: var(--r-sm);
+  cursor: pointer;
 }
+.panel .checks label:hover {
+  background: var(--tint);
+}
+/* Print and the other actions stay in sight at the panel's foot while the
+   settings above them scroll. */
 .panel .buttons {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+  position: sticky;
+  bottom: -18px;
+  z-index: 2;
+  margin: 0 -18px;
+  padding: 12px 18px;
+  background: color-mix(in srgb, var(--panel) 92%, transparent);
+  backdrop-filter: blur(6px);
+  border-top: 1px solid var(--border);
+}
+.panel .buttons .primary {
+  min-width: 8em;
 }
 .panel .print-tip {
   font-size: 12px;
@@ -95,6 +145,10 @@
   .panel {
     position: static;
     height: auto;
+  }
+  /* The panel no longer scrolls by itself: the actions keep to the window's foot. */
+  .panel .buttons {
+    bottom: 0;
   }
 }
 

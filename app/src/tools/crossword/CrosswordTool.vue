@@ -103,12 +103,14 @@ function print() {
         <p class="sub">{{ t("cw.intro") }}</p>
       </div>
 
+      <h3 class="group">{{ t("common.group.content") }}</h3>
       <div>
         <label for="cw-entries">{{ t("cw.entries") }}</label>
         <textarea id="cw-entries" v-model="s.entries" dir="auto" />
         <p class="hint">{{ t("cw.entriesHint") }}</p>
       </div>
 
+      <h3 class="group">{{ t("common.group.page") }}</h3>
       <div class="row">
         <div>
           <label for="cw-secret">{{ t("cw.secret") }}</label>

@@ -73,6 +73,7 @@ function print() {
         <p class="sub">{{ t("sh.intro") }}</p>
       </div>
 
+      <h3 class="group">{{ t("common.group.content") }}</h3>
       <div class="row">
         <div>
           <label for="sh-where">{{ t("sh.where") }}</label>
@@ -97,6 +98,7 @@ function print() {
         </select>
       </div>
 
+      <h3 class="group">{{ t("common.group.page") }}</h3>
       <div class="row">
         <div>
           <label for="sh-paper">{{ t("sh.paper") }}</label>

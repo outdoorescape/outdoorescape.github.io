@@ -87,6 +87,7 @@ function print() {
         <p class="sub">{{ t("scytale.intro") }}</p>
       </div>
 
+      <h3 class="group">{{ t("common.group.content") }}</h3>
       <div>
         <label for="sc-msg">{{ t("scytale.message") }}</label>
         <textarea id="sc-msg" v-model="s.message" dir="auto" rows="3" class="short" />
@@ -124,6 +125,7 @@ function print() {
         </div>
       </div>
 
+      <h3 class="group">{{ t("common.group.page") }}</h3>
       <div class="row">
         <div>
           <label for="sc-fill">{{ t("scytale.filler") }}</label>

@@ -130,6 +130,7 @@ function print() {
         <p class="sub">{{ t("fold.intro") }}</p>
       </div>
 
+      <h3 class="group">{{ t("common.group.content") }}</h3>
       <div>
         <label for="fold-secret">{{ t("fold.secret") }}</label>
         <textarea id="fold-secret" v-model="s.secret" dir="auto" class="short" />
@@ -169,6 +170,7 @@ function print() {
         </div>
       </div>
 
+      <h3 class="group">{{ t("common.group.page") }}</h3>
       <div class="row">
         <div>
           <label for="fold-title">{{ t("fold.sheetTitle") }}</label>

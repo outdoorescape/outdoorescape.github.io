@@ -73,6 +73,7 @@ function print() {
         <p class="sub">{{ t("np.intro") }}</p>
       </div>
 
+      <h3 class="group">{{ t("common.group.content") }}</h3>
       <div class="row">
         <div>
           <label for="np-size">{{ t("np.size") }}</label>
@@ -104,6 +105,7 @@ function print() {
       </div>
       <p class="hint">{{ t("np.codeHint", { size: s.size }) }}</p>
 
+      <h3 class="group">{{ t("common.group.page") }}</h3>
       <div class="row">
         <div>
           <label for="np-mark">{{ t("np.markStyle") }}</label>

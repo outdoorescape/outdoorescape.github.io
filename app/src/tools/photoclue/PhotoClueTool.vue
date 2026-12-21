@@ -148,6 +148,7 @@ function print() {
         <p class="sub">{{ t("pc.intro") }}</p>
       </div>
 
+      <h3 class="group">{{ t("common.group.content") }}</h3>
       <div>
         <label for="pc-image">{{ t("pc.photo") }}</label>
         <input id="pc-image" type="file" accept="image/*" @change="pickImage" />
@@ -180,6 +181,7 @@ function print() {
         </div>
       </div>
 
+      <h3 class="group">{{ t("common.group.page") }}</h3>
       <div class="row">
         <div>
           <label for="pc-hints">{{ t("pc.hints") }}</label>

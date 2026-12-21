@@ -62,6 +62,7 @@ function print() {
         <p class="sub">{{ t("red.intro") }}</p>
       </div>
 
+      <h3 class="group">{{ t("common.group.content") }}</h3>
       <div>
         <label for="rf-msg">{{ t("red.message") }}</label>
         <textarea id="rf-msg" v-model="s.message" dir="auto" class="short" />
@@ -86,6 +87,7 @@ function print() {
         </div>
       </div>
 
+      <h3 class="group">{{ t("common.group.page") }}</h3>
       <div class="row">
         <div>
           <label for="rf-kinds">{{ t("red.kinds") }}</label>
