@@ -126,11 +126,11 @@ function print() {
   <div class="tool">
     <aside class="panel">
       <div>
-        <h2>{{ t("fold.title") }}</h2>
+        <h1>{{ t("fold.title") }}</h1>
         <p class="sub">{{ t("fold.intro") }}</p>
       </div>
 
-      <h3 class="group">{{ t("common.group.content") }}</h3>
+      <h2 class="group">{{ t("common.group.content") }}</h2>
       <div>
         <label for="fold-secret">{{ t("fold.secret") }}</label>
         <textarea id="fold-secret" v-model="s.secret" dir="auto" class="short" />
@@ -170,7 +170,7 @@ function print() {
         </div>
       </div>
 
-      <h3 class="group">{{ t("common.group.page") }}</h3>
+      <h2 class="group">{{ t("common.group.page") }}</h2>
       <div class="row">
         <div>
           <label for="fold-title">{{ t("fold.sheetTitle") }}</label>

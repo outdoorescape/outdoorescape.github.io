@@ -59,10 +59,10 @@ function placesOf(st) {
 
 <template>
   <p v-if="!event" class="missing">{{ t("ev.notFound") }} <a href="#/events">{{ t("ev.backToEvents") }}</a></p>
-  <div v-else class="bundle" :data-impose-apart="kind === 'all' ? '' : null">
+  <main v-else class="bundle" :data-impose-apart="kind === 'all' ? '' : null">
     <div class="bar">
       <a :href="`#/event/${event.id}`">{{ lang === "he" ? "→" : "←" }} {{ t("ev.back", { name: event.name }) }}</a>
-      <strong>{{ t(TITLES[kind], { name: event.name }) }}</strong>
+      <h1 class="title">{{ t(TITLES[kind], { name: event.name }) }}</h1>
       <span class="wait">
         {{ t("ev.printWait") }}
         <b v-if="colourOnly.length" class="colour">🎨 {{ t("ev.needsColour", { list: colourOnly.map((x) => `${x.n} (${x.challenge.name[lang]})`).join(", ") }) }}</b>
@@ -133,7 +133,7 @@ function placesOf(st) {
         :places="placesOf(x.st)"
       />
     </template>
-  </div>
+  </main>
 </template>
 
 <style scoped>
@@ -153,6 +153,10 @@ function placesOf(st) {
   color: var(--rock);
   font-weight: 600;
   text-decoration: none;
+}
+.title {
+  font-size: var(--fs-md);
+  font-weight: 700;
 }
 .wait {
   color: var(--muted);
@@ -195,7 +199,7 @@ function placesOf(st) {
     gap: 8px 12px;
     padding: 8px 12px;
   }
-  .bar strong {
+  .bar .title {
     display: none;
   }
   .wait {

@@ -99,18 +99,18 @@ function print() {
   <div class="tool">
     <aside class="panel">
       <div>
-        <h2>{{ t("cw.title") }}</h2>
+        <h1>{{ t("cw.title") }}</h1>
         <p class="sub">{{ t("cw.intro") }}</p>
       </div>
 
-      <h3 class="group">{{ t("common.group.content") }}</h3>
+      <h2 class="group">{{ t("common.group.content") }}</h2>
       <div>
         <label for="cw-entries">{{ t("cw.entries") }}</label>
         <textarea id="cw-entries" v-model="s.entries" dir="auto" />
         <p class="hint">{{ t("cw.entriesHint") }}</p>
       </div>
 
-      <h3 class="group">{{ t("common.group.page") }}</h3>
+      <h2 class="group">{{ t("common.group.page") }}</h2>
       <div class="row">
         <div>
           <label for="cw-secret">{{ t("cw.secret") }}</label>

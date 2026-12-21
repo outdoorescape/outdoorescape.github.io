@@ -128,11 +128,11 @@ function print() {
   <div class="tool">
     <aside class="panel">
       <div>
-        <h2>{{ t("lg.title") }}</h2>
+        <h1>{{ t("lg.title") }}</h1>
         <p class="sub">{{ t("lg.intro") }}</p>
       </div>
 
-      <h3 class="group">{{ t("common.group.content") }}</h3>
+      <h2 class="group">{{ t("common.group.content") }}</h2>
       <div>
         <label for="lg-cats">{{ t("lg.categories") }}</label>
         <textarea id="lg-cats" v-model="s.categories" dir="auto" />
@@ -148,7 +148,7 @@ function print() {
         <p class="hint">{{ t("lg.orderedHint") }}</p>
       </div>
 
-      <h3 class="group">{{ t("common.group.page") }}</h3>
+      <h2 class="group">{{ t("common.group.page") }}</h2>
       <div class="row">
         <div>
           <label for="lg-level">{{ t("lg.level") }}</label>

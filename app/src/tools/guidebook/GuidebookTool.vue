@@ -79,17 +79,17 @@ function print() {
   <div class="tool" ref="root">
     <aside class="panel">
       <div>
-        <h2>{{ t("gb.title") }}</h2>
+        <h1>{{ t("gb.title") }}</h1>
         <p class="sub">{{ t("gb.intro") }}</p>
       </div>
 
-      <h3 class="group">{{ t("common.group.content") }}</h3>
+      <h2 class="group">{{ t("common.group.content") }}</h2>
       <div>
         <label for="gb-book">{{ t("gb.book") }}</label>
         <input id="gb-book" type="text" dir="auto" v-model="s.book" :placeholder="t('gb.bookPh')" />
       </div>
 
-      <h3 class="group">{{ t("common.group.page") }}</h3>
+      <h2 class="group">{{ t("common.group.page") }}</h2>
       <div class="row">
         <div>
           <label for="gb-mode">{{ t("gb.mode") }}</label>

@@ -93,17 +93,17 @@ function print() {
   <div class="tool">
     <aside class="panel">
       <div>
-        <h2>{{ t("overlay.title") }}</h2>
+        <h1>{{ t("overlay.title") }}</h1>
         <p class="sub">{{ t("overlay.intro") }}</p>
       </div>
 
-      <h3 class="group">{{ t("common.group.content") }}</h3>
+      <h2 class="group">{{ t("common.group.content") }}</h2>
       <div>
         <label for="ov-msg">{{ t("overlay.message") }}</label>
         <textarea id="ov-msg" v-model="s.message" dir="auto" class="short" />
       </div>
 
-      <h3 class="group">{{ t("common.group.page") }}</h3>
+      <h2 class="group">{{ t("common.group.page") }}</h2>
       <div class="row">
         <div>
           <label for="ov-pixel">{{ t("overlay.pixel") }}</label>

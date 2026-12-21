@@ -468,7 +468,7 @@ window.addEventListener("hashchange", async () => {
 </script>
 
 <template>
-  <div class="play" :class="{ big: prefs.big }">
+  <main class="play" :class="{ big: prefs.big }">
     <p v-if="problem === 'noGame'" class="empty">{{ WORDS.he.noGame }}<br /><span dir="ltr">{{ WORDS.en.noGame }}</span></p>
 
     <template v-else-if="state.meta">
@@ -488,7 +488,7 @@ window.addEventListener("hashchange", async () => {
             </button>
           </div>
         </div>
-        <div class="progress" :aria-label="w.progress(doneCount, state.meta.n)">
+        <div class="progress" role="progressbar" aria-valuemin="0" :aria-valuemax="state.meta.n" :aria-valuenow="doneCount" :aria-label="w.progress(doneCount, state.meta.n)">
           <span v-for="i in stations" :key="i" :class="{ done: state.solved[i]?.after, open: state.open[i] && !state.solved[i]?.after }" />
         </div>
       </header>
@@ -704,7 +704,7 @@ window.addEventListener("hashchange", async () => {
         <span>Outdoor Escape</span>
       </footer>
     </template>
-  </div>
+  </main>
 </template>
 
 <style>

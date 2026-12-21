@@ -87,11 +87,11 @@ function print() {
   <div class="tool" ref="root">
     <aside class="panel">
       <div>
-        <h2>{{ t("bc.title") }}</h2>
+        <h1>{{ t("bc.title") }}</h1>
         <p class="sub">{{ t("bc.intro") }}</p>
       </div>
 
-      <h3 class="group">{{ t("common.group.page") }}</h3>
+      <h2 class="group">{{ t("common.group.page") }}</h2>
       <div class="row">
         <div>
           <label for="bc-msg">{{ t("bc.code") }}</label>

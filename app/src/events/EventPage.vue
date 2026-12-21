@@ -216,6 +216,7 @@ const teamGames = computed(() =>
   <main class="event-page">
     <p v-if="!event" class="none">{{ t("ev.notFound") }} <a href="#/events">{{ t("ev.backToEvents") }}</a></p>
     <template v-else>
+      <h1 class="sr-only">{{ event.name }}</h1>
       <input type="text" dir="auto" v-model="event.name" class="name" :aria-label="t('ev.name')" />
       <nav v-if="event.team" class="teams" :aria-label="t('ev.teams')">
         <span>{{ t("ev.teams") }}:</span>

@@ -57,11 +57,11 @@ function print() {
   <div class="tool" ref="root">
     <aside class="panel">
       <div>
-        <h2>{{ t("nt.title") }}</h2>
+        <h1>{{ t("nt.title") }}</h1>
         <p class="sub">{{ t("nt.intro") }}</p>
       </div>
 
-      <h3 class="group">{{ t("common.group.page") }}</h3>
+      <h2 class="group">{{ t("common.group.page") }}</h2>
       <div class="row">
         <div class="icon-field">
           <label for="nt-icon">{{ t("nt.icon") }}</label>

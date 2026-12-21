@@ -106,11 +106,11 @@ function print() {
   <div class="tool">
     <aside class="panel">
       <div>
-        <h2>{{ t("ws.title") }}</h2>
+        <h1>{{ t("ws.title") }}</h1>
         <p class="sub">{{ t("ws.intro") }}</p>
       </div>
 
-      <h3 class="group">{{ t("common.group.content") }}</h3>
+      <h2 class="group">{{ t("common.group.content") }}</h2>
       <div>
         <label for="ws-words">{{ t("ws.words") }}</label>
         <textarea id="ws-words" v-model="s.words" dir="auto" />
@@ -123,7 +123,7 @@ function print() {
         <p class="hint">{{ t("ws.messageHint") }}</p>
       </div>
 
-      <h3 class="group">{{ t("common.group.page") }}</h3>
+      <h2 class="group">{{ t("common.group.page") }}</h2>
       <div class="row">
         <div>
           <label for="ws-level">{{ t("ws.level") }}</label>

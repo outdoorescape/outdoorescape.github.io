@@ -25,12 +25,13 @@
   padding-bottom: 14px;
   border-bottom: 1px solid var(--border);
 }
+.panel h1,
 .panel h2 {
   font-size: var(--fs-2xl);
   font-weight: 800;
 }
 /* A heading between groups of settings (Content, Look, Page and printing). */
-.panel h3.group {
+.panel h2.group {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -42,7 +43,7 @@
   text-transform: uppercase;
   color: var(--accent-secondary);
 }
-.panel h3.group::after {
+.panel h2.group::after {
   content: "";
   flex: 1;
   height: 1px;

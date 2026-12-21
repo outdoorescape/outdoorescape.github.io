@@ -73,11 +73,11 @@ function print() {
   <div class="tool">
     <aside class="panel">
       <div>
-        <h2>{{ t("mt.title") }}</h2>
+        <h1>{{ t("mt.title") }}</h1>
         <p class="sub">{{ t("mt.intro") }}</p>
       </div>
 
-      <h3 class="group">{{ t("common.group.content") }}</h3>
+      <h2 class="group">{{ t("common.group.content") }}</h2>
       <div>
         <label for="mt-code">{{ t("mt.code") }}</label>
         <input id="mt-code" type="text" dir="ltr" inputmode="numeric" v-model="s.code" />
@@ -104,7 +104,7 @@ function print() {
         </div>
       </div>
 
-      <h3 class="group">{{ t("common.group.page") }}</h3>
+      <h2 class="group">{{ t("common.group.page") }}</h2>
       <div class="row">
         <div>
           <label for="mt-title">{{ t("mt.sheetTitle") }}</label>

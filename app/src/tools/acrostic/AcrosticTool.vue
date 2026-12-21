@@ -80,11 +80,11 @@ function print() {
   <div class="tool">
     <aside class="panel">
       <div>
-        <h2>{{ t("ac.title") }}</h2>
+        <h1>{{ t("ac.title") }}</h1>
         <p class="sub">{{ t("ac.intro") }}</p>
       </div>
 
-      <h3 class="group">{{ t("common.group.content") }}</h3>
+      <h2 class="group">{{ t("common.group.content") }}</h2>
       <div>
         <label for="ac-msg">{{ t("ac.message") }}</label>
         <input id="ac-msg" type="text" dir="auto" v-model="s.message" />
@@ -129,7 +129,7 @@ function print() {
         </div>
       </div>
 
-      <h3 class="group">{{ t("common.group.page") }}</h3>
+      <h2 class="group">{{ t("common.group.page") }}</h2>
       <div class="row">
         <div>
           <label for="ac-hint">{{ t("ac.hint") }}</label>

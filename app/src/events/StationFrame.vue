@@ -2,7 +2,7 @@
 // One station inside a print packet: its tool with only its pages, the
 // station number for each page's corner, and a notice (on screen only) when
 // the station has nothing to print.
-import { onMounted, provide, ref, shallowReactive } from "vue";
+import { onBeforeUnmount, onMounted, provide, ref, shallowReactive } from "vue";
 import { t } from "../i18n.js";
 
 const props = defineProps({
@@ -27,6 +27,17 @@ provide("stationCards", {
 
 const root = ref(null);
 const empty = ref(false);
+// A tool's pages are the page's main part when it is open on its own; in a
+// print of many stations none is, so their <main> is not a landmark here.
+let landmarks = null;
+const unmain = () => root.value?.querySelectorAll("main:not([role])").forEach((m) => m.setAttribute("role", "presentation"));
+onMounted(() => {
+  unmain();
+  landmarks = new MutationObserver(unmain);
+  landmarks.observe(root.value, { childList: true, subtree: true });
+});
+onBeforeUnmount(() => landmarks?.disconnect());
+
 // Tools render their pages a moment after mounting (fonts, measuring), so look a little later.
 onMounted(() =>
   setTimeout(() => {

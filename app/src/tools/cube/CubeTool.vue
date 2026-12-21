@@ -73,18 +73,18 @@ function print() {
   <div class="tool">
     <aside class="panel">
       <div>
-        <h2>{{ t("cube.title") }}</h2>
+        <h1>{{ t("cube.title") }}</h1>
         <p class="sub">{{ t("cube.intro") }}</p>
       </div>
 
-      <h3 class="group">{{ t("common.group.content") }}</h3>
+      <h2 class="group">{{ t("common.group.content") }}</h2>
       <div>
         <label for="cube-msg">{{ t("cube.message") }}</label>
         <input id="cube-msg" type="text" dir="auto" v-model="s.message" />
         <p class="hint">{{ t("cube.messageHint", { max: MAX_CHARS }) }}</p>
       </div>
 
-      <h3 class="group">{{ t("common.group.page") }}</h3>
+      <h2 class="group">{{ t("common.group.page") }}</h2>
       <div class="row">
         <div>
           <label for="cube-hint">{{ t("cube.hint") }}</label>

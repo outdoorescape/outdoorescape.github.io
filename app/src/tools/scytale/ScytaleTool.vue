@@ -83,11 +83,11 @@ function print() {
   <div class="tool">
     <aside class="panel">
       <div>
-        <h2>{{ t("scytale.title") }}</h2>
+        <h1>{{ t("scytale.title") }}</h1>
         <p class="sub">{{ t("scytale.intro") }}</p>
       </div>
 
-      <h3 class="group">{{ t("common.group.content") }}</h3>
+      <h2 class="group">{{ t("common.group.content") }}</h2>
       <div>
         <label for="sc-msg">{{ t("scytale.message") }}</label>
         <textarea id="sc-msg" v-model="s.message" dir="auto" rows="3" class="short" />
@@ -125,7 +125,7 @@ function print() {
         </div>
       </div>
 
-      <h3 class="group">{{ t("common.group.page") }}</h3>
+      <h2 class="group">{{ t("common.group.page") }}</h2>
       <div class="row">
         <div>
           <label for="sc-fill">{{ t("scytale.filler") }}</label>

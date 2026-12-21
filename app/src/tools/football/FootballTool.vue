@@ -81,18 +81,18 @@ function print() {
   <div class="tool" ref="root">
     <aside class="panel">
       <div>
-        <h2>{{ t("fb.title") }}</h2>
+        <h1>{{ t("fb.title") }}</h1>
         <p class="sub">{{ t("fb.intro") }}</p>
       </div>
 
-      <h3 class="group">{{ t("common.group.content") }}</h3>
+      <h2 class="group">{{ t("common.group.content") }}</h2>
       <div>
         <label for="fb-msg">{{ t("fb.code") }}</label>
         <input id="fb-msg" type="text" dir="ltr" inputmode="numeric" v-model="s.message" />
         <p class="hint">{{ t("fb.codeHint", { max: n === 4 ? 12 : 6 }) }}</p>
       </div>
 
-      <h3 class="group">{{ t("common.group.page") }}</h3>
+      <h2 class="group">{{ t("common.group.page") }}</h2>
       <div class="row">
         <div>
           <label for="fb-teams">{{ t("fb.teams") }}</label>

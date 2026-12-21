@@ -132,11 +132,11 @@ function print() {
   <div class="tool">
     <aside class="panel">
       <div>
-        <h2>{{ t("rm.title") }}</h2>
+        <h1>{{ t("rm.title") }}</h1>
         <p class="sub">{{ t("rm.intro") }}</p>
       </div>
 
-      <h3 class="group">{{ t("common.group.content") }}</h3>
+      <h2 class="group">{{ t("common.group.content") }}</h2>
       <div>
         <label for="rm-image">{{ t("rm.map") }}</label>
         <input id="rm-image" type="file" accept="image/*" @change="pickImage" />
@@ -198,7 +198,7 @@ function print() {
       </div>
       <p class="hint">{{ t("rm.piecesHint") }}</p>
 
-      <h3 class="group">{{ t("common.group.page") }}</h3>
+      <h2 class="group">{{ t("common.group.page") }}</h2>
       <div class="row">
         <div>
           <label for="rm-paper">{{ t("rm.paper") }}</label>

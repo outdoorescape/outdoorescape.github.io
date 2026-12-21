@@ -111,7 +111,7 @@ function print() {
   <div class="tool">
     <aside class="panel">
       <div>
-        <h2>{{ t("rc.title") }}</h2>
+        <h1>{{ t("rc.title") }}</h1>
         <p class="sub">{{ t("rc.intro") }}</p>
       </div>
 

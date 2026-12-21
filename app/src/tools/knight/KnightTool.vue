@@ -90,18 +90,18 @@ function print() {
   <div class="tool">
     <aside class="panel">
       <div>
-        <h2>{{ t("kn.title") }}</h2>
+        <h1>{{ t("kn.title") }}</h1>
         <p class="sub">{{ t("kn.intro") }}</p>
       </div>
 
-      <h3 class="group">{{ t("common.group.content") }}</h3>
+      <h2 class="group">{{ t("common.group.content") }}</h2>
       <div>
         <label for="kn-msg">{{ t("kn.message") }}</label>
         <input id="kn-msg" type="text" dir="auto" v-model="s.message" />
         <p class="hint">{{ t("kn.messageHint") }}</p>
       </div>
 
-      <h3 class="group">{{ t("common.group.page") }}</h3>
+      <h2 class="group">{{ t("common.group.page") }}</h2>
       <div class="row">
         <div>
           <label for="kn-size">{{ t("kn.size") }}</label>

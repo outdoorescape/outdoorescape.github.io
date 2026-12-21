@@ -101,11 +101,11 @@ const sheetDir = computed(() => (prep.value.rtl ? "rtl" : "ltr"));
   <div class="tool">
     <aside class="panel">
       <div>
-        <h2>{{ t("tool.grille") }}</h2>
+        <h1>{{ t("tool.grille") }}</h1>
         <p class="sub">{{ t("grille.intro") }}</p>
       </div>
 
-      <h3 class="group">{{ t("common.group.content") }}</h3>
+      <h2 class="group">{{ t("common.group.content") }}</h2>
       <div>
         <label for="g-title">{{ t("grille.title") }} <span class="hint">{{ t("grille.optional") }}</span></label>
         <input id="g-title" type="text" v-model="s.title" dir="auto" />
@@ -129,7 +129,7 @@ const sheetDir = computed(() => (prep.value.rtl ? "rtl" : "ltr"));
         </select>
       </div>
 
-      <h3 class="group">{{ t("common.group.page") }}</h3>
+      <h2 class="group">{{ t("common.group.page") }}</h2>
       <div class="row">
         <div>
           <label for="g-paper">{{ t("grille.paper") }}</label>
