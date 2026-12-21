@@ -4,6 +4,7 @@ import { computed, ref, watch } from "vue";
 import "./quickMessages.js";
 import { lang, t } from "../i18n.js";
 import { createFromPlan } from "./events.js";
+import { pictureFor, picturesFor } from "../tools/pictures/pictures.js";
 import { AGES, LOCKS, MAX_STATIONS, MIN_STATIONS, PLACES, WHERES, maxTeams, placesNeeded, quickMinutes, quickTeamPlans } from "./quick.js";
 
 const emit = defineEmits(["close"]);
@@ -16,6 +17,12 @@ const teams = ref(1);
 const teamsMax = computed(() => maxTeams(n.value));
 watch(teamsMax, (m) => (teams.value = Math.min(teams.value, m)));
 const places = ref(Array(MAX_STATIONS).fill(""));
+// For each place: its picture ("auto": found from its words, "": none) and a photo.
+const pictures = ref(Array(MAX_STATIONS).fill("auto"));
+const photos = ref(Array(MAX_STATIONS).fill(""));
+const young = computed(() => ages.value === "5-7");
+const pictureList = computed(() => picturesFor(where.value));
+const autoPicture = (i) => pictureFor(places.value[i]);
 const problem = ref(null);
 
 const need = computed(() => placesNeeded(n.value, lock.value));
@@ -24,7 +31,33 @@ const ideas = computed(() => {
   return PLACES[lang.value === "he" ? "he" : "en"][where.value].filter((p) => !used.has(p));
 });
 const minutes = computed(() => quickMinutes(n.value, ages.value));
-watch([n, lock, where, places], () => (problem.value = null), { deep: true });
+watch([n, lock, where, places, photos], () => (problem.value = null), { deep: true });
+
+// A photo of the place, made smaller to keep in the browser: about 100 KB.
+const PHOTO_SIDE = 900;
+function takePhoto(i, e) {
+  const file = e.target.files?.[0];
+  e.target.value = "";
+  if (!file) return;
+  const url = URL.createObjectURL(file);
+  const img = new Image();
+  img.onload = () => {
+    const k = Math.min(1, PHOTO_SIDE / Math.max(img.naturalWidth, img.naturalHeight));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(img.naturalWidth * k);
+    canvas.height = Math.round(img.naturalHeight * k);
+    canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+    photos.value[i] = canvas.toDataURL("image/jpeg", 0.78);
+    URL.revokeObjectURL(url);
+  };
+  img.onerror = () => {
+    problem.value = t("quick.err.photo");
+    URL.revokeObjectURL(url);
+  };
+  img.src = url;
+}
+// The browser keeps about 5 MB for everything: each team's game keeps its own copy.
+const PHOTO_ROOM = 3_000_000;
 
 function label(i) {
   return lock.value === "none" && i === need.value - 1 ? t("quick.treasureAt") : t("quick.placeFor", { n: i + 2 });
@@ -34,6 +67,11 @@ function fill(idea) {
   if (i >= 0) places.value[i] = idea;
 }
 function create() {
+  const size = photos.value.slice(0, need.value).reduce((sum, p) => sum + p.length, 0) * teams.value;
+  if (size > PHOTO_ROOM) {
+    problem.value = t("quick.err.photosTooBig");
+    return;
+  }
   const made = quickTeamPlans({
     lang: lang.value,
     where: where.value,
@@ -41,6 +79,8 @@ function create() {
     lock: lock.value,
     n: n.value,
     places: places.value.slice(0, need.value),
+    pictures: pictures.value.slice(0, need.value).map((v) => (v === "auto" ? undefined : v)),
+    photos: photos.value.slice(0, need.value),
     name: name.value,
     teams: teams.value,
     seed: Date.now() % 100000,
@@ -110,8 +150,22 @@ function create() {
             <span>{{ label(i - 1) }}</span>
             <input type="text" dir="auto" v-model="places[i - 1]" />
           </label>
+          <div class="extras">
+            <select v-if="young && !photos[i - 1]" v-model="pictures[i - 1]" class="picture" :aria-label="t('quick.picture')">
+              <option value="auto">{{ autoPicture(i - 1) ? `${autoPicture(i - 1).emoji} ${autoPicture(i - 1)[lang]}` : t("quick.noPictureFound") }}</option>
+              <option value="">{{ t("quick.noPicture") }}</option>
+              <option v-for="p in pictureList" :key="p.id" :value="p.id">{{ p.emoji }} {{ p[lang] }}</option>
+            </select>
+            <img v-if="photos[i - 1]" :src="photos[i - 1]" class="thumb" alt="" />
+            <button v-if="photos[i - 1]" type="button" class="chip" @click="photos[i - 1] = ''">✕ {{ t("quick.photoRemove") }}</button>
+            <label v-else class="chip photo-btn">
+              📷 {{ t("quick.photo") }}
+              <input type="file" accept="image/*" capture="environment" hidden @change="takePhoto(i - 1, $event)" />
+            </label>
+          </div>
         </li>
       </ol>
+      <p class="hint">{{ young ? t("quick.youngHint") : t("quick.photoHint") }}</p>
       <p v-if="lock !== 'none'" class="hint">🔒 {{ t("quick.boxNote") }}</p>
       <div class="ideas">
         <span>{{ t("quick.ideas") }}</span>
@@ -193,6 +247,31 @@ h2 {
   flex: 1;
   min-width: 180px;
 }
+.extras {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 4px 0 6px;
+  padding-inline-start: 118px;
+}
+.picture {
+  font-size: 14px;
+}
+.thumb {
+  width: 44px;
+  height: 44px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+}
+.photo-btn {
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 1px solid var(--border);
+}
 .ideas {
   display: flex;
   flex-wrap: wrap;
@@ -235,6 +314,9 @@ h2 {
   .places label span {
     min-width: 0;
     flex-basis: 100%;
+  }
+  .extras {
+    padding-inline-start: 0;
   }
   .places input {
     min-width: 0;
