@@ -4,6 +4,7 @@
 // it carries what the tester needs: each station's answers and places.
 import { buildPlay } from "../play/gamelink.js";
 import { lockTypeOf } from "./flow.js";
+import { settingsOf } from "./events.js";
 import { tryGameId, tryKey } from "../play/trymode.js";
 
 export { readTry, tryGameId, tryKey } from "../play/trymode.js";
@@ -26,7 +27,7 @@ export async function prepareTry(event, { nameOf = () => "", sheets = [], css = 
   const id = event.play?.id;
   if (!id) throw new Error("no game id");
   const copy = { ...event, play: { ...event.play, id: tryGameId(id) } };
-  const built = await buildPlay(copy, { nameOf, sheets });
+  const built = await buildPlay(copy, { nameOf, sheets, settingsOf: settingsOf(event) });
   const game = { meta: built.meta, boxes: built.boxes, css, test: testNotes(event) };
   // Start over each time, and drop what earlier try-outs left behind.
   storage.removeItem(`outdoorescape.play.${tryGameId(id)}`);

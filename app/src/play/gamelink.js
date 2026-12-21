@@ -11,6 +11,7 @@
 // The same locked stations travel two ways: all in one link, or one per QR
 // code to stick at each station (then the link holds only the first).
 import { HAS_CODE, symbols } from "../locks/locks.js";
+import { encode } from "../tools/codes/codes.js";
 import { DEFAULT_RADIUS, gridFor, parseLatLon, placeSecrets } from "../locks/geo.js";
 
 const enc = new TextEncoder();
@@ -153,13 +154,24 @@ export const saltFor = (gameId, k) => `${gameId}/${k}`;
 
 const newGameId = () => toB64url(rand(6));
 
+/** A Morse station's message as signals per word ([[".-", ...], ...]), or null. */
+export function morseOf(st, settingsOf) {
+  if (st.type !== "codes") return null;
+  const s = settingsOf(st) || {};
+  if ((s.code || "morse") !== "morse" || !String(s.message || "").trim()) return null;
+  const words = encode(s.message, "morse").words.map((w) => w.map((l) => l.sym));
+  return words.length ? words : null;
+}
+
 /**
  * The phone game of an event: { id, meta, boxes } where boxes[i] is station
  * i's locked content. event.play holds { id, intro, finale, startCode }.
  * sheets[i], when given, are station i's puzzle pages ([{ html, w, h }]),
  * locked in its box with the rest (published games only: links stay short).
+ * settingsOf(station): its tool's settings, for what the phone can do with
+ * them (a Morse station's signals, to flash).
  */
-export async function buildPlay(event, { nameOf = () => "", sheets = [] } = {}) {
+export async function buildPlay(event, { nameOf = () => "", sheets = [], settingsOf = () => ({}) } = {}) {
   const play = event.play || {};
   const page = event.page || {};
   const id = play.id || newGameId();
@@ -203,6 +215,9 @@ export async function buildPlay(event, { nameOf = () => "", sheets = [] } = {}) 
       a: await lockBox(after, secretsOf(st), saltFor(id, i + 1)),
     };
     if (sheets[i]?.length) content.sh = sheets[i];
+    // A Morse station: its signals (not the letters), so the phone can flash them.
+    const mo = morseOf(st, settingsOf);
+    if (mo) content.mo = mo;
     // A key lock: which station's box held its key.
     const holder = lock === "key" ? keyHolder(stations, st) : -1;
     if (holder >= 0 && holder < i) content.ky = { n: holder + 1, ti: stations[holder].title || nameOf(stations[holder].type) };

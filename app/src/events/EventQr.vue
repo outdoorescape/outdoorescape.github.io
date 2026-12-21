@@ -12,7 +12,7 @@ import { sheetGeometry, mm, usePageSize } from "../print/paper.js";
 import { buildPlay, playBase, startLink, stationLink } from "../play/gamelink.js";
 import { qrPath } from "../play/qr.js";
 import { gameUrls, PLAY } from "../publish/github.js";
-import { challengeOf, findEvent } from "./events.js";
+import { challengeOf, findEvent, settingsOf } from "./events.js";
 
 const props = defineProps({ eventId: { type: String, required: true } });
 const event = computed(() => findEvent(props.eventId));
@@ -33,7 +33,7 @@ onMounted(async () => {
   // A published game is fetched from the site, so its codes hold only the
   // address; otherwise each code carries its station.
   const urls = ev.publish?.slug && gameUrls(ev.publish.slug, PLAY);
-  const built = urls ? null : await buildPlay(ev, { nameOf });
+  const built = urls ? null : await buildPlay(ev, { nameOf, settingsOf: settingsOf(ev) });
   const base = playBase();
   const startUrl = urls ? urls.play : await startLink(base, built);
   const stationUrl = (i) => (urls ? urls.station(i) : stationLink(base, built, i));

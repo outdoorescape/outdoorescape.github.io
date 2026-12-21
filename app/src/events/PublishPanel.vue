@@ -86,7 +86,7 @@ async function publish() {
       }
       status.value = { ok: true, text: t("pub.working") };
     }
-    const built = await buildPlay(ev, { nameOf, sheets });
+    const built = await buildPlay(ev, { nameOf, sheets, settingsOf: settingsOf(ev) });
     const game = { v: 1, meta: built.meta, boxes: built.boxes };
     if (css && sheets.some((s) => s.length)) game.css = css;
     const files = [

@@ -6,7 +6,7 @@ import { computed, ref, watch } from "vue";
 import "./flowMessages.js";
 import "./playMessages.js";
 import { lang, t } from "../i18n.js";
-import { challengeOf } from "./events.js";
+import { challengeOf, settingsOf } from "./events.js";
 import { buildPlay, gameLink, playBase, startLink } from "../play/gamelink.js";
 
 const props = defineProps({ event: { type: Object, required: true } });
@@ -34,7 +34,7 @@ const copied = ref("");
 async function build() {
   busy.value = true;
   try {
-    const built = await buildPlay(props.event, { nameOf });
+    const built = await buildPlay(props.event, { nameOf, settingsOf: settingsOf(props.event) });
     link.value = await gameLink(playBase(), built);
     short.value = await startLink(playBase(), built);
   } finally {

@@ -12,6 +12,7 @@ import { fixSecrets, parseLatLon } from "../locks/geo.js";
 import { readTry } from "./trymode.js";
 import { reading, trend } from "./hotcold.js";
 import { WORDS } from "./words.js";
+import { morseFlasher } from "./morse.js";
 import { SITE } from "../publish/github.js";
 import { clock, encodeReport, makeReport } from "./report.js";
 
@@ -29,6 +30,9 @@ const problem = ref("");
 const offline = ref(false); // playing from the copy on this phone
 const busy = ref("");
 const w = computed(() => WORDS[state.meta?.l] || WORDS.he);
+// A Morse station: the screen (and, if asked, a beep and the flashlight) flashes its signals.
+const flasher = morseFlasher();
+const flashMorse = (i) => flasher.start(state.open[i].mo, w.value.morse, state.meta?.l === "en" ? "ltr" : "rtl");
 const storeKey = (id) => `outdoorescape.play.${id}`;
 
 function save() {
@@ -451,6 +455,10 @@ window.addEventListener("hashchange", async () => {
             <span v-if="tester[i].code">⚿ {{ w.tryCode }}: <b dir="auto">{{ tester[i].code }}</b></span>
             <span v-if="tester[i].place">📍 {{ w.tryPlace }}: <b dir="ltr">{{ tester[i].place }}</b></span>
           </p>
+          <div v-if="state.open[i].mo" class="morse">
+            <button class="ghost" @click="flashMorse(i)">{{ w.morse.button }}</button>
+            <p class="small">{{ w.morse.hint }}</p>
+          </div>
           <SheetView v-if="state.open[i].sh?.length" :sheets="state.open[i].sh" :css="css" :dir="state.meta.l === 'he' ? 'rtl' : 'ltr'" :words="w.sheets" />
 
           <div v-if="state.open[i].h.length" class="hints">
@@ -700,6 +708,14 @@ h2 {
 }
 .next b {
   color: var(--accent-primary);
+}
+.morse {
+  margin: 12px 0;
+}
+.morse .small {
+  font-size: 13px;
+  opacity: 0.75;
+  margin: 6px 0 0;
 }
 .hints {
   margin: 6px 0 12px;
