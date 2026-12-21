@@ -212,6 +212,25 @@ describe("game pages", () => {
     expect(buildPublicPage(ev)).toContain("a list of the locks");
   });
 
+  it("counts a lock taken over from an earlier box once", () => {
+    const ev = event();
+    ev.stations = [
+      { id: "a", type: "x", title: "One", lockType: "digits", lockDigits: "4", code: "1234", opens: "Pouch 1" },
+      { id: "b", type: "x", title: "Two", lockType: "digits", lockDigits: "3", code: "567" },
+      { id: "c", type: "x", title: "Three", lockType: "digits", lockDigits: "4", code: "9999", lockFrom: "a", opens: "Pouch 3" },
+      { id: "d", type: "x", title: "Four", lockType: "letters", code: "OAK", lockFrom: "b" }, // another kind: a new lock
+    ];
+    const { locks, kinds } = locksNeeded(ev);
+    expect(locks.map((l) => l.reuse)).toEqual([-1, -1, 0, -1]);
+    expect(kinds).toEqual([
+      { type: "digits", size: 4, count: 1 },
+      { type: "digits", size: 3, count: 1 },
+      { type: "letters", size: 3, count: 1 },
+    ]);
+    const html = buildOrganiserPage(ev);
+    expect(html).toContain("Station 3: Three · locks Pouch 3 · the same lock as Station 1: One, reset once that one is open");
+  });
+
   it("prints the game day's sheet and the box labels from the organisers' page only", () => {
     const stations = [[{ html: '<div class="sheet">P1</div>', w: 794, h: 1123, role: "puzzle" }]];
     const extras = { day: [{ html: '<div class="sheet">DAYSHEET</div>', w: 1123, h: 794, role: "key" }], labels: [] };
