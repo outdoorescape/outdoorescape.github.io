@@ -374,6 +374,10 @@ function drop(i) {
           <a class="button" :class="{ disabled: !event.stations.length }" :href="`#/event/${event.id}/print/labels`">🏷️ {{ t("ev.printLabels") }}</a>
         </div>
         <p class="hint">{{ t("ev.printMoreHint") }}</p>
+        <div class="row all">
+          <a class="button primary" :class="{ disabled: !event.stations.length }" :href="`#/event/${event.id}/print/all`">🖨 {{ t("ev.printAll") }}</a>
+          <span class="hint">{{ t("ev.printAllHint") }}</span>
+        </div>
       </section>
 
       <section v-show="tab === 'web'" class="pane">
@@ -754,6 +758,17 @@ label {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
+}
+.row.all {
+  align-items: center;
+  margin-top: 6px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+.row.all .hint {
+  flex: 1;
+  min-width: 220px;
+  margin: 0;
 }
 .add-row select {
   flex: 1;

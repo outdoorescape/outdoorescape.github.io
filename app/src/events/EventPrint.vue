@@ -2,6 +2,8 @@
 // An event's print packet. players: every station's puzzle pages in order.
 // gm: the station list, then every station's answer key. labels: a label for
 // each locked box. day: the whole game on one sheet for the game day.
+// all: everything in the order it's used — the game day's sheet, the box
+// labels, the station list, the players' cards, then the answers.
 import { computed, provide, shallowReactive } from "vue";
 import "./messages.js";
 import PrintSheet from "../components/PrintSheet.vue";
@@ -16,7 +18,7 @@ import "./flowMessages.js";
 
 const props = defineProps({
   eventId: { type: String, required: true },
-  kind: { type: String, required: true }, // players | gm | labels | day
+  kind: { type: String, required: true }, // players | gm | labels | day | all
 });
 const event = computed(() => findEvent(props.eventId));
 const stations = computed(() =>
@@ -25,15 +27,16 @@ const stations = computed(() =>
     .filter((x) => x.challenge?.component),
 );
 // Stations whose puzzle is in its colours: they need a colour printer.
-const colourOnly = computed(() => (props.kind === "players" || props.kind === "gm" ? stations.value.filter((x) => x.challenge.colour) : []));
+const colourOnly = computed(() => (["players", "gm", "all"].includes(props.kind) ? stations.value.filter((x) => x.challenge.colour) : []));
 const listGeo = sheetGeometry("A4");
 usePageSize(() => "A4", () => props.kind === "day");
-const TITLES = { players: "ev.playersTitle", gm: "ev.gmTitle", labels: "ev.labelsTitle", day: "ev.dayTitle" };
+const TITLES = { players: "ev.playersTitle", gm: "ev.gmTitle", labels: "ev.labelsTitle", day: "ev.dayTitle", all: "ev.allTitle" };
+const has = (part) => props.kind === part || props.kind === "all";
 const dir = computed(() => (lang.value === "he" ? "rtl" : "ltr"));
 const titleMm = listGeo.titlePt * PT_TO_MM * 1.9;
 const printNow = () => window.print();
 // The players' cards are numbered through the whole game, with its name.
-provide("gameCards", props.kind !== "players" ? null : {
+provide("gameCards", !has("players") ? null : {
   role: "puzzle",
   get name() {
     return event.value?.page?.title?.trim() || event.value?.name || "";
@@ -63,8 +66,11 @@ function placesOf(st) {
       <button class="primary" @click="printNow">🖨 {{ t("ev.printNow") }}</button>
     </div>
 
+    <DaySheet v-if="has('day')" :event="event" />
+    <BoxLabels v-if="has('labels')" :event="event" />
+
     <!-- Game master: the station list first -->
-    <div v-if="kind === 'gm'" class="pages list-page">
+    <div v-if="has('gm')" class="pages list-page">
       <PrintSheet :geo="listGeo" :dir="dir" :title="t('ev.sheet.list', { name: event.name })" role="key">
         <table class="station-list" :style="{ top: mm(titleMm + listGeo.mark + 4), left: mm(listGeo.mark), right: mm(listGeo.mark) }">
           <thead>
@@ -94,20 +100,29 @@ function placesOf(st) {
       </PrintSheet>
     </div>
 
-    <BoxLabels v-if="kind === 'labels'" :event="event" />
-    <DaySheet v-else-if="kind === 'day'" :event="event" />
-
-    <template v-else>
-    <StationFrame
-      v-for="x in stations"
-      :key="x.st.id"
-      :number="x.n"
-      :component="x.challenge.component"
-      :settings-key="stationKey(event.id, x.st.id)"
-      :tag="kind === 'gm' || event.stationTags !== false"
-      :role="kind === 'gm' ? 'key' : 'puzzle'"
-      :places="placesOf(x.st)"
-    />
+    <template v-if="has('players')">
+      <StationFrame
+        v-for="x in stations"
+        :key="`p-${x.st.id}`"
+        :number="x.n"
+        :component="x.challenge.component"
+        :settings-key="stationKey(event.id, x.st.id)"
+        :tag="event.stationTags !== false"
+        role="puzzle"
+        :places="placesOf(x.st)"
+      />
+    </template>
+    <template v-if="has('gm')">
+      <StationFrame
+        v-for="x in stations"
+        :key="`k-${x.st.id}`"
+        :number="x.n"
+        :component="x.challenge.component"
+        :settings-key="stationKey(event.id, x.st.id)"
+        :tag="true"
+        role="key"
+        :places="placesOf(x.st)"
+      />
     </template>
   </div>
 </template>

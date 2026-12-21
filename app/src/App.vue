@@ -60,7 +60,7 @@ onBeforeUnmount(() => window.removeEventListener("hashchange", onHash));
 
 const current = computed(() => CHALLENGES.find((c) => c.id === route.value && c.component) || null);
 
-// Event pages: #/events, #/event/<id>, #/event/<id>/station/<sid>, #/event/<id>/print/<players|gm|labels|day>,
+// Event pages: #/events, #/event/<id>, #/event/<id>/station/<sid>, #/event/<id>/print/<players|gm|labels|day|all>,
 // #/event/<id>/page (the game's web pages)
 const eventRoute = computed(() => {
   if (route.value === "events") return { view: "list" };
@@ -75,7 +75,7 @@ const eventRoute = computed(() => {
   if (!m) return null;
   if (!m[2]) return { view: "event", eventId: m[1] };
   if (m[2] === "station") return { view: "station", eventId: m[1], stationId: m[3] };
-  return { view: "print", eventId: m[1], kind: ["gm", "labels", "day"].includes(m[3]) ? m[3] : "players" };
+  return { view: "print", eventId: m[1], kind: ["gm", "labels", "day", "all"].includes(m[3]) ? m[3] : "players" };
 });
 // The breadcrumb after the studio's name.
 const crumbs = computed(() => {
