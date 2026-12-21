@@ -151,3 +151,15 @@ describe("sharing events", () => {
       }
   });
 });
+
+describe("published games against the site", () => {
+  const build = { time: "2026-12-01T10:00:00Z" };
+  const at = Date.parse("2026-12-10T10:00:00Z");
+  it("tells an edit after publishing from a studio update", () => {
+    expect(ev.publishState({ updated: at }, build)).toBe("none");
+    expect(ev.publishState({ publish: { slug: "g", at }, updated: at + 500 }, build)).toBe("current");
+    expect(ev.publishState({ publish: { slug: "g", at }, updated: at + 60000 }, build)).toBe("changed");
+    expect(ev.publishState({ publish: { slug: "g", at }, updated: at }, { time: "2026-12-11T00:00:00Z" })).toBe("studio");
+    expect(ev.publishState({ publish: { slug: "g", at }, updated: at }, { time: "" })).toBe("current");
+  });
+});

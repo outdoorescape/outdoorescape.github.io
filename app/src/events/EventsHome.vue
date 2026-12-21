@@ -12,6 +12,7 @@ import {
   clashes,
   createEvent,
   createFromTemplate,
+  publishState,
   TEMPLATES,
   duplicateEvent,
   downloadJson,
@@ -110,6 +111,8 @@ function remove(event) {
           <span class="meta">
             {{ t("ev.stationsCount", { n: e.stations.length }) }}
             <template v-if="e.updated"> · {{ t("flow.updated", { when: when(e.updated) }) }}</template>
+            <span v-if="publishState(e) === 'changed'" class="stale"> · {{ t("pub.changed") }}</span>
+            <span v-else-if="publishState(e) !== 'none'" class="live"> · 🚀 {{ t("pub.isLive") }}</span>
           </span>
         </a>
         <span class="actions">
@@ -306,6 +309,13 @@ h1 {
 }
 .delete {
   padding: 4px 10px;
+}
+.meta .stale {
+  color: #8a5a00;
+  font-weight: 700;
+}
+.meta .live {
+  color: var(--ok);
 }
 .pub-chip {
   font-size: 13px;

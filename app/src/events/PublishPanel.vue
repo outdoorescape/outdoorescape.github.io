@@ -5,7 +5,7 @@ import { computed, ref, watch } from "vue";
 import "./playMessages.js";
 import "./publishMessages.js";
 import { lang, t } from "../i18n.js";
-import { challengeOf, stationKey } from "./events.js";
+import { challengeOf, publishState, stationKey } from "./events.js";
 import { captureSheets, sheetStyles } from "./capture.js";
 import { buildOrganiserPage, buildPublicPage, challengeLookup, locksNeeded, pageDefaults } from "./gamepage.js";
 import BoxLabels from "./BoxLabels.vue";
@@ -35,6 +35,7 @@ const busy = ref(false);
 const slug = computed(() => slugOf(props.event));
 const urls = computed(() => gameUrls(props.event.publish?.slug || slug.value, PLAY));
 const published = computed(() => !!props.event.publish?.slug);
+const state = computed(() => publishState(props.event));
 // Two codes to scan once it's live: the game's page, and the game on the phone.
 const codes = computed(() =>
   published.value
@@ -158,7 +159,9 @@ const when = computed(() =>
   <div class="publish">
     <div class="head">
       <h3>🚀 {{ t("pub.heading") }}</h3>
-      <span :class="['chip', published && !gone ? 'on' : '']">{{ gone ? t("pub.gone") : published ? t("pub.isLive") : t("pub.notLive") }}</span>
+      <span :class="['chip', published && !gone ? (state === 'changed' ? 'stale' : 'on') : '']">
+        {{ gone ? t("pub.gone") : !published ? t("pub.notLive") : state === "changed" ? t("pub.changed") : t("pub.isLive") }}
+      </span>
     </div>
 
     <template v-if="!token">
@@ -184,6 +187,8 @@ const when = computed(() =>
       <p v-if="!event.page?.passphrase?.trim()" class="no-org">
         {{ t("pub.noOrganisers") }} <a :href="`#/event/${event.id}/page`">{{ t("pub.noOrganisersLink") }}</a>
       </p>
+      <p v-if="published && !gone && state === 'changed'" class="stale-note">{{ t("pub.changedText") }}</p>
+      <p v-else-if="published && !gone && state === 'studio'" class="hint">✨ {{ t("pub.studioNew") }}</p>
       <div class="row">
         <button class="primary" :disabled="busy" @click="publish">{{ published && !gone ? t("pub.update") : t("pub.publish") }}</button>
         <button v-if="published && !gone" :disabled="busy" @click="takeDown">{{ t("pub.remove") }}</button>
@@ -249,6 +254,19 @@ h3 {
   background: var(--bg);
   border: 1px solid var(--border);
   color: var(--muted);
+}
+.chip.stale {
+  background: #fdf0d5;
+  border-color: #ecd09a;
+  color: #8a5a00;
+}
+.stale-note {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: #fdf0d5;
+  color: #6b4700;
+  font-size: 14px;
 }
 .chip.on {
   background: #e3f1e8;

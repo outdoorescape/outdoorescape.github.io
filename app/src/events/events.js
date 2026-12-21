@@ -5,6 +5,7 @@
 import { reactive, watch } from "vue";
 import { CHALLENGES } from "../challenges.js";
 import { parkTemplate } from "./parkTemplate.js";
+import { BUILD } from "../build.js";
 
 const KEY = "outdoorescape.events.v1";
 
@@ -22,8 +23,10 @@ export const events = reactive(load());
 // When each event last changed (its own fields and station list; a station's
 // tool settings are kept elsewhere and touch() marks those).
 const lastSeen = new Map(events.map((e) => [e.id, snapshot(e)]));
+// Publishing and playtest results are kept on the event too, but they don't
+// change the game: they don't count as an edit.
 function snapshot(e) {
-  const { updated, ...rest } = e;
+  const { updated, publish, playtests, ...rest } = e;
   return JSON.stringify(rest);
 }
 watch(
@@ -43,6 +46,21 @@ watch(
 /** Mark an event as just changed (e.g. a station's tool was edited). */
 export function touch(event) {
   if (event) event.updated = Date.now();
+}
+
+/**
+ * A published game against the site: "none" (not published), "changed" (the
+ * game was edited after it was published), "studio" (the studio itself was
+ * updated since: publishing again brings its newest pages) or "current".
+ */
+export function publishState(event, build = BUILD) {
+  const at = event?.publish?.slug ? event.publish.at || 0 : null;
+  if (at == null) return "none";
+  // A second's grace: publishing itself writes to the event.
+  if ((event.updated || 0) > at + 1000) return "changed";
+  const built = Date.parse(build?.time);
+  if (!Number.isNaN(built) && built > at) return "studio";
+  return "current";
 }
 
 const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);

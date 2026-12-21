@@ -17,8 +17,16 @@ const station = computed(() => (index.value >= 0 ? event.value.stations[index.va
 const challenge = computed(() => (station.value ? challengeOf(station.value) : null));
 const prev = computed(() => (index.value > 0 ? event.value.stations[index.value - 1] : null));
 const next = computed(() => (index.value >= 0 ? event.value.stations[index.value + 1] || null : null));
-// The tool saves its own settings; mark the event as edited when leaving.
-onBeforeUnmount(() => touch(event.value));
+// The tool saves its own settings; mark the event as edited when leaving,
+// if they (or the station's picture) really changed.
+const saved = () => {
+  const key = station.value ? stationKey(props.eventId, station.value.id) : "";
+  return key ? `${localStorage.getItem(key)}|${(localStorage.getItem(`${key}.image`) || "").length}` : "";
+};
+const before = saved();
+onBeforeUnmount(() => {
+  if (saved() !== before) touch(event.value);
+});
 </script>
 
 <template>
