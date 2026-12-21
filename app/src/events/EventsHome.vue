@@ -4,6 +4,8 @@ import { computed, ref } from "vue";
 import "./messages.js";
 import "./flowMessages.js";
 import DeleteEventDialog from "./DeleteEventDialog.vue";
+import QuickGame from "./QuickGame.vue";
+import "./quickMessages.js";
 import "./publishMessages.js";
 import { token } from "../publish/token.js";
 import { lang, t } from "../i18n.js";
@@ -70,6 +72,7 @@ function copy(e) {
   duplicateEvent(e.id, t("flow.copyName", { name: e.name }));
 }
 const deleting = ref(null);
+const quick = ref(false);
 const templatesEl = ref(null);
 function remove(event) {
   deleting.value = event;
@@ -90,6 +93,7 @@ function remove(event) {
     </form>
 
     <div class="share">
+      <button class="primary" @click="quick = !quick">{{ t("quick.button") }}</button>
       <button class="primary" @click="templatesEl?.scrollIntoView({ behavior: 'smooth' })">{{ t("flow.jumpTemplates") }}</button>
       <button @click="fileInput.click()">📂 {{ t("ev.import") }}</button>
       <button @click="backup" :disabled="!events.length">💾 {{ t("ev.backup") }}</button>
@@ -97,6 +101,7 @@ function remove(event) {
       <span class="share-hint">{{ t("ev.shareHint") }}</span>
       <a :class="['pub-chip', token ? 'on' : '']" href="#/publishing">🚀 {{ token ? t("pub.chipOn") : t("pub.chipOff") }}</a>
     </div>
+    <QuickGame v-if="quick" @close="quick = false" />
     <p v-if="notice" :class="['notice', notice.ok ? 'ok' : 'bad']">{{ notice.text }}</p>
 
     <p v-if="!events.length" class="none">{{ t("ev.none") }}</p>

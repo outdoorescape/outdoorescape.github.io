@@ -1,0 +1,213 @@
+<script setup>
+// The quick-game wizard: hiding places in, a whole game out.
+import { computed, ref, watch } from "vue";
+import "./quickMessages.js";
+import { lang, t } from "../i18n.js";
+import { createFromPlan } from "./events.js";
+import { AGES, LOCKS, MAX_STATIONS, MIN_STATIONS, PLACES, WHERES, placesNeeded, quickMinutes, quickPlan } from "./quick.js";
+
+const emit = defineEmits(["close"]);
+const name = ref("");
+const where = ref("home");
+const ages = ref("7-10");
+const n = ref(4);
+const lock = ref("3");
+const places = ref(Array(MAX_STATIONS).fill(""));
+const problem = ref(null);
+
+const need = computed(() => placesNeeded(n.value, lock.value));
+const ideas = computed(() => {
+  const used = new Set(places.value.slice(0, need.value).map((p) => p.trim()));
+  return PLACES[lang.value === "he" ? "he" : "en"][where.value].filter((p) => !used.has(p));
+});
+const minutes = computed(() => quickMinutes(n.value, ages.value));
+watch([n, lock, where, places], () => (problem.value = null), { deep: true });
+
+function label(i) {
+  return lock.value === "none" && i === need.value - 1 ? t("quick.treasureAt") : t("quick.placeFor", { n: i + 2 });
+}
+function fill(idea) {
+  const i = places.value.slice(0, need.value).findIndex((p) => !p.trim());
+  if (i >= 0) places.value[i] = idea;
+}
+function create() {
+  const plan = quickPlan({
+    lang: lang.value,
+    where: where.value,
+    ages: ages.value,
+    lock: lock.value,
+    n: n.value,
+    places: places.value.slice(0, need.value),
+    name: name.value,
+    seed: Date.now() % 100000,
+  });
+  if (plan.problems) {
+    const p = plan.problems[0];
+    problem.value = t(`quick.err.${p.code}`, { place: p.place || "" });
+    return;
+  }
+  location.hash = `#/event/${createFromPlan(plan, lang.value).id}`;
+}
+</script>
+
+<template>
+  <section class="quick">
+    <h2>{{ t("quick.heading") }}</h2>
+    <p class="hint">{{ t("quick.lead") }}</p>
+
+    <label class="field">
+      <span>{{ t("quick.name") }}</span>
+      <input type="text" dir="auto" v-model="name" />
+    </label>
+
+    <div class="field">
+      <span>{{ t("quick.where") }}</span>
+      <div class="seg">
+        <button v-for="w in WHERES" :key="w" :class="{ on: where === w }" @click="where = w">{{ t(`quick.where.${w}`) }}</button>
+      </div>
+    </div>
+    <div class="row">
+      <div class="field">
+        <span>{{ t("quick.ages") }}</span>
+        <div class="seg">
+          <button v-for="a in AGES" :key="a" :class="{ on: ages === a }" @click="ages = a"><bdi>{{ a }}</bdi></button>
+        </div>
+      </div>
+      <div class="field">
+        <span>{{ t("quick.count") }}</span>
+        <div class="seg">
+          <button v-for="k in MAX_STATIONS - MIN_STATIONS + 1" :key="k" :class="{ on: n === k + MIN_STATIONS - 1 }" @click="n = k + MIN_STATIONS - 1">
+            {{ k + MIN_STATIONS - 1 }}
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="field">
+      <span>{{ t("quick.lock") }}</span>
+      <div class="seg">
+        <button v-for="l in LOCKS" :key="l" :class="{ on: lock === l }" @click="lock = l">{{ t(`quick.lock.${l}`) }}</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <span>{{ t("quick.places") }}</span>
+      <p class="hint">{{ t("quick.placesHint") }}</p>
+      <ol class="places">
+        <li v-for="i in need" :key="i">
+          <label>
+            <span>{{ label(i - 1) }}</span>
+            <input type="text" dir="auto" v-model="places[i - 1]" />
+          </label>
+        </li>
+      </ol>
+      <p v-if="lock !== 'none'" class="hint">🔒 {{ t("quick.boxNote") }}</p>
+      <div class="ideas">
+        <span>{{ t("quick.ideas") }}</span>
+        <button v-for="idea in ideas" :key="idea" class="chip" @click="fill(idea)">{{ idea }}</button>
+      </div>
+    </div>
+
+    <p v-if="problem" class="problem">{{ problem }}</p>
+    <div class="actions">
+      <button class="primary" @click="create">{{ t("quick.create") }}</button>
+      <span class="summary">{{ t("quick.summary", { n, min: minutes }) }}</span>
+      <button class="ghost" @click="emit('close')">{{ t("quick.cancel") }}</button>
+    </div>
+  </section>
+</template>
+
+<style scoped>
+.quick {
+  margin: 18px 0;
+  padding: 16px 18px;
+  border: 1px solid var(--copper);
+  border-radius: 12px;
+  background: var(--panel);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+h2 {
+  margin: 0;
+  font-size: 18px;
+}
+.hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.field > span {
+  font-weight: 600;
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+}
+.seg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.seg button.on {
+  background: var(--copper);
+  border-color: var(--copper);
+  color: #fff;
+}
+.places {
+  margin: 0;
+  padding-inline-start: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.places label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.places label span {
+  min-width: 110px;
+  color: var(--muted);
+}
+.places input {
+  flex: 1;
+  min-width: 180px;
+}
+.ideas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+.chip {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 13px;
+}
+.problem {
+  margin: 0;
+  color: var(--bad, #a33);
+  font-weight: 600;
+}
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.summary {
+  color: var(--muted);
+}
+.actions .ghost {
+  margin-inline-start: auto;
+}
+</style>
