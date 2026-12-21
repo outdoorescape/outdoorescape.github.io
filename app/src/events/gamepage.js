@@ -43,6 +43,13 @@ const WORDS = {
     puzzlePage: "דף לשחקנים",
     keyPage: "פתרון",
     prepAll: "הכנות ובטיחות",
+    locksHead: "מנעולים",
+    locksBuy: "צריך להכין:",
+    lockKind: (type, size) =>
+      ({ digits: `🔢 מנעול ${size} ספרות`, letters: `🔤 מנעול ${size} אותיות`, directions: "↕️ מנעול כיוונים", keypad: `🔘 מנעול לחצנים (${size} לחיצות)`, key: "🗝️ מנעול עם מפתח" })[type],
+    lockCloses: (what) => `נועל את ${what}`,
+    lockSet: "מכוונים ל־",
+    lockKey: (name) => `המפתח מחכה ב${name}`,
     stations: "מהלך המשחק",
     stationsSub: "בלי פתרונות ובלי קודים: אלה נמצאים רק בדף המארגנים.",
     station: (n) => `תחנה ${n}`,
@@ -51,7 +58,7 @@ const WORDS = {
     forOrganisers: "למארגנים",
     organisersText: "בדף המארגנים יש את כל הפתרונות, הקודים והרמזים, וההכנות. הוא נעול בסיסמה כדי שהשחקנים לא יציצו.",
     orgHas: (list) => `דף המארגנים כולל ${list}. הוא נעול בסיסמה כדי שהשחקנים לא יציצו.`,
-    orgItems: { answers: "את הפתרונות והקודים", hints: "רמזים", places: "איפה תולים כל כרטיס", keys: "איפה כל מפתח", cards: "את כל הכרטיסיות להדפסה", tester: "בודק קודים למנעולים", prep: "צ'ק־ליסט הכנות", timeline: "לוח זמנים" },
+    orgItems: { answers: "את הפתרונות והקודים", hints: "רמזים", places: "איפה תולים כל כרטיס", keys: "איפה כל מפתח", cards: "את כל הכרטיסיות להדפסה", tester: "בודק קודים למנעולים", locks: "רשימת מנעולים", prep: "צ'ק־ליסט הכנות", timeline: "לוח זמנים" },
     and: (list) => (list.length < 2 ? list.join("") : `${list.slice(0, -1).join(", ")} ו${list[list.length - 1]}`),
     checkDone: "הושלמו",
     checkReset: "איפוס סימונים",
@@ -117,6 +124,13 @@ const WORDS = {
     puzzlePage: "Players' page",
     keyPage: "Answer key",
     prepAll: "Preparations and safety",
+    locksHead: "Locks",
+    locksBuy: "You need:",
+    lockKind: (type, size) =>
+      ({ digits: `🔢 ${size}-digit lock`, letters: `🔤 ${size}-letter lock`, directions: "↕️ Directional lock", keypad: `🔘 Push-button lock (${size} presses)`, key: "🗝️ Key lock" })[type],
+    lockCloses: (what) => `locks ${what}`,
+    lockSet: "Set to ",
+    lockKey: (name) => `the key waits at ${name}`,
     stations: "The game, stage by stage",
     stationsSub: "No answers and no codes here: those are only on the organisers' page.",
     station: (n) => `Station ${n}`,
@@ -125,7 +139,7 @@ const WORDS = {
     forOrganisers: "For organisers",
     organisersText: "The organisers' page has every answer, code and hint, and the preparations. It's locked with a passphrase so players can't peek.",
     orgHas: (list) => `The organisers' page has ${list}. It's locked with a passphrase so players can't peek.`,
-    orgItems: { answers: "the answers and codes", hints: "hints", places: "where each card hangs", keys: "where each key waits", cards: "every card to print", tester: "a code tester for the locks", prep: "a preparations checklist", timeline: "a timeline" },
+    orgItems: { answers: "the answers and codes", hints: "hints", places: "where each card hangs", keys: "where each key waits", cards: "every card to print", tester: "a code tester for the locks", locks: "a list of the locks", prep: "a preparations checklist", timeline: "a timeline" },
     and: (list) => (list.length < 2 ? list.join("") : `${list.slice(0, -1).join(", ")} and ${list[list.length - 1]}`),
     checkDone: "done",
     checkReset: "Clear the ticks",
@@ -488,6 +502,7 @@ function organisersText(event, page, w) {
     keys: st.some((x) => lockTypeOfStation(x) === "key"),
     cards: st.some((x) => x.type),
     tester: st.some((x) => testCode(x)),
+    locks: locksNeeded(event).locks.length > 0,
     prep: lines(page.prep).length > 0,
     timeline: lines(page.timeline).length > 0,
   };
@@ -501,12 +516,37 @@ const testCode = (st) => {
   return ["digits", "letters", "directions", "keypad"].includes(lock) && st.code?.trim() ? symbols(st.code, lock).join("").toUpperCase() : "";
 };
 
+/**
+ * The physical locks the game needs: one entry per locked station, and how
+ * many of each kind (a 4-digit lock is not a 3-digit one).
+ */
+export function locksNeeded(event) {
+  const locks = event.stations
+    .map((st, i) => {
+      const type = lockTypeOfStation(st);
+      if (!PHYSICAL.has(type)) return null;
+      const size = type === "key" || type === "directions" ? 0 : parseInt(st.lockDigits, 10) || symbols(st.code || "", type).length;
+      const keyFrom = type === "key" ? event.stations.findIndex((x) => x.id === st.keyAt) : -1;
+      return { n: i + 1, station: st, type, size, code: codeOf(st), keyFrom };
+    })
+    .filter(Boolean);
+  const kinds = [];
+  for (const l of locks) {
+    const k = kinds.find((x) => x.type === l.type && x.size === l.size);
+    if (k) k.count++;
+    else kinds.push({ type: l.type, size: l.size, count: 1 });
+  }
+  return { locks, kinds };
+}
+
 export function buildOrganiserPage(event, { nameOf = () => "", publicFile = fileNames(event).publicFile, pack = null, root = "../" } = {}) {
   const page = { ...pageDefaults(), ...event.page };
   const w = WORDS[page.lang] || WORDS.en;
   const gameTitle = page.title || event.name;
   const title = `${gameTitle} – ${w.orgTitle}`;
   const prep = lines(page.prep);
+  const needed = locksNeeded(event);
+  const checks = needed.locks.length + prep.length;
   const timeline = lines(page.timeline).map((l) => parts(l, 2));
   const links = lines(page.links).map((l) => parts(l, 2)).filter(([, u]) => safeUrl(u));
   const hasPack = !!(pack?.css && (pack.stations || []).flat().length);
@@ -514,7 +554,7 @@ export function buildOrganiserPage(event, { nameOf = () => "", publicFile = file
     ["codes", w.summary],
     ["stations", w.stations],
     hasPack ? ["cards", w.cards] : null,
-    prep.length || timeline.length || page.safety.trim() ? ["prep", w.prepAll] : null,
+    checks || timeline.length || page.safety.trim() ? ["prep", w.prepAll] : null,
   ].filter(Boolean);
   const num = (id) => sections.findIndex((s) => s[0] === id) + 1;
   const css = `
@@ -566,6 +606,10 @@ export function buildOrganiserPage(event, { nameOf = () => "", publicFile = file
   ul.check li:has(input:checked) span { text-decoration: line-through; color: var(--ink-muted); }
   .check-bar { display: flex; align-items: center; gap: 12px; margin: 0 0 10px; }
   #check-count { font-weight: 800; color: var(--accent-primary); }
+  .lock-kinds { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .lock-kind { background: var(--bg-card); border: 1px solid var(--line); border-radius: 99px; padding: 3px 12px; font-weight: 700; font-size: 14px; }
+  ul.check.locks li { flex-wrap: wrap; justify-content: space-between; }
+  ul.check.locks .set { white-space: nowrap; font-size: 14px; color: var(--ink-muted); }
   ol.timeline { padding-inline-start: 22px; margin: 0; }
   ol.timeline b { color: var(--accent-primary); }
   @media (max-width: 600px) {
@@ -659,7 +703,16 @@ ${
   sections.some((s) => s[0] === "prep")
     ? `  <section id="prep">
     <h2><span class="n">${num("prep")}.</span> ${w.prepAll}</h2>
-${prep.length ? `    <h3>${w.prep}</h3>\n    <p class="check-bar"><output id="check-count" data-word="${esc(w.checkDone)}">0 / ${prep.length} ${esc(w.checkDone)}</output> <button type="button" id="check-reset" class="btn ghost small">${esc(w.checkReset)}</button></p>\n    <ul class="check">${prep.map((p, i) => `<li><label><input type="checkbox" data-i="${i}" /> <span>${esc(p)}</span></label></li>`).join("")}</ul>` : ""}
+${checks ? `    <p class="check-bar"><output id="check-count" data-word="${esc(w.checkDone)}">0 / ${checks} ${esc(w.checkDone)}</output> <button type="button" id="check-reset" class="btn ghost small">${esc(w.checkReset)}</button></p>` : ""}
+${needed.locks.length ? `    <h3>${w.locksHead}</h3>
+    <p class="lock-kinds"><b>${w.locksBuy}</b> ${needed.kinds.map((k) => `<span class="lock-kind">${k.count} × ${esc(w.lockKind(k.type, k.size))}</span>`).join(" ")}</p>
+    <ul class="check locks">${needed.locks
+      .map(
+        (l) =>
+          `<li><label><input type="checkbox" /> <span><b>${esc(w.lockKind(l.type, l.size))}</b> · ${esc(stationNames[l.n - 1])}${l.station.opens ? ` · ${esc(w.lockCloses(l.station.opens))}` : ""}${l.keyFrom >= 0 ? ` · ${esc(w.lockKey(stationNames[l.keyFrom]))}` : ""}</span></label>${l.code ? `<span class="set">${w.lockSet}${spoil(`<span class="code">${esc(l.code)}</span>`)}</span>` : ""}</li>`,
+      )
+      .join("")}</ul>` : ""}
+${prep.length ? `    <h3>${w.prep}</h3>\n    <ul class="check">${prep.map((p) => `<li><label><input type="checkbox" /> <span>${esc(p)}</span></label></li>`).join("")}</ul>` : ""}
 ${timeline.length ? `    <h3>${w.timeline}</h3>\n    <ol class="timeline">${timeline.map(([a, b]) => `<li>${b ? `<b>${esc(a)}</b> · ${esc(b)}` : esc(a)}</li>`).join("")}</ol>` : ""}
 ${page.safety.trim() ? `    <div class="note" style="margin-top:18px"><strong>${w.safety}</strong> ${richText(page.safety)}</div>` : ""}
   </section>`

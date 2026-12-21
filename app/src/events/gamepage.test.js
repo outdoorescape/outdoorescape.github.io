@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildGameFiles, buildOrganiserPage, buildPublicPage, challengeLookup, fileNames, pageProblems, richText } from "./gamepage.js";
+import { buildGameFiles, buildOrganiserPage, buildPublicPage, challengeLookup, fileNames, locksNeeded, pageProblems, richText } from "./gamepage.js";
 import { CHALLENGES } from "../challenges.js";
 import { sealedDataOf, unseal } from "./seal.js";
 
@@ -174,7 +174,6 @@ describe("game pages", () => {
     const html = buildOrganiserPage(event());
     expect(html).toContain('id="check-count"');
     expect(html).toContain('id="check-reset"');
-    expect(html).toContain('data-i="0"');
     expect(html).toContain("oe-check:");
   });
 
@@ -182,5 +181,32 @@ describe("game pages", () => {
     const ev = event();
     ev.stations[1].lockType = "key";
     expect(pageProblems(ev).map((p) => p.code)).not.toContain("gp-no-answers");
+  });
+
+  it("lists the locks to get and set, kind by kind", () => {
+    const ev = event();
+    ev.stations = [
+      { id: "a", type: "x", title: "One", lockType: "digits", lockDigits: "4", code: "1234", opens: "Box 1" },
+      { id: "b", type: "x", title: "Two", lockType: "digits", code: "567" },
+      { id: "c", type: "x", title: "Three", lockType: "digits", lockDigits: "4", code: "9999" },
+      { id: "d", type: "x", title: "Four", lockType: "letters", code: "OAK" },
+      { id: "e", type: "x", title: "End", lockType: "key", keyAt: "c", opens: "The chest" },
+      { id: "f", type: "x", title: "Free", lockType: "gps" },
+    ];
+    const { locks, kinds } = locksNeeded(ev);
+    expect(locks.map((l) => l.n)).toEqual([1, 2, 3, 4, 5]);
+    expect(kinds).toEqual([
+      { type: "digits", size: 4, count: 2 },
+      { type: "digits", size: 3, count: 1 },
+      { type: "letters", size: 3, count: 1 },
+      { type: "key", size: 0, count: 1 },
+    ]);
+    expect(locks[4].keyFrom).toBe(2);
+    const html = buildOrganiserPage(ev);
+    expect(html).toContain("2 × 🔢 4-digit lock");
+    expect(html).toContain("1 × 🗝️ Key lock");
+    expect(html).toContain("Station 5: End · locks The chest · the key waits at Station 3: Three");
+    expect(html).toContain("0 / 6 done"); // 5 locks and the one preparation
+    expect(buildPublicPage(ev)).toContain("a list of the locks");
   });
 });
