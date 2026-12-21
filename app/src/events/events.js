@@ -386,8 +386,11 @@ function cityTemplate(he) {
 
 /** A new event from a ready game, in the studio's language. */
 export function createFromTemplate(id, lang = "he") {
-  const he = lang === "he";
-  const tpl = template(id, he);
+  return createFromPlan(template(id, lang === "he"), lang);
+}
+
+/** A new event from a template-shaped plan (a ready game, or a quick game). */
+export function createFromPlan(tpl, lang = "he") {
   const event = createEvent(tpl.name);
   if (tpl.play) event.play = { intro: "", finale: "", startCode: "", ...tpl.play };
   // The rest of the game page's fields are filled in when it is opened.
