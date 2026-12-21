@@ -7,7 +7,9 @@ import "./publishMessages.js";
 import { lang, t } from "../i18n.js";
 import { challengeOf, stationKey } from "./events.js";
 import { captureSheets, sheetStyles } from "./capture.js";
-import { buildOrganiserPage, buildPublicPage, challengeLookup, pageDefaults } from "./gamepage.js";
+import { buildOrganiserPage, buildPublicPage, challengeLookup, locksNeeded, pageDefaults } from "./gamepage.js";
+import BoxLabels from "./BoxLabels.vue";
+import DaySheet from "./DaySheet.vue";
 import { CHALLENGES } from "../challenges.js";
 import { sealedPage } from "./seal.js";
 import { buildPlay } from "../play/gamelink.js";
@@ -59,6 +61,7 @@ async function publish() {
     const withOrganisers = !!page.passphrase.trim();
     const sheets = [];
     const pack = [];
+    const extras = {};
     let css = "";
     // The players' pages can also be printed from the public page (no answers).
     const printPublic = ev.play.printPublic !== false;
@@ -72,6 +75,13 @@ async function publish() {
         if (ev.play.sheets !== false) sheets.push(got.filter((x) => !x.role || x.role === "puzzle").map(({ html, w, h }) => ({ html, w, h })));
       }
       if (pack.some((s) => s.length)) css = sheetStyles();
+      // The organisers' page can print the game day's sheet and the box labels too.
+      if (withOrganisers) {
+        const keyOnly = async (component) => (await captureSheets(component, "", ["key"], { event: ev })).map((x) => ({ ...x, role: "key" }));
+        extras.day = await keyOnly(DaySheet);
+        if (locksNeeded(ev).locks.length) extras.labels = await keyOnly(BoxLabels);
+        if (!css && (extras.day.length || extras.labels?.length)) css = sheetStyles();
+      }
       status.value = { ok: true, text: t("pub.working") };
     }
     const built = await buildPlay(ev, { nameOf, sheets });
@@ -93,7 +103,7 @@ async function publish() {
       },
     ];
     if (page.passphrase.trim()) {
-      const plain = buildOrganiserPage(ev, { nameOf, publicFile: "./", root: MAIN, pack: withOrganisers && css ? { css, stations: pack } : null });
+      const plain = buildOrganiserPage(ev, { nameOf, publicFile: "./", root: MAIN, pack: withOrganisers && css ? { css, stations: pack, extras } : null });
       const title = `${page.title || ev.name} – ${page.lang === "he" ? "דף המארגנים" : "Organisers' page"}`;
       files.push({ name: "organisers.html", text: await sealedPage(plain, page.passphrase.trim(), title) });
     }

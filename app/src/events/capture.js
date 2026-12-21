@@ -9,14 +9,15 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 /**
  * The puzzle sheets of one station: [{ html, w, h }] (w and h in CSS px).
  * With roles ["puzzle", "key"], the answer keys come too, each marked { role }.
+ * props: more for the component (the event, for the game's own sheets).
  */
-export async function captureSheets(component, settingsKey, roles = ["puzzle"]) {
+export async function captureSheets(component, settingsKey, roles = ["puzzle"], props = {}) {
   const host = document.createElement("div");
   host.className = "capture-host no-impose";
   host.setAttribute("aria-hidden", "true");
   Object.assign(host.style, { position: "fixed", left: "-12000px", top: "0", width: "1400px", visibility: "hidden", pointerEvents: "none" });
   document.body.append(host);
-  const app = createApp({ render: () => h(component, { settingsKey }) });
+  const app = createApp({ render: () => h(component, { settingsKey, ...props }) });
   app.provide("stationTag", "");
   app.mount(host);
   try {

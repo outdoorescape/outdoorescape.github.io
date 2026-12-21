@@ -209,4 +209,16 @@ describe("game pages", () => {
     expect(html).toContain("0 / 6 done"); // 5 locks and the one preparation
     expect(buildPublicPage(ev)).toContain("a list of the locks");
   });
+
+  it("prints the game day's sheet and the box labels from the organisers' page only", () => {
+    const stations = [[{ html: '<div class="sheet">P1</div>', w: 794, h: 1123, role: "puzzle" }]];
+    const extras = { day: [{ html: '<div class="sheet">DAYSHEET</div>', w: 1123, h: 794, role: "key" }], labels: [] };
+    const org = buildOrganiserPage(event(), { pack: { css: "x", stations, extras } });
+    expect(org).toContain('data-pack="day"');
+    expect(org).not.toContain('data-pack="labels"'); // no labels captured: no button
+    expect(org).toContain("DAYSHEET");
+    const pub = buildPublicPage(event(), { pack: { css: "x", stations, extras } });
+    expect(pub).not.toContain("DAYSHEET");
+    expect(pub).not.toContain('data-pack="day"');
+  });
 });

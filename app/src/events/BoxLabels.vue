@@ -2,6 +2,8 @@
 // Labels for the boxes: one for each physical lock in the game, to cut out
 // and stick on the box (or pouch) it closes. No codes: players see them.
 import { computed } from "vue";
+import "./messages.js";
+import "./flowMessages.js";
 import PrintSheet from "../components/PrintSheet.vue";
 import { lang, tIn } from "../i18n.js";
 import { mm, PT_TO_MM, sheetGeometry } from "../print/paper.js";

@@ -87,6 +87,8 @@ const WORDS = {
     packAll: "🖨 להדפיס הכול",
     packPuzzles: "רק דפי השחקנים",
     packKeys: "רק דפי הפתרון",
+    packDay: "📋 דף ליום המשחק",
+    packLabels: "🏷️ תוויות לקופסאות",
     packPlayersText: "דפי החידות של המשחק, תחנה אחרי תחנה, מוכנים להדפסה. אין בהם פתרונות.",
     packPages: (n) => (n === 1 ? "דף אחד" : `${n} דפים`),
     packPrintPlayers: "🖨 להדפיס את דפי המשחק",
@@ -168,6 +170,8 @@ const WORDS = {
     packAll: "🖨 Print everything",
     packPuzzles: "Players' pages only",
     packKeys: "Answer keys only",
+    packDay: "📋 Game day sheet",
+    packLabels: "🏷️ Box labels",
     packPlayersText: "The game's puzzle pages, station by station, ready to print. No answers on them.",
     packPages: (n) => (n === 1 ? "1 page" : `${n} pages`),
     packPrintPlayers: "🖨 Print the game's pages",
@@ -817,7 +821,10 @@ function packSection(pack, w, lang, { players = false, inline = false, names = [
   const all = stations.flat();
   if (!pack?.css || !all.length) return "";
   const n = (role) => all.filter((s) => (s.role || "puzzle") === role).length;
-  const data = { css: pack.css, dir: lang === "he" ? "rtl" : "ltr", stations, names: inline ? names : [], labels: { puzzle: w.puzzlePage, key: w.keyPage } };
+  // The game's own sheets (the game day's sheet, the box labels): organisers only.
+  const extras = players ? [] : [["day", w.packDay], ["labels", w.packLabels]].filter(([id]) => pack.extras?.[id]?.length).map(([id, label]) => ({ id, label, sheets: pack.extras[id] }));
+  const data = { css: pack.css, dir: lang === "he" ? "rtl" : "ltr", stations, extras, names: inline ? names : [], labels: { puzzle: w.puzzlePage, key: w.keyPage } };
+  const extraButtons = extras.map((x) => `<button class="btn ghost" data-pack="${x.id}">${x.label}</button>`).join("\n      ");
   const json = JSON.stringify(data).replace(/</g, "\\u003c").replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029");
   const keys = n("key");
   const style = `<style>.pack .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.pack .meta{color:var(--text-secondary);font-size:14px}@media print{section.pack{display:none}}</style>`;
@@ -837,6 +844,7 @@ function packSection(pack, w, lang, { players = false, inline = false, names = [
       <button class="btn primary" data-pack="all">${w.packAll}</button>
       ${keys ? `<button class="btn ghost" data-pack="puzzle">${w.packPuzzles}</button>
       <button class="btn ghost" data-pack="key">${w.packKeys}</button>` : ""}
+      ${extraButtons}
     </div>
     <div id="pack-thumbs"></div>
     <script type="application/json" id="pack-data">${json}</script>
@@ -849,6 +857,7 @@ function packSection(pack, w, lang, { players = false, inline = false, names = [
       <button class="btn primary" data-pack="all">${w.packAll}</button>
       ${keys ? `<button class="btn ghost" data-pack="puzzle">${w.packPuzzles}</button>
       <button class="btn ghost" data-pack="key">${w.packKeys}</button>` : ""}
+      ${extraButtons}
     </div>
     <script type="application/json" id="pack-data">${json}</script>
     <script>${PACK_SCRIPT}</script>
@@ -857,9 +866,16 @@ function packSection(pack, w, lang, { players = false, inline = false, names = [
 
 const PACK_SCRIPT = `(function () {
   var data = JSON.parse(document.getElementById("pack-data").textContent);
+  var extras = data.extras || [];
+  function extra(id) { return extras.filter(function (x) { return x.id === id; })[0]; }
   function doc(role) {
     var sizes = {}, body = "";
-    data.stations.forEach(function (st) {
+    // Everything: the game day's sheet first, the stations, then the labels.
+    var only = extra(role);
+    var day = extra("day"), labels = extra("labels");
+    var groups = only ? [only.sheets] : (role === "all" ? [day ? day.sheets : []].concat(data.stations, [labels ? labels.sheets : []]) : data.stations);
+    if (only) role = "all";
+    groups.forEach(function (st) {
       st.forEach(function (s) {
         if (role !== "all" && (s.role || "puzzle") !== role) return;
         var name = "p" + s.w + "x" + s.h;
@@ -874,17 +890,21 @@ const PACK_SCRIPT = `(function () {
   }
   // The cards themselves, small, station by station (the organisers' page).
   var thumbs = document.getElementById("pack-thumbs");
-  if (thumbs) data.stations.forEach(function (st, i) {
+  var shown = data.stations.map(function (st, i) { return { sheets: st, name: data.names[i] || String(i + 1) }; })
+    .concat(extras.map(function (x) { return { sheets: x.sheets, name: x.label, extra: true }; }));
+  if (thumbs) shown.forEach(function (g) {
+    var st = g.sheets;
     if (!st.length) return;
     var box = document.createElement("div");
     box.className = "cards-st";
     var h = document.createElement("h3");
-    h.textContent = data.names[i] || String(i + 1);
+    h.textContent = g.name;
     box.append(h);
     var row = document.createElement("div");
     row.className = "thumbs";
     st.forEach(function (s) {
-      var role = s.role || "puzzle";
+      // The game's own sheets are neither a puzzle nor an answer key: no frame, no caption.
+      var role = g.extra ? "extra" : s.role || "puzzle";
       var k = 200 / s.w;
       var t = document.createElement("div");
       t.className = "thumb " + role;

@@ -4,6 +4,8 @@
 // what it opens, the code, the answer and the hints; then the locks to bring
 // and the timeline. The text shrinks until it all fits on the page.
 import { computed, ref } from "vue";
+import "./messages.js";
+import "./flowMessages.js";
 import PrintSheet from "../components/PrintSheet.vue";
 import { lang, tIn } from "../i18n.js";
 import { mm, PT_TO_MM, sheetGeometry } from "../print/paper.js";
