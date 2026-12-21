@@ -26,6 +26,7 @@ import { desertCards } from "./print/cardStyle.js";
 import { bwPreview, bwProblems, readCardColours } from "./print/bwCheck.js";
 import ImposePreview from "./components/ImposePreview.vue";
 import ToastHost from "./components/ToastHost.vue";
+import { CalendarDays, ChevronDown, House, LayoutGrid, Menu, Printer, X } from "lucide-vue-next";
 import { theme, THEMES } from "./theme.js";
 import { buildInfo } from "./build.js";
 
@@ -155,7 +156,7 @@ onBeforeUnmount(() => {
 
 <template>
   <header class="topbar" ref="bar">
-    <a class="home" href="./index.html" :title="t('nav.home')"><span aria-hidden="true">⌂</span> <span class="home-name">Outdoor Escape</span></a>
+    <a class="home" href="./index.html" :title="t('nav.home')"><House :size="15" aria-hidden="true" /><span class="home-name">Outdoor Escape</span></a>
     <a class="brand" href="#/">{{ t("app.title") }}</a>
     <nav class="crumbs" :class="{ none: !crumbs.length }">
       <template v-for="(c, i) in crumbs" :key="i">
@@ -165,11 +166,11 @@ onBeforeUnmount(() => {
       </template>
     </nav>
     <button class="burger" :aria-expanded="navOpen" :aria-label="t('nav.menu')" :title="t('nav.menu')" @click="navOpen = !navOpen">
-      <span aria-hidden="true">{{ navOpen ? "✕" : "☰" }}</span>
+      <component :is="navOpen ? X : Menu" :size="20" aria-hidden="true" />
     </button>
     <div class="bar-items" :class="{ open: navOpen }">
     <details class="print-opts" ref="printMenu" @toggle="checkBw">
-      <summary>🖨 {{ t("nav.print") }} <span class="caret">▾</span></summary>
+      <summary><Printer :size="16" aria-hidden="true" />{{ t("nav.print") }}<ChevronDown :size="14" class="caret" aria-hidden="true" /></summary>
       <div class="print-list">
         <label class="impose" :title="t('nav.imposeHint')">
           <input type="checkbox" v-model="imposeOn" /> {{ t("nav.impose") }}
@@ -193,10 +194,10 @@ onBeforeUnmount(() => {
         </div>
       </div>
     </details>
-    <a class="events-btn" href="#/events">{{ t("ev.nav") }}</a>
+    <a class="events-btn" href="#/events" :class="{ active: eventRoute }"><CalendarDays :size="16" aria-hidden="true" />{{ t("ev.nav") }}</a>
     <div class="menu" ref="menu">
       <button class="menu-btn" :aria-expanded="menuOpen" @click="menuOpen = !menuOpen">
-        {{ t("nav.all") }} <span class="caret">▾</span>
+        <LayoutGrid :size="16" aria-hidden="true" />{{ t("nav.all") }}<ChevronDown :size="14" class="caret" aria-hidden="true" />
       </button>
       <div v-if="menuOpen" class="menu-list" role="menu">
         <a
@@ -407,6 +408,9 @@ onBeforeUnmount(() => {
 }
 .print-opts summary {
   list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
   cursor: pointer;
   white-space: nowrap;
   font-size: 13px;
@@ -431,7 +435,7 @@ onBeforeUnmount(() => {
   background: var(--panel);
   border: 1px solid var(--border);
   border-radius: 10px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+  box-shadow: var(--shadow-pop);
   padding: 10px 12px;
   display: flex;
   flex-direction: column;
@@ -503,7 +507,7 @@ onBeforeUnmount(() => {
   background: var(--panel);
   border: 1px solid var(--border);
   border-radius: 10px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+  box-shadow: var(--shadow-pop);
   padding: 6px;
   display: flex;
   flex-direction: column;
@@ -532,19 +536,34 @@ onBeforeUnmount(() => {
   display: none;
   background: #fff2;
   color: #fff;
-  font-size: 18px;
-  line-height: 1;
-  padding: 7px 11px;
-  border-radius: 6px;
+  line-height: 0;
+  padding: 8px;
+  border-radius: var(--r-sm);
+}
+.burger:hover:not(:disabled) {
+  background: #fff3;
 }
 .events-btn {
-  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--on-dark);
   text-decoration: none;
   font-weight: 600;
   font-size: 14px;
   padding: 6px 12px;
-  border-radius: 6px;
+  border-radius: var(--r-sm);
+  transition: background var(--t-fast) var(--ease);
+}
+.events-btn:hover,
+.events-btn.active {
   background: #fff2;
+  color: #fff;
+}
+.events-btn .lucide,
+.menu-btn .lucide:first-child,
+.print-opts summary .lucide:first-child {
+  margin: 0;
 }
 .events-banner {
   display: flex;
@@ -577,25 +596,35 @@ onBeforeUnmount(() => {
   position: relative;
 }
 .menu-btn {
-  background: #fff2;
-  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  color: var(--on-dark);
   padding: 6px 12px;
   font-size: 14px;
   font-weight: 600;
+  border-radius: var(--r-sm);
 }
-.menu-btn .caret {
-  font-size: 11px;
-  margin-inline-start: 4px;
+.menu-btn:hover:not(:disabled),
+.menu-btn[aria-expanded="true"] {
+  background: #fff2;
+  color: #fff;
+}
+.caret {
+  opacity: 0.7;
 }
 .menu-list {
   position: absolute;
   top: calc(100% + 6px);
   inset-inline-end: 0;
   min-width: 300px;
+  max-height: calc(100vh - 80px);
+  overflow-y: auto;
   background: var(--panel);
   border: 1px solid var(--border);
   border-radius: 10px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+  box-shadow: var(--shadow-pop);
   padding: 6px;
   display: flex;
   flex-direction: column;
@@ -635,6 +664,11 @@ onBeforeUnmount(() => {
   color: var(--on-dark);
   padding: 5px 10px;
   font-size: 13px;
+  border-radius: var(--r-sm);
+}
+.lang button:hover:not(:disabled) {
+  background: #fff2;
+  color: #fff;
 }
 .lang button.active {
   background: #fff2;
