@@ -4,7 +4,7 @@
 import { pictureById, PICTURES } from "../tools/pictures/pictures.js";
 
 /** The puzzles whose answer is a picture. */
-export const PICTURE_TOOLS = new Set(["picture-diff", "colour-reveal", "dots", "shadows"]);
+export const PICTURE_TOOLS = new Set(["picture-diff", "colour-reveal", "shadows"]);
 
 // The same choices, in the same order, each time the game is built.
 function seedOf(text) {

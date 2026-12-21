@@ -84,7 +84,7 @@ describe("quick games for children who can't read yet", () => {
   it("finds places by pictures for ages 5–7, taking the picture's name too", () => {
     const places = ["מתחת למיטה", "ליד העציץ", "בארון הנעליים"];
     const plan = quickPlan({ lang: "he", ages: "5-7", lock: "3", n: 4, places, seed: 4 });
-    expect(plan.stations.slice(0, 3).map((s) => s.type)).toEqual(["picture-diff", "dots", "shadows"]);
+    expect(plan.stations.slice(0, 3).map((s) => s.type)).toEqual(["picture-diff", "shadows", "colour-reveal"]);
     expect(plan.stations.slice(0, 3).map((s) => s.settings.answer)).toEqual(["bed", "plant", "shoe"]);
     expect(plan.stations[0].fields.answer).toBe("מתחת למיטה|מיטה");
   });
@@ -93,7 +93,7 @@ describe("quick games for children who can't read yet", () => {
     const young = quickPlan({ lang: "he", ages: "5-7", lock: "none", n: 3, places: ["בתוך המקרר", "מתחת למיטה", "ליד הדלת"], seed: 4 });
     expect(young.stations[0].type).toBe("symbols");
     const older = quickPlan({ lang: "he", ages: "7-10", lock: "none", n: 3, places: ["מתחת למיטה", "ליד העציץ", "ליד הדלת"], seed: 4 });
-    expect(older.stations.some((s) => ["picture-diff", "colour-reveal", "dots", "shadows"].includes(s.type))).toBe(false);
+    expect(older.stations.some((s) => ["picture-diff", "colour-reveal", "shadows"].includes(s.type))).toBe(false);
   });
 
   it("lets the organiser choose the picture, or none", () => {
@@ -110,17 +110,12 @@ describe("quick games for children who can't read yet", () => {
     expect(plan.page.prep).toContain("jigsaw");
   });
 
-  it("takes turns between the four picture puzzles", () => {
+  it("takes turns between the three picture puzzles", () => {
     const places = ["מתחת למיטה", "ליד העציץ", "בארון הנעליים", "מאחורי הווילון", "ליד הדלת"];
     const plan = quickPlan({ lang: "he", ages: "5-7", lock: "none", n: 5, places, seed: 1 });
-    expect(plan.stations.map((s) => s.type)).toEqual(["picture-diff", "dots", "shadows", "colour-reveal", "picture-diff"]);
-    expect(plan.stations[1].settings).toMatchObject({ answer: "plant", level: "easy" });
-    expect(plan.stations[2].settings).toMatchObject({ answer: "shoe", where: "home" });
-  });
-
-  it("gives dot to dot only drawings whose outline shows what they are", () => {
-    const plan = quickPlan({ lang: "he", ages: "5-7", lock: "none", n: 3, places: ["מתחת למיטה", "ליד האופניים", "ליד הדלת"], seed: 1 });
-    expect(plan.stations.map((s) => s.type)).toEqual(["picture-diff", "shadows", "colour-reveal"]);
+    expect(plan.stations.map((s) => s.type)).toEqual(["picture-diff", "shadows", "colour-reveal", "picture-diff", "shadows"]);
+    expect(plan.stations[1].settings).toMatchObject({ answer: "plant", where: "home" });
+    expect(plan.stations[2].settings).toMatchObject({ answer: "shoe", level: "medium" });
   });
 
   it("opens the box by counting for ages 5–7, with no 0 in the code", () => {

@@ -90,8 +90,8 @@ describe("phone game links", () => {
 
   it("lets a picture puzzle be answered by tapping its picture", async () => {
     const ev = event();
-    ev.stations[0] = { id: "a1", type: "dots", title: "Dots", location: "Start", answer: "Under the acacia", opens: "Pouch 1" };
-    const settingsOf = (st) => (st.type === "dots" ? { answer: "tree" } : {});
+    ev.stations[0] = { id: "a1", type: "shadows", title: "Shadows", location: "Start", answer: "Under the acacia", opens: "Pouch 1" };
+    const settingsOf = (st) => (st.type === "shadows" ? { answer: "tree" } : {});
     const built = await buildPlay(ev, { settingsOf });
     const first = await openBox(built.boxes[0], "", saltFor("game1", 0));
     expect(first.pk).toHaveLength(6);

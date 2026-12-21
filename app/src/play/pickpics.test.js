@@ -15,6 +15,6 @@ describe("pictureChoices", () => {
 
   it("is only for puzzles whose answer is a picture", () => {
     expect(pictureChoices({ id: "s", type: "symbols" }, { answer: "shoe" })).toBeNull();
-    expect(pictureChoices({ id: "s", type: "dots" }, { answer: "" })).toBeNull();
+    expect(pictureChoices({ id: "s", type: "shadows" }, { answer: "" })).toBeNull();
   });
 });

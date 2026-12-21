@@ -13,7 +13,7 @@ import { planPictureSums } from "../tools/picturesums/picturesums.js";
 import { planCount } from "../tools/count/count.js";
 import { planMatchsticks } from "../tools/matchstick/matchstick.js";
 import { planBulls } from "../tools/bulls/bulls.js";
-import { goodOutline, pictureById, pictureFor } from "../tools/pictures/pictures.js";
+import { pictureById, pictureFor } from "../tools/pictures/pictures.js";
 import { storyById, storyText } from "./stories.js";
 
 export const WHERES = ["home", "garden", "park"];
@@ -61,7 +61,7 @@ const MESSAGE_TOOLS = {
 const CODE_TOOL = { "5-7": "count", "7-10": "matchstick", "10-13": "matchstick", "13+": "bulls" };
 const LEVEL = { "5-7": "easy", "7-10": "easy", "10-13": "medium", "13+": "hard" };
 // The picture puzzles for children who can't read yet, taking turns.
-const PICTURE_TOOLS = ["picture-diff", "dots", "shadows", "colour-reveal"];
+const PICTURE_TOOLS = ["picture-diff", "shadows", "colour-reveal"];
 // A photo jigsaw's pieces: rows × columns.
 const PIECES = { "5-7": [3, 2], "7-10": [3, 3], "10-13": [4, 3], "13+": [4, 4] };
 // Rough minutes a team spends on one puzzle, with the walk to the next place.
@@ -81,7 +81,6 @@ const TEXT = {
     "picture-diff": { icon: "🔍", title: "מה חסר?", teaser: "שתי תמונות: מה חסר בשנייה?", hints: "הסתכלו על כל דבר בתמונה הראשונה\nחפשו אותו בתמונה השנייה" },
     "colour-reveal": { icon: "🖍️", title: "צובעים ומגלים", teaser: "צובעים את המשבצות ומגלים ציור", hints: "צובעים רק את המשבצות עם עיגול\nהסתכלו על הציור מרחוק" },
     "jigsaw": { icon: "🧩", title: "פאזל תמונה", teaser: "מרכיבים את התמונה ומגלים את המקום", hints: "התחילו מהפינות\nאיפה בבית צילמו את התמונה?" },
-    "dots": { icon: "✏️", title: "מחברים את הנקודות", teaser: "מחברים לפי הסדר ומגלים ציור", hints: "התחילו מהנקודה 1 והמשיכו ל־2, ל־3…\nבסוף חוזרים לנקודה 1" },
     "shadows": { icon: "👤", title: "של מי הצל?", teaser: "צל שחור: של איזה ציור הוא?", hints: "הסתכלו על הצורה של הצל\nאיזה ציור הוא בדיוק בצורה הזו?" },
     "photo-clue": { icon: "🔎", title: "איפה זה?", teaser: "חלק קטן מתמונה: איפה צילמו אותו?", hints: "חפשו מסביב את הצבעים והצורות שבתמונה\nבקשו כרטיס רמז: הוא מראה יותר מהתמונה" },
     closeup: { question: "איפה זה?", caption: "מצאו את המקום שבתמונה. שם מחכה לכם הרמז הבא." },
@@ -115,7 +114,6 @@ const TEXT = {
     "picture-diff": { icon: "🔍", title: "What's missing?", teaser: "Two pictures: what's missing from the second?", hints: "Look at each thing in the first picture\nFind it in the second picture" },
     "colour-reveal": { icon: "🖍️", title: "Colour and reveal", teaser: "Colour the squares to find a drawing", hints: "Colour only the squares with a circle\nLook at the drawing from far away" },
     "jigsaw": { icon: "🧩", title: "Photo jigsaw", teaser: "Put the photo together to find the place", hints: "Start with the corners\nWhere was the photo taken?" },
-    "dots": { icon: "✏️", title: "Dot to dot", teaser: "Join the dots in order to find a drawing", hints: "Start at dot 1, then 2, then 3…\nAt the end, go back to dot 1" },
     "shadows": { icon: "👤", title: "Whose shadow?", teaser: "A black shadow: which drawing is it?", hints: "Look at the shadow's shape\nWhich drawing has exactly that shape?" },
     "photo-clue": { icon: "🔎", title: "Where is this?", teaser: "A small part of a photo: where was it taken?", hints: "Look around for the colours and shapes in the photo\nAsk for a hint card: it shows more of the photo" },
     closeup: { question: "Where is this?", caption: "Find the place in the picture. Your next clue is waiting there." },
@@ -261,8 +259,6 @@ export function quickPlan({ lang = "he", where = "home", ages = "7-10", lock = "
     } else if (pic) {
       // No reading: the picture shows the place. Typed on a phone, its name will do too.
       tool = PICTURE_TOOLS[drawn++ % PICTURE_TOOLS.length];
-      // A shape that dots can't draw well gets the next puzzle instead.
-      if (tool === "dots" && !goodOutline(pic)) tool = PICTURE_TOOLS[drawn++ % PICTURE_TOOLS.length];
       const scene = w === "home" ? "home" : "garden";
       const base = { answer: pic.id, where: scene, seed: s };
       if (tool === "picture-diff") settings = { ...base, level: "easy", mode: "missing" };
