@@ -88,6 +88,23 @@ describe("phone game links", () => {
     expect(last.lk).toMatchObject({ t: "key" });
   });
 
+  it("lets a picture puzzle be answered by tapping its picture", async () => {
+    const ev = event();
+    ev.stations[0] = { id: "a1", type: "dots", title: "Dots", location: "Start", answer: "Under the acacia", opens: "Pouch 1" };
+    const settingsOf = (st) => (st.type === "dots" ? { answer: "tree" } : {});
+    const built = await buildPlay(ev, { settingsOf });
+    const first = await openBox(built.boxes[0], "", saltFor("game1", 0));
+    expect(first.pk).toHaveLength(6);
+    expect(first.pk.map((p) => p.n)).toContain("tree");
+    expect(first.pk[0].n).not.toBe("tree");
+    expect(first.an).toBe(true);
+    // The picture's name opens what follows, and the next station, as the answer does.
+    expect(await openBox(first.a, normAnswer("tree"), saltFor("game1", 1))).toMatchObject({ o: "Pouch 1" });
+    expect(await openBox(first.a, normAnswer("flowers"), saltFor("game1", 1))).toBeNull();
+    expect(await openBox(built.boxes[1], "tree", saltFor("game1", 1))).toMatchObject({ ti: "Lock" });
+    expect(await openBox(built.boxes[1], "undertheacacia", saltFor("game1", 1))).toMatchObject({ ti: "Lock" });
+  }, 20000);
+
   it("locks each station's puzzle pages in its own box", async () => {
     const page = { html: "<section class=\"sheet\">maze</section>", w: 794, h: 1121 };
     const built = await buildPlay(event(), { sheets: [[page], [], [page, page]] });
