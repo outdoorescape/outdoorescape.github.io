@@ -20,21 +20,38 @@ export function score(code, guess) {
 
 const distinct = (s) => new Set(s).size === s.length;
 
-/** Every code of `len` different digits (a leading 0 is allowed: it's a lock). */
+/**
+ * Every code of `len` different digits (a leading 0 is allowed: it's a lock).
+ * Worked out once for each length; the list is shared, so never change it.
+ */
+const CODES = new Map();
 export function allCodes(len) {
-  const out = [];
-  const walk = (prefix) => {
-    if (prefix.length === len) return out.push(prefix);
-    for (let d = 0; d <= 9; d++) if (!prefix.includes(String(d))) walk(prefix + d);
-  };
-  walk("");
-  return out;
+  if (!CODES.has(len)) {
+    const out = [];
+    const walk = (prefix) => {
+      if (prefix.length === len) return out.push(prefix);
+      for (let d = 0; d <= 9; d++) if (!prefix.includes(String(d))) walk(prefix + d);
+    };
+    walk("");
+    CODES.set(len, Object.freeze(out));
+  }
+  return CODES.get(len);
 }
 
-const fits = (cand, clues) => clues.every((c) => {
-  const r = score(cand, c.guess);
-  return r.bulls === c.bulls && r.cows === c.cows;
-});
+// The same as score(), as one number and without making an object: it runs
+// for every code still open, for every try weighed.
+function scoreN(code, guess) {
+  let n = 0;
+  for (let i = 0; i < guess.length; i++) {
+    if (guess[i] === code[i]) n += 16;
+    else if (code.includes(guess[i])) n++;
+  }
+  return n;
+}
+const fits = (cand, clues) => {
+  for (const c of clues) if (scoreN(cand, c.guess) !== c.bulls * 16 + c.cows) return false;
+  return true;
+};
 
 /** The codes that fit every clue. */
 export const fitting = (len, clues) => allCodes(len).filter((cand) => fits(cand, clues));

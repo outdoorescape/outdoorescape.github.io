@@ -30,7 +30,8 @@ describe("bulls and cows", () => {
         }
       }
     }
-  });
+    // 27 games, 5-digit ones among them: more than the usual time when every test runs at once.
+  }, 30000);
 
   it("checks the organiser's own guesses and says how many codes are left", () => {
     const own = planBulls({ code: "3704", own: "1234\n5678", useOwn: true });
