@@ -16,6 +16,12 @@ describe("puzzle pages on the phone", () => {
     expect(sheetDoc([], "", "ltr")).toContain('<html dir="ltr">');
   });
 
+  it("shrinks the pages to the frame on screen, not on paper", () => {
+    const doc = sheetDoc([{ html: "<section class='sheet'>x</section>", w: 400, h: 500 }, { html: "", w: 600, h: 300 }], "", "rtl", 10);
+    expect(doc).toContain("innerWidth/620");
+    expect(doc).toContain("@media screen{html{zoom:var(--fit,1);}}");
+  });
+
   it("copies pages without scripts or handlers", () => {
     expect(clean('<div onclick="x()" class="a"><script>y()</script><!-- c --><img onerror=z src="data:,"></div>')).toBe('<div class="a"><img src="data:,"></div>');
   });
