@@ -10,6 +10,7 @@ import { planWordSearch } from "../tools/wordsearch/wordsearch.js";
 import { planLetterMaze } from "../tools/lettermaze/maze.js";
 import { planCiphers } from "../tools/classic-ciphers/ciphers.js";
 import { planPictureSums } from "../tools/picturesums/picturesums.js";
+import { planCount } from "../tools/count/count.js";
 import { planMatchsticks } from "../tools/matchstick/matchstick.js";
 import { planBulls } from "../tools/bulls/bulls.js";
 import { goodOutline, pictureById, pictureFor } from "../tools/pictures/pictures.js";
@@ -56,7 +57,7 @@ const MESSAGE_TOOLS = {
   "13+": ["classic-ciphers", "codes", "word-search", "letter-maze", "symbols"],
 };
 // The puzzle that gives the lock's code.
-const CODE_TOOL = { "5-7": "picture-sums", "7-10": "matchstick", "10-13": "matchstick", "13+": "bulls" };
+const CODE_TOOL = { "5-7": "count", "7-10": "matchstick", "10-13": "matchstick", "13+": "bulls" };
 const LEVEL = { "5-7": "easy", "7-10": "easy", "10-13": "medium", "13+": "hard" };
 // The picture puzzles for children who can't read yet, taking turns.
 const PICTURE_TOOLS = ["picture-diff", "dots", "shadows", "colour-reveal"];
@@ -72,6 +73,7 @@ const TEXT = {
     "word-search": { icon: "🔎", title: "התפזורת", teaser: "מילים מוסתרות, ומסר שנשאר", hints: "סמנו כל מילה שמצאתם\nקראו לפי הסדר את האותיות שנשארו" },
     "codes": { icon: "📡", title: "הודעה במורס", teaser: "נקודות וקווים, ולוח מורס", hints: "כל קבוצה של נקודות וקווים היא אות\nמצאו אותה בלוח" },
     "classic-ciphers": { icon: "🔐", title: "צופן אתב״ש", teaser: "מילים שהאותיות שלהן הוחלפו", hints: "א מתחלפת ב־ת, ב ב־ש, וכן הלאה\nכתבו את הא״ב פעמיים, פעם הפוך" },
+    "count": { icon: "🔢", title: "סופרים ופותחים", teaser: "כמה יש מכל דבר? המספרים פותחים את התיבה", hints: "ספרו כל דבר וכתבו את המספר מתחת לציור שלו\nהמספרים לפי הסדר הם הקוד" },
     "picture-sums": { icon: "🍎", title: "תרגילי התמונות", teaser: "כל תמונה שווה מספר", hints: "התחילו מהשורה שיש בה רק תמונה אחת\nכל תשובה היא ספרה בקוד" },
     "matchstick": { icon: "🔥", title: "תרגילי הגפרורים", teaser: "תרגילים שגויים: משנים גפרור אחד ומתקנים", hints: "בכל תרגיל משנים גפרור אחד בלבד\nהתוצאה של כל תרגיל היא ספרה בקוד" },
     "bulls": { icon: "🐂", title: "בול פגיעה", teaser: "ניחושים ורמזים: איזה קוד פותח את התיבה?", hints: "בול: ספרה נכונה במקום הנכון\nפגיעה: ספרה נכונה במקום אחר" },
@@ -105,6 +107,7 @@ const TEXT = {
     "word-search": { icon: "🔎", title: "The word search", teaser: "Hidden words, and a message left over", hints: "Cross out every word you find\nRead the letters that are left, in order" },
     "codes": { icon: "📡", title: "A Morse message", teaser: "Dots and dashes, and a Morse table", hints: "Each group of dots and dashes is a letter\nFind it in the table" },
     "classic-ciphers": { icon: "🔐", title: "The Atbash cipher", teaser: "Words whose letters were swapped", hints: "A swaps with Z, B with Y, and so on\nWrite the alphabet twice, once backwards" },
+    "count": { icon: "🔢", title: "Count and open", teaser: "How many of each? The numbers open the box", hints: "Count each thing and write the number under its picture\nThe numbers in order are the code" },
     "picture-sums": { icon: "🍎", title: "Picture sums", teaser: "Each picture stands for a number", hints: "Start with the row that has only one picture\nEach answer is one digit of the code" },
     "matchstick": { icon: "🔥", title: "Matchstick sums", teaser: "Wrong sums: change one match to fix each", hints: "Change only one match in each sum\nEach sum's result is one digit of the code" },
     "bulls": { icon: "🐂", title: "Bulls and cows", teaser: "Guesses and clues: which code opens the box?", hints: "A bull: a right digit in the right place\nA cow: a right digit in another place" },
@@ -181,14 +184,16 @@ function codeSettings(tool, digits, { age, rng, fixed = "" }) {
     while (code.length < digits) {
       const d = String(Math.floor(rng() * 10));
       // Distinct digits: needed for bulls and cows, kinder for everyone.
-      if (!code.includes(d) && !(code === "" && d === "0")) code += d;
+      // Counting can't give a 0.
+      if (!code.includes(d) && !(code === "" && d === "0") && !(tool === "count" && d === "0")) code += d;
     }
     const seed = 1 + Math.floor(rng() * 9999);
     let s;
-    if (tool === "picture-sums") s = { code, level: "easy", set: "fruit", seed };
+    if (tool === "count") s = { code, level: "easy", set: "fruit", seed };
+    else if (tool === "picture-sums") s = { code, level: "easy", set: "fruit", seed };
     else if (tool === "matchstick") s = { code, kind: age === "7-10" ? "add" : "mix", ops: age === "7-10" ? "plus" : "both", seed };
     else s = { message: code, level: LEVEL[age], seed };
-    const plan = tool === "picture-sums" ? planPictureSums(s) : tool === "matchstick" ? planMatchsticks(s) : planBulls({ code, level: s.level, seed });
+    const plan = tool === "count" ? planCount(s) : tool === "picture-sums" ? planPictureSums(s) : tool === "matchstick" ? planMatchsticks(s) : planBulls({ code, level: s.level, seed });
     if (!hasError(plan)) return { code, settings: s };
   }
   return null;
