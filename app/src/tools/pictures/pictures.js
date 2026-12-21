@@ -2,7 +2,6 @@
 // can solve: the picture shows where to go. Each has its name in Hebrew and
 // English and the words that name it in a place's description.
 
-import { drawingOf } from "./drawings.js";
 
 export const PICTURES = [
   // At home
@@ -38,9 +37,6 @@ export const PICTURES = [
 ];
 
 export const pictureById = (id) => PICTURES.find((p) => p.id === id) || null;
-
-/** Whether a picture has a hand-made drawing, so a dot to dot can show it clearly. */
-export const goodOutline = (p) => !!p && !!drawingOf(p.id);
 
 /** The pictures of a setting first (home, or outside for garden and park), then the rest. */
 export function picturesFor(where) {
