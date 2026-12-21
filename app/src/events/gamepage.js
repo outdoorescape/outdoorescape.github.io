@@ -391,8 +391,23 @@ ${extraCss}
 </head>`;
 }
 
+// A station's answers (each one a "|" allows) and code, as they'd show in text.
+function secretTexts(st) {
+  return [...String(st.answer || "").split("|"), st.code || ""].map((x) => x.trim().toLowerCase()).filter((x) => x.length >= 3);
+}
+/**
+ * Where a station waits, for the public page: left out when it would give
+ * away an answer or a code. In a chain, where a station waits is often the
+ * answer of the one before it.
+ */
+function publicLocation(event, st) {
+  const where = String(st.location || "").trim();
+  const text = where.toLowerCase();
+  return where && !event.stations.some((o) => secretTexts(o).some((x) => text.includes(x))) ? where : "";
+}
+
 function stationList(event) {
-  return event.stations.filter((st) => st.title || st.teaser || st.location);
+  return event.stations.filter((st) => st.title || st.teaser || publicLocation(event, st));
 }
 
 const lockTypeOfStation = (st) => st.lockType || (parseInt(st.lockDigits, 10) ? "digits" : "none");
@@ -478,7 +493,7 @@ ${stations
     const lock = lockOf(st);
     const tags = [c ? `<span class="tag">${esc(`${c.icon} ${c.name}`)}</span>` : "", lock ? `<span class="tag lockt">${esc(lock)}</span>` : ""].filter(Boolean);
     return `      <li><div class="lock"><span>${esc(st.icon || "🔒")}</span>${i + 1}</div><div>
-        ${st.location ? `<span class="when">📍 ${esc(st.location)}</span>` : ""}
+        ${publicLocation(event, st) ? `<span class="when">📍 ${esc(publicLocation(event, st))}</span>` : ""}
         <h3>${esc(st.title || w.station(i + 1))}</h3>
         ${st.teaser ? `<p>${esc(st.teaser)}</p>` : ""}
         ${tags.length ? `<p class="tags">${tags.join("")}</p>` : ""}
@@ -885,11 +900,11 @@ export function pageProblems(event) {
   const missing = event.stations.map((st, i) => (codeOf(st) || st.answer || lockTypeOfStation(st) === "key" ? 0 : i + 1)).filter(Boolean);
   if (missing.length) list.push({ level: "warning", code: "gp-no-answers", list: missing.join(", ") });
   // An answer or code that shows on the public page would give it away.
-  const pub = [page.title, page.lead, page.badge, page.howSub, page.orgText, page.facts, page.cards, page.bring, page.safety, ...event.stations.flatMap((s) => [s.title, s.teaser, s.location])]
-    .join("\n")
-    .toLowerCase();
-  const leaks = event.stations
-    .flatMap((st, i) => [st.answer, st.code].filter((x) => x && x.trim().length >= 3 && pub.includes(x.trim().toLowerCase())).map(() => i + 1));
+  // Only what the page shows: the stations when it lists them, without the
+  // places it leaves out for giving an answer away.
+  const shown = page.showStations ? event.stations.flatMap((s) => [s.title, s.teaser, publicLocation(event, s)]) : [];
+  const pub = [page.title, page.lead, page.badge, page.howSub, page.orgText, page.facts, page.cards, page.bring, page.safety, ...shown].join("\n").toLowerCase();
+  const leaks = event.stations.flatMap((st, i) => (secretTexts(st).some((x) => pub.includes(x)) ? [i + 1] : []));
   if (leaks.length) list.push({ level: "warning", code: "gp-leak", list: [...new Set(leaks)].join(", ") });
   return list;
 }
