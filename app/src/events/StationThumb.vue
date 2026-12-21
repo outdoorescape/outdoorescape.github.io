@@ -26,7 +26,10 @@ let gone = false;
 const stamp = () => `${props.settingsKey}|${localStorage.getItem(props.settingsKey) || ""}|${(localStorage.getItem(`${props.settingsKey}.image`) || "").length}|${document.documentElement.lang}`;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-async function render() {
+// A tool loads on first use, and can be slow to draw its pages (a busy
+// computer, the dev server compiling): before saying a station has nothing
+// to print, draw it a second time. Only pages found are remembered.
+async function render(attempt = 1) {
   if (gone) return;
   const key = stamp();
   const hit = cache.get(key);
@@ -45,7 +48,11 @@ async function render() {
   const copy = sheet && sheet.outerHTML.replace(/^<section/, "<div").replace(/<\/section>$/, "</div>");
   const result = sheet ? { html: copy, w: sheet.getBoundingClientRect().width } : { html: "", w: 0 };
   rendering.value = false;
-  cache.set(key, result);
+  if (!sheet && attempt < 2 && !gone) {
+    await nextTick();
+    return render(attempt + 1);
+  }
+  if (sheet) cache.set(key, result);
   show(result);
 }
 
@@ -57,7 +64,7 @@ function show(result) {
 }
 
 onMounted(() => {
-  queue.last = queue.last.then(render, render);
+  queue.last = queue.last.then(() => render(), () => render());
 });
 onBeforeUnmount(() => (gone = true));
 </script>
