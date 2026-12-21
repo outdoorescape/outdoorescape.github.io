@@ -103,3 +103,37 @@ export function dragCrop(crop, mode, dx, dy, aspect = 0) {
   }
   return { x, y, w, h };
 }
+
+/**
+ * The most detailed square of a photo, to start the crop from: the one with
+ * the most change between neighbouring pixels (edges, letters, patterns), not
+ * a plain wall or sky. gray: w × h brightness values; side: the square's side
+ * as a fraction of the photo's shorter side. Returns a crop { x, y, w, h }.
+ */
+export function detailCrop(gray, w, h, side = 0.3) {
+  const s = Math.max(2, Math.round(Math.min(w, h) * side));
+  // Change at each pixel, summed so that any square adds up at once.
+  const sum = new Float64Array((w + 1) * (h + 1));
+  for (let y = 0; y < h; y++) {
+    let row = 0;
+    for (let x = 0; x < w; x++) {
+      const v = gray[y * w + x];
+      const dx = x + 1 < w ? Math.abs(gray[y * w + x + 1] - v) : 0;
+      const dy = y + 1 < h ? Math.abs(gray[(y + 1) * w + x] - v) : 0;
+      row += dx + dy;
+      sum[(y + 1) * (w + 1) + x + 1] = sum[y * (w + 1) + x + 1] + row;
+    }
+  }
+  const area = (x, y) => sum[(y + s) * (w + 1) + x + s] - sum[y * (w + 1) + x + s] - sum[(y + s) * (w + 1) + x] + sum[y * (w + 1) + x];
+  const step = Math.max(1, Math.round(s / 6));
+  // The middle, unless somewhere has more to see.
+  const mx = Math.max(0, Math.round((w - s) / 2));
+  const my = Math.max(0, Math.round((h - s) / 2));
+  let best = { x: mx, y: my, v: area(mx, my) * 1.05 };
+  for (let y = 0; y + s <= h; y += step)
+    for (let x = 0; x + s <= w; x += step) {
+      const v = area(x, y);
+      if (v > best.v) best = { x, y, v };
+    }
+  return { x: best.x / w, y: best.y / h, w: s / w, h: s / h };
+}
