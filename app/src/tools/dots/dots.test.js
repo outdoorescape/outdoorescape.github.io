@@ -91,3 +91,27 @@ describe("closeGaps", () => {
     expect(closed[15 * 32 + 5]).toBe(1);
   });
 });
+
+describe("planDrawingDots", () => {
+  it("puts exactly the level's dots on every drawing, corners first, numbers outside", async () => {
+    const { DRAWINGS } = await import("../pictures/drawings.js");
+    const { insideOutline, planDrawingDots } = await import("./dots.js");
+    for (const [id, drawing] of Object.entries(DRAWINGS))
+      for (const level of ["easy", "medium", "hard"]) {
+        const plan = planDrawingDots(drawing, { level });
+        expect(plan.problems, id).toEqual([]);
+        expect(plan.dots.length, `${id} ${level}`).toBe({ easy: 14, medium: 20, hard: 30 }[level]);
+        for (const d of plan.dots) expect(insideOutline([d.lx, d.ly], drawing.outline), `${id} ${d.n}`).toBe(false);
+      }
+  });
+
+  it("keeps a drawing's sharpest corners as dots", async () => {
+    const { DRAWINGS } = await import("../pictures/drawings.js");
+    const { planDrawingDots } = await import("./dots.js");
+    const plan = planDrawingDots(DRAWINGS.tent, { level: "easy" });
+    const at = (x, y) => plan.dots.some((d) => Math.abs(d.x - x) < 0.01 && Math.abs(d.y - y) < 0.01);
+    expect(at(50, 10) && at(6, 86)).toBe(true);
+    expect(at(90, 82) || at(94, 86)).toBe(true);
+    expect(plan.dots[0]).toMatchObject({ x: 50, y: 10, n: 1 });
+  });
+});
