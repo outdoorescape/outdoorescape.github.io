@@ -40,7 +40,7 @@ const rows = computed(() =>
       location: st.location?.trim() || "",
       places: split(st.cardPlaces),
       lock: type === "none" ? "" : lock ? t(`ev.lockKind.${type}`, { n: lock.size }) : t(`lock.type.${type}`),
-      keyFrom: keyFrom >= 0 ? t("ev.day.keyFrom", { n: keyFrom + 1 }) : "",
+      keyFrom: keyFrom >= 0 ? t("ev.day.keyFrom", { n: keyFrom + 1 }) : lock?.reuse >= 0 ? t("ev.day.reuse", { n: lock.reuse + 1 }) : "",
       opens: st.opens?.trim() || "",
       code: codeOf(st),
       answer: st.answer && st.answer !== codeOf(st) ? st.answer : "",

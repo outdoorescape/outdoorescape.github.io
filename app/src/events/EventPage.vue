@@ -138,6 +138,16 @@ function tryLock(st) {
   if (st.id in trying) delete trying[st.id];
   else trying[st.id] = "";
 }
+// Earlier stations whose lock this one could take over once their box is open.
+const reusable = (i) => {
+  const st = event.value.stations[i];
+  const type = lockTypeOf(st);
+  if (type === "none" || PHONE_LOCKS.has(type)) return [];
+  return event.value.stations
+    .slice(0, i)
+    .map((x, k) => ({ id: x.id, n: k + 1, type: lockTypeOf(x) }))
+    .filter((x) => x.type === type);
+};
 const opened = (st) => st.id in trying && !!st.code && sameCode(trying[st.id], st.code, lockTypeOf(st));
 
 // Dragging stations into a new order.
@@ -278,6 +288,13 @@ function drop(i) {
                             <option v-for="(x, k) in event.stations.slice(0, i)" :key="x.id" :value="x.id">
                               {{ t("lock.keyAtStation", { n: k + 1, title: x.title }) }}
                             </option>
+                          </select>
+                        </label>
+                        <label v-if="reusable(i).length || st.lockFrom">
+                          <span>{{ t("lock.from") }}</span>
+                          <select v-model="st.lockFrom">
+                            <option value="">{{ t("lock.fromNew") }}</option>
+                            <option v-for="r in reusable(i)" :key="r.id" :value="r.id">{{ t("lock.fromStation", { n: r.n }) }}</option>
                           </select>
                         </label>
                         <label v-if="HAS_CODE.has(lockTypeOf(st))">

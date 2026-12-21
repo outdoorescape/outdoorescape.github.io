@@ -165,9 +165,12 @@ export function duplicateStation(event, index) {
 }
 
 /** A copy of a whole event, with its stations' settings and pictures. */
-/** After stations get new ids: key locks follow their holders to the new ids. */
+/** After stations get new ids: key locks and reused locks follow their stations to the new ids. */
 function remapKeys(stations, ids) {
-  for (const st of stations) if (st.keyAt && ids.has(st.keyAt)) st.keyAt = ids.get(st.keyAt);
+  for (const st of stations) {
+    if (st.keyAt && ids.has(st.keyAt)) st.keyAt = ids.get(st.keyAt);
+    if (st.lockFrom && ids.has(st.lockFrom)) st.lockFrom = ids.get(st.lockFrom);
+  }
 }
 
 export function duplicateEvent(id, name) {

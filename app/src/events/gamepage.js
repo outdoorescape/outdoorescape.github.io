@@ -62,6 +62,7 @@ const WORDS = {
     lockCloses: (what) => `נועל את ${what}`,
     lockSet: "מכוונים ל־",
     lockKey: (name) => `המפתח מחכה ב${name}`,
+    lockReuse: (name) => `אותו מנעול כמו ב${name}, מכוונים מחדש אחרי שנפתח`,
     stations: "מהלך המשחק",
     stationsSub: "בלי פתרונות ובלי קודים: אלה נמצאים רק בדף המארגנים.",
     station: (n) => `תחנה ${n}`,
@@ -155,6 +156,7 @@ const WORDS = {
     lockCloses: (what) => `locks ${what}`,
     lockSet: "Set to ",
     lockKey: (name) => `the key waits at ${name}`,
+    lockReuse: (name) => `the same lock as ${name}, reset once that one is open`,
     stations: "The game, stage by stage",
     stationsSub: "No answers and no codes here: those are only on the organisers' page.",
     station: (n) => `Station ${n}`,
@@ -558,11 +560,21 @@ export function locksNeeded(event) {
       if (!PHYSICAL.has(type)) return null;
       const size = type === "key" || type === "directions" ? 0 : parseInt(st.lockDigits, 10) || symbols(st.code || "", type).length;
       const keyFrom = type === "key" ? event.stations.findIndex((x) => x.id === st.keyAt) : -1;
-      return { n: i + 1, station: st, type, size, code: codeOf(st), keyFrom };
+      return { n: i + 1, station: st, type, size, code: codeOf(st), keyFrom, reuse: -1 };
     })
     .filter(Boolean);
+  // A lock taken off an earlier station's box and reset: no new lock to buy.
+  for (const l of locks) {
+    if (!l.station.lockFrom) continue;
+    const from = locks.find((x) => x.station.id === l.station.lockFrom && x.n < l.n && x.type === l.type);
+    if (from) {
+      l.reuse = from.n - 1;
+      l.size = from.size;
+    }
+  }
   const kinds = [];
   for (const l of locks) {
+    if (l.reuse >= 0) continue;
     const k = kinds.find((x) => x.type === l.type && x.size === l.size);
     if (k) k.count++;
     else kinds.push({ type: l.type, size: l.size, count: 1 });
@@ -762,7 +774,7 @@ ${needed.locks.length ? `    <h3>${w.locksHead}</h3>
     <ul class="check locks">${needed.locks
       .map(
         (l) =>
-          `<li><label><input type="checkbox" /> <span><b>${esc(w.lockKind(l.type, l.size))}</b> · ${esc(stationNames[l.n - 1])}${l.station.opens ? ` · ${esc(w.lockCloses(l.station.opens))}` : ""}${l.keyFrom >= 0 ? ` · ${esc(w.lockKey(stationNames[l.keyFrom]))}` : ""}</span></label>${l.code ? `<span class="set">${w.lockSet}${spoil(`<span class="code">${esc(l.code)}</span>`)}</span>` : ""}</li>`,
+          `<li><label><input type="checkbox" /> <span><b>${esc(w.lockKind(l.type, l.size))}</b> · ${esc(stationNames[l.n - 1])}${l.station.opens ? ` · ${esc(w.lockCloses(l.station.opens))}` : ""}${l.keyFrom >= 0 ? ` · ${esc(w.lockKey(stationNames[l.keyFrom]))}` : ""}${l.reuse >= 0 ? ` · ${esc(w.lockReuse(stationNames[l.reuse]))}` : ""}</span></label>${l.code ? `<span class="set">${w.lockSet}${spoil(`<span class="code">${esc(l.code)}</span>`)}</span>` : ""}</li>`,
       )
       .join("")}</ul>` : ""}
 ${shopping.length ? `    <h3>${w.shopHead}</h3>\n    <ul class="check">${shopping.map((x) => `<li><label><input type="checkbox" /> <span>${esc(shoppingText(x, page.lang))}</span></label></li>`).join("")}</ul>` : ""}

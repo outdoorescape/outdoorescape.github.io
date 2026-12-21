@@ -26,7 +26,7 @@ const labels = computed(() =>
     n: l.n,
     icon: l.station.icon || "",
     box: l.station.opens?.trim() || t("ev.label.box", { n: l.n }),
-    kind: t(`ev.lockKind.${l.type}`, { n: l.size }),
+    kind: [t(`ev.lockKind.${l.type}`, { n: l.size }), l.reuse >= 0 ? t("ev.label.reuse", { n: l.reuse + 1 }) : ""].filter(Boolean).join(" · "),
     station: [t("ev.station", { n: l.n }), l.station.title].filter(Boolean).join(" · "),
   })),
 );
