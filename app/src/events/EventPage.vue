@@ -2,6 +2,7 @@
 // One event: the game's flow at a glance, then tabs for its stations,
 // printing, its web pages and sharing.
 import { computed, reactive, ref } from "vue";
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Award, BookOpen, Check, ClipboardList, Copy, Download, ListTodo, PartyPopper, Pencil, Printer, Tag, Trash2 } from "lucide-vue-next";
 import "./messages.js";
 import "./pageMessages.js";
 import "./flowMessages.js";
@@ -22,6 +23,7 @@ import {
   gameTheme,
   moveStation,
   moveStationTo,
+  publishState,
   removeStation,
   stationKey,
 } from "./events.js";
@@ -110,6 +112,44 @@ const problems = computed(() =>
     .sort((a, b) => (a.level === b.level ? 0 : a.level === "error" ? -1 : 1)),
 );
 const label = (st) => st.title || challengeOf(st)?.name[lang.value] || "";
+
+// The event's four steps, each with where it stands: build the stations,
+// print, publish the phone game and web page, then share or keep a copy.
+const STEPS = ["stations", "print", "web", "share"];
+const errors = computed(() => problems.value.filter((p) => p.level === "error"));
+const published = computed(() => (event.value ? publishState(event.value) : "none"));
+const steps = computed(() => {
+  const ev = event.value;
+  if (!ev) return [];
+  const n = ev.stations.length;
+  const built = n > 0 && !errors.value.length;
+  return [
+    { id: "stations", done: built, state: !n ? t("step.stations.none") : errors.value.length ? t("step.stations.fix", { n: errors.value.length }) : t("step.stations.ok", { n }) },
+    { id: "print", done: built, state: built ? t("step.print.ok") : t("step.print.wait") },
+    {
+      id: "web",
+      done: published.value === "current",
+      state: published.value === "none" ? t("step.web.none") : published.value === "changed" ? t("step.web.changed") : t("step.web.live"),
+    },
+    { id: "share", done: false, optional: true, state: t("step.share.state") },
+  ];
+});
+// What's still to do, in a line.
+const left = computed(() => {
+  const ev = event.value;
+  if (!ev) return [];
+  const out = [];
+  if (!ev.stations.length) out.push(t("step.left.add"));
+  else if (errors.value.length) out.push(t("step.left.fix", { list: [...new Set(errors.value.map((p) => p.n))].join(", ") }));
+  if (published.value === "none") out.push(t("step.left.publish"));
+  else if (published.value === "changed") out.push(t("step.left.republish"));
+  return out;
+});
+const nextStep = (id) => STEPS[STEPS.indexOf(id) + 1];
+function goStep(id) {
+  tab.value = id;
+  requestAnimationFrame(() => document.querySelector(".steps")?.scrollIntoView({ behavior: "smooth", block: "nearest" }));
+}
 
 function add() {
   addStation(event.value, newType.value);
@@ -228,19 +268,25 @@ const teamGames = computed(() =>
         </div>
       </section>
 
-      <nav class="tabs" role="tablist">
+      <nav class="steps" role="tablist" :aria-label="t('step.heading')">
         <button
-          v-for="k in ['stations', 'print', 'web', 'share']"
-          :key="k"
+          v-for="(sp, k) in steps"
+          :key="sp.id"
           role="tab"
-          :aria-selected="tab === k"
-          :class="{ active: tab === k }"
-          @click="tab = k"
+          class="step-btn"
+          :aria-selected="tab === sp.id"
+          :class="{ active: tab === sp.id, done: sp.done, optional: sp.optional }"
+          @click="goStep(sp.id)"
         >
-          {{ t(`flow.tab.${k}`) }}
-          <span v-if="k === 'stations'" class="count">{{ event.stations.length }}</span>
+          <span class="dot" aria-hidden="true"><Check v-if="sp.done" :size="15" :stroke-width="3" /><template v-else>{{ k + 1 }}</template></span>
+          <span class="step-text">
+            <span class="step-name">{{ t(`flow.tab.${sp.id}`) }}</span>
+            <span class="step-state">{{ sp.state }}</span>
+          </span>
         </button>
       </nav>
+      <p v-if="left.length" class="left"><ListTodo :size="16" aria-hidden="true" />{{ t("step.left") }} {{ left.join(" · ") }}</p>
+      <p v-else-if="event.stations.length" class="left done"><PartyPopper :size="16" aria-hidden="true" />{{ t("step.allDone") }}</p>
 
       <section v-show="tab === 'stations'">
         <p v-if="!event.stations.length" class="none">{{ t("ev.noStations") }}</p>
@@ -277,11 +323,11 @@ const teamGames = computed(() =>
                   <input class="icon-in" type="text" v-model="st.icon" :placeholder="challengeOf(st)?.icon" :aria-label="t('gp.stIcon')" />
                   <input class="title-in" type="text" dir="auto" v-model="st.title" :placeholder="challengeOf(st)?.name[lang]" :aria-label="t('ev.title')" />
                   <span class="tools">
-                    <a class="edit" :href="`#/event/${event.id}/station/${st.id}`">✎ {{ t("ev.edit") }}</a>
-                    <button @click="duplicateStation(event, i)" :title="t('flow.duplicate')">📑</button>
-                    <button @click="moveStation(event, i, -1)" :disabled="i === 0" :title="t('ev.moveUp')">↑</button>
-                    <button @click="moveStation(event, i, 1)" :disabled="i === event.stations.length - 1" :title="t('ev.moveDown')">↓</button>
-                    <button @click="remove(st, i)" :title="t('ev.remove')">✕</button>
+                    <a class="edit" :href="`#/event/${event.id}/station/${st.id}`"><Pencil :size="15" />{{ t("ev.edit") }}</a>
+                    <button class="ghost small icon-only" @click="duplicateStation(event, i)" :title="t('flow.duplicate')" :aria-label="t('flow.duplicate')"><Copy :size="15" /></button>
+                    <button class="ghost small icon-only" @click="moveStation(event, i, -1)" :disabled="i === 0" :title="t('ev.moveUp')" :aria-label="t('ev.moveUp')"><ArrowUp :size="15" /></button>
+                    <button class="ghost small icon-only" @click="moveStation(event, i, 1)" :disabled="i === event.stations.length - 1" :title="t('ev.moveDown')" :aria-label="t('ev.moveDown')"><ArrowDown :size="15" /></button>
+                    <button class="ghost small icon-only danger" @click="remove(st, i)" :title="t('ev.remove')" :aria-label="t('ev.remove')"><Trash2 :size="15" /></button>
                   </span>
                 </div>
                 <div class="kind">{{ challengeOf(st)?.icon }} {{ challengeOf(st)?.name[lang] }}</div>
@@ -390,6 +436,7 @@ const teamGames = computed(() =>
           </div>
           <p class="hint">{{ t("ev.addHint") }}</p>
         </div>
+        <div class="next-step"><button class="primary" @click="goStep('print')">{{ t("step.next", { name: t("flow.tab.print") }) }} <component :is="lang === 'he' ? ArrowLeft : ArrowRight" :size="16" /></button></div>
       </section>
 
       <section v-show="tab === 'print'" class="pane">
@@ -414,12 +461,12 @@ const teamGames = computed(() =>
         <label class="check"><input type="checkbox" v-model="event.stationTags" /> {{ t("ev.stationTags") }}</label>
         <label class="check"><input type="checkbox" v-model="event.placeNotes" /> {{ t("ev.placeNotes") }}</label>
         <div class="row">
-          <a class="button primary" :class="{ disabled: !event.stations.length }" :href="`#/event/${event.id}/print/players`">🖨 {{ t("ev.printPlayers") }}</a>
-          <a class="button" :class="{ disabled: !event.stations.length }" :href="`#/event/${event.id}/print/gm`">🖨 {{ t("ev.printGm") }}</a>
+          <a class="button primary" :class="{ disabled: !event.stations.length }" :href="`#/event/${event.id}/print/players`"><Printer :size="16" />{{ t("ev.printPlayers") }}</a>
+          <a class="button" :class="{ disabled: !event.stations.length }" :href="`#/event/${event.id}/print/gm`"><Printer :size="16" />{{ t("ev.printGm") }}</a>
         </div>
         <div class="row">
-          <a class="button" :class="{ disabled: !event.stations.length }" :href="`#/event/${event.id}/print/day`">📋 {{ t("ev.printDay") }}</a>
-          <a class="button" :class="{ disabled: !event.stations.length }" :href="`#/event/${event.id}/print/labels`">🏷️ {{ t("ev.printLabels") }}</a>
+          <a class="button" :class="{ disabled: !event.stations.length }" :href="`#/event/${event.id}/print/day`"><ClipboardList :size="16" />{{ t("ev.printDay") }}</a>
+          <a class="button" :class="{ disabled: !event.stations.length }" :href="`#/event/${event.id}/print/labels`"><Tag :size="16" />{{ t("ev.printLabels") }}</a>
         </div>
         <h3 class="extras-head">{{ t("ev.extras") }}</h3>
         <p class="hint">{{ t("ev.extrasHint") }}</p>
@@ -431,15 +478,16 @@ const teamGames = computed(() =>
               <option v-for="st in STORIES" :key="st.id" :value="st.id">{{ st.icon }} {{ st[event.page?.lang === "en" ? "en" : "he"].title }}</option>
             </select>
           </label>
-          <a class="button" :class="{ disabled: !event.story }" :href="`#/event/${event.id}/print/story`">📖 {{ t("ev.storyCard") }}</a>
-          <a class="button" :href="`#/event/${event.id}/print/certificate`">🏆 {{ t("ev.certificate") }}</a>
+          <a class="button" :class="{ disabled: !event.story }" :href="`#/event/${event.id}/print/story`"><BookOpen :size="16" />{{ t("ev.storyCard") }}</a>
+          <a class="button" :href="`#/event/${event.id}/print/certificate`"><Award :size="16" />{{ t("ev.certificate") }}</a>
         </div>
         <p v-if="event.story" class="hint">{{ t("ev.storyIntro") }}</p>
         <p class="hint">{{ t("ev.printMoreHint") }}</p>
         <div class="row all">
-          <a class="button primary" :class="{ disabled: !event.stations.length }" :href="`#/event/${event.id}/print/all`">🖨 {{ t("ev.printAll") }}</a>
+          <a class="button primary" :class="{ disabled: !event.stations.length }" :href="`#/event/${event.id}/print/all`"><Printer :size="16" />{{ t("ev.printAll") }}</a>
           <span class="hint">{{ t("ev.printAllHint") }}</span>
         </div>
+        <div class="next-step"><button class="primary" @click="goStep('web')">{{ t("step.next", { name: t("flow.tab.web") }) }} <component :is="lang === 'he' ? ArrowLeft : ArrowRight" :size="16" /></button></div>
       </section>
 
       <section v-show="tab === 'web'" class="pane">
@@ -451,13 +499,14 @@ const teamGames = computed(() =>
           <p class="hint">{{ t("gp.openHint") }}</p>
           <div><a class="button" :href="`#/event/${event.id}/page`">{{ t("gp.open") }}</a></div>
         </div>
+        <div class="next-step"><button class="primary" @click="goStep('share')">{{ t("step.next", { name: t("flow.tab.share") }) }} <component :is="lang === 'he' ? ArrowLeft : ArrowRight" :size="16" /></button></div>
       </section>
 
       <section v-show="tab === 'share'" class="pane">
         <p class="hint">{{ t("ev.shareEventHint") }}</p>
         <div class="row">
-          <button @click="share">💾 {{ t("ev.shareButton") }}</button>
-          <button @click="copyEvent">📑 {{ t("flow.duplicateEvent") }}</button>
+          <button @click="share"><Download :size="16" />{{ t("ev.shareButton") }}</button>
+          <button @click="copyEvent"><Copy :size="16" />{{ t("flow.duplicateEvent") }}</button>
         </div>
         <button class="delete-event" @click="removeEvent">{{ t("ev.delete") }}</button>
         <DeleteEventDialog v-if="deleting" :event="event" @close="deleting = false" @done="leave" />
@@ -652,31 +701,110 @@ const teamGames = computed(() =>
   color: var(--ok);
 }
 
-/* Tabs */
-.tabs {
-  display: flex;
-  gap: 4px;
-  border-bottom: 1px solid var(--border);
+/* The four steps */
+.steps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0;
+  margin: 18px 0 8px;
+  counter-reset: step;
 }
-.tabs button {
-  border: none;
+.step-btn {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px 12px;
   background: none;
-  border-bottom: 3px solid transparent;
+  border: 0;
+  border-bottom: 3px solid var(--border);
   border-radius: 0;
-  padding: 8px 14px;
-  font-weight: 600;
+  text-align: start;
   color: var(--muted);
 }
-.tabs button.active {
+.step-btn:hover:not(:disabled) {
+  background: var(--tint);
+}
+.step-btn.active {
   color: var(--rock);
   border-bottom-color: var(--copper);
 }
-.tabs .count {
-  font-size: 11px;
-  background: var(--tint);
-  border-radius: 99px;
-  padding: 1px 7px;
-  margin-inline-start: 4px;
+.step-btn .dot {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  background: var(--bg-card);
+  font-weight: 800;
+  font-size: 13px;
+}
+.step-btn .dot .lucide {
+  margin: 0;
+}
+.step-btn.active .dot {
+  border-color: var(--copper);
+  color: var(--copper);
+}
+.step-btn.done .dot {
+  border-color: var(--ok);
+  background: var(--ok);
+  color: #fff;
+}
+.step-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.step-name {
+  font-weight: 700;
+  font-size: var(--fs-md);
+}
+.step-state {
+  font-size: var(--fs-xs);
+  font-weight: 400;
+  color: var(--muted);
+  line-height: 1.35;
+}
+.step-btn.optional .dot {
+  border-style: dashed;
+}
+.left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 14px;
+  padding: 8px 12px;
+  border-radius: var(--r-md);
+  background: var(--warn-bg);
+  font-size: var(--fs-sm);
+}
+.left.done {
+  background: var(--ok-bg);
+  color: var(--ok);
+  font-weight: 600;
+}
+.next-step {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+.next-step button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+@media (max-width: 700px) {
+  .steps {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .step-state {
+    display: none;
+  }
 }
 .pane {
   display: flex;
@@ -770,7 +898,14 @@ const teamGames = computed(() =>
   gap: 4px;
 }
 .tools button {
-  padding: 3px 9px;
+  border-color: transparent;
+  color: var(--muted);
+}
+.tools button:hover:not(:disabled) {
+  color: var(--rock);
+}
+.tools button.danger:hover:not(:disabled) {
+  color: var(--err);
 }
 .edit {
   color: var(--copper);
@@ -856,6 +991,7 @@ label {
 .row {
   display: flex;
   flex-wrap: wrap;
+  align-items: flex-end;
   gap: 10px;
 }
 .colours {
