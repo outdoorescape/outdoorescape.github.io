@@ -55,7 +55,7 @@ function placesOf(st) {
 
 <template>
   <p v-if="!event" class="missing">{{ t("ev.notFound") }} <a href="#/events">{{ t("ev.backToEvents") }}</a></p>
-  <div v-else class="bundle">
+  <div v-else class="bundle" :data-impose-apart="kind === 'all' ? '' : null">
     <div class="bar">
       <a :href="`#/event/${event.id}`">{{ lang === "he" ? "→" : "←" }} {{ t("ev.back", { name: event.name }) }}</a>
       <strong>{{ t(TITLES[kind], { name: event.name }) }}</strong>

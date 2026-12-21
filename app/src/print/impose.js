@@ -24,10 +24,13 @@ export function printedSheets(root = document) {
 
 export function planFor(sheets) {
   const rtl = sheets.length > 0 && sheets[0].getAttribute("dir") === "rtl";
-  // Answers and players' cards never share a page.
+  // Where a print asks for it (an event's whole print, marked
+  // data-impose-apart), answers and players' cards never share a page; a
+  // single tool's puzzle and its answer do, to save paper.
+  const apart = sheets.length > 0 && !!sheets[0].closest("[data-impose-apart]");
   return planImposition(
     sheets.map((el) => el.style.page),
-    { rtl, groups: sheets.map((el) => el.dataset.role || "puzzle") },
+    { rtl, groups: apart ? sheets.map((el) => el.dataset.role || "puzzle") : [] },
   );
 }
 
