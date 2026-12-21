@@ -546,6 +546,21 @@ export const CHALLENGES = [
     component: defineAsyncComponent(() => import("./tools/picturediff/PictureDiffTool.vue")),
   },
   {
+    id: "colour-reveal",
+    kind: ["hands"],
+    level: 1,
+    gives: ["place"],
+    prep: "print",
+    storageKey: "outdoorescape.colour-reveal.v1",
+    icon: "🖍️",
+    name: { he: "צובעים ומגלים", en: "Colour and reveal" },
+    desc: {
+      he: "צובעים את המשבצות עם ● (או לפי מספרים) ומתגלה ציור של המקום הבא. בלי לקרוא מילה, לילדים קטנים.",
+      en: "Colour the squares with a ● (or by number) and a drawing of the next place appears. Not a word to read, for young children.",
+    },
+    component: defineAsyncComponent(() => import("./tools/colourreveal/ColourRevealTool.vue")),
+  },
+  {
     id: "trick-text",
     kind: ["hands", "words"],
     level: 1,
