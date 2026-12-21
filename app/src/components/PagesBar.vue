@@ -1,7 +1,8 @@
 <script setup>
 // Over a tool's pages: a reminder that this is what prints, and a zoom
 // (smaller, larger, or the pages' width fitted to the window). The zoom is
-// for the screen only and is kept between visits.
+// for the screen only and is kept between visits. On a phone or a narrow
+// window the bar hides and the pages always fit the width.
 import { onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { Eye, Maximize2, Minus, Plus } from "lucide-vue-next";
 import { t } from "../i18n.js";
@@ -12,13 +13,43 @@ const saved = Number(localStorage.getItem(KEY));
 const zoom = ref(STEPS.includes(saved) ? saved : 1);
 const fitted = ref(false);
 
-const apply = () => document.documentElement.style.setProperty("--page-zoom", String(zoom.value));
+const narrow = window.matchMedia("(max-width: 1100px)");
+const apply = () => {
+  if (!narrow.matches) document.documentElement.style.setProperty("--page-zoom", String(zoom.value));
+};
 watch(zoom, (z) => {
   apply();
   localStorage.setItem(KEY, String(z));
 });
-onMounted(apply);
-onBeforeUnmount(() => document.documentElement.style.removeProperty("--page-zoom"));
+// Narrow screens: the widest page fitted to the width, as the pages change.
+function fitNarrow() {
+  if (!narrow.matches) return apply();
+  const pages = document.querySelector(".tool > .pages");
+  const sheets = pages ? [...pages.querySelectorAll(".sheet")] : [];
+  if (!sheets.length) return;
+  const now = Number(getComputedStyle(pages).zoom) || 1;
+  const widest = Math.max(...sheets.map((s) => s.offsetWidth));
+  const room = pages.getBoundingClientRect().width / now - 20;
+  document.documentElement.style.setProperty("--page-zoom", String(Math.min(1, room / widest).toFixed(3)));
+}
+let ro;
+let timer;
+onMounted(() => {
+  apply();
+  const later = () => {
+    clearTimeout(timer);
+    timer = setTimeout(fitNarrow, 120);
+  };
+  ro = new ResizeObserver(later);
+  ro.observe(document.body);
+  narrow.addEventListener("change", later);
+  later();
+});
+onBeforeUnmount(() => {
+  ro?.disconnect();
+  clearTimeout(timer);
+  document.documentElement.style.removeProperty("--page-zoom");
+});
 
 function step(dir) {
   fitted.value = false;
