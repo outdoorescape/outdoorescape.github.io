@@ -113,4 +113,13 @@ describe("fitCells", () => {
     const pt = fitCells({ words: plan.words, cellW: 1.69, width: 166, height: 200, maxPt: 30 });
     expect(countRows(plan.words, 1.69, 166 / (pt * 0.3528))).toBe(1);
   });
+
+  it("keeps the message's rows in the cells and in the answer", () => {
+    const enc = encodeMessage("שלום\nעולם", "atbash");
+    expect(enc.words.map((w) => !!w.br)).toEqual([false, true]);
+    expect(decodeWords(enc.words, enc.table)).toBe("שלום\nעולם");
+    const wide = 1000;
+    expect(countRows(encodeMessage("שלום עולם", "atbash").words, 2, wide)).toBe(1);
+    expect(countRows(enc.words, 2, wide)).toBe(2);
+  });
 });

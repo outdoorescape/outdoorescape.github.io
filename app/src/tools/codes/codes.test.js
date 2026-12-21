@@ -129,4 +129,12 @@ describe("semaphore, signal flags, binary and pigpen", () => {
       }
     }
   });
+
+  it("starts a new row where the message has an Enter", () => {
+    const { words } = encode("SOS\nOK go\n!!\nHI", "morse");
+    expect(words.map((w) => !!w.br)).toEqual([false, true, false, true]); // "!!" is left out, its row break stays
+    const width = 1000;
+    expect(countLines(encode("SOS OK", "morse").words, "morse", width)).toBe(1);
+    expect(countLines(encode("SOS\nOK", "morse").words, "morse", width)).toBe(2);
+  });
 });

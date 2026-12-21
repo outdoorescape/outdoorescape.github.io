@@ -45,4 +45,12 @@ describe("planSymbols", () => {
     expect(8 * a6.size).toBeLessThanOrEqual(79); // MUSHROOM on one line
     expect(a6.keySize).toBeLessThan(9);
   });
+
+  it("keeps the message's rows, and leaves room for them", () => {
+    const plan = planSymbols({ message: "under the\nrock" });
+    expect(plan.words.map((w) => !!w.br)).toEqual([false, false, true]);
+    const one = fitSizes(planSymbols({ message: "under the rock" }).words, 26, { size: 12, width: 180, height: 18 });
+    const two = fitSizes(plan.words, 26, { size: 12, width: 180, height: 18 });
+    expect(two.size).toBeLessThan(one.size);
+  });
 });
