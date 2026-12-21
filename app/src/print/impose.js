@@ -1,8 +1,8 @@
-// Small sheets on A4 paper: when printing, A5 and A6 sheets are gathered onto
-// A4 pages (2 A5s or 4 A6s a page) with dashed lines where to cut, so a
-// printer with A4 paper wastes none. Sheets keep their order within a size;
-// an A4 page starts where its first sheet stood.
+// Printing on A4 paper: just before printing, A5, A6 and landscape sheets are
+// gathered onto A4 portrait pages (planned in imposeCore.js) with dashed
+// lines where to cut, and put back afterwards.
 import { ref, watch } from "vue";
+import { imposer } from "./imposeCore.js";
 
 const KEY = "outdoorescape.impose.v1";
 
@@ -11,48 +11,7 @@ const store = typeof localStorage === "undefined" ? null : localStorage;
 export const imposeOn = ref(store?.getItem(KEY) !== "off");
 watch(imposeOn, (on) => store?.setItem(KEY, on ? "on" : "off"));
 
-// How each small sheet (named page, see style.css) fills an A4 page.
-export const LAYOUTS = {
-  "A5-portrait": { page: "A4-landscape", cols: 2, rows: 1, w: 148.5, h: 210 },
-  "A5-landscape": { page: "A4-portrait", cols: 1, rows: 2, w: 210, h: 148.5 },
-  "A6-portrait": { page: "A4-portrait", cols: 2, rows: 2, w: 105, h: 148.5 },
-  "A6-landscape": { page: "A4-landscape", cols: 2, rows: 2, w: 148.5, h: 105 },
-};
-
-export const A4 = { "A4-portrait": { w: 210, h: 297 }, "A4-landscape": { w: 297, h: 210 } };
-
-/**
- * Plan the A4 pages for a run of sheets, given each sheet's named page.
- * Returns the pages ({ format, page, w, h, first, slots: [{ index, x, y }],
- * cuts: [{ x1, y1, x2, y2 }] }) and, for every sheet, its page or -1 when it
- * prints on its own. rtl: fill each row from the right (Hebrew sheets).
- */
-export function planImposition(formats, { rtl = false } = {}) {
-  const pages = [];
-  const open = {}; // format → the page still taking sheets
-  const pageOf = formats.map((format, index) => {
-    const L = LAYOUTS[format];
-    if (!L) return -1;
-    let p = open[format];
-    if (p === undefined || pages[p].slots.length === L.cols * L.rows) {
-      const size = A4[L.page];
-      pages.push({ format, page: L.page, w: size.w, h: size.h, first: index, slots: [], cuts: cutLines(L, size) });
-      p = open[format] = pages.length - 1;
-    }
-    const n = pages[p].slots.length;
-    const col = rtl ? L.cols - 1 - (n % L.cols) : n % L.cols;
-    pages[p].slots.push({ index, x: col * L.w, y: Math.floor(n / L.cols) * L.h });
-    return p;
-  });
-  return { pages, pageOf };
-}
-
-function cutLines(L, size) {
-  const cuts = [];
-  for (let c = 1; c < L.cols; c++) cuts.push({ x1: c * L.w, y1: 0, x2: c * L.w, y2: size.h });
-  for (let r = 1; r < L.rows; r++) cuts.push({ x1: 0, y1: r * L.h, x2: size.w, y2: r * L.h });
-  return cuts;
-}
+export const { planImposition, PAGE, FORMATS } = imposer();
 
 // --- Building A4 pages from the document's sheets ---------------------------
 
@@ -79,8 +38,15 @@ export function buildPage(p, sheets, put) {
   for (const slot of p.slots) {
     const cell = document.createElement("div");
     cell.className = "imposed-cell";
-    Object.assign(cell.style, { left: `${slot.x}mm`, top: `${slot.y}mm` });
-    put(sheets[slot.index], cell);
+    Object.assign(cell.style, { left: `${slot.x}mm`, top: `${slot.y}mm`, width: `${slot.w}mm`, height: `${slot.h}mm` });
+    // A turned sheet: a quarter turn clockwise about its top-left corner, then
+    // moved back into its place (its height becomes the place's width).
+    if (slot.rotate) cell.classList.add("turned");
+    const inner = document.createElement("div");
+    inner.className = "imposed-turn";
+    if (slot.rotate) inner.style.transform = `translateX(${slot.w}mm) rotate(90deg)`;
+    cell.append(inner);
+    put(sheets[slot.index], inner);
     page.append(cell);
   }
   for (const c of p.cuts) {
@@ -102,8 +68,13 @@ let undo = null;
 function arrange() {
   if (!imposeOn.value || undo) return;
   const sheets = printedSheets();
-  const { pages } = planFor(sheets);
+  const { pages, pageOf } = planFor(sheets);
   if (!pages.length) return;
+  // Nothing prints after the last A4 page: no page break after it (that
+  // would print an empty page).
+  const lastFirst = Math.max(...pages.map((p) => p.first));
+  const lastPage = pages.find((p) => p.first === lastFirst);
+  const endsTheRun = !pageOf.some((p, i) => p === -1 && i > lastFirst);
   const moved = [];
   const added = [];
   for (const p of pages) {
@@ -114,14 +85,34 @@ function arrange() {
       cell.append(sheet);
     });
     const firstMark = moved.find((m) => m.sheet === sheets[p.first]).mark;
+    if (p === lastPage && endsTheRun) page.style.breakAfter = "auto";
     firstMark.before(page);
     added.push(page);
   }
+  // Next to the sheets, a block with nothing left to print (its sheets went
+  // onto A4 pages earlier on, or it had none) would still cost a blank page:
+  // hide it while printing.
+  const placed = [...added, ...sheets.filter((_, i) => pageOf[i] === -1)];
+  const hidden = [];
+  const around = commonAncestor(placed.map((x) => x.parentElement));
+  for (const el of around ? around.children : []) {
+    if (placed.some((x) => el === x || el.contains(x))) continue;
+    hidden.push([el, el.style.display]);
+    el.style.display = "none";
+  }
   undo = () => {
+    for (const [el, display] of hidden) el.style.display = display;
     for (const { sheet, mark } of moved) mark.replaceWith(sheet);
     for (const page of added) page.remove();
     undo = null;
   };
+}
+
+/** The innermost element holding all of these. */
+function commonAncestor(els) {
+  let common = els[0] || null;
+  for (const el of els.slice(1)) while (common && !common.contains(el)) common = common.parentElement;
+  return common;
 }
 
 function restore() {

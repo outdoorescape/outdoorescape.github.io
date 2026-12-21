@@ -158,8 +158,15 @@ button:disabled {
   background: #fff;
   break-after: page;
 }
+/* Placed from the left whatever the page's direction (each sheet keeps its own). */
 .imposed-cell {
   position: absolute;
+  overflow: hidden;
+  direction: ltr;
+}
+.imposed-turn {
+  transform-origin: 0 0;
+  width: max-content;
 }
 .imposed-page .sheet {
   page: auto !important;
