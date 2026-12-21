@@ -112,7 +112,7 @@ export function imposer() {
   const CSS =
     "@page{size:A4 portrait;margin:0}" +
     ".ip,.one{break-after:page}.ip:last-child,.one:last-child{break-after:auto}" +
-    ".ip{position:relative;width:210mm;height:296.5mm;overflow:hidden;background:#fff}" +
+    ".ip{position:relative;width:210mm;height:296mm;overflow:hidden;background:#fff}" +
     ".ic{position:absolute;overflow:hidden;direction:ltr}.it{transform-origin:0 0;width:max-content}" +
     ".ip .sheet,.one .sheet{page:auto!important;box-shadow:none!important;margin:0!important;break-after:auto!important}" +
     ".cut{position:absolute;border:0 dashed #444;-webkit-print-color-adjust:exact;print-color-adjust:exact}" +

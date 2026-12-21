@@ -38,7 +38,8 @@ export function planFor(sheets) {
 export function buildPage(p, sheets, put) {
   const page = document.createElement("section");
   page.className = "imposed-page";
-  Object.assign(page.style, { width: `${p.w}mm`, height: `${p.h - 0.5}mm`, page: p.page });
+  // A millimetre short of the paper: rounding never pushes a sliver onto a page of its own.
+  Object.assign(page.style, { width: `${p.w}mm`, height: `${p.h - 1}mm`, page: p.page });
   for (const slot of p.slots) {
     const cell = document.createElement("div");
     cell.className = "imposed-cell";
@@ -72,13 +73,8 @@ let undo = null;
 function arrange() {
   if (!imposeOn.value || undo) return;
   const sheets = printedSheets();
+  if (!sheets.length) return;
   const { pages, pageOf } = planFor(sheets);
-  if (!pages.length) return;
-  // Nothing prints after the last A4 page: no page break after it (that
-  // would print an empty page).
-  const lastFirst = Math.max(...pages.map((p) => p.first));
-  const lastPage = pages.find((p) => p.first === lastFirst);
-  const endsTheRun = !pageOf.some((p, i) => p === -1 && i > lastFirst);
   const moved = [];
   const added = [];
   for (const p of pages) {
@@ -89,7 +85,6 @@ function arrange() {
       cell.append(sheet);
     });
     const firstMark = moved.find((m) => m.sheet === sheets[p.first]).mark;
-    if (p === lastPage && endsTheRun) page.style.breakAfter = "auto";
     firstMark.before(page);
     added.push(page);
   }
@@ -98,13 +93,19 @@ function arrange() {
   // hide it while printing.
   const placed = [...added, ...sheets.filter((_, i) => pageOf[i] === -1)];
   const hidden = [];
-  const around = commonAncestor(placed.map((x) => x.parentElement));
+  const around = pages.length ? commonAncestor(placed.map((x) => x.parentElement)) : null;
   for (const el of around ? around.children : []) {
     if (placed.some((x) => el === x || el.contains(x))) continue;
     hidden.push([el, el.style.display]);
     el.style.display = "none";
   }
+  // The last thing printed asks for no page break after it: a break there
+  // would print an empty page.
+  const last = placed.reduce((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? b : a));
+  const lastBreak = last.style.breakAfter;
+  last.style.breakAfter = "auto";
   undo = () => {
+    last.style.breakAfter = lastBreak;
     for (const [el, display] of hidden) el.style.display = display;
     for (const { sheet, mark } of moved) mark.replaceWith(sheet);
     for (const page of added) page.remove();
