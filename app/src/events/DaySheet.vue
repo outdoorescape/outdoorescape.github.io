@@ -10,7 +10,8 @@ import PrintSheet from "../components/PrintSheet.vue";
 import { lang, tIn } from "../i18n.js";
 import { mm, PT_TO_MM, sheetGeometry } from "../print/paper.js";
 import { useFillCard } from "../print/fillCard.js";
-import { challengeOf } from "./events.js";
+import { challengeOf, settingsOf } from "./events.js";
+import { shoppingList, shoppingText } from "./shopping.js";
 import { codeOf, locksNeeded } from "./gamepage.js";
 import { lockTypeOf } from "./flow.js";
 
@@ -48,10 +49,11 @@ const rows = computed(() =>
   }),
 );
 const kinds = computed(() => needed.value.kinds.map((k) => `${k.count} × ${t(`ev.lockKind.${k.type}`, { n: k.size })}`));
+const bring = computed(() => shoppingList(props.event, settingsOf(props.event)).map((x) => shoppingText(x, gameLang.value)));
 const timeline = computed(() => split(props.event.page?.timeline).map((l) => l.split("|").map((x) => x.trim())));
 
 const root = ref(null);
-useFillCard(root, () => ({ min: 6, max: 11 }), () => [rows.value, kinds.value, timeline.value]);
+useFillCard(root, () => ({ min: 6, max: 11 }), () => [rows.value, kinds.value, bring.value, timeline.value]);
 const bodyStyle = {
   top: mm(titleMm + geo.mark + 2),
   bottom: mm(geo.mark),
@@ -66,6 +68,9 @@ const bodyStyle = {
       <div class="body fit" :style="bodyStyle">
         <p v-if="kinds.length" class="kinds">
           <b>{{ t("ev.day.locks") }}</b> <span v-for="k in kinds" :key="k" class="kind">{{ k }}</span>
+        </p>
+        <p v-if="bring.length" class="kinds">
+          <b>{{ t("ev.day.bring") }}</b> <span v-for="b in bring" :key="b">☐ {{ b }}</span>
         </p>
         <table>
           <thead>

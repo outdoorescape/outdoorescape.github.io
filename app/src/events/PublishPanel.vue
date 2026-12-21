@@ -5,7 +5,7 @@ import { computed, ref, watch } from "vue";
 import "./playMessages.js";
 import "./publishMessages.js";
 import { lang, t } from "../i18n.js";
-import { challengeOf, publishState, stationKey } from "./events.js";
+import { challengeOf, publishState, settingsOf, stationKey } from "./events.js";
 import { captureSheets, sheetStyles } from "./capture.js";
 import { buildOrganiserPage, buildPublicPage, challengeLookup, locksNeeded, pageDefaults } from "./gamepage.js";
 import BoxLabels from "./BoxLabels.vue";
@@ -104,7 +104,7 @@ async function publish() {
       },
     ];
     if (page.passphrase.trim()) {
-      const plain = buildOrganiserPage(ev, { nameOf, publicFile: "./", root: MAIN, pack: withOrganisers && css ? { css, stations: pack, extras } : null });
+      const plain = buildOrganiserPage(ev, { nameOf, publicFile: "./", root: MAIN, settingsOf: settingsOf(ev), pack: withOrganisers && css ? { css, stations: pack, extras } : null });
       const title = `${page.title || ev.name} – ${page.lang === "he" ? "דף המארגנים" : "Organisers' page"}`;
       files.push({ name: "organisers.html", text: await sealedPage(plain, page.passphrase.trim(), title) });
     }

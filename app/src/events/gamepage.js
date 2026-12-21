@@ -8,6 +8,7 @@ import { sealedPage } from "./seal.js";
 import { keyHolder, keysIn, placeOf } from "../play/gamelink.js";
 import { symbols } from "../locks/locks.js";
 import { clock, summarize } from "../play/report.js";
+import { shoppingList, shoppingText } from "./shopping.js";
 
 /** Words printed on the pages themselves, in the page's language. */
 const WORDS = {
@@ -45,6 +46,7 @@ const WORDS = {
     keyPage: "פתרון",
     prepAll: "הכנות ובטיחות",
     locksHead: "מנעולים",
+    shopHead: "מה לקנות ולהביא",
     ptHead: "⏱️ ממבחני המשחק",
     ptSub: (n) => `${n === 1 ? "מבחן משחק אחד" : `${n} מבחני משחק`}: הזמן החציוני בכל תחנה, וכמה רמזים ותשובות שגויות בממוצע.`,
     ptTime: "זמן",
@@ -66,7 +68,7 @@ const WORDS = {
     forOrganisers: "למארגנים",
     organisersText: "בדף המארגנים יש את כל הפתרונות, הקודים והרמזים, וההכנות. הוא נעול בסיסמה כדי שהשחקנים לא יציצו.",
     orgHas: (list) => `דף המארגנים כולל ${list}. הוא נעול בסיסמה כדי שהשחקנים לא יציצו.`,
-    orgItems: { answers: "את הפתרונות והקודים", hints: "רמזים", places: "איפה תולים כל כרטיס", keys: "איפה כל מפתח", cards: "את כל הכרטיסיות להדפסה", tester: "בודק קודים למנעולים", locks: "רשימת מנעולים", prep: "צ'ק־ליסט הכנות", timeline: "לוח זמנים" },
+    orgItems: { answers: "את הפתרונות והקודים", hints: "רמזים", places: "איפה תולים כל כרטיס", keys: "איפה כל מפתח", cards: "את כל הכרטיסיות להדפסה", tester: "בודק קודים למנעולים", locks: "רשימת מנעולים", shopping: "רשימת קניות", prep: "צ'ק־ליסט הכנות", timeline: "לוח זמנים" },
     and: (list) => (list.length < 2 ? list.join("") : `${list.slice(0, -1).join(", ")} ו${list[list.length - 1]}`),
     checkDone: "הושלמו",
     checkReset: "איפוס סימונים",
@@ -135,6 +137,7 @@ const WORDS = {
     keyPage: "Answer key",
     prepAll: "Preparations and safety",
     locksHead: "Locks",
+    shopHead: "What to get and bring",
     ptHead: "⏱️ From the playtests",
     ptSub: (n) => `${n === 1 ? "1 playtest" : `${n} playtests`}: the median time at each station, and how many hints and wrong answers on average.`,
     ptTime: "Time",
@@ -156,7 +159,7 @@ const WORDS = {
     forOrganisers: "For organisers",
     organisersText: "The organisers' page has every answer, code and hint, and the preparations. It's locked with a passphrase so players can't peek.",
     orgHas: (list) => `The organisers' page has ${list}. It's locked with a passphrase so players can't peek.`,
-    orgItems: { answers: "the answers and codes", hints: "hints", places: "where each card hangs", keys: "where each key waits", cards: "every card to print", tester: "a code tester for the locks", locks: "a list of the locks", prep: "a preparations checklist", timeline: "a timeline" },
+    orgItems: { answers: "the answers and codes", hints: "hints", places: "where each card hangs", keys: "where each key waits", cards: "every card to print", tester: "a code tester for the locks", locks: "a list of the locks", shopping: "a shopping list", prep: "a preparations checklist", timeline: "a timeline" },
     and: (list) => (list.length < 2 ? list.join("") : `${list.slice(0, -1).join(", ")} and ${list[list.length - 1]}`),
     checkDone: "done",
     checkReset: "Clear the ticks",
@@ -522,6 +525,7 @@ function organisersText(event, page, w) {
     cards: st.some((x) => x.type),
     tester: st.some((x) => testCode(x)),
     locks: locksNeeded(event).locks.length > 0,
+    shopping: shoppingList(event).length > 0,
     prep: lines(page.prep).length > 0,
     timeline: lines(page.timeline).length > 0,
   };
@@ -558,7 +562,8 @@ export function locksNeeded(event) {
   return { locks, kinds };
 }
 
-export function buildOrganiserPage(event, { nameOf = () => "", publicFile = fileNames(event).publicFile, pack = null, root = "../" } = {}) {
+// settingsOf(station): its tool's settings, for the details of the shopping list.
+export function buildOrganiserPage(event, { nameOf = () => "", publicFile = fileNames(event).publicFile, pack = null, root = "../", settingsOf = () => ({}) } = {}) {
   const page = { ...pageDefaults(), ...event.page };
   const w = WORDS[page.lang] || WORDS.en;
   const gameTitle = page.title || event.name;
@@ -566,7 +571,8 @@ export function buildOrganiserPage(event, { nameOf = () => "", publicFile = file
   const prep = lines(page.prep);
   const needed = locksNeeded(event);
   const tests = summarize(event.playtests, event.stations.length);
-  const checks = needed.locks.length + prep.length;
+  const shopping = shoppingList(event, settingsOf);
+  const checks = needed.locks.length + shopping.length + prep.length;
   const timeline = lines(page.timeline).map((l) => parts(l, 2));
   const links = lines(page.links).map((l) => parts(l, 2)).filter(([, u]) => safeUrl(u));
   const hasPack = !!(pack?.css && (pack.stations || []).flat().length);
@@ -750,6 +756,7 @@ ${needed.locks.length ? `    <h3>${w.locksHead}</h3>
           `<li><label><input type="checkbox" /> <span><b>${esc(w.lockKind(l.type, l.size))}</b> · ${esc(stationNames[l.n - 1])}${l.station.opens ? ` · ${esc(w.lockCloses(l.station.opens))}` : ""}${l.keyFrom >= 0 ? ` · ${esc(w.lockKey(stationNames[l.keyFrom]))}` : ""}</span></label>${l.code ? `<span class="set">${w.lockSet}${spoil(`<span class="code">${esc(l.code)}</span>`)}</span>` : ""}</li>`,
       )
       .join("")}</ul>` : ""}
+${shopping.length ? `    <h3>${w.shopHead}</h3>\n    <ul class="check">${shopping.map((x) => `<li><label><input type="checkbox" /> <span>${esc(shoppingText(x, page.lang))}</span></label></li>`).join("")}</ul>` : ""}
 ${prep.length ? `    <h3>${w.prep}</h3>\n    <ul class="check">${prep.map((p) => `<li><label><input type="checkbox" /> <span>${esc(p)}</span></label></li>`).join("")}</ul>` : ""}
 ${timeline.length ? `    <h3>${w.timeline}</h3>\n    <ol class="timeline">${timeline.map(([a, b]) => `<li>${b ? `<b>${esc(a)}</b> · ${esc(b)}` : esc(a)}</li>`).join("")}</ol>` : ""}
 ${page.safety.trim() ? `    <div class="note" style="margin-top:18px"><strong>${w.safety}</strong> ${richText(page.safety)}</div>` : ""}
@@ -811,14 +818,14 @@ const ORG_SCRIPT = `(function () {
 })();`;
 
 /** Both files, the organisers' page sealed with the event's passphrase. */
-export async function buildGameFiles(event, { nameOf } = {}) {
+export async function buildGameFiles(event, { nameOf, settingsOf: settings } = {}) {
   const page = { ...pageDefaults(), ...event.page };
   const names = fileNames(event);
   const w = WORDS[page.lang] || WORDS.en;
   const withOrganisers = !!page.passphrase.trim();
   const files = [{ name: names.publicFile, html: buildPublicPage(event, { ...names, withOrganisers }) }];
   if (withOrganisers) {
-    const plain = buildOrganiserPage(event, { nameOf, ...names });
+    const plain = buildOrganiserPage(event, { nameOf, ...names, settingsOf: settings });
     const sealedTitle = `${page.title || event.name} – ${w.orgTitle}`;
     files.push({ name: names.organiserFile, html: await sealedPage(plain, page.passphrase.trim(), sealedTitle) });
   }

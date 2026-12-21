@@ -65,6 +65,15 @@ export function publishState(event, build = BUILD) {
 
 const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
+/** A reader of an event's station settings: settingsOf(event)(station). */
+export const settingsOf = (event) => (st) => {
+  try {
+    return JSON.parse(localStorage.getItem(stationKey(event.id, st.id))) || {};
+  } catch {
+    return {};
+  }
+};
+
 /** Where a station's settings are kept; its picture is under `${key}.image`. */
 export const stationKey = (eventId, stationId) => `outdoorescape.event.${eventId}.${stationId}`;
 

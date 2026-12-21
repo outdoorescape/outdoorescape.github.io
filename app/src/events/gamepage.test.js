@@ -206,7 +206,9 @@ describe("game pages", () => {
     expect(html).toContain("2 × 🔢 4-digit lock");
     expect(html).toContain("1 × 🗝️ Key lock");
     expect(html).toContain("Station 5: End · locks The chest · the key waits at Station 3: Three");
-    expect(html).toContain("0 / 6 done"); // 5 locks and the one preparation
+    expect(html).toContain("0 / 8 done"); // 5 locks, boxes to lock, a phone for the GPS station, the one preparation
+    expect(html).toContain("What to get and bring");
+    expect(html).toContain("5 boxes or pouches that can be locked");
     expect(buildPublicPage(ev)).toContain("a list of the locks");
   });
 
@@ -236,5 +238,15 @@ describe("game pages", () => {
     expect(org).toContain("🐢 slowest");
     expect(org).toContain("<b>16:40</b>");
     expect(buildPublicPage(ev)).not.toContain("playtests");
+  });
+
+  it("lists what to get and bring, with the details from the stations' settings", () => {
+    const ev = event();
+    ev.stations = [{ id: "g", type: "guidebook", title: "Q" }, { id: "w", type: "wheel", title: "W" }];
+    const html = buildOrganiserPage(ev, { settingsOf: (st) => (st.id === "g" ? { book: "The park map" } : {}) });
+    expect(html).toContain("The book: The park map · station 1");
+    expect(html).toContain("Scissors · station 2");
+    expect(html).toContain("A split pin");
+    expect(buildPublicPage(ev)).toContain("a shopping list");
   });
 });

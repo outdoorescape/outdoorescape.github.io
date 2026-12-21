@@ -8,7 +8,7 @@ import "./pageMessages.js";
 import { CHALLENGES } from "../challenges.js";
 import { lang, t, LANGS } from "../i18n.js";
 import { THEMES } from "../theme.js";
-import { findEvent } from "./events.js";
+import { findEvent, settingsOf } from "./events.js";
 import { buildOrganiserPage, buildPublicPage, challengeLookup, fileNames, pageDefaults, pageProblems } from "./gamepage.js";
 import { SITE } from "../publish/github.js";
 import { sealedPage } from "./seal.js";
@@ -43,7 +43,7 @@ const preview = computed(() => {
         gallery: SITE,
         challengeOf: challengeLookup(CHALLENGES, page.value.lang || "he"),
       })
-    : buildOrganiserPage(event.value, { nameOf, ...names.value, root: here });
+    : buildOrganiserPage(event.value, { nameOf, ...names.value, root: here, settingsOf: settingsOf(event.value) });
 });
 const problems = computed(() => (event.value?.page ? pageProblems(event.value) : []));
 
@@ -63,7 +63,7 @@ const sealing = ref(false);
 async function downloadOrganisers() {
   sealing.value = true;
   try {
-    const plain = buildOrganiserPage(event.value, { nameOf, ...names.value });
+    const plain = buildOrganiserPage(event.value, { nameOf, ...names.value, settingsOf: settingsOf(event.value) });
     const title = `${page.value.title || event.value.name} – ${page.value.lang === "he" ? "דף המארגנים" : "Organisers' page"}`;
     download(await sealedPage(plain, page.value.passphrase.trim(), title), names.value.organiserFile);
   } finally {
