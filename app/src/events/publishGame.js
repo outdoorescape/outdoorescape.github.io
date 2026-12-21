@@ -1,0 +1,90 @@
+// Publishing a game to the games' site: its phone game, public page and
+// sealed organisers' page. Used by an event's publish panel and by the
+// events page's "republish everything that changed".
+import { lang as studioLang, t } from "../i18n.js";
+import { challengeOf, settingsOf, stationKey } from "./events.js";
+import { captureSheets, sheetStyles } from "./capture.js";
+import { buildOrganiserPage, buildPublicPage, challengeLookup, locksNeeded, pageDefaults } from "./gamepage.js";
+import BoxLabels from "./BoxLabels.vue";
+import DaySheet from "./DaySheet.vue";
+import { CHALLENGES } from "../challenges.js";
+import { sealedPage } from "./seal.js";
+import { buildPlay } from "../play/gamelink.js";
+import { gameUrls, PLAY, MAIN, publishFiles, SITE, slugOf, unpublish } from "../publish/github.js";
+import { gameEntry } from "../publish/entry.js";
+
+export const FILES = ["game.json", "index.html", "organisers.html"];
+
+/**
+ * Publish (or republish) one event with the token. progress(text) is told
+ * what is happening. Returns the list of files that changed on the site.
+ * Throws an error whose code names what went wrong.
+ */
+export async function publishGame(ev, token, progress = () => {}) {
+  const lang = studioLang.value;
+  const nameOf = (type) => challengeOf({ type })?.name[ev.page?.lang || lang] || "";
+  const slug = slugOf(ev);
+  ev.play ||= {};
+  ev.play.id ||= Math.random().toString(36).slice(2, 10);
+  const page = { ...pageDefaults(lang), ...ev.page };
+  const target = gameUrls(slug, PLAY);
+  // The puzzle pages go in the phone game, each locked in its station's box;
+  // with an organisers' page, the answer keys too, for its print pack.
+  const withOrganisers = !!page.passphrase.trim();
+  const sheets = [];
+  const pack = [];
+  const extras = {};
+  let css = "";
+  // The players' pages can also be printed from the public page (no answers).
+  const printPublic = ev.play.printPublic !== false;
+  if (ev.play.sheets !== false || withOrganisers || printPublic) {
+    const roles = withOrganisers ? ["puzzle", "key"] : ["puzzle"];
+    for (const [i, st] of ev.stations.entries()) {
+      progress(t("pub.copying", { n: i + 1, of: ev.stations.length }));
+      const component = challengeOf(st)?.component;
+      const got = component ? await captureSheets(component, stationKey(ev.id, st.id), roles) : [];
+      pack.push(got);
+      if (ev.play.sheets !== false) sheets.push(got.filter((x) => !x.role || x.role === "puzzle").map(({ html, w, h }) => ({ html, w, h })));
+    }
+    if (pack.some((s) => s.length)) css = sheetStyles();
+    // The organisers' page can print the game day's sheet and the box labels too.
+    if (withOrganisers) {
+      const keyOnly = async (component) => (await captureSheets(component, "", ["key"], { event: ev })).map((x) => ({ ...x, role: "key" }));
+      extras.day = await keyOnly(DaySheet);
+      if (locksNeeded(ev).locks.length) extras.labels = await keyOnly(BoxLabels);
+      if (!css && (extras.day.length || extras.labels?.length)) css = sheetStyles();
+    }
+    progress(t("pub.working"));
+  }
+  const built = await buildPlay(ev, { nameOf, sheets, settingsOf: settingsOf(ev) });
+  const game = { v: 1, meta: built.meta, boxes: built.boxes };
+  if (css && sheets.some((s) => s.length)) game.css = css;
+  const files = [
+    { name: "game.json", text: JSON.stringify(game) },
+    {
+      name: "index.html",
+      text: buildPublicPage(ev, {
+        root: MAIN,
+        organiserFile: "organisers.html",
+        withOrganisers: !!page.passphrase.trim(),
+        playUrl: target.play,
+        gallery: SITE,
+        challengeOf: challengeLookup(CHALLENGES, page.lang),
+        pack: printPublic && css ? { css, stations: pack } : null,
+      }),
+    },
+  ];
+  if (page.passphrase.trim()) {
+    const plain = buildOrganiserPage(ev, { nameOf, publicFile: "./", root: MAIN, settingsOf: settingsOf(ev), pack: withOrganisers && css ? { css, stations: pack, extras } : null });
+    const title = `${page.title || ev.name} – ${page.lang === "he" ? "דף המארגנים" : "Organisers' page"}`;
+    files.push({ name: "organisers.html", text: await sealedPage(plain, page.passphrase.trim(), title) });
+  }
+  const entry = gameEntry(ev);
+  // Without a passphrase there is no organisers' page: take down an old one.
+  const remove = page.passphrase.trim() ? [] : ["organisers.html"];
+  const changed = await publishFiles(token, slug, files, entry, { remove });
+  // A game moved to a new name: take the old one down.
+  if (ev.publish?.slug && ev.publish.slug !== slug) await unpublish(token, ev.publish.slug, FILES);
+  ev.publish = { slug: slug, at: Date.now() };
+  return changed;
+}
