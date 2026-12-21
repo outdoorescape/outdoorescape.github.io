@@ -25,6 +25,7 @@ import { brandOn } from "./print/brand.js";
 import { desertCards } from "./print/cardStyle.js";
 import { bwPreview, bwProblems, readCardColours } from "./print/bwCheck.js";
 import ImposePreview from "./components/ImposePreview.vue";
+import ToastHost from "./components/ToastHost.vue";
 import { theme, THEMES } from "./theme.js";
 import { buildInfo } from "./build.js";
 
@@ -331,6 +332,7 @@ onBeforeUnmount(() => {
     </footer>
   </main>
   <ImposePreview />
+  <ToastHost />
 </template>
 
 <style scoped>

@@ -1,4 +1,5 @@
 <script setup>
+import { toast } from "../composables/toast.js";
 // The list of events, and a form to start a new one.
 import { computed, ref } from "vue";
 import "./messages.js";
@@ -47,7 +48,7 @@ async function importFile(e) {
   try {
     list = readEventsFile(JSON.parse(await file.text()));
   } catch {
-    notice.value = { ok: false, text: t("ev.importBad") };
+    toast(t("ev.importBad"), { kind: "err" });
     return;
   }
   const same = clashes(list);
@@ -55,7 +56,7 @@ async function importFile(e) {
   const r = importEvents(list, { replace });
   let text = t("ev.imported", { n: r.added + r.replaced });
   if (r.imagesDropped) text += " " + t("ev.importNoRoom", { n: r.imagesDropped });
-  notice.value = { ok: !r.imagesDropped, text };
+  toast(text, { kind: r.imagesDropped ? "err" : "ok" });
 }
 // Most recently edited first.
 const sorted = computed(() => [...events].sort((a, b) => (b.updated || 0) - (a.updated || 0)));
@@ -71,6 +72,7 @@ function fromTemplate(id) {
 }
 function copy(e) {
   duplicateEvent(e.id, t("flow.copyName", { name: e.name }));
+  toast(t("ev.copiedToast", { name: e.name }));
 }
 // Games on the site that changed here since: republish them all in one go.
 const stale = computed(() => events.filter((e) => publishState(e) === "changed"));
@@ -90,9 +92,8 @@ async function republishAll() {
     }
   }
   republishing.value = false;
-  notice.value = failed.length
-    ? { ok: false, text: t("pub.allFailed", { n: list.length - failed.length, of: list.length }) + " " + failed.join(" · ") }
-    : { ok: true, text: t("pub.allDone", { n: list.length }) };
+  notice.value = failed.length ? { ok: false, text: t("pub.allFailed", { n: list.length - failed.length, of: list.length }) + " " + failed.join(" · ") } : null;
+  if (!failed.length) toast(t("pub.allDone", { n: list.length }));
 }
 const deleting = ref(null);
 const quick = ref(false);
