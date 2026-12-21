@@ -1,7 +1,7 @@
 <script setup>
 import { toast } from "../composables/toast.js";
 // The list of events, and a form to start a new one.
-import { computed, ref } from "vue";
+import { computed, nextTick, onMounted, ref } from "vue";
 import "./messages.js";
 import "./flowMessages.js";
 import DeleteEventDialog from "./DeleteEventDialog.vue";
@@ -27,6 +27,8 @@ import {
   readEventsFile,
 } from "./events.js";
 
+// start: "quick" opens the quick-game wizard, "examples" goes to the examples.
+const props = defineProps({ start: { type: String, default: "" } });
 const name = ref("");
 function create() {
   if (!name.value.trim()) return;
@@ -101,6 +103,13 @@ const templatesEl = ref(null);
 function remove(event) {
   deleting.value = event;
 }
+const quickEl = ref(null);
+onMounted(async () => {
+  if (props.start === "quick") quick.value = true;
+  await nextTick();
+  const el = props.start === "quick" ? quickEl.value : props.start === "examples" ? templatesEl.value : null;
+  el?.scrollIntoView?.({ behavior: "smooth", block: "start" });
+});
 </script>
 
 <template>
@@ -126,7 +135,7 @@ function remove(event) {
       <button v-if="token && stale.length" class="primary" :disabled="republishing" @click="republishAll">🚀 {{ t("pub.all", { n: stale.length }) }}</button>
       <a :class="['pub-chip', token ? 'on' : '']" href="#/publishing">🚀 {{ token ? t("pub.chipOn") : t("pub.chipOff") }}</a>
     </div>
-    <QuickGame v-if="quick" @close="quick = false" />
+    <div ref="quickEl" class="quick-anchor"><QuickGame v-if="quick" @close="quick = false" /></div>
     <p v-if="notice" :class="['notice', notice.ok ? 'ok' : 'bad']">{{ notice.text }}</p>
 
     <p v-if="!events.length" class="none">{{ t("ev.none") }}</p>
