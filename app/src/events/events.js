@@ -56,6 +56,8 @@ export function touch(event) {
 export function publishState(event, build = BUILD) {
   const at = event?.publish?.slug ? event.publish.at || 0 : null;
   if (at == null) return "none";
+  // An earlier version was put back on the site.
+  if (event.publish.restored) return "restored";
   // A second's grace: publishing itself writes to the event.
   if ((event.updated || 0) > at + 1000) return "changed";
   const built = Date.parse(build?.time);

@@ -14,6 +14,7 @@ import { CHALLENGES } from "../challenges.js";
 import { sealedPage } from "./seal.js";
 import { buildPlay } from "../play/gamelink.js";
 import DeleteEventDialog from "./DeleteEventDialog.vue";
+import PublishVersions from "./PublishVersions.vue";
 import { gameUrls, MAIN, PLAY, publishFiles, SITE, slugOf, unpublish } from "../publish/github.js";
 import { token } from "../publish/token.js";
 import { gameEntry } from "../publish/entry.js";
@@ -150,17 +151,16 @@ const takingDown = ref(false);
 function takeDown() {
   takingDown.value = true;
 }
-const when = computed(() =>
-  props.event.publish?.at ? new Date(props.event.publish.at).toLocaleString(lang.value === "he" ? "he-IL" : "en-GB", { dateStyle: "medium", timeStyle: "short" }) : "",
-);
+const fmt = (at) => (at ? new Date(at).toLocaleString(lang.value === "he" ? "he-IL" : "en-GB", { dateStyle: "medium", timeStyle: "short" }) : "");
+const when = computed(() => fmt(props.event.publish?.at));
 </script>
 
 <template>
   <div class="publish">
     <div class="head">
       <h3>🚀 {{ t("pub.heading") }}</h3>
-      <span :class="['chip', published && !gone ? (state === 'changed' ? 'stale' : 'on') : '']">
-        {{ gone ? t("pub.gone") : !published ? t("pub.notLive") : state === "changed" ? t("pub.changed") : t("pub.isLive") }}
+      <span :class="['chip', published && !gone ? (state === 'changed' || state === 'restored' ? 'stale' : 'on') : '']">
+        {{ gone ? t("pub.gone") : !published ? t("pub.notLive") : state === "changed" ? t("pub.changed") : state === "restored" ? t("pub.restored") : t("pub.isLive") }}
       </span>
     </div>
 
@@ -187,7 +187,8 @@ const when = computed(() =>
       <p v-if="!event.page?.passphrase?.trim()" class="no-org">
         {{ t("pub.noOrganisers") }} <a :href="`#/event/${event.id}/page`">{{ t("pub.noOrganisersLink") }}</a>
       </p>
-      <p v-if="published && !gone && state === 'changed'" class="stale-note">{{ t("pub.changedText") }}</p>
+      <p v-if="published && !gone && state === 'restored'" class="stale-note">{{ t("pub.restoredText", { when: fmt(event.publish.restored.at) }) }}</p>
+      <p v-else-if="published && !gone && state === 'changed'" class="stale-note">{{ t("pub.changedText") }}</p>
       <p v-else-if="published && !gone && state === 'studio'" class="hint">✨ {{ t("pub.studioNew") }}</p>
       <div class="row">
         <button class="primary" :disabled="busy" @click="publish">{{ published && !gone ? t("pub.update") : t("pub.publish") }}</button>
@@ -218,6 +219,7 @@ const when = computed(() =>
         <p class="hint small">{{ t("pub.delay") }}</p>
       </div>
     </template>
+    <PublishVersions v-if="published" :key="event.publish.slug" :event="event" :slug="event.publish.slug" @status="status = $event" @restored="gone = false" />
     <p v-if="status" :class="['status', status.ok ? 'ok' : 'err']">
       {{ status.text }}
       <a v-if="!status.ok" :href="`#/publishing/${event.id}`">{{ t("pub.checkSetup") }}</a>
