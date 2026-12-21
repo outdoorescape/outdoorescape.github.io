@@ -576,6 +576,21 @@ export const CHALLENGES = [
     component: defineAsyncComponent(() => import("./tools/dots/DotsTool.vue")),
   },
   {
+    id: "shadows",
+    kind: ["hands"],
+    level: 1,
+    gives: ["place"],
+    prep: "print",
+    storageKey: "outdoorescape.shadows.v1",
+    icon: "👤",
+    name: { he: "של מי הצל?", en: "Whose shadow?" },
+    desc: {
+      he: "צל שחור וכמה ציורים: הציור שהצל שלו הוא המקום הבא. בלי לקרוא מילה, גם לקטנים מאוד.",
+      en: "A black shadow and a few drawings: the one it belongs to is the next place. Not a word to read, even for the very young.",
+    },
+    component: defineAsyncComponent(() => import("./tools/shadows/ShadowsTool.vue")),
+  },
+  {
     id: "trick-text",
     kind: ["hands", "words"],
     level: 1,
