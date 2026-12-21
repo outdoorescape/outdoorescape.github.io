@@ -6,6 +6,13 @@ import { THEMES, theme } from "../theme.js";
 import { GRILLE, STAGES, TEXT } from "./messages.js";
 import { featuredCards, loadFeatured } from "./featured.js";
 import { buildInfo } from "../build.js";
+import { createIcons, ArrowRight, Compass, FileText, LayoutGrid, Lock, MapPin, Mountain, Route, Save, Scissors, Zap } from "lucide";
+
+const ICONS = { ArrowRight, Compass, FileText, LayoutGrid, Lock, MapPin, Mountain, Route, Save, Scissors, Zap };
+// A few challenges to show here, each with a picture of its printed page;
+// the rest are a click away in the studio.
+const SHOWN = ["grille", "jigsaw", "red-filter", "crossword", "chess", "nonogram", "map", "cube"];
+const READY = CHALLENGES.filter((c) => c.component);
 
 const LANG_KEY = "outdoorescape.lang";
 let lang = localStorage.getItem(LANG_KEY) === "en" ? "en" : "he";
@@ -23,6 +30,7 @@ function applyLanguage() {
   for (const el of document.querySelectorAll("[data-i18n]")) {
     const text = t[el.dataset.i18n];
     if (typeof text === "string") el.textContent = text;
+    else if (typeof text === "function") el.textContent = text(READY.length);
   }
   localStorage.setItem(LANG_KEY, lang);
   renderStages();
@@ -96,18 +104,24 @@ function renderGrille() {
 
 function renderTools() {
   $("tools").replaceChildren(
-    ...CHALLENGES.filter((c) => c.component).map((c) => {
-      const a = document.createElement("a");
-      a.href = `studio.html#/${c.id}`;
-      a.className =
-        "group flex gap-3 items-start rounded-2xl bg-white/5 border border-white/12 p-4 hover:border-brass/60 transition-colors";
-      a.innerHTML = `<span class="w-9 h-9 shrink-0 rounded-xl bg-white/10 text-brass flex items-center justify-center text-lg"></span><span><span class="block font-bold text-white text-sm"></span><span class="block text-xs text-oninverse/65 leading-relaxed mt-0.5"></span></span>`;
-      a.children[0].textContent = c.icon;
-      a.children[1].children[0].textContent = c.name[lang];
-      a.children[1].children[1].textContent = c.desc[lang];
-      return a;
-    }),
+    ...SHOWN.map((id) => READY.find((c) => c.id === id))
+      .filter(Boolean)
+      .map((c) => {
+        const a = document.createElement("a");
+        a.href = `studio.html#/${c.id}`;
+        a.className =
+          "group flex flex-col rounded-2xl overflow-hidden bg-white/5 border border-white/12 hover:border-brass/60 hover:-translate-y-0.5 transition-all";
+        a.innerHTML = `<span class="thumb relative grid place-items-center aspect-[16/10] overflow-hidden border-b border-white/10"><img alt="" loading="lazy" /><span class="absolute top-2 start-2 w-8 h-8 rounded-lg bg-slatedeep/90 grid place-items-center text-base" aria-hidden="true"></span></span><span class="p-3 sm:p-4"><span class="block font-bold text-white text-sm sm:text-base heading-font"></span><span class="hidden sm:block text-xs text-oninverse/70 leading-relaxed mt-1 line-clamp-2"></span></span>`;
+        const img = a.querySelector("img");
+        img.src = `thumbs/${lang}/${c.id}.webp`;
+        img.onerror = () => img.remove();
+        a.children[0].children[1].textContent = c.icon;
+        a.children[1].children[0].textContent = c.name[lang];
+        a.children[1].children[1].textContent = c.desc[lang];
+        return a;
+      }),
   );
+  $("all-tools").firstElementChild.textContent = TEXT[lang].toolsAll(READY.length);
 }
 
 function renderThemes() {
@@ -138,6 +152,7 @@ $("grille-btn").onclick = () => {
   renderGrille();
 };
 applyLanguage();
+createIcons({ icons: ICONS, attrs: { "aria-hidden": "true" } });
 loadFeatured().then((items) => {
   featured = items;
   renderFeatured();
