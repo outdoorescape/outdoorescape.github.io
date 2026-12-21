@@ -531,6 +531,21 @@ export const CHALLENGES = [
     component: defineAsyncComponent(() => import("./tools/picturesums/PictureSumsTool.vue")),
   },
   {
+    id: "count",
+    kind: ["logic"],
+    level: 1,
+    gives: ["number"],
+    prep: "print",
+    storageKey: "outdoorescape.count.v1",
+    icon: "🔢",
+    name: { he: "סופרים ופותחים", en: "Count and open" },
+    desc: {
+      he: "כמה יש מכל דבר? כל מספר הוא ספרה בקוד של המנעול. לילדים שיודעים לספור ועוד לא לקרוא.",
+      en: "How many of each thing? Each count is a digit of the lock's code. For children who can count but not read yet.",
+    },
+    component: defineAsyncComponent(() => import("./tools/count/CountTool.vue")),
+  },
+  {
     id: "picture-diff",
     kind: ["hands"],
     level: 1,
