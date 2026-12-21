@@ -152,9 +152,9 @@ function messageSettings(tool, message, { lang, where, age, seed }) {
 }
 
 /** Settings and code for the puzzle that opens the lock. */
-function codeSettings(tool, digits, { age, rng }) {
+function codeSettings(tool, digits, { age, rng, fixed = "" }) {
   for (let tries = 0; tries < 40; tries++) {
-    let code = "";
+    let code = fixed;
     while (code.length < digits) {
       const d = String(Math.floor(rng() * 10));
       // Distinct digits: needed for bulls and cows, kinder for everyone.
@@ -186,7 +186,7 @@ export function quickMinutes(n, age) {
  * places: the hiding places in order, placesNeeded(n, lock) of them.
  * Returns a template ({ name, theme, play, page, stations }) or { problems }.
  */
-export function quickPlan({ lang = "he", where = "home", ages = "7-10", lock = "3", n = 4, places = [], name = "", seed = Date.now() }) {
+export function quickPlan({ lang = "he", where = "home", ages = "7-10", lock = "3", n = 4, places = [], name = "", seed = Date.now(), code = "" }) {
   const L = lang === "he" ? "he" : "en";
   const T = TEXT[L];
   const age = AGES.includes(ages) ? ages : "7-10";
@@ -232,7 +232,7 @@ export function quickPlan({ lang = "he", where = "home", ages = "7-10", lock = "
   }
   if (lock !== "none") {
     const tool = CODE_TOOL[age];
-    const made = codeSettings(tool, Number(lock), { age, rng });
+    const made = codeSettings(tool, Number(lock), { age, rng, fixed: code });
     if (!made) return { problems: [{ level: "error", code: "quick-no-code" }] };
     stations.push({
       type: tool,
@@ -268,4 +268,73 @@ export function quickPlan({ lang = "he", where = "home", ages = "7-10", lock = "
     },
     stations,
   };
+}
+
+// --- Teams on different routes ------------------------------------------------
+
+export const MAX_TEAMS = 4;
+const TEAMS = {
+  he: [
+    { name: "הקבוצה הכחולה", mark: "●", colour: "#1f5fbf" },
+    { name: "הקבוצה האדומה", mark: "■", colour: "#c0392b" },
+    { name: "הקבוצה הירוקה", mark: "▲", colour: "#2e8b57" },
+    { name: "הקבוצה הכתומה", mark: "◆", colour: "#d97706" },
+  ],
+  en: [
+    { name: "Blue team", mark: "●", colour: "#1f5fbf" },
+    { name: "Red team", mark: "■", colour: "#c0392b" },
+    { name: "Green team", mark: "▲", colour: "#2e8b57" },
+    { name: "Orange team", mark: "◆", colour: "#d97706" },
+  ],
+};
+const TEAM_PREP = {
+  he: (n) => `${n} קבוצות, כל אחת במסלול משלה: בכל מקום מחביאים כרטיס אחד לכל קבוצה, בצבע ובסימן שלה. כל הקבוצות פותחות את אותה תיבה בסוף.`,
+  en: (n) => `${n} teams, each on its own route: every place holds one card for each team, in its colour and mark. All the teams open the same box at the end.`,
+};
+
+/** The places that change order between teams (the treasure's place stays last). */
+export function rotatingPlaces(n) {
+  // With a lock every place moves; without, the treasure's place stays last.
+  // Either way that leaves n - 1.
+  return n - 1;
+}
+
+/** How many teams can play without two of them at the same place at the same step. */
+export function maxTeams(n) {
+  return Math.min(MAX_TEAMS, rotatingPlaces(n));
+}
+
+/**
+ * One plan for each team: the same places, each team in another order, so
+ * that at every step the teams are at different places. The same puzzles in
+ * the same order (fair), each with its own message, and one code for the box.
+ * Returns { plans } or { problems }.
+ */
+export function quickTeamPlans(args) {
+  const teams = Math.max(1, Math.min(maxTeams(args.n), args.teams | 0 || 1));
+  const L = args.lang === "he" ? "he" : "en";
+  const seed = args.seed ?? Date.now();
+  if (teams === 1) {
+    const plan = quickPlan({ ...args, seed });
+    return plan.problems ? plan : { plans: [plan] };
+  }
+  const want = placesNeeded(args.n, args.lock);
+  const spots = args.places.slice(0, want);
+  const m = rotatingPlaces(args.n);
+  const group = `${seed.toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+  const plans = [];
+  let code = "";
+  for (let k = 0; k < teams; k++) {
+    const order = spots.slice(0, m).map((_, j) => spots[(j + k) % m]).concat(spots.slice(m));
+    const plan = quickPlan({ ...args, places: order, seed: seed + k * 7919, code });
+    if (plan.problems) return plan;
+    if (args.lock !== "none") code = plan.stations[plan.stations.length - 1].fields.code;
+    const team = { group, k, of: teams, ...TEAMS[L][k] };
+    plan.team = team;
+    plan.name = `${plan.name} · ${team.name}`;
+    plan.page.title = plan.name;
+    plan.page.prep = `${TEAM_PREP[L](teams)}\n${plan.page.prep}`;
+    plans.push(plan);
+  }
+  return { plans };
 }

@@ -396,6 +396,8 @@ export function createFromPlan(tpl, lang = "he") {
   // The rest of the game page's fields are filled in when it is opened.
   if (tpl.page) event.page = { lang, theme: tpl.theme || "desert", ...tpl.page };
   if (tpl.placeNotes) event.placeNotes = true;
+  // One of several teams' games on different routes (quick games).
+  if (tpl.team) event.team = { ...tpl.team };
   for (const { type, settings, fields } of tpl.stations) {
     const station = { id: newId(), type, title: "", location: "", opens: "", ...fields };
     localStorage.setItem(stationKey(event.id, station.id), JSON.stringify(settings));
