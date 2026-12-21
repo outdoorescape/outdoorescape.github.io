@@ -69,6 +69,7 @@ function copy(e) {
   duplicateEvent(e.id, t("flow.copyName", { name: e.name }));
 }
 const deleting = ref(null);
+const templatesEl = ref(null);
 function remove(event) {
   deleting.value = event;
 }
@@ -88,6 +89,7 @@ function remove(event) {
     </form>
 
     <div class="share">
+      <button class="primary" @click="templatesEl?.scrollIntoView({ behavior: 'smooth' })">{{ t("flow.jumpTemplates") }}</button>
       <button @click="fileInput.click()">📂 {{ t("ev.import") }}</button>
       <button @click="backup" :disabled="!events.length">💾 {{ t("ev.backup") }}</button>
       <input ref="fileInput" type="file" accept=".json,application/json" hidden @change="importFile" />
@@ -117,7 +119,7 @@ function remove(event) {
         </span>
       </li>
     </ul>
-    <section class="templates">
+    <section class="templates" ref="templatesEl">
       <h2>{{ t("flow.templates") }}</h2>
       <p class="share-hint">{{ t("flow.templatesHint") }}</p>
       <div class="template-list">

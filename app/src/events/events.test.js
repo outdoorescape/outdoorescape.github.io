@@ -120,8 +120,14 @@ describe("sharing events", () => {
         expect(event.stations.length).toBeGreaterThan(2);
         for (const st of event.stations) {
           expect(ev.challengeOf(st), `${id} ${st.type}`).toBeTruthy();
-          expect(st.answer).toBeTruthy();
+          // A station opened with a key needs no answer, but its key must be somewhere.
+          if (st.lockType === "key") expect(event.stations.some((x) => x.id === st.keyAt), `${id} key`).toBe(true);
+          else expect(st.answer).toBeTruthy();
           const settings = JSON.parse(store.get(ev.stationKey(event.id, st.id)));
+          if (st.type === "guidebook") {
+            const { checkGuide } = await import("../tools/guidebook/guidebook.js");
+            expect(checkGuide(settings).problems, `${id} ${lang} guidebook`).toEqual([]);
+          }
           if (st.type === "lock-code") expect(convert(settings.answer, { method: "keypad", digits: +settings.digits }).code).toBe(st.code);
           if (st.type === "matchstick") {
             const { planMatchsticks } = await import("../tools/matchstick/matchstick.js");

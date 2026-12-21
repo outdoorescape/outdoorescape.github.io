@@ -4,6 +4,7 @@
 // challenge's tool reads through its settingsKey prop.
 import { reactive, watch } from "vue";
 import { CHALLENGES } from "../challenges.js";
+import { parkTemplate } from "./parkTemplate.js";
 
 const KEY = "outdoorescape.events.v1";
 
@@ -164,9 +165,10 @@ export function duplicateEvent(id, name) {
  * game's own words (the phone game's opening and ending, the game page).
  * Places are left for the organisers: every home and every trail is different.
  */
-export const TEMPLATES = ["example", "birthday", "desert", "city"];
+export const TEMPLATES = ["park", "example", "birthday", "desert", "city"];
 
 function template(id, he) {
+  if (id === "park") return parkTemplate(he);
   if (id === "birthday") return birthdayTemplate(he);
   if (id === "desert") return desertTemplate(he);
   if (id === "city") return cityTemplate(he);
@@ -358,11 +360,16 @@ export function createFromTemplate(id, lang = "he") {
   if (tpl.play) event.play = { intro: "", finale: "", startCode: "", ...tpl.play };
   // The rest of the game page's fields are filled in when it is opened.
   if (tpl.page) event.page = { lang, theme: tpl.theme || "desert", ...tpl.page };
+  if (tpl.placeNotes) event.placeNotes = true;
   for (const { type, settings, fields } of tpl.stations) {
     const station = { id: newId(), type, title: "", location: "", opens: "", ...fields };
     localStorage.setItem(stationKey(event.id, station.id), JSON.stringify(settings));
     event.stations.push(station);
   }
+  // A key lock names the station its key waits at, by place in the list.
+  tpl.stations.forEach((x, i) => {
+    if (Number.isInteger(x.keyFrom)) event.stations[i].keyAt = event.stations[x.keyFrom].id;
+  });
   return event;
 }
 
