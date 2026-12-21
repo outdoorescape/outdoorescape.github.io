@@ -37,6 +37,12 @@ export const PICTURES = [
 
 export const pictureById = (id) => PICTURES.find((p) => p.id === id) || null;
 
+// Pictures whose outline alone doesn't show what they are (thin parts,
+// gaps, or a plain circle): no good for dot to dot.
+const WEAK_OUTLINE = new Set(["sofa", "socks", "bath", "clock", "chair", "slide", "fountain", "sign", "ball", "bike"]);
+/** Whether a picture's outline alone shows what it is. */
+export const goodOutline = (p) => !!p && !WEAK_OUTLINE.has(p.id);
+
 /** The pictures of a setting first (home, or outside for garden and park), then the rest. */
 export function picturesFor(where) {
   const here = where === "home" ? "home" : "out";
