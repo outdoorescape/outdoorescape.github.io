@@ -21,6 +21,8 @@ watch(
     ev.play.intro ??= "";
     ev.play.finale ??= "";
     ev.play.startCode ??= "";
+    ev.play.hintMode ??= "ask";
+    ev.play.hintMinutes ??= 5;
   },
   { immediate: true },
 );
@@ -84,6 +86,22 @@ const size = computed(() => (link.value.length / 1000).toFixed(1));
         <input type="text" dir="auto" v-model="event.play.startCode" :placeholder="t('flow.any')" />
         <small class="hint">{{ t("play.startCodeHint") }}</small>
       </label>
+    </div>
+
+    <div class="hint-time">
+      <label>
+        <span>💡 {{ t("play.hintMode") }}</span>
+        <select v-model="event.play.hintMode">
+          <option value="ask">{{ t("play.hintMode.ask") }}</option>
+          <option value="wait">{{ t("play.hintMode.wait") }}</option>
+          <option value="auto">{{ t("play.hintMode.auto") }}</option>
+        </select>
+      </label>
+      <label v-if="event.play.hintMode !== 'ask'" class="minutes">
+        <span>{{ t("play.hintMinutes") }}</span>
+        <input type="number" min="1" max="60" v-model.number="event.play.hintMinutes" />
+      </label>
+      <small class="hint">{{ t(`play.hintMode.${event.play.hintMode}.hint`, { m: event.play.hintMinutes }) }}</small>
     </div>
 
     <div class="ways">
@@ -173,6 +191,19 @@ textarea {
   place-items: center;
   font-size: 12px;
   font-weight: 700;
+}
+.hint-time {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px 16px;
+  margin: 10px 0;
+}
+.hint-time .minutes input {
+  width: 5em;
+}
+.hint-time small {
+  flex-basis: 100%;
 }
 .two {
   display: grid;
