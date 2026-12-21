@@ -9,6 +9,8 @@ import EventPage from "./events/EventPage.vue";
 import StationView from "./events/StationView.vue";
 import EventPrint from "./events/EventPrint.vue";
 import GamePage from "./events/GamePage.vue";
+import PlaytestImport from "./events/PlaytestImport.vue";
+import "./events/playtestMessages.js";
 import EventQr from "./events/EventQr.vue";
 import PublishSetup from "./publish/PublishSetup.vue";
 import { SITE as GAMES_SITE } from "./publish/github.js";
@@ -52,6 +54,9 @@ const current = computed(() => CHALLENGES.find((c) => c.id === route.value && c.
 // #/event/<id>/page (the game's web pages)
 const eventRoute = computed(() => {
   if (route.value === "events") return { view: "list" };
+  // A playtest's summary, sent from the phone at the end of the game.
+  const pt = route.value.match(/^playtest\/([\w-]+)$/);
+  if (pt) return { view: "playtest", data: pt[1] };
   const setup = route.value.match(/^publishing(?:\/([^/]+))?$/);
   if (setup) return { view: "publishing", backTo: setup[1] || "" };
   const page = route.value.match(/^event\/([^/]+)\/(page|qr)$/);
@@ -75,6 +80,7 @@ const crumbs = computed(() => {
     if (i >= 0) list.push({ label: `${t("ev.station", { n: i + 1 })} · ${challengeOf(event.stations[i])?.name[lang.value] || ""}` });
   }
   if (r.view === "publishing") list.push({ label: t("pub.setupHeading") });
+  if (r.view === "playtest") list.push({ label: t("pt.nav") });
   if (event && r.view === "page") list.push({ label: t("gp.nav") });
   if (event && r.view === "qr") list.push({ label: t("play.qr") });
   if (event && r.view === "print") list.push({ label: t({ gm: "ev.printGm", labels: "ev.printLabels", day: "ev.printDay" }[r.kind] || "ev.printPlayers") });
@@ -210,6 +216,7 @@ onBeforeUnmount(() => {
     :station-id="eventRoute.stationId"
   />
   <GamePage v-else-if="eventRoute?.view === 'page'" :event-id="eventRoute.eventId" />
+  <PlaytestImport v-else-if="eventRoute?.view === 'playtest'" :data="eventRoute.data" />
   <EventQr v-else-if="eventRoute?.view === 'qr'" :event-id="eventRoute.eventId" />
   <PublishSetup v-else-if="eventRoute?.view === 'publishing'" :back-to="eventRoute.backTo" />
   <EventPrint v-else-if="eventRoute?.view === 'print'" :key="eventRoute.kind" :event-id="eventRoute.eventId" :kind="eventRoute.kind" />

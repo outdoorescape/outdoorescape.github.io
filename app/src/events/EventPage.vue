@@ -33,6 +33,7 @@ import GpsPlace from "../locks/GpsPlace.vue";
 import LockSim from "../locks/LockSim.vue";
 import StationThumb from "./StationThumb.vue";
 import PlayPanel from "./PlayPanel.vue";
+import PlaytestsPanel from "./PlaytestsPanel.vue";
 import PublishPanel from "./PublishPanel.vue";
 import DeleteEventDialog from "./DeleteEventDialog.vue";
 
@@ -361,6 +362,7 @@ function drop(i) {
       <section v-show="tab === 'web'" class="pane">
         <PublishPanel :event="event" />
         <PlayPanel :event="event" />
+        <PlaytestsPanel :event="event" />
         <div class="web-page">
           <h3>🌐 {{ t("gp.nav") }}</h3>
           <p class="hint">{{ t("gp.openHint") }}</p>
