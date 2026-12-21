@@ -29,12 +29,13 @@ const { s, input, reset, flush } = useToolSettings(props.settingsKey || "outdoor
   keySheet: true,
   answerKey: true,
   paper: "A4",
+  landscape: false,
 }));
 
-usePageSize(() => s.paper);
+usePageSize(() => s.paper, () => !!s.landscape);
 
 const enc = computed(() => encode(input.message, input.code));
-const frame = computed(() => sheetGeometry(input.paper));
+const frame = computed(() => sheetGeometry(input.paper, !!input.landscape));
 const embossing = computed(() => input.code === "braille" && input.emboss);
 const problems = computed(() => {
   const list = [];
@@ -153,6 +154,8 @@ function print() {
       </div>
 
       <div class="checks">
+
+        <label><input type="checkbox" v-model="s.landscape" /> {{ t("common.landscape") }}</label>
         <label v-if="s.code !== 'braille'"><input type="checkbox" v-model="s.wordMarks" /> {{ t("codes.wordMarks") }}</label>
         <label><input type="checkbox" v-model="s.writeLines" /> {{ t("codes.writeLines") }}</label>
         <template v-if="s.code === 'braille'">

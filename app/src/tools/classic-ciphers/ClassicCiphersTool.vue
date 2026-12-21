@@ -25,14 +25,15 @@ const { s, input, reset, flush } = useToolSettings(props.settingsKey || "outdoor
   sums: false,
   title: "",
   paper: "A4",
+  landscape: false,
   answerKey: true,
 }));
 
-usePageSize(() => s.paper);
+usePageSize(() => s.paper, () => !!s.landscape);
 
 const plan = computed(() => planCiphers({ message: input.message, method: input.method, shift: input.shift }));
 const ok = computed(() => !plan.value.problems.some((p) => p.level === "error"));
-const frame = computed(() => sheetGeometry(input.paper));
+const frame = computed(() => sheetGeometry(input.paper, !!input.landscape));
 const rtl = computed(() => (ok.value ? plan.value.rtl : lang.value === "he"));
 const sheetDir = computed(() => (rtl.value ? "rtl" : "ltr"));
 const sheetT = (key, params) => tIn(rtl.value ? "he" : "en", key, params);
@@ -147,6 +148,8 @@ function print() {
       </div>
 
       <div class="checks">
+
+        <label><input type="checkbox" v-model="s.landscape" /> {{ t("common.landscape") }}</label>
         <label v-if="s.method === 'numbers' || s.method === 'gematria'"><input type="checkbox" v-model="s.sums" /> {{ t("cc.sums") }}</label>
         <label><input type="checkbox" v-model="s.answerKey" /> {{ t("cc.answerKey") }}</label>
       </div>

@@ -23,14 +23,15 @@ const { s, input, reset, flush } = useToolSettings(props.settingsKey || "outdoor
   shuffle: false,
   size: 12,
   paper: "A4",
+  landscape: false,
   answerKey: true,
   seed: 1,
 }));
 
-usePageSize(() => s.paper);
+usePageSize(() => s.paper, () => !!s.landscape);
 
 const plan = computed(() => planSymbols({ ...input, seed: Math.max(1, parseInt(input.seed, 10) || 1) }));
-const frame = computed(() => sheetGeometry(input.paper));
+const frame = computed(() => sheetGeometry(input.paper, !!input.landscape));
 const ok = computed(() => !plan.value.problems.some((p) => p.level === "error"));
 const statusKind = computed(() => (!ok.value ? "err" : plan.value.problems.length ? "warn" : "ok"));
 
@@ -99,6 +100,8 @@ function print() {
       </div>
 
       <div class="checks">
+
+        <label><input type="checkbox" v-model="s.landscape" /> {{ t("common.landscape") }}</label>
         <label><input type="checkbox" v-model="s.shuffle" /> {{ t("symbols.shuffle") }}</label>
         <label><input type="checkbox" v-model="s.answerKey" /> {{ t("symbols.answerKey") }}</label>
       </div>
