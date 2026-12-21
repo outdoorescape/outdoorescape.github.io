@@ -179,6 +179,8 @@ const teamGames = computed(() =>
           :style="{ '--team': x.team.colour }"
           ><span aria-hidden="true">{{ x.team.mark }}</span> {{ x.team.name }}</a
         >
+        <a class="all" :href="`#/teams/${event.team.group}/print/hide`">🗺 {{ t("ev.teamsHide") }}</a>
+        <a class="all" :href="`#/teams/${event.team.group}/print/cards`">🖨 {{ t("ev.teamsCards") }}</a>
         <small class="hint">{{ t("ev.teamsHint") }}</small>
       </nav>
 
@@ -440,6 +442,11 @@ const teamGames = computed(() =>
   color: var(--team);
   font-weight: 700;
   text-decoration: none;
+}
+.teams a.all {
+  border: 1px solid var(--border);
+  color: var(--rock);
+  font-weight: 600;
 }
 .teams a.here {
   background: var(--team);
