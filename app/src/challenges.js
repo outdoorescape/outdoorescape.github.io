@@ -561,6 +561,21 @@ export const CHALLENGES = [
     component: defineAsyncComponent(() => import("./tools/colourreveal/ColourRevealTool.vue")),
   },
   {
+    id: "dots",
+    kind: ["hands"],
+    level: 1,
+    gives: ["place"],
+    prep: "print",
+    storageKey: "outdoorescape.dots.v1",
+    icon: "✏️",
+    name: { he: "מחברים את הנקודות", en: "Dot to dot" },
+    desc: {
+      he: "מחברים נקודות ממוספרות לפי הסדר, ומתגלה ציור של המקום הבא. צריך לספור, לא לקרוא.",
+      en: "Join numbered dots in order and a drawing of the next place appears. Counting, not reading.",
+    },
+    component: defineAsyncComponent(() => import("./tools/dots/DotsTool.vue")),
+  },
+  {
     id: "trick-text",
     kind: ["hands", "words"],
     level: 1,
