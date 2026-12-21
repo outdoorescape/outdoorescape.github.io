@@ -12,7 +12,7 @@ import BoxLabels from "./BoxLabels.vue";
 import DaySheet from "./DaySheet.vue";
 import { lang, t } from "../i18n.js";
 import { mm, PT_TO_MM, sheetGeometry, usePageSize } from "../print/paper.js";
-import { challengeOf, findEvent, stationKey } from "./events.js";
+import { challengeOf, findEvent, gameTheme, stationKey } from "./events.js";
 import { keysIn } from "../play/gamelink.js";
 import "./flowMessages.js";
 
@@ -37,6 +37,7 @@ const titleMm = listGeo.titlePt * PT_TO_MM * 1.9;
 const printNow = () => window.print();
 // One of several teams' games: every card carries the team's colour and mark.
 provide("teamMark", event.value?.team || null);
+provide("cardTheme", event.value ? gameTheme(event.value) : null);
 // The players' cards are numbered through the whole game, with its name.
 provide("gameCards", !has("players") ? null : {
   role: "puzzle",

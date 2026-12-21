@@ -80,6 +80,8 @@ export const settingsOf = (event) => (st) => {
 export const stationKey = (eventId, stationId) => `outdoorescape.event.${eventId}.${stationId}`;
 
 export const findEvent = (id) => events.find((e) => e.id === id) || null;
+/** A game's colour theme: its cards, its phone game and its web page all wear it. */
+export const gameTheme = (ev) => ev?.page?.theme || "sandstone";
 export const challengeOf = (station) => CHALLENGES.find((c) => c.id === station.type) || null;
 
 export function createEvent(name) {

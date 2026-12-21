@@ -2,12 +2,12 @@
 // The pages around a game. certificate: "you found the treasure!", one for
 // each team of a group (or one for the game). story: the card that tells the
 // game's story in pictures, handed out with the first puzzle.
-import { computed } from "vue";
+import { computed, provide } from "vue";
 import "./messages.js";
 import PrintSheet from "../components/PrintSheet.vue";
 import { lang, t, tIn } from "../i18n.js";
 import { mm, PT_TO_MM, sheetGeometry, usePageSize } from "../print/paper.js";
-import { events, findEvent } from "./events.js";
+import { events, findEvent, gameTheme } from "./events.js";
 import { teamGroup } from "./teams.js";
 import { storyIn } from "./stories.js";
 
@@ -16,6 +16,7 @@ const props = defineProps({
   kind: { type: String, required: true }, // certificate | story
 });
 const event = computed(() => findEvent(props.eventId));
+provide("cardTheme", event.value ? gameTheme(event.value) : null);
 const L = computed(() => (event.value?.page?.lang || lang.value) === "en" ? "en" : "he");
 // The pages speak the game's language, whatever the studio's.
 const T = (key, p = {}) => tIn(L.value, key, p);

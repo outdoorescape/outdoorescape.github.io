@@ -19,6 +19,7 @@ import {
   exportEvents,
   exportFileName,
   findEvent,
+  gameTheme,
   moveStation,
   moveStationTo,
   removeStation,
@@ -26,6 +27,7 @@ import {
 } from "./events.js";
 import { prepareTry } from "./tryout.js";
 import { STORIES } from "./stories.js";
+import { THEMES } from "../theme.js";
 import { captureSheets, sheetStyles } from "./capture.js";
 import "./publishMessages.js";
 import { checkFlow, lockTypeOf } from "./flow.js";
@@ -41,6 +43,11 @@ import DeleteEventDialog from "./DeleteEventDialog.vue";
 
 const props = defineProps({ eventId: { type: String, required: true } });
 const event = computed(() => findEvent(props.eventId));
+// The game's colours: its printed cards, its phone game and its web page.
+const colours = computed({
+  get: () => gameTheme(event.value),
+  set: (id) => (event.value.page = { ...(event.value.page || {}), theme: id }),
+});
 const ready = CHALLENGES.filter((c) => c.component);
 const newType = ref(ready[0].id);
 const tab = ref("stations");
@@ -81,7 +88,7 @@ async function tryGame() {
       for (const [i, st] of ev.stations.entries()) {
         tryStatus.value = t("pub.copying", { n: i + 1, of: ev.stations.length });
         const component = challengeOf(st)?.component;
-        sheets.push(component ? await captureSheets(component, stationKey(ev.id, st.id)) : []);
+        sheets.push(component ? await captureSheets(component, stationKey(ev.id, st.id), ["puzzle"], {}, { cardTheme: gameTheme(ev), teamMark: ev.team || null }) : []);
       }
     }
     tryStatus.value = "…";
@@ -260,6 +267,7 @@ const teamGames = computed(() =>
                   v-if="challengeOf(st)?.component"
                   :component="challengeOf(st).component"
                   :settings-key="stationKey(event.id, st.id)"
+                  :theme="gameTheme(event)"
                   @empty="onEmpty(st, $event)"
                 />
               </a>
@@ -385,6 +393,23 @@ const teamGames = computed(() =>
       </section>
 
       <section v-show="tab === 'print'" class="pane">
+        <div class="colours">
+          <span>🎨 {{ t("ev.colours") }}</span>
+          <button
+            v-for="(th, id) in THEMES"
+            :key="id"
+            type="button"
+            class="swatch"
+            :class="{ on: colours === id }"
+            :title="th[lang]"
+            :aria-label="th[lang]"
+            :aria-pressed="colours === id"
+            :style="{ background: `linear-gradient(135deg, ${th.swatch[0]} 50%, ${th.swatch[1]} 50%)` }"
+            @click="colours = id"
+          />
+          <b>{{ THEMES[colours]?.[lang] }}</b>
+        </div>
+        <p class="hint">{{ t("ev.coloursHint") }}</p>
         <p class="hint">{{ t("ev.printHint") }}</p>
         <label class="check"><input type="checkbox" v-model="event.stationTags" /> {{ t("ev.stationTags") }}</label>
         <label class="check"><input type="checkbox" v-model="event.placeNotes" /> {{ t("ev.placeNotes") }}</label>
@@ -832,6 +857,24 @@ label {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
+}
+.colours {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.colours .swatch {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  cursor: pointer;
+}
+.colours .swatch.on {
+  border-color: var(--ink-primary, #000);
+  box-shadow: 0 0 0 2px var(--bg-card, #fff) inset;
 }
 .extras-head {
   margin: 18px 0 4px;

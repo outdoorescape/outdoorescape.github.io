@@ -1,17 +1,19 @@
 <script setup>
 // Editing one station: its challenge's tool, reading and saving the
 // station's own settings.
-import { computed, onBeforeUnmount } from "vue";
+import { computed, onBeforeUnmount, provide } from "vue";
 import "./messages.js";
 import "./flowMessages.js";
 import { lang, t } from "../i18n.js";
-import { challengeOf, findEvent, stationKey, touch } from "./events.js";
+import { challengeOf, findEvent, gameTheme, stationKey, touch } from "./events.js";
 
 const props = defineProps({
   eventId: { type: String, required: true },
   stationId: { type: String, required: true },
 });
 const event = computed(() => findEvent(props.eventId));
+// The tool's pages in the game's colours, as they will print.
+provide("cardTheme", event.value ? gameTheme(event.value) : null);
 const index = computed(() => event.value?.stations.findIndex((s) => s.id === props.stationId) ?? -1);
 const station = computed(() => (index.value >= 0 ? event.value.stations[index.value] : null));
 const challenge = computed(() => (station.value ? challengeOf(station.value) : null));

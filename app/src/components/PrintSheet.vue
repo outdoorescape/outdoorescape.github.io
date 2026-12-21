@@ -24,6 +24,8 @@ const cards = inject("stationCards", null);
 const game = inject("gameCards", null);
 // A team's game (teams on different routes): its colour and mark on the players' cards.
 const teamMark = inject("teamMark", null);
+// A game's own colour theme, for its cards (else the studio's).
+const cardTheme = inject("cardTheme", null);
 const team = computed(() => (props.role === "puzzle" && teamMark ? teamMark : null));
 const sheetEl = ref(null);
 const mine = () => cards && props.role === cards.role;
@@ -119,7 +121,7 @@ const titleStyle = computed(() => ({
 
 <template>
   <div class="page-label" v-if="label" :data-role="role">{{ label }}</div>
-  <section ref="sheetEl" class="sheet" :class="{ desert: desertCards, night }" :dir="dir" :data-role="role" :style="{ width: mm(geo.w), height: mm(geo.h - 0.5), page: pageName, '--cut-inset': mm(cutAt) }">
+  <section ref="sheetEl" class="sheet" :class="{ desert: desertCards, night }" :dir="dir" :data-theme="cardTheme || undefined" :data-role="role" :style="{ width: mm(geo.w), height: mm(geo.h - 0.5), page: pageName, '--cut-inset': mm(cutAt) }">
     <div
       class="safe-frame"
       :style="{ top: mm(geo.marginY), left: mm(geo.marginX), width: mm(geo.frameW), height: mm(geo.frameH) }"
@@ -161,6 +163,10 @@ const titleStyle = computed(() => ({
 }
 /* The colours and font a card's content may use (see the short-card tools):
    plain black and white, or the colour theme's palette on coloured cards. */
+/* A game's theme on its own sheet: paper is always light. */
+.sheet[data-theme] {
+  color-scheme: light;
+}
 .sheet {
   --card-font: "Frank Ruhl Libre", "David", serif;
   --card-ink: #111;
@@ -278,7 +284,8 @@ const titleStyle = computed(() => ({
   -webkit-print-color-adjust: exact;
 }
 /* Sandstone: exactly the Timna cards' colours, wooden chess board and all. */
-[data-theme="sandstone"] .sheet.desert {
+[data-theme="sandstone"] .sheet.desert:not([data-theme]),
+.sheet.desert[data-theme="sandstone"] {
   --card-pill: #c86d44;
   --card-tint: #efe0d1;
   --card-rule: #c9a58c;
@@ -289,7 +296,8 @@ const titleStyle = computed(() => ({
   --card-board-dark: #b58863;
 }
 /* Night is dark on screen; on paper it keeps its warm accents with dark ink. */
-[data-theme="night"] .sheet.desert {
+[data-theme="night"] .sheet.desert:not([data-theme]),
+.sheet.desert[data-theme="night"] {
   --c-accent: #b4562a;
   --c-pill: #3f7d66;
   --c-ink: #1f1a16;

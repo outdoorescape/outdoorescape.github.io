@@ -9,9 +9,11 @@ const props = defineProps({
   component: { type: Object, required: true },
   settingsKey: { type: String, required: true },
   width: { type: Number, default: 74 }, // px on screen
+  theme: { type: String, default: "" }, // the game's colour theme
 });
 const emit = defineEmits(["empty"]);
 provide("stationTag", "");
+provide("cardTheme", props.theme || null);
 
 const cache = (globalThis.__stationThumbs ||= new Map());
 let queue = (globalThis.__stationThumbQueue ||= { last: Promise.resolve() });
@@ -23,7 +25,7 @@ const sheetW = ref(210);
 const state = ref("wait"); // wait | done | empty
 let gone = false;
 
-const stamp = () => `${props.settingsKey}|${localStorage.getItem(props.settingsKey) || ""}|${(localStorage.getItem(`${props.settingsKey}.image`) || "").length}|${document.documentElement.lang}`;
+const stamp = () => `${props.theme}|${props.settingsKey}|${localStorage.getItem(props.settingsKey) || ""}|${(localStorage.getItem(`${props.settingsKey}.image`) || "").length}|${document.documentElement.lang}`;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // A tool loads on first use, and can be slow to draw its pages (a busy

@@ -2,7 +2,7 @@
 // sealed organisers' page. Used by an event's publish panel and by the
 // events page's "republish everything that changed".
 import { lang as studioLang, t } from "../i18n.js";
-import { challengeOf, settingsOf, stationKey } from "./events.js";
+import { challengeOf, gameTheme, settingsOf, stationKey } from "./events.js";
 import { captureSheets, sheetStyles } from "./capture.js";
 import { buildOrganiserPage, buildPublicPage, challengeLookup, locksNeeded, pageDefaults } from "./gamepage.js";
 import BoxLabels from "./BoxLabels.vue";
@@ -42,14 +42,14 @@ export async function publishGame(ev, token, progress = () => {}) {
     for (const [i, st] of ev.stations.entries()) {
       progress(t("pub.copying", { n: i + 1, of: ev.stations.length }));
       const component = challengeOf(st)?.component;
-      const got = component ? await captureSheets(component, stationKey(ev.id, st.id), roles, {}, { teamMark: ev.team || null }) : [];
+      const got = component ? await captureSheets(component, stationKey(ev.id, st.id), roles, {}, { teamMark: ev.team || null, cardTheme: gameTheme(ev) }) : [];
       pack.push(got);
       if (ev.play.sheets !== false) sheets.push(got.filter((x) => !x.role || x.role === "puzzle").map(({ html, w, h }) => ({ html, w, h })));
     }
     if (pack.some((s) => s.length)) css = sheetStyles();
     // The organisers' page can print the game day's sheet and the box labels too.
     if (withOrganisers) {
-      const keyOnly = async (component) => (await captureSheets(component, "", ["key"], { event: ev })).map((x) => ({ ...x, role: "key" }));
+      const keyOnly = async (component) => (await captureSheets(component, "", ["key"], { event: ev }, { cardTheme: gameTheme(ev) })).map((x) => ({ ...x, role: "key" }));
       extras.day = await keyOnly(DaySheet);
       if (locksNeeded(ev).locks.length) extras.labels = await keyOnly(BoxLabels);
       if (!css && (extras.day.length || extras.labels?.length)) css = sheetStyles();

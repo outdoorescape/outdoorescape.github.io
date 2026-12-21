@@ -2,14 +2,14 @@
 // The print of all the teams' games together. hide: one sheet saying what
 // every team finds at each hiding place. cards: every team's cards, sorted
 // by hiding place, to walk round once with one pile.
-import { computed } from "vue";
+import { computed, provide } from "vue";
 import "./messages.js";
 import PrintSheet from "../components/PrintSheet.vue";
 import StationFrame from "./StationFrame.vue";
 import TeamScope from "./TeamScope.vue";
 import { lang, t } from "../i18n.js";
 import { mm, PT_TO_MM, sheetGeometry } from "../print/paper.js";
-import { challengeOf, events, stationKey } from "./events.js";
+import { challengeOf, events, gameTheme, stationKey } from "./events.js";
 import { hidingPlan, teamGroup } from "./teams.js";
 
 const props = defineProps({
@@ -18,6 +18,7 @@ const props = defineProps({
 });
 const games = computed(() => teamGroup(events, props.group));
 const plan = computed(() => hidingPlan(games.value));
+provide("cardTheme", games.value[0] ? gameTheme(games.value[0]) : null);
 const name = computed(() => (games.value[0]?.page?.title || games.value[0]?.name || "").split(" · ")[0]);
 const geo = sheetGeometry("A4");
 const dir = computed(() => (lang.value === "he" ? "rtl" : "ltr"));
