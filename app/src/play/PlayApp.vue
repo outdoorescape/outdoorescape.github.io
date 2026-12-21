@@ -688,7 +688,8 @@ window.addEventListener("hashchange", async () => {
 }
 body {
   margin: 0;
-  background: var(--bg-canvas);
+  background: var(--bg-canvas) var(--texture, none);
+  background-attachment: fixed;
   color: var(--ink-primary);
   font: 17px/1.55 "Heebo", system-ui, "Segoe UI", Arial, sans-serif;
   -webkit-tap-highlight-color: transparent;

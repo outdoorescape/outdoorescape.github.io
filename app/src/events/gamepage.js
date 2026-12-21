@@ -318,7 +318,7 @@ ${themesCss}
   [data-theme="sandstone"] { --line: #e2c9b5; }
   @page { size: A4 portrait; margin: 14mm 12mm; }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg-canvas); color: var(--ink-primary); font: 16px/1.65 "Heebo", system-ui, "Segoe UI", Arial, sans-serif; }
+  body { margin: 0; background: var(--bg-canvas) var(--texture, none); color: var(--ink-primary); font: 16px/1.65 "Heebo", system-ui, "Segoe UI", Arial, sans-serif; }
   h1, h2, h3, .brand { font-family: "Rubik", "Heebo", system-ui, sans-serif; }
   a { color: inherit; }
   .wrap { max-width: 1000px; margin: 0 auto; padding: 0 20px; }
@@ -697,7 +697,7 @@ export function buildOrganiserPage(event, { nameOf = () => "", publicFile = file
   }
   @media print {
     header.top, nav.secs, .no-print { display: none; }
-    body { background: #fff; }
+    body { background: #fff; background-image: none; }
     .spoiler { filter: none !important; }
     details.hint { display: block; }
     details.hint > * { display: block; }

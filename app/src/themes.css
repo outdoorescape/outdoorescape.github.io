@@ -122,3 +122,30 @@
   --ink-inverse: #ece5d8;
   color-scheme: dark;
 }
+
+/* A quiet pattern for each theme, behind the phone game and the game's page:
+   dunes, waves, leaves, petals or stars. Bright sun keeps a plain white. */
+[data-theme="sandstone"] {
+  --texture: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22160%22 height=%2280%22%3E%3Cg fill=%22none%22 stroke=%22#9e3b18%22 stroke-opacity=%22.09%22 stroke-width=%221.5%22%3E%3Cpath d=%22M0 30 Q40 12 80 30 T160 30%22/%3E%3Cpath d=%22M0 62 Q40 44 80 62 T160 62%22/%3E%3C/g%3E%3C/svg%3E");
+}
+[data-theme="desert"] {
+  --texture: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22160%22 height=%2280%22%3E%3Cg fill=%22none%22 stroke=%22#c4532b%22 stroke-opacity=%22.09%22 stroke-width=%221.5%22%3E%3Cpath d=%22M0 30 Q40 12 80 30 T160 30%22/%3E%3Cpath d=%22M0 62 Q40 44 80 62 T160 62%22/%3E%3C/g%3E%3C/svg%3E");
+}
+[data-theme="deadsea"] {
+  --texture: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22160%22 height=%2280%22%3E%3Cg fill=%22none%22 stroke=%22#1f6b8a%22 stroke-opacity=%22.09%22 stroke-width=%221.5%22%3E%3Cpath d=%22M0 30 Q40 12 80 30 T160 30%22/%3E%3Cpath d=%22M0 62 Q40 44 80 62 T160 62%22/%3E%3C/g%3E%3C/svg%3E");
+}
+[data-theme="north"] {
+  --texture: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2272%22 height=%2272%22%3E%3Cg fill=%22#1f5e43%22 fill-opacity=%22.07%22%3E%3Cpath d=%22M14 30c0-10 8-16 16-16 0 10-8 16-16 16z%22/%3E%3Cpath d=%22M50 62c0-10 8-16 16-16 0 10-8 16-16 16z%22/%3E%3C/g%3E%3C/svg%3E");
+}
+[data-theme="coast"] {
+  --texture: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2264%22 height=%2232%22%3E%3Cpath d=%22M0 16 q8 -8 16 0 t16 0 t16 0 t16 0%22 fill=%22none%22 stroke=%22#1768ac%22 stroke-opacity=%22.1%22 stroke-width=%221.5%22/%3E%3C/svg%3E");
+}
+[data-theme="redsea"] {
+  --texture: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2264%22 height=%2232%22%3E%3Cpath d=%22M0 16 q8 -8 16 0 t16 0 t16 0 t16 0%22 fill=%22none%22 stroke=%22#0e7490%22 stroke-opacity=%22.1%22 stroke-width=%221.5%22/%3E%3C/svg%3E");
+}
+[data-theme="flowers"] {
+  --texture: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2270%22 height=%2270%22%3E%3Cg fill=%22#c83349%22 fill-opacity=%22.08%22%3E%3Ccircle cx=%2218%22 cy=%2214%22 r=%223%22/%3E%3Ccircle cx=%2224%22 cy=%2218%22 r=%223%22/%3E%3Ccircle cx=%2222%22 cy=%2225%22 r=%223%22/%3E%3Ccircle cx=%2214%22 cy=%2225%22 r=%223%22/%3E%3Ccircle cx=%2212%22 cy=%2218%22 r=%223%22/%3E%3Ccircle cx=%2252%22 cy=%2250%22 r=%222.5%22/%3E%3Ccircle cx=%2257%22 cy=%2254%22 r=%222.5%22/%3E%3Ccircle cx=%2255%22 cy=%2260%22 r=%222.5%22/%3E%3Ccircle cx=%2249%22 cy=%2260%22 r=%222.5%22/%3E%3Ccircle cx=%2247%22 cy=%2254%22 r=%222.5%22/%3E%3C/g%3E%3C/svg%3E");
+}
+[data-theme="night"] {
+  --texture: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2290%22 height=%2290%22%3E%3Cg fill=%22#ece5d8%22 fill-opacity=%22.35%22%3E%3Ccircle cx=%2212%22 cy=%2218%22 r=%221%22/%3E%3Ccircle cx=%2260%22 cy=%228%22 r=%22.8%22/%3E%3Ccircle cx=%2240%22 cy=%2250%22 r=%221.2%22/%3E%3Ccircle cx=%2278%22 cy=%2266%22 r=%22.9%22/%3E%3Ccircle cx=%2220%22 cy=%2276%22 r=%22.7%22/%3E%3C/g%3E%3C/svg%3E");
+}
