@@ -171,3 +171,12 @@ describe("phone game links", () => {
     expect(await openBox(first.a, "שיטה48", saltFor(built.id, 1))).toBeTruthy();
   }, 30000);
 });
+
+describe("hints by time in the game", () => {
+  it("carries the event's rule in the meta, and nothing when hints are free", async () => {
+    const event = { name: "x", stations: [{ id: "a", type: "riddle-cards", answer: "dog" }], play: { hintMode: "auto", hintMinutes: 7 } };
+    expect((await buildPlay(event)).meta.ha).toEqual({ m: 7, a: 1 });
+    event.play.hintMode = "ask";
+    expect((await buildPlay(event)).meta.ha).toBeUndefined();
+  });
+});
