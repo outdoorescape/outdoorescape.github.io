@@ -130,8 +130,14 @@
 .status.err { background: var(--err-bg); color: var(--err); border-color: color-mix(in srgb, var(--err) 35%, transparent); }
 .status.warn { background: var(--warn-bg); color: var(--warn); border-color: color-mix(in srgb, var(--warn) 35%, transparent); }
 
+/* The zoom of the page preview (components/PagesBar.vue), on screen only. */
+@media screen {
+  .tool > .pages {
+    zoom: var(--page-zoom, 1);
+  }
+}
 .pages {
-  padding: 24px;
+  padding: 56px 24px 24px;
   display: flex;
   flex-direction: column;
   align-items: center;

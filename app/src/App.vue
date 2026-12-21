@@ -25,6 +25,7 @@ import { desertCards } from "./print/cardStyle.js";
 import { bwPreview, bwProblems, readCardColours } from "./print/bwCheck.js";
 import ImposePreview from "./components/ImposePreview.vue";
 import ToastHost from "./components/ToastHost.vue";
+import PagesBar from "./components/PagesBar.vue";
 import { CalendarDays, ChevronDown, House, LayoutGrid, Menu, Printer, X } from "lucide-vue-next";
 import { theme, THEMES } from "./theme.js";
 
@@ -218,6 +219,7 @@ onBeforeUnmount(() => {
   </header>
 
   <component v-if="current" :is="current.component" />
+  <PagesBar v-if="current" />
   <EventsHome v-else-if="eventRoute?.view === 'list'" :key="eventRoute.start || 'list'" :start="eventRoute.start || ''" />
   <EventPage v-else-if="eventRoute?.view === 'event'" :event-id="eventRoute.eventId" />
   <StationView
