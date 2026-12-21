@@ -15,6 +15,8 @@ import { WORDS } from "./words.js";
 import { morseFlasher } from "./morse.js";
 import { hintsDue, nextHintIn } from "./hinttime.js";
 import SpeakButton from "./SpeakButton.vue";
+import AdventureMap from "./AdventureMap.vue";
+import Burst from "./Burst.vue";
 import { SITE } from "../publish/github.js";
 import { clock, encodeReport, makeReport } from "./report.js";
 
@@ -207,8 +209,13 @@ async function checkPlace(i) {
   }
 }
 
+// Confetti when a station opens; more of it at the treasure.
+const burstAt = ref(0);
+const bigBurst = ref(false);
 async function solved(i, secret, after) {
   wrong[i] = 0;
+  bigBurst.value = !after.nx;
+  burstAt.value = Date.now();
   state.solved[i] = { secret, after };
   mark(i, "s");
   navigator.vibrate?.([40, 60, 40]);
@@ -390,6 +397,11 @@ function restart() {
 }
 
 const stations = computed(() => Array.from({ length: state.meta?.n || 0 }, (_, i) => i));
+// The trail on the map: what each stop shows.
+const mapSolved = computed(() => stations.value.map((i) => !!state.solved[i]?.after));
+const mapOpen = computed(() => stations.value.map((i) => !!state.open[i]));
+const mapIcons = computed(() => stations.value.map((i) => state.open[i]?.ic || ""));
+const goTo = (i) => document.getElementById(`st-${i}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
 const doneCount = computed(() => Object.keys(state.solved).filter((k) => state.solved[k]?.after).length);
 const finale = computed(() => {
   const last = (state.meta?.n || 0) - 1;
@@ -461,6 +473,18 @@ window.addEventListener("hashchange", async () => {
         <button class="ghost small" @click="showAnswers = !showAnswers">{{ showAnswers ? w.tryHide : w.tryShow }}</button>
       </div>
       <p v-if="offline" class="offline">📵 {{ w.offline }}</p>
+      <AdventureMap
+        v-if="state.meta.n"
+        :n="state.meta.n"
+        :solved="mapSolved"
+        :open="mapOpen"
+        :icons="mapIcons"
+        :rtl="state.meta.l === 'he'"
+        :found="!!finale"
+        :label="w.progress(doneCount, state.meta.n)"
+        @go="goTo"
+      />
+      <Burst :at="burstAt" :big="bigBurst" />
       <p v-if="state.meta.in" class="intro"><SpeakButton id="intro" :text="state.meta.in" :lang="state.meta.l" :label="w.readAloud" />{{ state.meta.in }}</p>
 
       <section v-if="state.needsStart && !state.open[0]" class="card start">
@@ -616,7 +640,13 @@ window.addEventListener("hashchange", async () => {
       </section>
 
       <section v-if="finale" class="card finale">
-        <div class="party">🎉</div>
+        <div class="treasure" aria-hidden="true">
+          <span class="rays" />
+          <span class="prize">🏆</span>
+          <span class="gem g1">💎</span>
+          <span class="gem g2">⭐</span>
+          <span class="gem g3">🪙</span>
+        </div>
         <h2>{{ w.finaleTitle }}</h2>
         <p><SpeakButton id="finale" :text="`${w.finaleTitle} ${finale}`" :lang="state.meta.l" :label="w.readAloud" />{{ finale }}</p>
       </section>
@@ -891,8 +921,73 @@ button {
   text-align: center;
   border: 2px solid var(--accent-highlight);
 }
-.party {
-  font-size: 54px;
+.finale {
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--accent-highlight) 22%, var(--bg-card)), var(--bg-card) 70%);
+}
+.treasure {
+  position: relative;
+  height: 150px;
+  display: grid;
+  place-items: center;
+}
+.rays {
+  position: absolute;
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  background: repeating-conic-gradient(color-mix(in srgb, var(--accent-highlight) 45%, transparent) 0 10deg, transparent 10deg 20deg);
+  mask: radial-gradient(circle, #000 25%, transparent 68%);
+  animation: spin 14s linear infinite;
+}
+.prize {
+  position: relative;
+  font-size: 84px;
+  line-height: 1;
+  animation: rise 0.9s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+.gem {
+  position: absolute;
+  font-size: 26px;
+  animation: twinkle 1.8s ease-in-out infinite;
+}
+.g1 {
+  top: 18px;
+  inset-inline-start: 22%;
+}
+.g2 {
+  top: 30px;
+  inset-inline-end: 22%;
+  animation-delay: 0.5s;
+}
+.g3 {
+  bottom: 16px;
+  inset-inline-start: 30%;
+  animation-delay: 1s;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes rise {
+  from {
+    transform: translateY(40px) scale(0.3);
+    opacity: 0;
+  }
+}
+@keyframes twinkle {
+  50% {
+    transform: scale(1.3);
+    opacity: 0.6;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rays,
+  .prize,
+  .gem {
+    animation: none;
+  }
 }
 .finale h2 {
   justify-content: center;
