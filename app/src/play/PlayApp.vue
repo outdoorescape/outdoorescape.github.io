@@ -3,7 +3,7 @@
 // the address, keeps progress on this phone, opens each station with the
 // answer to the one before, and shows what a solved station opens and
 // where to go next.
-import { computed, onMounted, reactive, ref, watch } from "vue";
+import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from "vue";
 import LockSim from "../locks/LockSim.vue";
 import SheetView from "./SheetView.vue";
 import CompassLock from "../locks/CompassLock.vue";
@@ -13,6 +13,7 @@ import { readTry } from "./trymode.js";
 import { reading, trend } from "./hotcold.js";
 import { WORDS } from "./words.js";
 import { morseFlasher } from "./morse.js";
+import { hintsDue, nextHintIn } from "./hinttime.js";
 import { SITE } from "../publish/github.js";
 import { clock, encodeReport, makeReport } from "./report.js";
 
@@ -22,6 +23,7 @@ const state = reactive({ meta: null, boxes: {}, open: {}, solved: {}, hints: {},
 function mark(i, what) {
   const t = (state.times[i] ||= {});
   if (!t[what]) t[what] = Date.now();
+  if (what === "o") now.value = Date.now();
 }
 // The styles of the puzzle pages (published games only), kept apart from the progress.
 const css = ref("");
@@ -336,6 +338,34 @@ function showHint(i) {
   state.hints[i] = (state.hints[i] || 0) + 1;
   save();
 }
+// Hints by time: the clock ticks while the game has a rule for them.
+const now = ref(Date.now());
+const tick = setInterval(() => {
+  if (state.meta?.ha) now.value = Date.now();
+}, 15000);
+onBeforeUnmount(() => clearInterval(tick));
+const openedAt = (i) => state.times[i]?.o;
+/** May the players open another hint at station i now? */
+function hintReady(i) {
+  const shown = state.hints[i] || 0;
+  return shown < hintsDue(state.meta?.ha, openedAt(i), now.value, state.open[i].h.length);
+}
+const hintWait = (i) => nextHintIn(state.meta?.ha, openedAt(i), now.value, state.hints[i] || 0, state.open[i].h.length);
+// With "auto", due hints open by themselves at the stations still being solved.
+watch(now, () => {
+  const rule = state.meta?.ha;
+  if (!rule?.a) return;
+  let changed = false;
+  for (const i of Object.keys(state.open)) {
+    if (state.solved[i]?.after || !state.open[i]?.h?.length) continue;
+    const due = hintsDue(rule, openedAt(i), now.value, state.open[i].h.length);
+    if ((state.hints[i] || 0) < due) {
+      state.hints[i] = due;
+      changed = true;
+    }
+  }
+  if (changed) save();
+});
 function restart() {
   if (!confirm(w.value.restartAsk)) return;
   Object.assign(state, { open: {}, solved: {}, hints: {}, times: {}, tries: {}, needsStart: false });
@@ -463,9 +493,12 @@ window.addEventListener("hashchange", async () => {
 
           <div v-if="state.open[i].h.length" class="hints">
             <p v-for="(h, j) in state.open[i].h.slice(0, state.hints[i] || 0)" :key="j" class="hint">💡 {{ h }}</p>
-            <button v-if="(state.hints[i] || 0) < state.open[i].h.length" class="ghost" @click="showHint(i)">
+            <button v-if="hintReady(i)" class="ghost" @click="showHint(i)">
               💡 {{ w.hint(state.hints[i] || 0) }}
             </button>
+            <p v-else-if="hintWait(i) != null && !state.solved[i]?.after" class="small hint-wait">
+              ⏳ {{ state.meta.ha.a ? w.hintOpensIn(hintWait(i)) : w.hintIn(hintWait(i)) }}
+            </p>
           </div>
 
           <template v-if="state.open[i].gp">
@@ -719,6 +752,10 @@ h2 {
 }
 .hints {
   margin: 6px 0 12px;
+}
+.hint-wait {
+  font-size: 13px;
+  opacity: 0.75;
 }
 .hint {
   background: color-mix(in srgb, var(--accent-highlight) 16%, var(--bg-card));

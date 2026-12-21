@@ -11,6 +11,7 @@
 // The same locked stations travel two ways: all in one link, or one per QR
 // code to stick at each station (then the link holds only the first).
 import { HAS_CODE, symbols } from "../locks/locks.js";
+import { hintRule } from "./hinttime.js";
 import { encode } from "../tools/codes/codes.js";
 import { DEFAULT_RADIUS, gridFor, parseLatLon, placeSecrets } from "../locks/geo.js";
 
@@ -185,6 +186,8 @@ export async function buildPlay(event, { nameOf = () => "", sheets = [], setting
     in: play.intro || page.lead || "",
     n: stations.length,
   };
+  const ha = hintRule(play);
+  if (ha) meta.ha = ha;
   const startSecrets = play.startCode?.trim() ? [normAnswer(play.startCode)] : [""];
   const boxes = [];
   for (let i = 0; i < stations.length; i++) {
