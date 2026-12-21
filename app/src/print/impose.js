@@ -18,7 +18,7 @@ export const { planImposition, PAGE, FORMATS } = imposer();
 /** The sheets that will print, in order (not the preview's copies). */
 export function printedSheets(root = document) {
   return [...root.querySelectorAll("section.sheet")].filter(
-    (el) => el.getClientRects().length > 0 && !el.closest(".imposed-page, .impose-preview, .no-impose"),
+    (el) => el.getClientRects().length > 0 && !el.closest(".imposed-page, .impose-preview, .pack-preview, .no-impose"),
   );
 }
 
@@ -33,6 +33,53 @@ export function planFor(sheets) {
     { rtl, groups: apart ? sheets.map((el) => el.dataset.role || "puzzle") : [] },
   );
 }
+
+/** A sheet's copy, for pictures of the print (its id dropped: no duplicates). */
+export function copySheet(sheet) {
+  const c = sheet.cloneNode(true);
+  c.removeAttribute("id");
+  return c;
+}
+
+/**
+ * Every paper that will come out of the printer, in order: a sheet on its
+ * own, or an A4 page gathering several (when imposition is on). Each knows
+ * its sheets (indexes into `sheets`), its size in mm and how to build a copy.
+ */
+export function papersOf(sheets, impose = imposeOn.value) {
+  const own = (sheet, i) => ({
+    key: `s${i}`,
+    imposed: false,
+    n: 1,
+    sheets: [i],
+    w: parseFloat(sheet.style.width),
+    h: parseFloat(sheet.style.height) + 0.5,
+    build: () => copySheet(sheet),
+  });
+  if (!impose) return sheets.map(own);
+  const { pages, pageOf } = planFor(sheets);
+  const list = [];
+  sheets.forEach((sheet, i) => {
+    const p = pageOf[i];
+    if (p === -1) list.push(own(sheet, i));
+    else if (pages[p].first === i) {
+      const page = pages[p];
+      list.push({
+        key: `p${i}`,
+        imposed: true,
+        n: page.slots.length,
+        sheets: page.slots.map((s) => s.index),
+        w: page.w,
+        h: page.h,
+        build: () => buildPage(page, sheets, (s, cell) => cell.append(copySheet(s))),
+      });
+    }
+  });
+  return list;
+}
+
+/** A change inside a picture of the print, which changes nothing that prints. */
+export const inPreview = (node) => !!(node?.closest?.(".impose-preview, .pack-preview") || node?.parentElement?.closest(".impose-preview, .pack-preview"));
 
 /** One A4 page element holding a plan page's sheets; put(sheet, cell) places each. */
 export function buildPage(p, sheets, put) {

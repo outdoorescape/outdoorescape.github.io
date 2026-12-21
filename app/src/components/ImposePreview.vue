@@ -4,7 +4,7 @@
 // included) and a full view of every paper in print order.
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { lang, t } from "../i18n.js";
-import { buildPage, imposeOn, planFor, printedSheets } from "../print/impose.js";
+import { imposeOn, inPreview, papersOf, printedSheets } from "../print/impose.js";
 import { brandOn } from "../print/brand.js";
 import { desertCards } from "../print/cardStyle.js";
 
@@ -19,41 +19,10 @@ const folded = ref(false);
 let observer = null;
 let timer = null;
 
-function copy(sheet) {
-  const c = sheet.cloneNode(true);
-  c.removeAttribute("id");
-  return c;
-}
-
 function survey() {
   const sheets = printedSheets();
-  const { pages, pageOf } = planFor(sheets);
-  if (!pages.length) {
-    papers.value = [];
-    sheetCount.value = 0;
-    return;
-  }
-  const list = [];
-  sheets.forEach((sheet, i) => {
-    const p = pageOf[i];
-    if (p === -1) {
-      const w = parseFloat(sheet.style.width);
-      const h = parseFloat(sheet.style.height) + 0.5;
-      list.push({ key: `s${i}`, imposed: false, w, h, build: () => copy(sheet) });
-    } else if (pages[p].first === i) {
-      const page = pages[p];
-      list.push({
-        key: `p${i}`,
-        imposed: true,
-        n: page.slots.length,
-        w: page.w,
-        h: page.h,
-        build: () => buildPage(page, sheets, (s, cell) => cell.append(copy(s))),
-      });
-    }
-  });
   sheetCount.value = sheets.length;
-  papers.value = list;
+  papers.value = papersOf(sheets, true);
 }
 
 const schedule = () => {
@@ -70,7 +39,7 @@ function watchDocument(on) {
   }
   observer = new MutationObserver((records) => {
     // Our own copies change nothing that prints.
-    if (records.every((r) => r.target.closest?.(".impose-preview") || r.target.parentElement?.closest(".impose-preview"))) return;
+    if (records.every((r) => inPreview(r.target))) return;
     schedule();
   });
   observer.observe(document.getElementById("app"), {
