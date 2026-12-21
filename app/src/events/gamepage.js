@@ -311,6 +311,7 @@ function head(page, title, { root = "../", extraCss = "" } = {}) {
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>${esc(title)}</title>
+<link rel="icon" href="${esc(root)}brand/outdoorescape-mark.svg" type="image/svg+xml" />
 <link rel="stylesheet" href="${esc(root)}fonts/fonts.css" />
 <style>
 ${themesCss}
@@ -324,7 +325,8 @@ ${themesCss}
   .wrap { max-width: 1000px; margin: 0 auto; padding: 0 20px; }
   header.top { border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--bg-canvas) 92%, transparent); backdrop-filter: blur(6px); position: sticky; top: 0; z-index: 5; }
   header.top .wrap { display: flex; align-items: center; gap: 16px; min-height: 58px; flex-wrap: wrap; }
-  .brand { font-weight: 800; text-decoration: none; }
+  .brand { font-weight: 800; text-decoration: none; display: inline-flex; align-items: center; gap: 9px; }
+  .brand .mark { border-radius: 8px; display: block; }
   .spacer { flex: 1; }
   header.top nav.links { display: flex; gap: 16px; font-weight: 600; }
   .crumbs { font-size: 14px; color: var(--ink-muted); padding: 10px 0; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
@@ -454,7 +456,7 @@ export function buildPublicPage(
   return `${head(page, title, { root })}
 <body>
 <header class="top"><div class="wrap">
-  <a class="brand" href="${esc(root)}">${w.home}</a><span class="spacer"></span>
+  <a class="brand" href="${esc(root)}"><img class="mark" src="${esc(root)}brand/outdoorescape-mark.svg" alt="" width="30" height="30" />${w.home}</a><span class="spacer"></span>
   <nav class="links">${gallery ? `<a href="${esc(gallery)}">${w.games}</a>` : ""}<a href="${esc(root)}studio.html">${w.studio}</a></nav>
 </div></header>
 <div class="wrap"><nav class="crumbs" aria-label="breadcrumbs">
