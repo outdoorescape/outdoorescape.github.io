@@ -105,6 +105,11 @@ describe("phone game links", () => {
     expect(await openBox(built.boxes[1], "undertheacacia", saltFor("game1", 1))).toMatchObject({ ti: "Lock" });
   }, 20000);
 
+  it("opens the phone game with the game's story", async () => {
+    const ev = { ...event(), story: "bunny" };
+    expect((await buildPlay(ev)).meta.in).toContain("cheeky bunny");
+  });
+
   it("locks each station's puzzle pages in its own box", async () => {
     const page = { html: "<section class=\"sheet\">maze</section>", w: 794, h: 1121 };
     const built = await buildPlay(event(), { sheets: [[page], [], [page, page]] });

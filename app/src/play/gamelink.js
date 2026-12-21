@@ -13,6 +13,7 @@
 import { HAS_CODE, symbols } from "../locks/locks.js";
 import { hintRule } from "./hinttime.js";
 import { pictureChoices } from "./pickpics.js";
+import { storyText } from "../events/stories.js";
 import { encode } from "../tools/codes/codes.js";
 import { DEFAULT_RADIUS, gridFor, parseLatLon, placeSecrets } from "../locks/geo.js";
 
@@ -201,7 +202,8 @@ export async function buildPlay(event, { nameOf = () => "", sheets = [], setting
     t: page.title || event.name,
     l: page.lang || "he",
     th: page.theme || "sandstone",
-    in: play.intro || page.lead || "",
+    // A story chosen for the game opens it, so the phone reads it aloud.
+    in: (event.story && storyText(event.story, page.lang || "he")) || play.intro || page.lead || "",
     n: stations.length,
   };
   const ha = hintRule(play);
