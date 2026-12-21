@@ -80,6 +80,8 @@ export const CHALLENGES = [
     level: 1,
     gives: ["number", "word", "sentence"],
     prep: "extra",
+    // The puzzle is in its colours: a black-and-white printer can't print it.
+    colour: true,
     storageKey: "outdoorescape.redfilter.v1",
     icon: "◐",
     name: { he: "מסר מתחת למסנן אדום", en: "Red filter message" },

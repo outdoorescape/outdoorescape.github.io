@@ -24,6 +24,8 @@ const stations = computed(() =>
     .map((st, i) => ({ st, n: i + 1, challenge: challengeOf(st) }))
     .filter((x) => x.challenge?.component),
 );
+// Stations whose puzzle is in its colours: they need a colour printer.
+const colourOnly = computed(() => (props.kind === "players" || props.kind === "gm" ? stations.value.filter((x) => x.challenge.colour) : []));
 const listGeo = sheetGeometry("A4");
 usePageSize(() => "A4", () => props.kind === "day");
 const TITLES = { players: "ev.playersTitle", gm: "ev.gmTitle", labels: "ev.labelsTitle", day: "ev.dayTitle" };
@@ -54,7 +56,10 @@ function placesOf(st) {
     <div class="bar">
       <a :href="`#/event/${event.id}`">{{ lang === "he" ? "→" : "←" }} {{ t("ev.back", { name: event.name }) }}</a>
       <strong>{{ t(TITLES[kind], { name: event.name }) }}</strong>
-      <span class="wait">{{ t("ev.printWait") }}</span>
+      <span class="wait">
+        {{ t("ev.printWait") }}
+        <b v-if="colourOnly.length" class="colour">🎨 {{ t("ev.needsColour", { list: colourOnly.map((x) => `${x.n} (${x.challenge.name[lang]})`).join(", ") }) }}</b>
+      </span>
       <button class="primary" @click="printNow">🖨 {{ t("ev.printNow") }}</button>
     </div>
 
@@ -128,6 +133,10 @@ function placesOf(st) {
 .wait {
   color: var(--muted);
   flex: 1;
+}
+.wait .colour {
+  display: block;
+  color: #8a5a00;
 }
 .list-page {
   padding-bottom: 0;
