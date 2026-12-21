@@ -180,3 +180,25 @@ describe("hints by time in the game", () => {
     expect((await buildPlay(event)).meta.ha).toBeUndefined();
   });
 });
+
+describe("a lock used again", () => {
+  it("names the station whose lock it is, with that lock's size", async () => {
+    const ev = event();
+    ev.stations[0] = { ...ev.stations[0], id: "a", lockType: "digits", lockDigits: "4" };
+    ev.stations[1] = { ...ev.stations[1], id: "b", lockType: "digits", lockDigits: "", lockFrom: "a" };
+    const built = await buildPlay(ev);
+    expect(built.boxes.length).toBe(ev.stations.length);
+    const first = await openBox(built.boxes[0], "", saltFor("game1", 0));
+    expect(first.lk.re).toBeUndefined();
+    const second = await openBox(built.boxes[1], "undertheacacia", saltFor("game1", 1));
+    expect(second.lk).toMatchObject({ t: "digits", n: 4, re: { n: 1, ti: ev.stations[0].title } });
+  }, 30000);
+
+  it("ignores a lock of another kind or from a later station", async () => {
+    const ev = event();
+    ev.stations[0] = { ...ev.stations[0], id: "a", lockType: "letters", lockDigits: "4" };
+    ev.stations[1] = { ...ev.stations[1], id: "b", lockType: "digits", lockDigits: "3", lockFrom: "a" };
+    const second = await openBox((await buildPlay(ev)).boxes[1], "undertheacacia", saltFor("game1", 1));
+    expect(second.lk.re).toBeUndefined();
+  }, 30000);
+});
