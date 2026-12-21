@@ -1,12 +1,13 @@
 <script setup>
 // An event's print packet. players: every station's puzzle pages in order.
 // gm: the station list, then every station's answer key. labels: a label for
-// each locked box.
+// each locked box. day: the whole game on one sheet for the game day.
 import { computed, provide, shallowReactive } from "vue";
 import "./messages.js";
 import PrintSheet from "../components/PrintSheet.vue";
 import StationFrame from "./StationFrame.vue";
 import BoxLabels from "./BoxLabels.vue";
+import DaySheet from "./DaySheet.vue";
 import { lang, t } from "../i18n.js";
 import { mm, PT_TO_MM, sheetGeometry, usePageSize } from "../print/paper.js";
 import { challengeOf, findEvent, stationKey } from "./events.js";
@@ -15,7 +16,7 @@ import "./flowMessages.js";
 
 const props = defineProps({
   eventId: { type: String, required: true },
-  kind: { type: String, required: true }, // players | gm | labels
+  kind: { type: String, required: true }, // players | gm | labels | day
 });
 const event = computed(() => findEvent(props.eventId));
 const stations = computed(() =>
@@ -24,8 +25,8 @@ const stations = computed(() =>
     .filter((x) => x.challenge?.component),
 );
 const listGeo = sheetGeometry("A4");
-usePageSize(() => "A4");
-const TITLES = { players: "ev.playersTitle", gm: "ev.gmTitle", labels: "ev.labelsTitle" };
+usePageSize(() => "A4", () => props.kind === "day");
+const TITLES = { players: "ev.playersTitle", gm: "ev.gmTitle", labels: "ev.labelsTitle", day: "ev.dayTitle" };
 const dir = computed(() => (lang.value === "he" ? "rtl" : "ltr"));
 const titleMm = listGeo.titlePt * PT_TO_MM * 1.9;
 const printNow = () => window.print();
@@ -89,6 +90,7 @@ function placesOf(st) {
     </div>
 
     <BoxLabels v-if="kind === 'labels'" :event="event" />
+    <DaySheet v-else-if="kind === 'day'" :event="event" />
 
     <template v-else>
     <StationFrame

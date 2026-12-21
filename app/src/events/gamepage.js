@@ -485,7 +485,7 @@ ${links.map(([label, url]) => `      <a class="btn ghost" href="${esc(safeUrl(ur
  * nameOf(type) gives a challenge's name in the page's language.
  */
 // What opens a station, for the organisers: its code, or for a GPS station its place.
-function codeOf(st) {
+export function codeOf(st) {
   const place = placeOf(st);
   if (!place) return st.code || "";
   const where = `📍 ${place.lat.toFixed(6)}, ${place.lon.toFixed(6)} (≤ ${place.r} m)`;

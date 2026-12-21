@@ -352,6 +352,7 @@ function drop(i) {
           <a class="button" :class="{ disabled: !event.stations.length }" :href="`#/event/${event.id}/print/gm`">🖨 {{ t("ev.printGm") }}</a>
         </div>
         <div class="row">
+          <a class="button" :class="{ disabled: !event.stations.length }" :href="`#/event/${event.id}/print/day`">📋 {{ t("ev.printDay") }}</a>
           <a class="button" :class="{ disabled: !event.stations.length }" :href="`#/event/${event.id}/print/labels`">🏷️ {{ t("ev.printLabels") }}</a>
         </div>
         <p class="hint">{{ t("ev.printMoreHint") }}</p>
