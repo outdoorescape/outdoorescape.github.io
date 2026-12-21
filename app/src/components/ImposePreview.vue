@@ -14,7 +14,8 @@ const THUMB_H = 100; // px, height of a page picture in the card
 const papers = ref([]); // [{ key, imposed, w, h, build: () => element }]
 const sheetCount = ref(0);
 const open = ref(false);
-const folded = ref(false);
+// Folded to a pill on a phone, where the card would cover the pages.
+const folded = ref(typeof matchMedia !== "undefined" && matchMedia("(max-width: 700px)").matches);
 
 let observer = null;
 let timer = null;
