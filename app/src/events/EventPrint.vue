@@ -110,6 +110,7 @@ function placesOf(st) {
         :tag="event.stationTags !== false"
         role="puzzle"
         :places="placesOf(x.st)"
+        :night="!!x.st.night"
       />
     </template>
     <template v-if="has('gm')">

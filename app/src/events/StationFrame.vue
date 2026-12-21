@@ -12,6 +12,7 @@ const props = defineProps({
   tag: { type: Boolean, default: true },
   role: { type: String, required: true }, // the sheets wanted here: puzzle | key
   places: { type: Array, default: () => [] }, // where each page goes: line k for page k, or one for all
+  night: { type: Boolean, default: false }, // an evening station: cards read by torchlight
 });
 provide("stationTag", props.tag ? t("ev.tag", { n: props.number }) : "");
 // The station's pages (each PrintSheet signs in here), to number them and
@@ -19,6 +20,7 @@ provide("stationTag", props.tag ? t("ev.tag", { n: props.number }) : "");
 provide("stationCards", {
   role: props.role,
   places: props.places,
+  night: props.night,
   sheets: shallowReactive([]),
   pageWord: (k, n) => t("ev.tagPage", { k, n }),
 });

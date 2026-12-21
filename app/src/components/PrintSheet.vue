@@ -42,6 +42,8 @@ const order = computed(() => {
   const list = inOrder(cards.sheets);
   return { k: list.indexOf(sheetEl.value), n: list.length };
 });
+// An evening station's cards, read by torchlight (puzzle pages only).
+const night = computed(() => !!(mine() && cards.night));
 const place = computed(() => {
   const list = cards?.places || [];
   const { k } = order.value;
@@ -114,7 +116,7 @@ const titleStyle = computed(() => ({
 
 <template>
   <div class="page-label" v-if="label" :data-role="role">{{ label }}</div>
-  <section ref="sheetEl" class="sheet" :class="{ desert: desertCards }" :dir="dir" :data-role="role" :style="{ width: mm(geo.w), height: mm(geo.h - 0.5), page: pageName, '--cut-inset': mm(cutAt) }">
+  <section ref="sheetEl" class="sheet" :class="{ desert: desertCards, night }" :dir="dir" :data-role="role" :style="{ width: mm(geo.w), height: mm(geo.h - 0.5), page: pageName, '--cut-inset': mm(cutAt) }">
     <div
       class="safe-frame"
       :style="{ top: mm(geo.marginY), left: mm(geo.marginX), width: mm(geo.frameW), height: mm(geo.frameH) }"
@@ -139,7 +141,8 @@ const titleStyle = computed(() => ({
       <bdi>Outdoor Escape · {{ BRAND_TEXT }}</bdi>
     </a>
     <div v-if="place && !desertCards" class="place" :style="placeStyle"><bdi>📍 {{ place }}</bdi></div>
-    <div v-if="stationTag" class="station-tag" :style="{ bottom: mm(Math.max(2, band - 1.5)) }">{{ stationTag }}</div>
+    <div v-if="night" class="glow-spot" :style="{ top: mm(Math.max(2, band - 7)) }" aria-hidden="true">✦</div>
+    <div v-if="stationTag" class="station-tag" :style="{ bottom: mm(Math.max(2, band - 1.5)) }">{{ night ? "🌙 " : "" }}{{ stationTag }}</div>
   </section>
 </template>
 
@@ -347,6 +350,78 @@ const titleStyle = computed(() => ({
 }
 .sheet.desert .reg-mark {
   color: var(--card-pill);
+}
+
+/* Night cards, for evening stations read by torch or headlamp: white paper
+   (no ink-hungry dark fills), black ink and one deep blue, no light tints
+   that fade in warm light, and no reds, which vanish under a red headlamp.
+   A solid, thick frame finds the card's edge in the dark, and a dashed spot
+   in the corner takes a glow-in-the-dark or reflective sticker. Write-in
+   lines are drawn thick and black. */
+.sheet.night {
+  --c-accent: #0b2f6b;
+  --c-pill: #0b2f6b;
+  --c-ink: #000;
+  --c-muted: #1c1c1c;
+  --c-surface: #fff;
+  --card-ink: #000;
+  --card-accent: #0b2f6b;
+  --card-pill: #0b2f6b;
+  --card-muted: #1c1c1c;
+  --card-tint: #fff;
+  --card-rule: #000;
+  --card-panel: #fff;
+  --card-panel-rule: #000;
+  --card-digit-bg: #000;
+  --card-digit-ink: #fff;
+  --card-slot-bg: #fff;
+  --card-slot-rule: #000;
+  --card-board-light: #fff;
+  --card-board-dark: #8a8a8a;
+  /* The lines players write on: thick and black, to see by torchlight. */
+  --write-line: 0.9pt solid #000;
+  color: #000;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+.sheet.night::before {
+  content: "";
+  position: absolute;
+  inset: var(--cut-inset, 3.5mm);
+  border: 1.2mm solid #000;
+  border-radius: 4.5mm;
+  pointer-events: none;
+}
+.sheet.night::after {
+  display: none;
+}
+.sheet.night .sheet-title {
+  color: #000;
+  font-weight: 900;
+  border-bottom: 0.8mm solid #000;
+}
+.sheet.night .place-in,
+.sheet.night .place {
+  background: #000;
+  border-color: #000;
+  color: #fff;
+}
+.sheet.night .station-tag,
+.sheet.night .brand {
+  color: #000;
+  font-weight: 700;
+}
+.glow-spot {
+  position: absolute;
+  inset-inline-end: 9mm;
+  width: 7mm;
+  height: 7mm;
+  border: 0.4mm dashed #000;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 9pt;
+  line-height: 1;
 }
 
 @media print {
