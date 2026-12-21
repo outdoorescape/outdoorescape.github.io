@@ -5,6 +5,7 @@ import "./quickMessages.js";
 import { lang, t } from "../i18n.js";
 import { createFromPlan } from "./events.js";
 import { pictureFor, picturesFor } from "../tools/pictures/pictures.js";
+import { detailCrop } from "../tools/photoclue/photoclue.js";
 import { AGES, LOCKS, MAX_STATIONS, MIN_STATIONS, PLACES, WHERES, maxTeams, placesNeeded, quickMinutes, quickTeamPlans } from "./quick.js";
 
 const emit = defineEmits(["close"]);
@@ -20,6 +21,9 @@ const places = ref(Array(MAX_STATIONS).fill(""));
 // For each place: its picture ("auto": found from its words, "": none) and a photo.
 const pictures = ref(Array(MAX_STATIONS).fill("auto"));
 const photos = ref(Array(MAX_STATIONS).fill(""));
+// What each photo becomes: a jigsaw, or a close-up of its most detailed part.
+const photoUse = ref(Array(MAX_STATIONS).fill("jigsaw"));
+const crops = ref(Array(MAX_STATIONS).fill(null));
 const young = computed(() => ages.value === "5-7");
 const pictureList = computed(() => picturesFor(where.value));
 const autoPicture = (i) => pictureFor(places.value[i]);
@@ -33,8 +37,10 @@ const ideas = computed(() => {
 const minutes = computed(() => quickMinutes(n.value, ages.value));
 watch([n, lock, where, places, photos], () => (problem.value = null), { deep: true });
 
-// A photo of the place, made smaller to keep in the browser: about 100 KB.
-const PHOTO_SIDE = 900;
+// A photo of the place, made smaller to keep in the browser: about 300 KB,
+// still sharp enough for a close-up of a part of it.
+const PHOTO_SIDE = 1400;
+const LOOK_SIDE = 200;
 function takePhoto(i, e) {
   const file = e.target.files?.[0];
   e.target.value = "";
@@ -47,7 +53,18 @@ function takePhoto(i, e) {
     canvas.width = Math.round(img.naturalWidth * k);
     canvas.height = Math.round(img.naturalHeight * k);
     canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-    photos.value[i] = canvas.toDataURL("image/jpeg", 0.78);
+    photos.value[i] = canvas.toDataURL("image/jpeg", 0.75);
+    // A small grey copy to find the part with the most to see in it.
+    const k2 = LOOK_SIDE / Math.max(canvas.width, canvas.height);
+    const look = document.createElement("canvas");
+    look.width = Math.max(1, Math.round(canvas.width * k2));
+    look.height = Math.max(1, Math.round(canvas.height * k2));
+    const ctx = look.getContext("2d", { willReadFrequently: true });
+    ctx.drawImage(canvas, 0, 0, look.width, look.height);
+    const px = ctx.getImageData(0, 0, look.width, look.height).data;
+    const gray = new Float32Array(look.width * look.height);
+    for (let j = 0; j < gray.length; j++) gray[j] = 0.3 * px[j * 4] + 0.59 * px[j * 4 + 1] + 0.11 * px[j * 4 + 2];
+    crops.value[i] = detailCrop(gray, look.width, look.height, 0.3);
     URL.revokeObjectURL(url);
   };
   img.onerror = () => {
@@ -57,7 +74,7 @@ function takePhoto(i, e) {
   img.src = url;
 }
 // The browser keeps about 5 MB for everything: each team's game keeps its own copy.
-const PHOTO_ROOM = 3_000_000;
+const PHOTO_ROOM = 3_200_000;
 
 function label(i) {
   return lock.value === "none" && i === need.value - 1 ? t("quick.treasureAt") : t("quick.placeFor", { n: i + 2 });
@@ -80,7 +97,7 @@ function create() {
     n: n.value,
     places: places.value.slice(0, need.value),
     pictures: pictures.value.slice(0, need.value).map((v) => (v === "auto" ? undefined : v)),
-    photos: photos.value.slice(0, need.value),
+    photos: photos.value.slice(0, need.value).map((src, i) => (src ? { src, use: photoUse.value[i], crop: crops.value[i] } : "")),
     name: name.value,
     teams: teams.value,
     seed: Date.now() % 100000,
@@ -157,6 +174,10 @@ function create() {
               <option v-for="p in pictureList" :key="p.id" :value="p.id">{{ p.emoji }} {{ p[lang] }}</option>
             </select>
             <img v-if="photos[i - 1]" :src="photos[i - 1]" class="thumb" alt="" />
+            <select v-if="photos[i - 1]" v-model="photoUse[i - 1]" class="picture" :aria-label="t('quick.photoUse')">
+              <option value="jigsaw">🧩 {{ t("quick.photoJigsaw") }}</option>
+              <option value="closeup">🔎 {{ t("quick.photoCloseup") }}</option>
+            </select>
             <button v-if="photos[i - 1]" type="button" class="chip" @click="photos[i - 1] = ''">✕ {{ t("quick.photoRemove") }}</button>
             <label v-else class="chip photo-btn">
               📷 {{ t("quick.photo") }}
