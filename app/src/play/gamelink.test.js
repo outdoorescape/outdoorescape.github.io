@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { fixSecrets } from "../locks/geo.js";
-import { answerTries, buildPlay, gameLink, normAnswer, normCode, openBox, readHash, saltFor, secretsOf, stationLink } from "./gamelink.js";
+import { answerTries, buildPlay, morseOf, gameLink, normAnswer, normCode, openBox, readHash, saltFor, secretsOf, stationLink } from "./gamelink.js";
 
 const event = () => ({
   name: "Desert",
@@ -33,6 +33,19 @@ describe("phone game links", () => {
     for (const t of answerTries("Look under the acacia!")) opened ||= await openBox(built.boxes[1], t, saltFor("game1", 1));
     expect(opened).not.toBeNull();
   }, 30000);
+
+  it("locks a Morse station's signals in its box, never its letters", async () => {
+    const ev = event();
+    ev.stations[1] = { id: "m", type: "codes", title: "Signals", answer: "SOS", opens: "Pouch 2" };
+    const settingsOf = (st) => (st.id === "m" ? { code: "morse", message: "SOS\nhi" } : {});
+    expect(morseOf(ev.stations[1], settingsOf)).toEqual([["...", "---", "..."], ["....", ".."]]);
+    expect(morseOf(ev.stations[1], () => ({ code: "braille", message: "SOS" }))).toBeNull();
+    expect(morseOf({ type: "symbols" }, settingsOf)).toBeNull();
+    const built = await buildPlay(ev, { settingsOf });
+    const st = await openBox(built.boxes[1], "undertheacacia", saltFor("game1", 1));
+    expect(st.mo).toEqual([["...", "---", "..."], ["....", ".."]]);
+    expect(JSON.stringify(st)).not.toContain("SOS");
+  });
 
   it("opens a compass station with the directions faced, as the phone enters them", async () => {
     const ev = event();

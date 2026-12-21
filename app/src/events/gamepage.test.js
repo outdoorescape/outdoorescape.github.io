@@ -212,6 +212,18 @@ describe("game pages", () => {
     expect(buildPublicPage(ev)).toContain("a list of the locks");
   });
 
+  it("lets the organisers flash a Morse station from their phone, and only them", () => {
+    const ev = event();
+    ev.stations[0] = { id: "m", type: "codes", title: "Signals", answer: "SOS" };
+    const settingsOf = (st) => (st.id === "m" ? { code: "morse", message: "SOS" } : {});
+    const org = buildOrganiserPage(ev, { settingsOf });
+    expect(org).toContain('class="btn ghost small morse-flash"');
+    expect(org).toContain("[[&quot;...&quot;,&quot;---&quot;,&quot;...&quot;]]");
+    expect(org).toContain("function morseFlasher");
+    expect(buildOrganiserPage(ev)).not.toContain('class="btn ghost small morse-flash"');
+    expect(buildPublicPage(ev)).not.toContain("morse-flash");
+  });
+
   it("counts a lock taken over from an earlier box once", () => {
     const ev = event();
     ev.stations = [
