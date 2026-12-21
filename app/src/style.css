@@ -113,6 +113,14 @@ button:disabled {
   cursor: not-allowed;
 }
 
+/* The black-and-white view (print menu): pages in grey, on screen only. */
+@media screen {
+  .bw-preview .sheet,
+  .bw-preview .station-thumb {
+    filter: grayscale(1);
+  }
+}
+
 @media print {
   body {
     background: #fff;

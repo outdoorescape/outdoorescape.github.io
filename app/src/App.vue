@@ -21,6 +21,7 @@ import { challengeOf, findEvent } from "./events/events.js";
 import { imposeOn } from "./print/impose.js";
 import { brandOn } from "./print/brand.js";
 import { desertCards } from "./print/cardStyle.js";
+import { bwPreview, bwProblems, readCardColours } from "./print/bwCheck.js";
 import ImposePreview from "./components/ImposePreview.vue";
 import { theme, THEMES } from "./theme.js";
 import { buildInfo } from "./build.js";
@@ -35,6 +36,15 @@ function pickTheme(id) {
 }
 // The print options menu beside it: how pages are laid out and dressed.
 const printMenu = ref(null);
+// Coloured cards on a black-and-white printer: what would fade, read from a
+// card on the page whenever the menu opens (null: no coloured card to read).
+const bwFaint = ref(null);
+function checkBw() {
+  if (!printMenu.value?.open) return;
+  const colours = desertCards.value ? readCardColours() : null;
+  bwFaint.value = colours ? bwProblems(colours) : null;
+}
+watch([theme, desertCards], () => setTimeout(checkBw, 50));
 const closeThemeMenu = (e) => {
   if (themeMenu.value?.open && !themeMenu.value.contains(e.target)) themeMenu.value.open = false;
   if (printMenu.value?.open && !printMenu.value.contains(e.target)) printMenu.value.open = false;
@@ -147,7 +157,7 @@ onBeforeUnmount(() => {
       <span aria-hidden="true">{{ navOpen ? "✕" : "☰" }}</span>
     </button>
     <div class="bar-items" :class="{ open: navOpen }">
-    <details class="print-opts" ref="printMenu">
+    <details class="print-opts" ref="printMenu" @toggle="checkBw">
       <summary>🖨 {{ t("nav.print") }} <span class="caret">▾</span></summary>
       <div class="print-list">
         <label class="impose" :title="t('nav.imposeHint')">
@@ -159,6 +169,17 @@ onBeforeUnmount(() => {
         <label class="impose" :title="t('nav.cardsHint')">
           <input type="checkbox" v-model="desertCards" /> {{ t("nav.cards") }}
         </label>
+        <label class="impose" :title="t('nav.bwHint')">
+          <input type="checkbox" v-model="bwPreview" /> {{ t("nav.bw") }}
+        </label>
+        <div v-if="bwFaint" class="bw-note" :class="{ bad: bwFaint.length }">
+          <template v-if="!bwFaint.length">✓ {{ t("nav.bwOk") }}</template>
+          <template v-else>
+            <b>⚠️ {{ t("nav.bwBad") }}</b>
+            <span v-for="p in bwFaint" :key="p">· {{ t(`nav.bwFaint.${p}`) }}</span>
+            <span>{{ t("nav.bwTip") }}</span>
+          </template>
+        </div>
       </div>
     </details>
     <a class="events-btn" href="#/events">{{ t("ev.nav") }}</a>
@@ -401,6 +422,20 @@ onBeforeUnmount(() => {
   display: flex;
   flex-direction: column;
   gap: 10px;
+}
+.bw-note {
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--ok);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-width: 260px;
+  border-top: 1px solid var(--border);
+  padding-top: 6px;
+}
+.bw-note.bad {
+  color: #8a5a00;
 }
 .print-list .impose {
   color: var(--rock);
