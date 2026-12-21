@@ -1,10 +1,12 @@
 <script setup>
 // An event's print packet. players: every station's puzzle pages in order.
-// gm: the station list, then every station's answer key.
+// gm: the station list, then every station's answer key. labels: a label for
+// each locked box.
 import { computed, provide, shallowReactive } from "vue";
 import "./messages.js";
 import PrintSheet from "../components/PrintSheet.vue";
 import StationFrame from "./StationFrame.vue";
+import BoxLabels from "./BoxLabels.vue";
 import { lang, t } from "../i18n.js";
 import { mm, PT_TO_MM, sheetGeometry, usePageSize } from "../print/paper.js";
 import { challengeOf, findEvent, stationKey } from "./events.js";
@@ -13,7 +15,7 @@ import "./flowMessages.js";
 
 const props = defineProps({
   eventId: { type: String, required: true },
-  kind: { type: String, required: true }, // players | gm
+  kind: { type: String, required: true }, // players | gm | labels
 });
 const event = computed(() => findEvent(props.eventId));
 const stations = computed(() =>
@@ -23,11 +25,12 @@ const stations = computed(() =>
 );
 const listGeo = sheetGeometry("A4");
 usePageSize(() => "A4");
+const TITLES = { players: "ev.playersTitle", gm: "ev.gmTitle", labels: "ev.labelsTitle" };
 const dir = computed(() => (lang.value === "he" ? "rtl" : "ltr"));
 const titleMm = listGeo.titlePt * PT_TO_MM * 1.9;
 const printNow = () => window.print();
 // The players' cards are numbered through the whole game, with its name.
-provide("gameCards", props.kind === "gm" ? null : {
+provide("gameCards", props.kind !== "players" ? null : {
   role: "puzzle",
   get name() {
     return event.value?.page?.title?.trim() || event.value?.name || "";
@@ -49,7 +52,7 @@ function placesOf(st) {
   <div v-else class="bundle">
     <div class="bar">
       <a :href="`#/event/${event.id}`">{{ lang === "he" ? "→" : "←" }} {{ t("ev.back", { name: event.name }) }}</a>
-      <strong>{{ t(kind === "gm" ? "ev.gmTitle" : "ev.playersTitle", { name: event.name }) }}</strong>
+      <strong>{{ t(TITLES[kind], { name: event.name }) }}</strong>
       <span class="wait">{{ t("ev.printWait") }}</span>
       <button class="primary" @click="printNow">🖨 {{ t("ev.printNow") }}</button>
     </div>
@@ -85,6 +88,9 @@ function placesOf(st) {
       </PrintSheet>
     </div>
 
+    <BoxLabels v-if="kind === 'labels'" :event="event" />
+
+    <template v-else>
     <StationFrame
       v-for="x in stations"
       :key="x.st.id"
@@ -95,6 +101,7 @@ function placesOf(st) {
       :role="kind === 'gm' ? 'key' : 'puzzle'"
       :places="placesOf(x.st)"
     />
+    </template>
   </div>
 </template>
 

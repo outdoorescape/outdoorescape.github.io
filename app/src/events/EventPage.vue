@@ -351,6 +351,10 @@ function drop(i) {
           <a class="button primary" :class="{ disabled: !event.stations.length }" :href="`#/event/${event.id}/print/players`">🖨 {{ t("ev.printPlayers") }}</a>
           <a class="button" :class="{ disabled: !event.stations.length }" :href="`#/event/${event.id}/print/gm`">🖨 {{ t("ev.printGm") }}</a>
         </div>
+        <div class="row">
+          <a class="button" :class="{ disabled: !event.stations.length }" :href="`#/event/${event.id}/print/labels`">🏷️ {{ t("ev.printLabels") }}</a>
+        </div>
+        <p class="hint">{{ t("ev.printMoreHint") }}</p>
       </section>
 
       <section v-show="tab === 'web'" class="pane">
