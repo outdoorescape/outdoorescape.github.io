@@ -2,6 +2,7 @@
 import { computed } from "vue";
 import "./messages.js";
 import PrintSheet from "../../components/PrintSheet.vue";
+import PhoneOption from "../../components/PhoneOption.vue";
 import { useToolSettings } from "../../composables/useToolSettings.js";
 import SettingsHistory from "../../components/SettingsHistory.vue";
 import { lang, t } from "../../i18n.js";
@@ -19,6 +20,7 @@ const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.
   level: "easy",
   title: "",
   answerKey: true,
+  phone: false,
   paper: "A5",
   seed: 1,
 }));
@@ -102,6 +104,7 @@ function print() {
 
       <div class="checks">
         <label><input type="checkbox" v-model="s.answerKey" /> {{ t("ls.answerKey") }}</label>
+        <PhoneOption :settings="s" />
       </div>
 
       <div class="buttons">

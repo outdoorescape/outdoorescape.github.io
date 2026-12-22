@@ -3,6 +3,7 @@ import { computed, ref } from "vue";
 import "./messages.js";
 import PrintSheet from "../../components/PrintSheet.vue";
 import { useToolSettings } from "../../composables/useToolSettings.js";
+import PhoneOption from "../../components/PhoneOption.vue";
 import SettingsHistory from "../../components/SettingsHistory.vue";
 import { lang, t } from "../../i18n.js";
 import { useFillCard } from "../../print/fillCard.js";
@@ -18,6 +19,7 @@ const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.
   message: "",
   paper: "A5",
   landscape: true,
+  phone: false,
 }));
 usePageSize(() => s.paper, () => !!s.landscape);
 
@@ -95,6 +97,7 @@ function print() {
 
       <div class="checks">
         <label><input type="checkbox" v-model="s.landscape" /> {{ t("common.landscape") }}</label>
+        <PhoneOption :settings="s" />
       </div>
 
       <div class="buttons">

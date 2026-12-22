@@ -3,6 +3,7 @@ import { computed } from "vue";
 import "./messages.js";
 import PrintSheet from "../../components/PrintSheet.vue";
 import { useToolSettings } from "../../composables/useToolSettings.js";
+import PhoneOption from "../../components/PhoneOption.vue";
 import SettingsHistory from "../../components/SettingsHistory.vue";
 import { lang, t, tIn } from "../../i18n.js";
 import { mm, PT_TO_MM, sheetGeometry, usePageSize } from "../../print/paper.js";
@@ -39,6 +40,7 @@ const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.
   icons: true,
   landscape: true,
   answerKey: true,
+  phone: false,
 }));
 
 // Cards are A6; when printing, the app gathers four of them on each A4 page.
@@ -162,6 +164,7 @@ function print() {
         <label><input type="checkbox" v-model="s.icons" /> {{ t("rc.icons") }}</label>
         <label><input type="checkbox" v-model="s.landscape" /> {{ t("rc.landscape") }}</label>
         <label><input type="checkbox" v-model="s.answerKey" /> {{ t("rc.answerKey") }}</label>
+        <PhoneOption :settings="s" />
       </div>
 
       <div class="buttons">

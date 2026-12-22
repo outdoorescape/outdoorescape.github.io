@@ -4,6 +4,7 @@ import "./messages.js";
 import PrintSheet from "../../components/PrintSheet.vue";
 import CipherCells from "./CipherCells.vue";
 import KeyTable from "./KeyTable.vue";
+import PhoneOption from "../../components/PhoneOption.vue";
 import { useToolSettings } from "../../composables/useToolSettings.js";
 import SettingsHistory from "../../components/SettingsHistory.vue";
 import { lang, t, tIn } from "../../i18n.js";
@@ -28,6 +29,7 @@ const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.
   paper: "A4",
   landscape: false,
   answerKey: true,
+  phone: false,
 }));
 
 usePageSize(() => s.paper, () => !!s.landscape);
@@ -155,6 +157,7 @@ function print() {
         <label><input type="checkbox" v-model="s.landscape" /> {{ t("common.landscape") }}</label>
         <label v-if="s.method === 'numbers' || s.method === 'gematria'"><input type="checkbox" v-model="s.sums" /> {{ t("cc.sums") }}</label>
         <label><input type="checkbox" v-model="s.answerKey" /> {{ t("cc.answerKey") }}</label>
+        <PhoneOption :settings="s" />
       </div>
 
       <div class="buttons">

@@ -3,12 +3,37 @@
 // fill) that the phone game lays out to fit (play/PhoneCard.vue). Only when
 // the organisers chose it in the challenge (settings.phone); otherwise the
 // phone shows the printed pages. Built in the studio, with the game.
+import { acrosticCard } from "./acrostic/phone.js";
+import { bookCard } from "./book/phone.js";
+import { bullsCard } from "./bulls/phone.js";
+import { classicCiphersCard } from "./classic-ciphers/phone.js";
 import { footballCard } from "./football/phone.js";
 import { guidebookCard } from "./guidebook/phone.js";
+import { jumbleCard } from "./jumble/phone.js";
+import { letterSumsCard } from "./lettersums/phone.js";
+import { lockCodeCard } from "./lockcode/phone.js";
+import { logicgridCard } from "./logicgrid/phone.js";
+import { noteCard } from "./note/phone.js";
+import { riddleCardsCard } from "./riddlecards/phone.js";
+import { routeCard } from "./route/phone.js";
 
+// By challenge id. A builder returns null when its card can't stand in for
+// the paper (bad settings, or a page that only works printed), and then the
+// phone shows the printed pages.
 export const PHONE_CARDS = {
+  acrostic: acrosticCard,
+  "book-cipher": bookCard,
+  bulls: bullsCard,
+  "classic-ciphers": classicCiphersCard,
   football: footballCard,
   guidebook: guidebookCard,
+  jumble: jumbleCard,
+  "letter-sums": letterSumsCard,
+  "lock-code": lockCodeCard,
+  "logic-grid": logicgridCard,
+  note: noteCard,
+  "riddle-cards": riddleCardsCard,
+  route: routeCard,
 };
 
 /** The station's phone card, or null. lang: the game's language. */

@@ -2,6 +2,7 @@
 import { computed, ref } from "vue";
 import "./messages.js";
 import PrintSheet from "../../components/PrintSheet.vue";
+import PhoneOption from "../../components/PhoneOption.vue";
 import { useToolSettings } from "../../composables/useToolSettings.js";
 import SettingsHistory from "../../components/SettingsHistory.vue";
 import { lang, t, tIn } from "../../i18n.js";
@@ -21,6 +22,7 @@ const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.
   cards: 1,
   heading: "",
   answerKey: true,
+  phone: false,
   paper: "A6",
   landscape: true, // a short card, like the Timna ones
   seed: 1,
@@ -152,6 +154,7 @@ function print() {
       <div class="checks">
         <label><input type="checkbox" v-model="s.landscape" /> {{ t("common.landscape") }}</label>
         <label><input type="checkbox" v-model="s.answerKey" /> {{ t("bc.answerKey") }}</label>
+        <PhoneOption :settings="s" />
       </div>
 
       <div class="buttons">

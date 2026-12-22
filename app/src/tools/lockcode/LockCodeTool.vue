@@ -2,6 +2,7 @@
 import { computed } from "vue";
 import "./messages.js";
 import PrintSheet from "../../components/PrintSheet.vue";
+import PhoneOption from "../../components/PhoneOption.vue";
 import { useToolSettings } from "../../composables/useToolSettings.js";
 import SettingsHistory from "../../components/SettingsHistory.vue";
 import { lang, t, tIn } from "../../i18n.js";
@@ -21,6 +22,7 @@ const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.
   blanks: true,
   card: true,
   answerKey: true,
+  phone: false,
 }));
 
 usePageSize(() => s.paper);
@@ -125,6 +127,7 @@ function print() {
         <label><input type="checkbox" v-model="s.card" /> {{ t("lc.card") }}</label>
         <label><input type="checkbox" v-model="s.blanks" /> {{ t("lc.blanks") }}</label>
         <label><input type="checkbox" v-model="s.answerKey" /> {{ t("lc.answerKey") }}</label>
+        <PhoneOption :settings="s" />
       </div>
 
       <div class="buttons">

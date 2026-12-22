@@ -3,7 +3,10 @@
 // (tools/phoneCards.js). The studio prefers paper; this is the exception.
 import { addMessages, t } from "../i18n.js";
 
-defineProps({ settings: { type: Object, required: true } }); // the tool's settings (s)
+defineProps({
+  settings: { type: Object, required: true }, // the tool's settings (s)
+  note: { type: String, default: "" }, // shown when ticked: why the phone will still show the paper
+});
 
 addMessages({
   he: {
@@ -20,4 +23,5 @@ addMessages({
 <template>
   <label><input type="checkbox" v-model="settings.phone" /> {{ t("phoneOpt.label") }}</label>
   <p v-if="settings.phone" class="hint">{{ t("phoneOpt.hint") }}</p>
+  <p v-if="settings.phone && note" class="hint warn">⚠️ {{ note }}</p>
 </template>

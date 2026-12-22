@@ -8,6 +8,7 @@ import { lang, t, tIn } from "../../i18n.js";
 import { mm, PAPER, PT_TO_MM, sheetGeometry, usePageSize } from "../../print/paper.js";
 import { bookPages, layoutText, planBookCipher, tokenize } from "./book.js";
 import BookPagesInput from "./BookPagesInput.vue";
+import PhoneOption from "../../components/PhoneOption.vue";
 import { SAMPLES } from "./defaults.js";
 
 // In an event, each station keeps its own settings under its own key.
@@ -25,6 +26,7 @@ const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.
   writeLines: true,
   paper: "A5",
   answerKey: true,
+  phone: false,
   seed: 1,
 }));
 
@@ -206,6 +208,7 @@ function print() {
       <div class="checks">
         <label><input type="checkbox" v-model="s.writeLines" /> {{ t("book.writeLines") }}</label>
         <label><input type="checkbox" v-model="s.answerKey" /> {{ t("book.answerKey") }}</label>
+        <PhoneOption :settings="s" :note="!isBook && refBy === 'line' ? t('book.phoneLines') : ''" />
       </div>
 
       <div class="buttons">
