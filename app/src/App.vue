@@ -1,5 +1,5 @@
 <script setup>
-import { computed, defineAsyncComponent, onBeforeUnmount, ref, watch } from "vue";
+import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { CHALLENGES } from "./challenges.js";
 import { addMessages, lang, LANGS, t } from "./i18n.js";
 import "./events/messages.js";
@@ -147,6 +147,14 @@ const onKey = (e) => {
 document.addEventListener("click", onDocClick);
 document.addEventListener("keydown", onKey);
 window.addEventListener("hashchange", () => (menuOpen.value = navOpen.value = false));
+// The bar's height, for what sits under it (it grows to two rows when the
+// breadcrumbs need a row of their own).
+let barSize;
+onMounted(() => {
+  barSize = new ResizeObserver(() => document.documentElement.style.setProperty("--bar-h", `${bar.value.offsetHeight}px`));
+  barSize.observe(bar.value);
+});
+onBeforeUnmount(() => barSize?.disconnect());
 onBeforeUnmount(() => {
   document.removeEventListener("click", onDocClick);
   document.removeEventListener("keydown", onKey);
@@ -157,7 +165,7 @@ onBeforeUnmount(() => {
   <header class="topbar" ref="bar">
     <a class="home" href="./index.html" :title="t('nav.home')"><BrandMark :size="32" /><span class="home-name">Outdoor Escape</span></a>
     <a class="brand" href="#/">{{ t("app.title") }}</a>
-    <nav class="crumbs" :class="{ none: !crumbs.length }">
+    <nav class="crumbs" :class="{ none: !crumbs.length, deep: crumbs.length > 1 }">
       <template v-for="(c, i) in crumbs" :key="i">
         <span class="sep">{{ lang === "he" ? "‹" : "›" }}</span>
         <a v-if="c.href" :href="c.href" class="link">{{ c.label }}</a>
@@ -615,6 +623,24 @@ onBeforeUnmount(() => {
   color: #fff;
 }
 
+/* Mid-width screens: deep breadcrumbs (an event's station, its pages) get a
+   row of their own, rather than shrink to a letter each. */
+@media (max-width: 1400px) and (min-width: 1101px) {
+  .topbar:has(.crumbs.deep) {
+    height: auto;
+    min-height: 52px;
+    flex-wrap: wrap;
+    gap: 8px 24px;
+    padding: 8px 18px;
+  }
+  .crumbs.deep {
+    order: 10;
+    flex-basis: 100%;
+  }
+  .topbar:has(.crumbs.deep) .events-btn {
+    margin-inline-start: auto;
+  }
+}
 /* Narrower screens: the bar wraps, the breadcrumbs get a row of their own. */
 @media (max-width: 1100px) {
   .topbar {

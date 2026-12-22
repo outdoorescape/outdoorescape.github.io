@@ -317,8 +317,8 @@ textarea {
 }
 .preview {
   position: sticky;
-  top: 70px;
-  height: calc(100vh - 94px);
+  top: calc(var(--bar-h, 52px) + 18px);
+  height: calc(100vh - var(--bar-h, 52px) - 42px);
   display: flex;
   flex-direction: column;
   border: 1px solid var(--border);

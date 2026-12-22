@@ -4,7 +4,7 @@
 .tool {
   display: grid;
   grid-template-columns: 380px 1fr;
-  min-height: calc(100vh - 52px);
+  min-height: calc(100vh - var(--bar-h, 52px));
 }
 
 .panel {
@@ -13,8 +13,8 @@
   box-shadow: 1px 0 0 rgb(0 0 0 / 0.02);
   padding: 18px;
   position: sticky;
-  top: 52px;
-  height: calc(100vh - 52px);
+  top: var(--bar-h, 52px);
+  height: calc(100vh - var(--bar-h, 52px));
   overflow-y: auto;
   display: flex;
   flex-direction: column;

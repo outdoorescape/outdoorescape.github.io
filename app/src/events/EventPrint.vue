@@ -139,7 +139,7 @@ function placesOf(st) {
 <style scoped>
 .bar {
   position: sticky;
-  top: 52px;
+  top: var(--bar-h, 52px);
   z-index: 5;
   display: flex;
   align-items: center;
