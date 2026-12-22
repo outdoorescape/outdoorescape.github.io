@@ -27,6 +27,7 @@ addMessages({
     "cw.sheet.keyTitle": "תשבץ – פתרון",
     "cw.sheet.secretIs": "המילה הסודית:",
     "cw.sheet.leftOut": ({ words }) => `לא נכנסו לתשבץ: ${words}`,
+    "cw.phone.marks": "האותיות במשבצות הצבועות, לפי המספרים הקטנים שבפינה שלהן, הן המילה הסודית.",
     "problem.cw-few-words": "צריך לפחות שתי מילים של שתי אותיות או יותר.",
     "problem.cw-duplicate": "יש מילה שמופיעה פעמיים ברשימה.",
     "problem.cw-left-out": ({ words }) =>
@@ -60,6 +61,7 @@ addMessages({
     "cw.sheet.keyTitle": "Crossword – answer key",
     "cw.sheet.secretIs": "Secret word:",
     "cw.sheet.leftOut": ({ words }) => `Not in the grid: ${words}`,
+    "cw.phone.marks": "The letters in the shaded squares, in the order of their small corner numbers, spell the secret word.",
     "problem.cw-few-words": "Enter at least two answers of two letters or more.",
     "problem.cw-duplicate": "An answer is listed twice.",
     "problem.cw-left-out": ({ words }) =>

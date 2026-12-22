@@ -206,3 +206,15 @@ export function planWordSearch({ words = "", message = "", level = "medium", row
   } else problems.push({ level: "error", code: "ws-no-fit" });
   return { problems };
 }
+
+/** The studio's sample content, in each language (the tool and its phone card start from it). */
+export const WORDSEARCH_DEFAULTS = {
+  he: {
+    words: "גמל\nחול\nדיונה\nשיטה\nמכתש\nואדי\nנחש\nעקרב\nצל\nמעיין",
+    message: "הקוד הוא שבע",
+  },
+  en: {
+    words: "CAMEL\nSAND\nDUNE\nACACIA\nCRATER\nWADI\nSNAKE\nSCORPION\nSHADE\nSPRING",
+    message: "The code is seven",
+  },
+};

@@ -201,3 +201,30 @@ export function planCrossword({ entries, secret = "", seed = 1, attempts = 120, 
   const rtl = HEBREW.test(entries.map((e) => e.answer).join(""));
   return { problems, rows, cols, grid, words, marks, secret: secretLetters, rtl, left: left.map((e) => e.answer) };
 }
+
+/** The studio's sample content, in each language (the tool and its phone card start from it). */
+export const CROSSWORD_DEFAULTS = {
+  he: {
+    entries: `גמל - ספינת המדבר
+דיונה - גבעת חול שהרוח מזיזה
+נחש - זוחל בלי רגליים
+שיטה - עץ מדבר קוצני
+מכתש - בור ענק בנגב, כמו רמון
+מצפן - מראה איפה הצפון
+ואדי - אפיק נחל יבש
+לטאה - זוחל קטן שמתחמם על הסלעים`,
+    secret: "מים",
+  },
+  en: {
+    entries: `CAMEL - Ship of the desert
+OASIS - Green spot with water in the desert
+DUNE - Hill of sand the wind moves
+SCORPION - Desert creature with a stinging tail
+ACACIA - Thorny desert tree
+CANYON - Deep valley cut by a river
+COMPASS - Shows which way is north
+WADI - Dry riverbed that floods in winter
+LIZARD - Small reptile basking on rocks`,
+    secret: "SAND",
+  },
+};

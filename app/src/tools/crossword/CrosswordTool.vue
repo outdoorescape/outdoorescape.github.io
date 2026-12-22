@@ -7,36 +7,12 @@ import { useToolSettings } from "../../composables/useToolSettings.js";
 import SettingsHistory from "../../components/SettingsHistory.vue";
 import { lang, t, tIn } from "../../i18n.js";
 import { mm, PAPER, PT_TO_MM, sheetGeometry, usePageSize } from "../../print/paper.js";
-import { parseEntries, planCrossword } from "./crossword.js";
+import { CROSSWORD_DEFAULTS as DEFAULTS, parseEntries, planCrossword } from "./crossword.js";
+import PhoneOption from "../../components/PhoneOption.vue";
 
 // In an event, each station keeps its own settings under its own key.
 const props = defineProps({ settingsKey: { type: String, default: "" } });
 
-const DEFAULTS = {
-  he: {
-    entries: `גמל - ספינת המדבר
-דיונה - גבעת חול שהרוח מזיזה
-נחש - זוחל בלי רגליים
-שיטה - עץ מדבר קוצני
-מכתש - בור ענק בנגב, כמו רמון
-מצפן - מראה איפה הצפון
-ואדי - אפיק נחל יבש
-לטאה - זוחל קטן שמתחמם על הסלעים`,
-    secret: "מים",
-  },
-  en: {
-    entries: `CAMEL - Ship of the desert
-OASIS - Green spot with water in the desert
-DUNE - Hill of sand the wind moves
-SCORPION - Desert creature with a stinging tail
-ACACIA - Thorny desert tree
-CANYON - Deep valley cut by a river
-COMPASS - Shows which way is north
-WADI - Dry riverbed that floods in winter
-LIZARD - Small reptile basking on rocks`,
-    secret: "SAND",
-  },
-};
 
 const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.crossword.v1", () => ({
   ...DEFAULTS[lang.value],
@@ -45,6 +21,7 @@ const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.
   secretBoxes: true,
   paper: "A4",
   answerKey: true,
+  phone: false,
   seed: 1,
 }));
 
@@ -134,6 +111,7 @@ function print() {
         <label><input type="checkbox" v-model="s.letterCounts" /> {{ t("cw.letterCounts") }}</label>
         <label><input type="checkbox" v-model="s.secretBoxes" /> {{ t("cw.secretBoxes") }}</label>
         <label><input type="checkbox" v-model="s.answerKey" /> {{ t("cw.answerKey") }}</label>
+        <PhoneOption :settings="s" />
       </div>
 
       <div class="buttons">

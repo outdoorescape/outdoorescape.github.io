@@ -5,6 +5,7 @@ import PrintSheet from "../../components/PrintSheet.vue";
 import MazeGrid from "./MazeGrid.vue";
 import { useToolSettings } from "../../composables/useToolSettings.js";
 import SettingsHistory from "../../components/SettingsHistory.vue";
+import PhoneOption from "../../components/PhoneOption.vue";
 import { lang, t, tIn } from "../../i18n.js";
 import { mm, PAPER, PT_TO_MM, sheetGeometry, usePageSize } from "../../print/paper.js";
 import { planLetterMaze } from "./maze.js";
@@ -27,6 +28,7 @@ const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.
   instructions: true,
   answerKey: true,
   seed: 1,
+  phone: false,
 }));
 
 usePageSize(() => s.paper);
@@ -144,6 +146,7 @@ function print() {
       <div class="checks">
         <label><input type="checkbox" v-model="s.instructions" /> {{ t("lm.instructions") }}</label>
         <label><input type="checkbox" v-model="s.answerKey" /> {{ t("lm.answerKey") }}</label>
+        <PhoneOption :settings="s" />
       </div>
 
       <div class="buttons">

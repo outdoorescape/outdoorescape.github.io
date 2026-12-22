@@ -5,6 +5,7 @@ import PrintSheet from "../../components/PrintSheet.vue";
 import NonogramGrid from "./NonogramGrid.vue";
 import { useToolSettings } from "../../composables/useToolSettings.js";
 import SettingsHistory from "../../components/SettingsHistory.vue";
+import PhoneOption from "../../components/PhoneOption.vue";
 import { lang, t, tIn } from "../../i18n.js";
 import { mm, PAPER, PT_TO_MM, sheetGeometry, usePageSize } from "../../print/paper.js";
 import { planNonogram, pictureToText, textToPicture } from "./nonogram.js";
@@ -25,6 +26,7 @@ const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.
   answerKey: true,
   paper: "A4",
   seed: 1,
+  phone: false,
 }));
 
 usePageSize(() => s.paper);
@@ -233,6 +235,7 @@ function print() {
       <div class="checks">
         <label><input type="checkbox" v-model="s.instructions" /> {{ t("ng.instructions") }}</label>
         <label><input type="checkbox" v-model="s.answerKey" /> {{ t("ng.answerKey") }}</label>
+        <PhoneOption :settings="s" />
       </div>
 
       <div class="buttons">
