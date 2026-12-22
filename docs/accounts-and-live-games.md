@@ -124,21 +124,26 @@ With live runs, the same QR code leads to whichever run of the game is on:
   the same from run to run. In a live run the server can also ask for the
   organiser's go-ahead, not only the code.
 
-## Games strangers can play
+## Long-lived games anyone passing by can play
 
-A public game can be marked **anyone can play it**:
+A game can stay up for weeks or months, for whoever comes across it. Its
+creator sets it up once, and then it runs by itself, with no organiser:
 
-- **Set up by someone else:** the gallery offers a kit for the game (the
-  cards, the station QR cards and the organisers' page, with its codes). Anyone
-  can print it, hang it in their own park or school and run it.
-- **Posted in public places:** the creator hangs the start QR and the stations'
-  QR cards where people pass (with permission). Anyone who scans the start
-  plays; the stations open on arrival or with the QR posted there. No organiser
-  is needed.
-- **Keeping it safe and tidy:** these games go through the same approval as
-  public events. Each has a report button on the phone. The server counts
-  plays, so a game can show "played 120 times", and the creator can take it
-  down at any moment.
+- **The start:** a QR poster where people pass (a park entrance, a library, a
+  trail head), or the game's link shared online. Anyone who scans it starts
+  playing on their own phone, alone or with friends, whenever they like.
+- **The stations:** each opens on arrival at its place, or with the QR card
+  posted there, so nothing has to be handed out. Puzzles live on the phone,
+  or on weatherproof posters at the places.
+- **Many players at once, at any time:** each phone keeps its own progress.
+  The server counts how many started and how many finished, and how long it
+  took them, and can show a "fastest today" table.
+- **Looking after it:** the creator sees when a station stops being solved
+  (a poster was torn down, a place changed), can change a station or pause the
+  game, and can set an end date. The player's phone has a "report a problem"
+  button for a missing poster or a place that can't be reached.
+- **Safe and tidy:** such games are public, so they go through the same
+  approval as public events, and posting in public places needs permission.
 
 ## The steps
 
@@ -150,8 +155,8 @@ A public game can be marked **anyone can play it**:
    gallery with *Use as a starting point*, reports and the admin page.
 4. **Live runs.** Starting a run, teams joining by the game's stable QR code,
    the organiser's controls, timing and results.
-5. **Games anyone can play.** The setup kit in the gallery, play counts and
-   reports on the phone.
+5. **Long-lived games.** Games that run by themselves for anyone passing by,
+   with play counts, a "fastest" table, problem reports and an end date.
 
 Done so far: step 1 (see `server/README.md` for setting it up), and the
 organisers' release codes, which work without a server.
