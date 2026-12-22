@@ -9,6 +9,7 @@ import { account } from "../account/account.js";
 import { accountsOn } from "../account/config.js";
 import { listRuns, startRun } from "../account/runs.js";
 import { saveEvent } from "../account/sync.js";
+import { releaseOf } from "../play/gamelink.js";
 
 const props = defineProps({ event: { type: Object, required: true } });
 
@@ -47,6 +48,10 @@ async function keep() {
     busy.value = false;
   }
 }
+
+// Stations the organisers open (by a code or a QR card): in a game left up
+// with nobody there, players would wait at them for ever.
+const opensByHand = computed(() => props.event.stations.map((st, i) => (releaseOf(st) ? i + 1 : 0)).filter(Boolean));
 
 const going = computed(() => runs.value.some((r) => r.state !== "over"));
 async function start() {
@@ -98,6 +103,10 @@ const when = (ms) => new Date(ms).toLocaleString(lang.value === "he" ? "he-IL" :
           {{ kind === "open" ? t("live.startOpen") : t("live.start") }}
         </button>
       </div>
+      <div v-if="kind === 'open' && opensByHand.length" class="warn" role="note">
+        <p>{{ t("live.byHand", { list: opensByHand.join(", "), n: opensByHand.length }) }}</p>
+        <a :href="`#/event/${event.id}/qr`">🖨 {{ t("live.byHandQr") }}</a>
+      </div>
       <p v-if="going" class="hint">{{ t("live.replaces") }}</p>
       <p v-if="error" class="bad">{{ error }}</p>
 
@@ -119,6 +128,16 @@ const when = (ms) => new Date(ms).toLocaleString(lang.value === "he" ? "he-IL" :
 </template>
 
 <style scoped>
+.warn {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--warn-bg, #fef3c7);
+  color: var(--warn, #92400e);
+  font-size: 14px;
+}
+.warn p {
+  margin: 0 0 6px;
+}
 .live-panel {
   margin: 18px 0;
   padding: 16px 18px;
