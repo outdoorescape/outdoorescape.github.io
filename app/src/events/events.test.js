@@ -110,6 +110,25 @@ describe("sharing events", () => {
     expect(ev.exportFileName({ name: 'Desert: day/1' })).toBe("Desert- day-1.escape.json");
   });
 
+  it("makes the city walk with the phone: each station opens on arrival, two posters read through the camera", async () => {
+    const { cameraOf } = await import("../play/gamelink.js");
+    const { planCamGrille, lettersOf } = await import("../tools/camgrille/camgrille.js");
+    const { planClocks } = await import("../tools/clocks/clocks.js");
+    for (const lang of ["he", "en"]) {
+      const event = ev.createFromTemplate("phonecity", lang);
+      const settingsOf = (st) => JSON.parse(store.get(ev.stationKey(event.id, st.id)));
+      expect(event.stations.every((st) => st.arrive && !st.lockType)).toBe(true);
+      expect(event.stations.map((st) => cameraOf(st, settingsOf)?.k || "")).toEqual(["", "g", "", "r"]);
+      const [, grille, clocks, red] = event.stations;
+      const plan = planCamGrille(settingsOf(grille));
+      expect(plan.problems).toEqual([]);
+      expect(grille.answer.split("|").map((a) => lettersOf(a).join(""))).toContain(plan.letters.join(""));
+      expect(planClocks(settingsOf(clocks)).problems.filter((p) => p.level === "error")).toEqual([]);
+      expect(clocks.answer).toBe(settingsOf(clocks).code);
+      expect(red.answer.split("|").map((a) => a.trim().toLowerCase())).toContain(settingsOf(red).message.toLowerCase());
+    }
+  });
+
   it("makes each ready game in both languages, with codes that match their answers", async () => {
     const { convert } = await import("../tools/lockcode/lockcode.js");
     const { checkCode } = await import("../locks/locks.js");

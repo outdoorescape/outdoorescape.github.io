@@ -199,13 +199,14 @@ export function duplicateEvent(id, name) {
  * game's own words (the phone game's opening and ending, the game page).
  * Places are left for the organisers: every home and every trail is different.
  */
-export const TEMPLATES = ["park", "example", "birthday", "desert", "city"];
+export const TEMPLATES = ["park", "example", "birthday", "desert", "city", "phonecity"];
 
 function template(id, he) {
   if (id === "park") return parkTemplate(he);
   if (id === "birthday") return birthdayTemplate(he);
   if (id === "desert") return desertTemplate(he);
   if (id === "city") return cityTemplate(he);
+  if (id === "phonecity") return phoneCityTemplate(he);
   return {
     name: he ? "דוגמה: סוד השיטה" : "Example: the acacia's secret",
     stations: [
@@ -381,6 +382,61 @@ function cityTemplate(he) {
         fields: he
           ? { icon: "🔐", title: "השער", location: "ליד השער", teaser: "מקשי טלפון ישנים", answer: "שער", code: "797", lockType: "digits", lockDigits: "3", opens: "סוד הרחוב", hints: "כל אות כתובה על מקש אחד" }
           : { icon: "🔐", title: "The gate", location: "By the gate", teaser: "Old phone keys", answer: "GATE", code: "4283", lockType: "digits", lockDigits: "4", opens: "The street's secret", hints: "Each letter is on one key" },
+      },
+    ],
+  };
+}
+
+// A city walk played with the phone: each station opens only when the players
+// reach its place. Two puzzles are on the phone; two are posters hung in the
+// street that only the phone can read, through its camera: a letter grid
+// under the phone's mask, and a message under the phone's red filter. No
+// locks and no boxes. The organisers mark the four places on their streets.
+const ARRIVE = { arrive: true, arriveAt: "", arriveRadius: 40, arriveShow: false };
+function phoneCityTemplate(he) {
+  const mark = he
+    ? "סמנו בעורך התחנה את המקום (או הדביקו קואורדינטות). בלי מקום, התחנה נפתחת מיד כשהקודמת נפתרת."
+    : "Mark the place in the station editor (or paste coordinates). Without one, the station opens as soon as the one before it is solved.";
+  const poster = he
+    ? " תלו את הכרזה (A4, בשקית ניילון שקופה) בגובה העיניים, במקום מוצל ולא מבריק."
+    : " Hang the poster (A4, in a clear plastic sleeve) at eye level, in shade and away from glare.";
+  return {
+    name: he ? "סיור בעיר עם הטלפון: האותיות האבודות" : "City walk with the phone: the lost letters",
+    theme: "coast",
+    play: he
+      ? { intro: "מישהו פיזר חידות ברחובות, וכל אחת מחכה במקום משלה. הטלפון יודע איפה: הגיעו למקום, והחידה נפתחת. חלק מהחידות תלויות על הקיר, ורק מצלמת הטלפון יודעת לקרוא אותן.", finale: "פתרתם את כל החידות של העיר! 🏙️ הראו את המסך הזה בקיוסק, ומחכה לכם הפתעה." }
+      : { intro: "Someone scattered puzzles through the streets, each waiting at a place of its own. The phone knows where: get there, and the puzzle opens. Some puzzles hang on walls, and only the phone's camera can read them.", finale: "You solved every puzzle in the city! 🏙️ Show this screen at the kiosk for a surprise." },
+    page: he
+      ? { where: "outdoor", title: "האותיות האבודות", badge: "סיור בעיר · עם הטלפון", lead: "משחק בריחה ברחובות, עם הטלפון ביד: כל חידה נפתחת כשמגיעים למקום שלה. שתי חידות נמצאות בטלפון, ושתיים תלויות ברחוב כרזות, ונקראות רק דרך המצלמה: עם מסכה שמגלה אותיות, ועם מסנן אדום שמעלים רעש.", facts: "גילאים: 8 ומעלה, עם מבוגר\nזמן: כשעה\nאורך: כ־2 ק\"מ, על מדרכות", bring: "טלפון טעון עם מיקום ומצלמה\nפתחו את המשחק פעם אחת כשיש קליטה\nבקבוק מים", prep: "סמנו את ארבעת המקומות בעורך התחנות: נקודת המפגש, מזרקה, סניף דואר וגינה ציבורית (או מקומות אחרים: שנו גם את החידות).\nהדפיסו את שתי הכרזות (תחנות 2 ו־4, הכרזה האדומה במדפסת צבעונית) ותלו אותן במקומות, בשקיות ניילון שקופות.\nבדקו את הכרזות דרך הטלפון במקום עצמו, באור של אותה שעה.\nנסו את המשחק בעצמכם עם \"לנסות את המשחק\", ושלחו לשחקנים את הקישור או את הברקוד.", cards: "📍 | נפתח במקום | כל חידה נפתחת רק כשמגיעים למקום שלה.\n📷 | כרזות שרק הטלפון קורא | מסכה עם חלונות מעל רשת של אותיות, ומסנן אדום שמעלים רעש.\n🗺️ | מוביל הלאה | כל תשובה אומרת לאן ממשיכים.", timeline: "10 דקות: הסבר בנקודת המפגש\n45 דקות: המשחק\n5 דקות: הפתעה בקיוסק", safety: "חוצים רק במעבר חציה ובאור ירוק.\nמבוגר נשאר עם הקבוצה.\nמסתכלים על הרחוב, לא רק על הטלפון.", notes: "בסוף היום מורידים את הכרזות." }
+      : { where: "outdoor", title: "The lost letters", badge: "City walk · with the phone", lead: "An escape game in the streets, phone in hand: each puzzle opens when you reach its place. Two puzzles are on the phone, and two hang in the street as posters that can only be read through the camera: with a mask that reveals letters, and with a red filter that wipes out noise.", facts: "Ages: 8 and up, with a grown-up\nTime: about an hour\nLength: about 2 km, on pavements", bring: "A charged phone with location and camera\nOpen the game once while there is signal\nA bottle of water", prep: "Mark the four places in the station editor: the meeting point, a fountain, a post office and a public garden (or other places: then change the puzzles too).\nPrint the two posters (stations 2 and 4, the red one on a colour printer) and hang them at their places, in clear plastic sleeves.\nCheck the posters through the phone on the spot, in that time of day's light.\nPlay it yourself first with \"Try the game\", then send the players the link or the QR code.", cards: "📍 | Opens on the spot | Each puzzle opens only when you reach its place.\n📷 | Posters only the phone can read | A mask with windows over a letter grid, and a red filter that wipes out noise.\n🗺️ | Leads on | Each answer says where to go next.", timeline: "10 minutes: briefing at the meeting point\n45 minutes: the game\n5 minutes: a surprise at the kiosk", safety: "Cross only at crossings, on green.\nA grown-up stays with the team.\nWatch the street, not only the phone.", notes: "Take the posters down at the end of the day." },
+    stations: [
+      {
+        type: "symbols",
+        settings: { message: he ? "לכו אל המזרקה" : "Go to the fountain", set: "pigpen" },
+        fields: he
+          ? { icon: "🔣", title: "הסימנים", location: "נקודת המפגש", teaser: "צופן סמלים בטלפון שאומר לאן ללכת", answer: "המזרקה | לכו אל המזרקה", opens: "ליד המזרקה תלויה כרזה", hints: "כל סמל הוא אות: חפשו אותו במפתח\nהמילה השנייה היא מקום עם מים", gmNotes: mark, ...ARRIVE }
+          : { icon: "🔣", title: "The signs", location: "The meeting point", teaser: "A symbol cipher on the phone that says where to go", answer: "the fountain | go to the fountain", opens: "A poster hangs by the fountain", hints: "Each symbol is a letter: find it in the key\nThe last word is a place with water", gmNotes: mark, ...ARRIVE },
+      },
+      {
+        type: "camera-grille",
+        settings: { message: he ? "ליד הדואר" : "Post office", paper: "A4" },
+        fields: he
+          ? { icon: "📷", title: "הכרזה במזרקה", location: "המזרקה", teaser: "כרזה של אותיות. הסתכלו עליה דרך הטלפון, ויישרו את הפינות", answer: "הדואר | ליד הדואר", opens: "החידה הבאה מחכה ליד סניף הדואר", hints: "לחצו על הכפתור של המצלמה וכוונו אל הכרזה\nהתקרבו או התרחקו עד שהריבועים השחורים בתוך המסגרות הצהובות\nקראו את החלונות שורה אחרי שורה, מימין לשמאל", gmNotes: mark + poster, ...ARRIVE }
+          : { icon: "📷", title: "The fountain poster", location: "The fountain", teaser: "A poster of letters. Look at it through the phone and line up the corners", answer: "post office | the post office", opens: "The next puzzle waits by the post office", hints: "Tap the camera button and point it at the poster\nMove closer or further until the black squares sit in the yellow frames\nRead the windows row by row, left to right", gmNotes: mark + poster, ...ARRIVE },
+      },
+      {
+        type: "clocks",
+        settings: { code: "385", read: "hour", lock: 3, level: "easy", numbers: true },
+        fields: he
+          ? { icon: "🕓", title: "סניף הדואר", location: "סניף הדואר", teaser: "שלושה שעונים בטלפון, וכל אחד מראה ספרה", answer: "385", opens: "החידה האחרונה תלויה בגינה הציבורית", hints: "השעה שכל שעון מראה היא ספרה\nקראו את השעונים לפי הסדר", gmNotes: mark, ...ARRIVE }
+          : { icon: "🕓", title: "The post office", location: "The post office", teaser: "Three clocks on the phone, each showing a digit", answer: "385", opens: "The last puzzle hangs in the public garden", hints: "The hour each clock shows is a digit\nRead the clocks in order", gmNotes: mark, ...ARRIVE },
+      },
+      {
+        type: "red-filter",
+        settings: { message: he ? "ההפתעה בקיוסק" : "The surprise is at the kiosk", phone: true, shade: "medium", paper: "A4", testStrip: false },
+        fields: he
+          ? { icon: "🔴", title: "הכרזה בגינה", location: "הגינה הציבורית", teaser: "כרזה מלאה בשרבוטים אדומים. רק מסנן אדום מגלה מה מסתתר בה", answer: "קיוסק | ההפתעה בקיוסק | בקיוסק", opens: "סוף הדרך: הקיוסק", hints: "לחצו על הכפתור של המסנן האדום וכוונו אל הכרזה\nאם עדיין יש רעש, הזיזו את פס החדות", gmNotes: mark + poster, ...ARRIVE }
+          : { icon: "🔴", title: "The garden poster", location: "The public garden", teaser: "A poster full of red scribbles. Only a red filter shows what hides in it", answer: "kiosk | the surprise is at the kiosk | at the kiosk", opens: "The end of the way: the kiosk", hints: "Tap the red filter button and point it at the poster\nIf noise is still there, move the contrast slider", gmNotes: mark + poster, ...ARRIVE },
       },
     ],
   };
