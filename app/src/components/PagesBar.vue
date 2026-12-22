@@ -27,10 +27,14 @@ function fitNarrow() {
   const pages = document.querySelector(".tool > .pages");
   const sheets = pages ? [...pages.querySelectorAll(".sheet")] : [];
   if (!sheets.length) return;
-  const now = Number(getComputedStyle(pages).zoom) || 1;
+  // The room comes from the column around the pages, which the zoom doesn't
+  // change: measured on the zoomed pages, each fit would change the next
+  // measure and the zoom would flip back and forth (the pages flickered).
   const widest = Math.max(...sheets.map((s) => s.offsetWidth));
-  const room = pages.getBoundingClientRect().width / now - 20;
-  document.documentElement.style.setProperty("--page-zoom", String(Math.min(1, room / widest).toFixed(3)));
+  const room = pages.parentElement.clientWidth - 20;
+  const next = Math.min(1, room / widest).toFixed(3);
+  const root = document.documentElement.style;
+  if (root.getPropertyValue("--page-zoom") !== next) root.setProperty("--page-zoom", next);
 }
 let ro;
 let timer;
