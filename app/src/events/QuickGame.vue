@@ -8,6 +8,7 @@ import { pictureFor, picturesFor } from "../tools/pictures/pictures.js";
 import { detailCrop } from "../tools/photoclue/photoclue.js";
 import { STORIES } from "./stories.js";
 import { AGES, LOCKS, MAX_STATIONS, MIN_STATIONS, PLACES, WHERES, maxTeams, placesNeeded, quickMinutes, quickTeamPlans } from "./quick.js";
+import PhotoNotice from "../components/PhotoNotice.vue";
 
 const emit = defineEmits(["close"]);
 const name = ref("");
@@ -201,6 +202,7 @@ function create() {
         </li>
       </ol>
       <p class="hint">{{ young ? t("quick.youngHint") : t("quick.photoHint") }}</p>
+      <PhotoNotice />
       <p v-if="lock !== 'none'" class="hint">🔒 {{ t("quick.boxNote") }}</p>
       <div class="ideas">
         <span>{{ t("quick.ideas") }}</span>

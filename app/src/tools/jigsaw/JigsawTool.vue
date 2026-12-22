@@ -10,6 +10,7 @@ import { lang, t, tIn } from "../../i18n.js";
 import { mm, PAPER, sheetGeometry, usePageSize } from "../../print/paper.js";
 import { fitMessage } from "../../print/fitText.js";
 import { planJigsaw } from "./jigsaw.js";
+import PhotoNotice from "../../components/PhotoNotice.vue";
 
 // In an event, each station keeps its own settings under its own key.
 const props = defineProps({ settingsKey: { type: String, default: "" } });
@@ -165,6 +166,7 @@ function print() {
       <div v-if="s.source !== 'text'">
         <label for="jg-image">{{ t("jigsaw.image") }}</label>
         <input id="jg-image" type="file" accept="image/*" @change="pickImage" />
+        <PhotoNotice />
         <p class="hint">{{ t("jigsaw.imageHint") }}</p>
       </div>
 

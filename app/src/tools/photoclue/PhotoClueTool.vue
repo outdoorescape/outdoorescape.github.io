@@ -10,6 +10,7 @@ import { fitPicture, usePicture } from "../../composables/usePicture.js";
 import { lang, t, tIn } from "../../i18n.js";
 import { mm, PAPER, PT_TO_MM, sheetGeometry, usePageSize } from "../../print/paper.js";
 import { cropDpi, normalizeCrop, planCrops } from "./photoclue.js";
+import PhotoNotice from "../../components/PhotoNotice.vue";
 
 // In an event, each station keeps its own settings under its own key.
 const props = defineProps({ settingsKey: { type: String, default: "" } });
@@ -153,6 +154,7 @@ function print() {
       <div>
         <label for="pc-image">{{ t("pc.photo") }}</label>
         <input id="pc-image" type="file" accept="image/*" @change="pickImage" />
+        <PhotoNotice />
       </div>
 
       <div v-if="hasPhoto">
