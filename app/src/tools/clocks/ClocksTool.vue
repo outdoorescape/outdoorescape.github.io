@@ -6,13 +6,14 @@ import { useToolSettings } from "../../composables/useToolSettings.js";
 import SettingsHistory from "../../components/SettingsHistory.vue";
 import { lang, t } from "../../i18n.js";
 import { mm, PAPER, PT_TO_MM, sheetGeometry, usePageSize } from "../../print/paper.js";
-import { handAngles, LEVELS, planClocks, timeText } from "./clocks.js";
+import { handAngles, LEVELS, planClocks, READS, timeText } from "./clocks.js";
 
 // In an event, each station keeps its own settings under its own key.
 const props = defineProps({ settingsKey: { type: String, default: "" } });
 
 const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.clocks.v1", () => ({
   code: "4709",
+  read: "hour",
   level: "medium",
   numbers: true,
   title: "",
@@ -28,8 +29,15 @@ usePageSize(() => s.paper, () => s.landscape);
 const frame = computed(() => sheetGeometry(input.paper, input.landscape));
 const sheetDir = computed(() => (lang.value === "he" ? "rtl" : "ltr"));
 const title = computed(() => input.title.trim() || t("ck.sheet.title"));
-const how = computed(() => input.instructions.trim() || t(`ck.sheet.how.${input.level === "easy" ? "easy" : "time"}`));
-const plan = computed(() => planClocks({ code: input.code, level: input.level, seed: Math.max(1, parseInt(input.seed, 10) || 1) }));
+const plan = computed(() =>
+  planClocks({ code: input.code, read: input.read, level: input.level, seed: Math.max(1, parseInt(input.seed, 10) || 1) }),
+);
+const how = computed(() => {
+  if (input.instructions.trim()) return input.instructions.trim();
+  if (input.read === "time") return t("ck.sheet.how.clock", { pad: !!plan.value.clocks[0]?.pad });
+  if (input.read === "asis") return t("ck.sheet.how.asis");
+  return t(`ck.sheet.how.${input.level === "easy" ? "easy" : "time"}`);
+});
 const ok = computed(() => !plan.value.problems.length);
 
 // The clocks in the rows and columns that make them biggest, with room under
@@ -46,11 +54,14 @@ const layout = computed(() => {
   for (let cols = 1; cols <= n; cols++) {
     const rows = Math.ceil(n / cols);
     // Each clock takes its size, and 0.45 of it again below for the box.
-    const size = Math.min((w - (cols - 1) * gap) / cols, (h - (rows - 1) * gap) / rows / 1.45, 60);
+    const size = Math.min((w - (cols - 1) * gap) / cols, (h - (rows - 1) * gap) / rows / 1.45, n === 1 ? 95 : 60);
     if (size > best.size) best = { cols, size };
   }
   return { top, w, howMm, gap, ...best };
 });
+
+// The boxes under a clock, small enough for its widest number.
+const box = computed(() => Math.min(layout.value.size * 0.3, 16, (layout.value.size * 0.95) / Math.max(...plan.value.clocks.map((c) => c.text.length + 0.5), 1)));
 
 const ticks = Array.from({ length: 60 }, (_, i) => i);
 const numerals = Array.from({ length: 12 }, (_, i) => i + 1);
@@ -76,14 +87,19 @@ function print() {
           <label for="ck-code">{{ t("ck.code") }}</label>
           <input id="ck-code" type="text" inputmode="numeric" dir="ltr" v-model="s.code" maxlength="8" />
         </div>
-        <div>
+        <div v-if="s.read !== 'time'">
           <label for="ck-level">{{ t("ck.level") }}</label>
           <select id="ck-level" v-model="s.level">
             <option v-for="l in LEVELS" :key="l" :value="l">{{ t(`ck.level.${l}`) }}</option>
           </select>
         </div>
       </div>
-      <p class="hint">{{ t("ck.codeHint") }}</p>
+
+      <fieldset class="reads">
+        <legend>{{ t("ck.read") }}</legend>
+        <label v-for="r in READS" :key="r"><input type="radio" :value="r" v-model="s.read" /> {{ t(`ck.read.${r}`) }}</label>
+      </fieldset>
+      <p class="hint">{{ t(`ck.readHint.${s.read}`) }}</p>
 
       <div class="checks">
         <label><input type="checkbox" v-model="s.numbers" /> {{ t("ck.numbers") }}</label>
@@ -118,7 +134,7 @@ function print() {
 
       <div class="buttons">
         <button class="primary" @click="print" :disabled="!ok">{{ t("common.print") }}</button>
-        <button v-if="s.level === 'hard'" @click="s.seed = (parseInt(s.seed, 10) || 1) + 1">{{ t("ck.otherTimes") }}</button>
+        <button v-if="(s.level === 'hard' && s.read !== 'time') || s.read === 'asis'" @click="s.seed = (parseInt(s.seed, 10) || 1) + 1">{{ t("ck.otherTimes") }}</button>
         <SettingsHistory />
       </div>
 
@@ -153,14 +169,19 @@ function print() {
                 <line x1="0" y1="5" :x2="0" :y2="c.minute == null ? -34 : -24" class="hand hour" :transform="`rotate(${handAngles(c.hour, c.minute).hour})`" />
                 <circle r="3.2" class="pin" />
               </svg>
-              <div class="under" :style="{ height: mm(layout.size * 0.38) }">
-                <span class="order">{{ k + 1 }}</span>
-                <span class="digit" :style="{ width: mm(layout.size * 0.3), height: mm(layout.size * 0.3), fontSize: mm(layout.size * 0.2) }">{{ role === "key" ? c.digit : "" }}</span>
-                <span v-if="role === 'key'" class="time">{{ timeText(c) }}</span>
+              <div class="under" :style="{ height: mm(box * 1.3) }">
+                <span v-if="plan.clocks.length > 1" class="order">{{ k + 1 }}</span>
+                <span class="digits" dir="ltr">
+                  <template v-for="(ch, j) in c.text" :key="j">
+                    <span v-if="input.read === 'time' && j === c.text.length - 2" class="colon" :style="{ fontSize: mm(box * 0.7) }">:</span>
+                    <span class="digit" :style="{ width: mm(box), height: mm(box), fontSize: mm(box * 0.66) }">{{ role === "key" ? ch : "" }}</span>
+                  </template>
+                </span>
+                <span v-if="role === 'key' && input.read !== 'time'" class="time">{{ timeText(c) }}</span>
               </div>
             </div>
           </div>
-          <p v-if="role === 'key'" class="key-answer" dir="ltr">🔒 {{ plan.clocks.map((c) => c.digit).join("") }}</p>
+          <p v-if="role === 'key'" class="key-answer" dir="ltr">🔒 {{ plan.clocks.map((c) => c.text).join("") }}</p>
         </div>
       </PrintSheet>
     </main>
@@ -227,6 +248,25 @@ function print() {
   align-items: center;
   justify-content: center;
   gap: 2mm;
+}
+.reads {
+  border: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 4px;
+}
+.reads legend {
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.digits {
+  display: flex;
+  align-items: center;
+  gap: 1mm;
+}
+.colon {
+  font-weight: 700;
 }
 .order {
   font-size: 9pt;
