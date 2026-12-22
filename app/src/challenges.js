@@ -635,4 +635,19 @@ export const CHALLENGES = [
     },
     component: defineAsyncComponent(() => import("./tools/lettersums/LetterSumsTool.vue")),
   },
+  {
+    id: "clocks",
+    kind: ["logic"],
+    level: 1,
+    gives: ["number"],
+    prep: "print",
+    storageKey: "outdoorescape.clocks.v1",
+    icon: "🕓",
+    name: { he: "קוד בשעונים", en: "Clock code" },
+    desc: {
+      he: "כל ספרה בקוד היא שעון, והשעה שהוא מראה היא הספרה. מחוג אחד לקטנים, שעה ודקות לגדולים יותר.",
+      en: "Each digit of the code is a clock, and the hour it shows is the digit. One hand for the youngest, hours and minutes for older players.",
+    },
+    component: defineAsyncComponent(() => import("./tools/clocks/ClocksTool.vue")),
+  },
 ];
