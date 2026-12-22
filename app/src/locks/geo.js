@@ -5,7 +5,7 @@
 // The published game holds only the grid's size, never the place.
 
 const M_PER_DEG = 111320;
-export const RADII = [15, 25, 40, 60, 100]; // metres
+export const RADII = [5, 15, 25, 40, 60, 100]; // metres
 export const DEFAULT_RADIUS = 25;
 
 /** "31.7767, 35.2345", "31.7767 35.2345" or a maps link: { lat, lon }, or null. */

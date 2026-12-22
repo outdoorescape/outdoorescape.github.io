@@ -31,6 +31,18 @@ describe("GPS lock", () => {
     expect(opens(400, 0, 30)).toBe(false);
   });
 
+  it("opens within 5 m and not a street away", () => {
+    const place = { ...PLACE, r: 5 };
+    const accepted = new Set(placeSecrets(place));
+    const grid = gridFor(place);
+    const opens = (north, east, accuracy = 0) => fixSecrets({ ...moved(place, north, east), accuracy }, grid).some((k) => accepted.has(k));
+    for (let a = 0; a < 360; a += 30) {
+      const rad = (a * Math.PI) / 180;
+      for (const d of [0, 2, 4.5]) expect(opens(d * Math.cos(rad), d * Math.sin(rad))).toBe(true);
+      expect(opens(25 * Math.cos(rad), 25 * Math.sin(rad))).toBe(false);
+    }
+  });
+
   it("tries the phone's own square first and a few more within its error", () => {
     const grid = gridFor(PLACE);
     expect(fixSecrets({ ...PLACE, accuracy: 0 }, grid)).toHaveLength(1);

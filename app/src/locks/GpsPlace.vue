@@ -57,6 +57,7 @@ function useHere() {
       <span v-if="st[placeKey] && !point" class="bad">{{ t("gps.unreadable") }}</span>
       <span v-if="locating" class="note">{{ t(`gps.locating.${locating.split(":")[0]}`, { acc: locating.split(":")[1] }) }}</span>
     </div>
+    <p v-if="st[radiusKey] < 15" class="warn">{{ t("gps.tight") }}</p>
     <label v-if="mode === 'arrive'" class="check">
       <input type="checkbox" v-model="showWay" />
       <span>{{ t("arrive.show") }}</span>
@@ -106,6 +107,11 @@ function useHere() {
   font-size: 12px;
   color: var(--muted);
   line-height: 1.5;
+}
+.warn {
+  margin: 0;
+  font-size: 13px;
+  color: var(--warn, #a15c00);
 }
 .bad {
   color: var(--err);
