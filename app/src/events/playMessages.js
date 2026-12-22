@@ -33,6 +33,7 @@ addMessages({
     "play.safety": "הטלפון בודק את התשובות בלי לחשוף אותן, וזה מספיק כדי שלא יציצו. מי שמתעקש לפרוץ קוד יוכל, אז לא שמים כאן סודות אמיתיים.",
     "play.qrPageHint": ({ n }) => `כרטיס A6 לכל קוד (4 בדף A4). הקוד הגדול ביותר ${n}×${n} משבצות: כדאי לבדוק סריקה אחת בטלפון לפני שמדביקים.`,
     "play.cardStart": "התחלה",
+    "play.cardRelease": ({ n }) => `פותח את תחנה ${n}`,
   },
   en: {
     "play.heading": "A game on the phones",
@@ -66,6 +67,7 @@ addMessages({
     "play.safety": "The phone checks answers without revealing them, which is enough to stop peeking. A determined code-breaker could get in, so keep real secrets out.",
     "play.qrPageHint": ({ n }) => `An A6 card per code (4 to an A4 page). The largest code is ${n}×${n} squares: test one scan on a phone before sticking them up.`,
     "play.cardStart": "Start",
+    "play.cardRelease": ({ n }) => `Opens station ${n}`,
   },
 });
 
@@ -75,10 +77,14 @@ addMessages({
     "play.sheet.start": "מתחילים כאן",
     "play.sheet.scanStart": "סרקו במצלמה של הטלפון כדי להתחיל את המשחק",
     "play.sheet.scanStation": "סרקו במצלמה של הטלפון כדי לפתוח את התחנה",
+    "play.sheet.scanRelease": "הגעתם? סרקו במצלמה של הטלפון כדי לפתוח את האתגר של התחנה",
+    "play.sheet.releaseCode": ({ code }) => `או הקלידו את הקוד ${code}`,
   },
   en: {
     "play.sheet.start": "Start here",
     "play.sheet.scanStart": "Scan with your phone's camera to start the game",
     "play.sheet.scanStation": "Scan with your phone's camera to open this station",
+    "play.sheet.scanRelease": "Made it? Scan with your phone's camera to open this station's challenge",
+    "play.sheet.releaseCode": ({ code }) => `or type the code ${code}`,
   },
 });

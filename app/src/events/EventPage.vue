@@ -33,7 +33,7 @@ import { THEMES } from "../theme.js";
 import { captureSheets, sheetStyles } from "./capture.js";
 import "./publishMessages.js";
 import { checkFlow, lockTypeOf } from "./flow.js";
-import { keysIn } from "../play/gamelink.js";
+import { keysIn, newReleaseCode } from "../play/gamelink.js";
 import { HAS_CODE, LOCK_TYPES, PHONE_LOCKS, sameCode, symbols } from "../locks/locks.js";
 import GpsPlace from "../locks/GpsPlace.vue";
 import LockSim from "../locks/LockSim.vue";
@@ -153,6 +153,13 @@ function goStep(id) {
 
 function add() {
   addStation(event.value, newType.value);
+}
+// The organisers open the station: never together with "on arrival", and
+// with a code of its own from the first time.
+function releaseOn(st) {
+  if (!st.release) return;
+  st.arrive = false;
+  st.releaseCode ||= newReleaseCode();
 }
 function remove(st, i) {
   if (confirm(t("ev.confirmRemove", { n: i + 1 }))) removeStation(event.value, st.id);
@@ -341,9 +348,17 @@ const teamGames = computed(() =>
                   <input type="checkbox" v-model="st.night" /> 🌙 {{ t("ev.night") }}
                 </label>
                 <label class="night-toggle" :title="t('arrive.hint')">
-                  <input type="checkbox" v-model="st.arrive" /> 📍 {{ t("arrive.toggle") }}
+                  <input type="checkbox" v-model="st.arrive" @change="st.arrive && (st.release = false)" /> 📍 {{ t("arrive.toggle") }}
                 </label>
                 <GpsPlace v-if="st.arrive" :station="st" mode="arrive" />
+                <label class="night-toggle" :title="t('release.hint')">
+                  <input type="checkbox" v-model="st.release" @change="releaseOn(st)" /> 🔓 {{ t("release.toggle") }}
+                </label>
+                <div v-if="st.release" class="release">
+                  <span>{{ t("release.code") }}: <b class="release-code" dir="ltr">{{ st.releaseCode }}</b></span>
+                  <button class="ghost small" @click="st.releaseCode = newReleaseCode()">{{ t("release.new") }}</button>
+                  <p class="hint">{{ t("release.how") }}</p>
+                </div>
                 <details class="card-places" :open="!!st.cardPlaces">
                   <summary>📍 {{ t("ev.cardPlaces") }}</summary>
                   <textarea dir="auto" rows="3" v-model="st.cardPlaces" :placeholder="t('ev.cardPlacesPh')" />
@@ -548,6 +563,23 @@ const teamGames = computed(() =>
 }
 .teams small {
   flex-basis: 100%;
+}
+.release {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin: 2px 0 8px;
+  padding-inline-start: 26px;
+}
+.release .hint {
+  flex-basis: 100%;
+  margin: 0;
+}
+.release-code {
+  font: 700 17px ui-monospace, Menlo, monospace;
+  letter-spacing: 0.12em;
+  color: var(--rock);
 }
 .night-toggle {
   display: inline-flex;

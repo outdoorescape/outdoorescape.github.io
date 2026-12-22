@@ -5,7 +5,8 @@
 // self-contained HTML files meant for the site's games/ folder.
 import themesCss from "../themes.css?raw";
 import { sealedPage } from "./seal.js";
-import { keyHolder, keysIn, placeOf } from "../play/gamelink.js";
+import { keyHolder, keysIn, placeOf, releaseLink, releaseOf } from "../play/gamelink.js";
+import { qrPath } from "../play/qr.js";
 import { symbols } from "../locks/locks.js";
 import { clock, duration, summarize } from "../play/report.js";
 import { shoppingList, shoppingText } from "./shopping.js";
@@ -38,6 +39,8 @@ const WORDS = {
     hideAll: "🙈 להסתיר את התשובות",
     tapToShow: "הקישו כדי לראות",
     tryCode: "לנסות קוד",
+    release: "קוד הפתיחה",
+    releaseHow: "השחקנים מקלידים את הקוד בטלפון, או סורקים את ה־QR (אפשר מהמסך הזה). אותו QR נמצא גם בדף כרטיסי ה־QR, לתלייה במקום.",
     tryButton: "🔓 לנסות",
     opened: "🔓 נפתח!",
     notThis: "🔒 לא הקוד הזה",
@@ -136,6 +139,8 @@ const WORDS = {
     hideAll: "🙈 Hide the answers",
     tapToShow: "Tap to show",
     tryCode: "Try a code",
+    release: "Opening code",
+    releaseHow: "Players type the code on their phone, or scan the QR (this screen will do). The same QR is on the QR cards page, to hang at the place.",
     tryButton: "🔓 Try",
     opened: "🔓 It opens!",
     notThis: "🔒 Not this code",
@@ -637,7 +642,10 @@ export function locksNeeded(event) {
 }
 
 // settingsOf(station): its tool's settings, for the details of the shopping list.
-export function buildOrganiserPage(event, { nameOf = () => "", publicFile = fileNames(event).publicFile, pack = null, root = "../", settingsOf = () => ({}) } = {}) {
+export function buildOrganiserPage(
+  event,
+  { nameOf = () => "", publicFile = fileNames(event).publicFile, pack = null, root = "../", settingsOf = () => ({}), playBase = "https://outdoorescape.github.io/play.html" } = {},
+) {
   const page = { ...pageDefaults(), ...event.page };
   const w = WORDS[page.lang] || WORDS.en;
   const gameTitle = page.title || event.name;
@@ -691,6 +699,8 @@ export function buildOrganiserPage(event, { nameOf = () => "", publicFile = file
   .tester output { font-weight: 700; }
   .tester output.ok { color: #1e7e52; }
   .tester output.no { color: #b3261e; }
+  .rqr { display: inline-block; background: #fff; padding: 6px; border-radius: 10px; margin: 6px 0; }
+  .rqr svg { display: block; width: 150px; height: 150px; }
   details.hint { margin: 0 0 6px; }
   details.hint summary { cursor: pointer; color: var(--accent-secondary); font-weight: 700; }
   .cards-st { margin-bottom: 26px; }
@@ -759,7 +769,7 @@ ${sections.map(([id, label], i) => `  <a href="#${id}">${i + 1}. ${esc(label)}</
 ${event.stations
   .map(
     (st, i) =>
-      `      <tr><td>${i + 1}</td><td>${esc(st.title || nameOf(st.type))}</td><td>${st.answer ? spoil(esc(st.answer)) : ""}</td><td>${codeOf(st) ? spoil(`<span class="code">${esc(codeOf(st))}</span>`) : ""}</td><td>${esc(st.opens)}</td></tr>`,
+      `      <tr><td>${i + 1}</td><td>${esc(st.title || nameOf(st.type))}</td><td>${st.answer ? spoil(esc(st.answer)) : ""}</td><td>${codeOf(st) ? spoil(`<span class="code">${esc(codeOf(st))}</span>`) : ""}${releaseOf(st) ? ` ${spoil(`<span class="code">🔓 ${esc(releaseOf(st))}</span>`)}` : ""}</td><td>${esc(st.opens)}</td></tr>`,
   )
   .join("\n")}
     </table>
@@ -777,6 +787,12 @@ ${event.stations
     const keys = keysIn(event.stations, st);
     const morse = morseOf(st, settingsOf);
     const tested = testCode(st);
+    // A station the organisers open: its code, and the QR code that carries it.
+    const rc = releaseOf(st);
+    const qr = rc && event.play?.id ? qrPath(releaseLink(playBase, event.play.id, i, rc)) : null;
+    const release = rc
+      ? { code: rc, qr: qr ? `<svg viewBox="0 0 ${qr.size} ${qr.size}" shape-rendering="crispEdges" role="img" aria-label="QR"><rect width="${qr.size}" height="${qr.size}" fill="#fff"/><path d="${qr.path}" fill="#000"/></svg>` : "" }
+      : null;
     return `    <div class="st">
       <div class="st-head"><div class="lock"><span>${esc(st.icon || "🔒")}</span>${i + 1}</div><div>
         <h3>${esc(st.title || nameOf(st.type))}</h3>
@@ -787,6 +803,7 @@ ${event.stations
         ${places.length ? `<dt>${w.places}</dt><dd><ul class="places">${places.map((p, k) => `<li>${places.length > 1 ? `<span class="pill">${w.pageN(k + 1)}</span>` : ""}<span>${esc(p)}</span></li>`).join("")}</ul></dd>` : ""}
         ${st.answer ? `<dt>${w.answer}</dt><dd>${spoil(esc(st.answer))}</dd>` : ""}
         ${codeOf(st) ? `<dt>${w.code}</dt><dd>${spoil(`<span class="code">${esc(codeOf(st))}</span>`)}</dd>` : ""}
+        ${release ? `<dt>🔓 ${w.release}</dt><dd>${spoil(`<span class="code">${esc(release.code)}</span>`)}${release.qr ? `<br />${spoil(`<span class="rqr">${release.qr}</span>`)}` : ""}<p class="sub" style="margin:4px 0 0">${esc(w.releaseHow)}</p></dd>` : ""}
         ${tested ? `<dt>${w.tryCode}</dt><dd><form class="tester" data-code="${esc(tested)}" data-lock="${esc(lock)}"><input aria-label="${esc(w.tryCode)}" autocomplete="off" /><button class="btn ghost small">${w.tryButton}</button><output data-ok="${esc(w.opened)}" data-no="${esc(w.notThis)}"></output></form></dd>` : ""}
         ${holder >= 0 ? `<dt>🔑</dt><dd>${esc(w.keyAt(stationNames[holder]))}</dd>` : ""}
         ${st.opens ? `<dt>${w.opens}</dt><dd>${esc(st.opens)}</dd>` : ""}

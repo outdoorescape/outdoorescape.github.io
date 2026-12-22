@@ -32,6 +32,14 @@ describe("game pages", () => {
     expect(html).toContain('<a href="https://example.org/a" target="_blank" rel="noopener">https://example.org/a</a>.');
   });
 
+  it("gives the organisers a station's opening code and its QR code, and the players neither", () => {
+    const ev = { name: "G", page: { lang: "en", passphrase: "x" }, play: { id: "g1" }, stations: [{ type: "note", title: "Gate", release: true, releaseCode: "40718" }] };
+    const org = buildOrganiserPage(ev);
+    expect(org).toContain("40718");
+    expect(org).toContain('<span class="rqr"><svg');
+    expect(buildPublicPage(ev)).not.toContain("40718");
+  });
+
   it("tells a shared link what to show", () => {
     const url = "https://outdoorescape-games.github.io/desert/";
     const html = buildPublicPage(event(), { share: { url, image: `${url}share.jpg`, description: "A desert walk & puzzles" } });

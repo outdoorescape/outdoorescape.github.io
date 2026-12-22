@@ -9,7 +9,7 @@ import "./publishMessages.js";
 import PrintSheet from "../components/PrintSheet.vue";
 import { lang, t, tIn } from "../i18n.js";
 import { sheetGeometry, mm, usePageSize } from "../print/paper.js";
-import { buildPlay, playBase, startLink, stationLink } from "../play/gamelink.js";
+import { buildPlay, playBase, releaseLink, releaseOf, startLink, stationLink } from "../play/gamelink.js";
 import { qrPath } from "../play/qr.js";
 import { gameUrls, PLAY } from "../publish/github.js";
 import { challengeOf, findEvent, settingsOf } from "./events.js";
@@ -40,7 +40,13 @@ onMounted(async () => {
   const list = [{ kind: "start", qr: qrPath(startUrl) }];
   for (let i = 0; i < ev.stations.length; i++) {
     const st = ev.stations[i];
-    list.push({ kind: "station", n: i + 1, title: st.title || nameOf(st.type), icon: st.icon || challengeOf(st)?.icon, qr: qrPath(await stationUrl(i)) });
+    const title = st.title || nameOf(st.type);
+    const icon = st.icon || challengeOf(st)?.icon;
+    list.push({ kind: "station", n: i + 1, title, icon, qr: qrPath(await stationUrl(i)) });
+    // A station the organisers open: a card to hang at its place (or keep
+    // in a pocket), whose code opens its challenge on the phone.
+    const code = releaseOf(st);
+    if (code) list.push({ kind: "release", n: i + 1, title, icon, code, qr: qrPath(releaseLink(base, ev.play.id, i, code)) });
   }
   short.value = !!urls;
   cards.value = list;
@@ -67,7 +73,7 @@ const biggest = computed(() => Math.max(0, ...cards.value.map((c) => c.qr.module
         :geo="geo"
         :dir="dir"
         :title="event?.page?.title || event?.name"
-        :label="c.kind === 'start' ? t('play.cardStart') : t('ev.station', { n: c.n })"
+        :label="c.kind === 'start' ? t('play.cardStart') : c.kind === 'release' ? t('play.cardRelease', { n: c.n }) : t('ev.station', { n: c.n })"
       >
         <div class="card" :style="{ top: mm(geo.titlePt * 0.3528 * 1.9 + geo.mark + 1), left: mm(geo.mark), right: mm(geo.mark) }">
           <div v-if="c.kind === 'start'" class="head">
@@ -76,13 +82,14 @@ const biggest = computed(() => Math.max(0, ...cards.value.map((c) => c.qr.module
           </div>
           <div v-else class="head">
             <span class="big num">{{ c.n }}</span>
-            <span class="what">{{ c.icon }} {{ c.title }}</span>
+            <span class="what">{{ c.kind === "release" ? "🔓" : c.icon }} {{ c.title }}</span>
           </div>
           <svg :viewBox="`0 0 ${c.qr.size} ${c.qr.size}`" :style="{ width: mm(qrMm), height: mm(qrMm) }" shape-rendering="crispEdges" aria-hidden="true">
             <rect :width="c.qr.size" :height="c.qr.size" fill="#fff" />
             <path :d="c.qr.path" fill="#000" />
           </svg>
-          <p class="scan">{{ sheetT(c.kind === "start" ? "play.sheet.scanStart" : "play.sheet.scanStation") }}</p>
+          <p class="scan">{{ sheetT(c.kind === "start" ? "play.sheet.scanStart" : c.kind === "release" ? "play.sheet.scanRelease" : "play.sheet.scanStation") }}</p>
+          <p v-if="c.kind === 'release'" class="scan code">{{ sheetT("play.sheet.releaseCode", { code: c.code }) }}</p>
         </div>
       </PrintSheet>
     </div>
