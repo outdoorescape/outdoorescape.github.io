@@ -1,11 +1,13 @@
 // The zebra puzzle as a phone card: the instructions, every category with
 // its items (on paper they label the grid), the clues, then the question or
-// the code with its boxes, and an empty table to work in. The grid of ✗ and
-// ✓ can't be ticked on the phone, so the table stands in for it. See
+// the code with its boxes, and the grid to work it out in: one block of
+// squares for each pair of categories the paper's grid has (same pairs, same
+// order), each under a short heading, a tap marking ✗ then ✓. One grid of all
+// the blocks would be too narrow on a phone (up to 4 × 5 columns). See
 // play/PhoneCard.vue for the blocks.
 import "./messages.js";
 import { tIn } from "../../i18n.js";
-import { planLogicGrid } from "./logicgrid.js";
+import { gridBlocks, planLogicGrid } from "./logicgrid.js";
 
 export function logicgridCard(s, lang) {
   const plan = planLogicGrid({
@@ -36,7 +38,12 @@ export function logicgridCard(s, lang) {
     blocks.push({ l: cats[answer.cat].items.map((it, i) => `${i + 1} ${it}`) });
     blocks.push({ fill: T("lg.sheet.codeIs"), f: [plan.n], ltr: 1 });
   }
-  // Each subject with an empty cell for every other category.
-  blocks.push({ t: { h: cats.map((c) => c.name), r: cats[0].items.map((it) => [it, ...cats.slice(1).map(() => "")]) } });
+  // The paper's grid, a block at a time: rows one category's items, columns another's.
+  for (const { rowCat, colCat } of gridBlocks(plan.m).blocks) {
+    const rows = cats[rowCat].items;
+    const top = cats[colCat].items;
+    blocks.push({ p: `${cats[rowCat].name} × ${cats[colCat].name}`, b: 1 });
+    blocks.push({ g: rows.map(() => top.map(() => "")), tap: "tick", side: rows, top, vt: 1 });
+  }
   return { d: plan.rtl ? "rtl" : "ltr", b: blocks };
 }
