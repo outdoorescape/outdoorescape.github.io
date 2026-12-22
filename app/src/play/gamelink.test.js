@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { fixSecrets } from "../locks/geo.js";
-import { answerTries, arriveSalt, buildPlay, cameraOf, morseOf, gameLink, normAnswer, normCode, openBox, newReleaseCode, readHash, readRelease, releaseLink, releaseSalt, saltFor, secretsOf, stationLink } from "./gamelink.js";
+import { answerTries, arriveSalt, buildPlay, cameraOf, morseOf, wheelOf, gameLink, normAnswer, normCode, openBox, newReleaseCode, readHash, readRelease, releaseLink, releaseSalt, saltFor, secretsOf, stationLink } from "./gamelink.js";
 
 const event = () => ({
   name: "Desert",
@@ -286,4 +286,14 @@ describe("a lock used again", () => {
     const second = await openBox((await buildPlay(ev)).boxes[1], "undertheacacia", saltFor("game1", 1));
     expect(second.lk.re).toBeUndefined();
   }, 30000);
+
+  it("turns a cipher wheel station into rings to turn on the phone", () => {
+    const st = { type: "wheel" };
+    const cw = wheelOf(st, () => ({ message: "ABC", shift: 3 }));
+    expect(cw).toEqual({ a: "ABCDEFGHIJKLMNOPQRSTUVWXYZ", c: "DEF", r: 0, p: ["A", "D"] });
+    expect(wheelOf(st, () => ({ message: "שלום", shift: 1, clue: "number", clueText: "  בהצלחה " }))).toMatchObject({ r: 1, n: 1, x: "בהצלחה" });
+    expect(wheelOf(st, () => ({ message: "ABC", shift: 3, clue: "none" }))).not.toHaveProperty("p");
+    expect(wheelOf(st, () => ({ message: "" }))).toBeNull();
+    expect(wheelOf({ type: "codes" }, () => ({ message: "ABC" }))).toBeNull();
+  });
 });

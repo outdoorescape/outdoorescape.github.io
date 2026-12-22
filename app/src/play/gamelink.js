@@ -16,6 +16,7 @@ import { pictureChoices } from "./pickpics.js";
 import { storyText } from "../events/stories.js";
 import { encode } from "../tools/codes/codes.js";
 import { phoneMask, planCamGrille } from "../tools/camgrille/camgrille.js";
+import { planWheel } from "../tools/wheel/wheel.js";
 import { DEFAULT_RADIUS, gridFor, parseLatLon, placeSecrets } from "../locks/geo.js";
 
 const enc = new TextEncoder();
@@ -211,6 +212,25 @@ export function cameraOf(st, settingsOf) {
   return plan.problems.length ? null : phoneMask(plan);
 }
 
+/**
+ * A cipher wheel station on the phone, or null: the two rings to turn, the
+ * encrypted message and the card's clue. { a: the alphabet, c: the cipher,
+ * r: right to left, p: [outer, inner] (the letter pair clue) or n: the shift
+ * (the number clue), x: the organisers' own clue }.
+ */
+export function wheelOf(st, settingsOf) {
+  if (st.type !== "wheel") return null;
+  const s = settingsOf(st) || {};
+  const plan = planWheel({ ...s, seed: Math.max(1, parseInt(s.seed, 10) || 1) });
+  if (plan.problems?.some((p) => p.level === "error")) return null;
+  const out = { a: plan.alphabet.join(""), c: plan.cipher, r: plan.rtl ? 1 : 0 };
+  const clue = s.clue || "pair";
+  if (clue === "pair") out.p = [plan.clue.outer, plan.clue.inner];
+  else if (clue === "number") out.n = plan.shift;
+  if (String(s.clueText || "").trim()) out.x = s.clueText.trim();
+  return out;
+}
+
 const lockTypeOf = (st) => st.lockType || (parseInt(st.lockDigits, 10) ? "digits" : "none");
 
 /**
@@ -292,7 +312,10 @@ export async function buildPlay(event, { nameOf = () => "", sheets = [], setting
     // Something to look at through the camera: the filter, or the mask. Its
     // page is on a wall out there, so the phone doesn't show it too.
     const cm = cameraOf(st, settingsOf);
+    // A cipher wheel: the rings turn on the phone, so no discs to cut out.
+    const cw = wheelOf(st, settingsOf);
     if (cm) content.cm = cm;
+    else if (cw) content.cw = cw;
     else if (sheets[i]?.length) content.sh = sheets[i];
     if (picks[i]) content.pk = picks[i].choices;
     // A Morse station: its signals (not the letters), so the phone can flash them.
