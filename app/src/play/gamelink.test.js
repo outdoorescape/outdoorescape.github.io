@@ -298,3 +298,17 @@ describe("a lock used again", () => {
     expect(wheelOf({ type: "codes" }, () => ({ message: "ABC", phone: true }))).toBeNull();
   });
 });
+
+describe("a phone card's drawings", () => {
+  it("are taken from the station's copied pages, or the pages are shown", async () => {
+    const { withFigures } = await import("./gamelink.js");
+    const card = { d: "rtl", b: [{ h: "Chess" }, { fig: "board", alt: "The board" }, { fill: "Code", f: [3] }] };
+    const sheets = [{ html: "<section></section>", w: 600, h: 800, figs: { board: { html: "<svg></svg>", w: 400, h: 400 } } }];
+    expect(withFigures(card, sheets).b[1]).toEqual({ fig: { html: "<svg></svg>", w: 400, h: 400 }, alt: "The board" });
+    expect(withFigures(card, [{ html: "", w: 1, h: 1 }])).toBeNull();
+    expect(withFigures(card, undefined)).toBeNull();
+    const plain = { d: "rtl", b: [{ p: "x" }] };
+    expect(withFigures(plain, undefined)).toBe(plain);
+    expect(withFigures(null, sheets)).toBeNull();
+  });
+});

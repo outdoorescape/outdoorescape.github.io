@@ -767,7 +767,7 @@ window.addEventListener("hashchange", async () => {
           <WheelView v-if="state.open[i].cw" :key="`wheel-${i}`" :wheel="state.open[i].cw" :words="w.wheel" />
           <OverlayView v-if="state.open[i].ov" :key="`ov-${i}`" :overlay="state.open[i].ov" :words="w.overlay" />
           <ScytaleView v-if="state.open[i].sc" :key="`sc-${i}`" :scytale="state.open[i].sc" :words="w.scytale" />
-          <PhoneCard v-if="state.open[i].pc" :key="`pc-${i}`" :card="state.open[i].pc" :store="`outdoorescape.card.${state.meta.id}.${i}`" />
+          <PhoneCard v-if="state.open[i].pc" :key="`pc-${i}`" :card="state.open[i].pc" :store="`outdoorescape.card.${state.meta.id}.${i}`" :css="css" />
           <SheetView v-if="state.open[i].sh?.length" :sheets="state.open[i].sh" :css="css" :dir="state.meta.l === 'he' ? 'rtl' : 'ltr'" :words="w.sheets" />
 
           <div v-if="state.open[i].h.length" class="hints">

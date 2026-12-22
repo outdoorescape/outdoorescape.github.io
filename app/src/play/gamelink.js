@@ -258,6 +258,25 @@ function reusedLock(stations, i, lock, nameOf) {
 }
 
 /**
+ * A phone card's drawings ({ fig: name }), taken from the station's printed
+ * pages as copied (sheet.figs, see events/capture.js): { fig: { html, w, h } }.
+ * Null when one is missing (the pages weren't copied): the phone shows the
+ * pages then.
+ */
+export function withFigures(card, sheets) {
+  if (!card) return null;
+  if (!card.b.some((b) => typeof b.fig === "string")) return card;
+  const figs = Object.assign({}, ...(sheets || []).map((s) => s.figs || {}));
+  const b = [];
+  for (const blk of card.b) {
+    if (typeof blk.fig !== "string") b.push(blk);
+    else if (figs[blk.fig]) b.push({ ...blk, fig: figs[blk.fig] });
+    else return null;
+  }
+  return { ...card, b };
+}
+
+/**
  * The phone game of an event: { id, meta, boxes } where boxes[i] is station
  * i's locked content. event.play holds { id, intro, finale, startCode }.
  * sheets[i], when given, are station i's puzzle pages ([{ html, w, h }]),
@@ -341,8 +360,8 @@ export async function buildPlay(event, { nameOf = () => "", sheets = [], setting
     else if (cw) content.cw = cw;
     else if (ov) content.ov = ov;
     else if (sc) content.sc = sc;
-    else if ((card = phoneCardOf(st, settingsOf(st), meta.l))) content.pc = card;
-    else if (sheets[i]?.length) content.sh = sheets[i];
+    else if ((card = withFigures(phoneCardOf(st, settingsOf(st), meta.l), sheets[i]))) content.pc = card;
+    else if (sheets[i]?.length) content.sh = sheets[i].map(({ figs, ...sheet }) => sheet);
     if (picks[i]) content.pk = picks[i].choices;
     // A Morse station: its signals (not the letters), so the phone can flash them.
     const mo = morseOf(st, settingsOf);

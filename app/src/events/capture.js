@@ -34,12 +34,31 @@ export async function captureSheets(component, settingsKey, roles = ["puzzle"], 
     return find().map((el) => {
       const r = el.getBoundingClientRect();
       const sheet = { html: clean(el.outerHTML), w: Math.round(r.width), h: Math.round(r.height), ...(el.dataset.film ? { film: true } : {}) };
+      const figs = figuresOf(el);
+      if (Object.keys(figs).length) sheet.figs = figs;
       return roles.length > 1 ? { ...sheet, role: el.dataset.role } : sheet;
     });
   } finally {
     app.unmount();
     host.remove();
   }
+}
+
+/**
+ * The drawings a sheet marks for the phone's card (data-fig="name"), each as
+ * { html, w, h }: a board, a picture, a net… shown on its own on the phone
+ * (tools/phoneCards.js). A name used twice: the first.
+ */
+export function figuresOf(sheet) {
+  const out = {};
+  for (const el of sheet.querySelectorAll("[data-fig]")) {
+    const name = el.dataset.fig;
+    if (!name || out[name]) continue;
+    const r = el.getBoundingClientRect();
+    if (r.width < 1 || r.height < 1) continue;
+    out[name] = { html: clean(el.outerHTML), w: Math.round(r.width), h: Math.round(r.height) };
+  }
+  return out;
 }
 
 /** Only markup: no scripts or event handlers (the phone shows it without scripts anyway). */

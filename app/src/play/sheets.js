@@ -54,3 +54,30 @@ body{padding:${gap}px;display:flex;flex-direction:column;align-items:center;gap:
 <script nonce="${n}">${fitScript(sheets, gap)}</script>
 </head><body>${body}</body></html>`;
 }
+
+export const withoutFonts = (css) => String(css || "").replace(/@font-face\s*\{[^}]*\}/g, "");
+
+/**
+ * The document one drawing of a phone card is shown in ({ html, w, h }, see
+ * events/capture.js), at `fit` of its size (the card works it out). Locked
+ * down like the pages, and more: no scripts at all (the frame is sandboxed
+ * without them, so it can stay in the page's process and open at once).
+ */
+export function figureDoc(fig, css, dir, fit = 1, server = SERVER) {
+  const policy = `default-src 'none'; style-src 'unsafe-inline'; img-src data:${photoSource(server)}; font-src data:`;
+  // Without the pages' fonts (most of their styles' weight): each frame would
+  // read them again; a drawing's few words use the phone's own.
+  const safeCss = withoutFonts(css).replace(/<\/style/gi, "<\\/style");
+  const w = Math.max(1, Number(fig.w) || 1);
+  const zoom = Math.max(0.05, Math.min(1, Number(fit) || 1));
+  return `<!DOCTYPE html><html dir="${dir === "ltr" ? "ltr" : "rtl"}"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="${policy}">
+<style>${safeCss}</style>
+<style>
+html,body{margin:0;background:transparent;overflow:hidden;}
+html{zoom:${zoom};}
+body{display:flex;justify-content:center;}
+.fig{width:${w}px;flex:none;}
+</style>
+</head><body><div class="fig">${fig.html}</div></body></html>`;
+}

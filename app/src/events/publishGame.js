@@ -51,8 +51,8 @@ export async function publishGame(ev, who, progress = () => {}) {
       progress(t("pub.copying", { n: i + 1, of: ev.stations.length }));
       const component = challengeOf(st)?.component;
       const got = component ? await captureSheets(component, stationKey(ev.id, st.id), roles, {}, { teamMark: ev.team || null, cardTheme: gameTheme(ev) }) : [];
-      pack.push(got);
-      if (ev.play.sheets !== false) sheets.push(got.filter((x) => !x.role || x.role === "puzzle").map(({ html, w, h }) => ({ html, w, h })));
+      pack.push(got.map(({ figs, ...sheet }) => sheet)); // the drawings are for the phone only
+      if (ev.play.sheets !== false) sheets.push(got.filter((x) => !x.role || x.role === "puzzle").map(({ html, w, h, figs }) => ({ html, w, h, ...(figs ? { figs } : {}) })));
     }
     if (pack.some((s) => s.length)) css = await sheetStyles();
     // The organisers' page can print the game day's sheet and the box labels too.
@@ -68,14 +68,15 @@ export async function publishGame(ev, who, progress = () => {}) {
   // GitHub: unless the organisers chose to put them in the game.
   const photos = [];
   if (ev.play.photosInGame !== true) {
-    const pages = [...sheets.flat(), ...pack.flat()];
+    // The pages, and the drawings a phone card shows on its own.
+    const pages = [...sheets.flat(), ...pack.flat(), ...sheets.flat().flatMap((s) => Object.values(s.figs || {}))];
     if (pages.some((s) => hasPhotos(s.html))) {
       progress(t("pub.photosSending"));
       const { texts } = await linkPhotos(pages.map((s) => s.html)).catch((e) => {
         throw Object.assign(e, { code: ["signed-out", "too-big", "not-a-photo"].includes(e.code) ? `photos-${e.code}` : e.code });
       });
       pages.forEach((s, i) => (s.html = texts[i]));
-      for (const s of sheets.flat()) for (const m of s.html.matchAll(/https:\/\/[^"'()\s]+\/photos\/[0-9a-f]{40}/g)) if (!photos.includes(m[0])) photos.push(m[0]);
+      for (const s of [...sheets.flat(), ...sheets.flat().flatMap((x) => Object.values(x.figs || {}))]) for (const m of s.html.matchAll(/https:\/\/[^"'()\s]+\/photos\/[0-9a-f]{40}/g)) if (!photos.includes(m[0])) photos.push(m[0]);
     }
   }
   const built = await buildPlay(ev, { nameOf, sheets, settingsOf: settingsOf(ev), photos });

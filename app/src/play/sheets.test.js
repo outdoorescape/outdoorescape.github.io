@@ -33,3 +33,18 @@ describe("puzzle pages on the phone", () => {
     expect(sheetDoc([], "", "rtl", 16, "javascript:alert(1)")).toContain("img-src data:;");
   });
 });
+
+describe("a phone card's drawing", () => {
+  it("is shown alone, at the card's scale, locked down with no scripts at all", async () => {
+    const { figureDoc } = await import("./sheets.js");
+    const css = "@font-face{font-family:X;src:url(data:font/woff2;base64,AAAA)} .a{}</style><script>x</script>";
+    const doc = figureDoc({ html: "<svg class='board'></svg>", w: 500, h: 500 }, css, "ltr", 0.6, "https://api.example.dev");
+    expect(doc).toContain("img-src data: https://api.example.dev/photos/;");
+    expect(doc).not.toContain("script-src");
+    expect(doc).toContain("<\\/style><script>x</script>"); // the styles can't close their tag
+    expect(doc).not.toContain("@font-face");
+    expect(doc).toContain("html{zoom:0.6;}");
+    expect(doc).toContain('<div class="fig"><svg class=\'board\'></svg></div>');
+    expect(figureDoc({ html: "", w: 10, h: 10 }, "", "rtl", 7)).toContain("html{zoom:1;}");
+  });
+});

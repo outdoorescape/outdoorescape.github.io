@@ -26,12 +26,16 @@
 //     num: 1     the boxes take numbers (whole numbers; no moving on)
 //     center: 1  rows of different lengths, centred (a pyramid)
 //     ltr: 1     the rows are left to right even in a right-to-left card
+//   { fig: { html, w, h }, alt? }  a drawing from the printed page (a board,
+//                a picture…), in a locked-down frame of its own, as wide as fits
 // What's typed in the boxes stays on this phone, for this station.
 import { onBeforeUnmount, onMounted, reactive, ref, watch } from "vue";
+import { figureDoc } from "./sheets.js";
 
 const props = defineProps({
   card: { type: Object, required: true },
   store: { type: String, default: "" }, // where the boxes are kept (localStorage)
+  css: { type: String, default: "" }, // the printed pages' styles, for the drawings
 });
 
 const typed = reactive(load());
@@ -108,9 +112,16 @@ function lineClass(blk, r, c) {
 const root = ref(null);
 const cell = ref(34);
 let ro = null;
+const width = ref(320); // the card's inside width, for the drawings' height
+// A drawing at most its printed size, shrunk to the card's width; the frame
+// runs no scripts, so its scale is set here.
+const figFit = (fig) => Math.round(Math.min(1, width.value / Math.max(1, fig.w)) * 1000) / 1000;
+const figHeight = (fig) => Math.ceil(fig.h * figFit(fig));
 function fit() {
   const el = root.value;
   if (!el) return;
+  const cs = getComputedStyle(el);
+  width.value = el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
   const wraps = el.querySelectorAll(".grid-wrap");
   wraps.forEach((w) => {
     const blk = props.card.b[+w.dataset.i];
@@ -183,6 +194,15 @@ onBeforeUnmount(() => ro?.disconnect());
         <li v-for="(x, k) in blk.l" :key="k">{{ x }}</li>
       </ul>
       <hr v-else-if="blk.hr" />
+      <iframe
+        v-else-if="blk.fig"
+        class="fig"
+        :srcdoc="figureDoc(blk.fig, css, card.d, figFit(blk.fig))"
+        sandbox="allow-same-origin"
+        referrerpolicy="no-referrer"
+        :title="blk.alt || ''"
+        :style="{ height: `${figHeight(blk.fig)}px` }"
+      />
       <div v-else-if="blk.g" class="grid-wrap" :data-i="i" :dir="blk.ltr ? 'ltr' : null">
         <div v-if="blk.center" class="grid centred">
           <div v-for="(row, r) in blk.g" :key="r" class="grow">
@@ -388,6 +408,13 @@ td.name {
 }
 .list li {
   margin-bottom: 4px;
+}
+.fig {
+  display: block;
+  width: 100%;
+  border: 0;
+  margin: 0 0 12px;
+  background: transparent;
 }
 hr {
   border: 0;
