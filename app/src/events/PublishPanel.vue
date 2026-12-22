@@ -5,7 +5,9 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import "./playMessages.js";
 import "./publishMessages.js";
 import { lang, t } from "../i18n.js";
-import { publishState } from "./events.js";
+import { publishState, stationKey } from "./events.js";
+import "../privacy/messages.js";
+import { isPhoto } from "../account/photos.js";
 import { pageDefaults } from "./gamepage.js";
 import { publishGame } from "./publishGame.js";
 import DeleteEventDialog from "./DeleteEventDialog.vue";
@@ -31,6 +33,8 @@ const busy = ref(false);
 const slug = computed(() => slugOf(props.event));
 const urls = computed(() => gameUrls(props.event.publish?.slug || slug.value, PLAY));
 const published = computed(() => !!props.event.publish?.slug);
+// Photos in the stations (each under its station's key; see usePicture).
+const withPhotos = computed(() => props.event.stations.some((st) => isPhoto(localStorage.getItem(`${stationKey(props.event.id, st.id)}.image`))));
 const state = computed(() => publishState(props.event));
 // Two codes to scan once it's live: the game's page, and the game on the phone.
 const codes = computed(() =>
@@ -145,6 +149,13 @@ const when = computed(() => fmt(props.event.publish?.at));
         <input type="checkbox" :checked="event.play?.printPublic !== false" @change="(event.play ||= {}).printPublic = $event.target.checked" />
         <span>{{ t("pub.printPublic") }}</span>
       </label>
+      <template v-if="withPhotos">
+        <p class="hint">{{ t("pub.photosNote") }} <a href="privacy.html" target="_blank">{{ t("privacy.link") }}</a></p>
+        <label class="check">
+          <input type="checkbox" :checked="event.play?.photosInGame === true" @change="(event.play ||= {}).photosInGame = $event.target.checked" />
+          <span>{{ t("pub.photosInGame") }}</span>
+        </label>
+      </template>
       <p v-if="!event.page?.passphrase?.trim()" class="no-org">
         {{ t("pub.noOrganisers") }} <a :href="`#/event/${event.id}/page`">{{ t("pub.noOrganisersLink") }}</a>
       </p>

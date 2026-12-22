@@ -4,6 +4,7 @@
 import { lang as studioLang, t } from "../i18n.js";
 import { challengeOf, gameTheme, settingsOf, stationKey } from "./events.js";
 import { captureSheets, sheetStyles } from "./capture.js";
+import { hasPhotos, linkPhotos } from "../account/photos.js";
 import { buildOrganiserPage, buildPublicPage, challengeLookup, locksNeeded, pageDefaults } from "./gamepage.js";
 import BoxLabels from "./BoxLabels.vue";
 import DaySheet from "./DaySheet.vue";
@@ -63,7 +64,21 @@ export async function publishGame(ev, who, progress = () => {}) {
     }
     progress(t("pub.working"));
   }
-  const built = await buildPlay(ev, { nameOf, sheets, settingsOf: settingsOf(ev) });
+  // Photos stay on our server (a month), linked to, not in the game's files on
+  // GitHub: unless the organisers chose to put them in the game.
+  const photos = [];
+  if (ev.play.photosInGame !== true) {
+    const pages = [...sheets.flat(), ...pack.flat()];
+    if (pages.some((s) => hasPhotos(s.html))) {
+      progress(t("pub.photosSending"));
+      const { texts } = await linkPhotos(pages.map((s) => s.html)).catch((e) => {
+        throw Object.assign(e, { code: ["signed-out", "too-big", "not-a-photo"].includes(e.code) ? `photos-${e.code}` : e.code });
+      });
+      pages.forEach((s, i) => (s.html = texts[i]));
+      for (const s of sheets.flat()) for (const m of s.html.matchAll(/https:\/\/[^"'()\s]+\/photos\/[0-9a-f]{40}/g)) if (!photos.includes(m[0])) photos.push(m[0]);
+    }
+  }
+  const built = await buildPlay(ev, { nameOf, sheets, settingsOf: settingsOf(ev), photos });
   // The picture a shared link shows, in the game's colours.
   const entry = gameEntry(ev);
   const picture = await shareImage(

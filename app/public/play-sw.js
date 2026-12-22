@@ -34,10 +34,31 @@ self.addEventListener("activate", (e) => {
   );
 });
 
+const PHOTOS = "outdoorescape-photos";
+async function photo(href) {
+  const cache = await caches.open(PHOTOS);
+  const hit = await cache.match(href);
+  if (hit && Number(hit.headers.get("X-Expires")) > Date.now()) return hit;
+  try {
+    const res = await fetch(href, { mode: "cors" });
+    if (res.ok) await cache.put(href, res.clone());
+    else await cache.delete(href);
+    return res;
+  } catch {
+    return hit || Response.error();
+  }
+}
+
 self.addEventListener("fetch", (e) => {
   const req = e.request;
   if (req.method !== "GET") return;
   const url = new URL(req.url);
+  // A game's photos, from the server: kept on the phone for playing without
+  // signal, until the server's own copy goes (a month; X-Expires).
+  if (/^\/photos\/[0-9a-f]{40}$/.test(url.pathname)) {
+    e.respondWith(photo(url.href));
+    return;
+  }
   if (url.origin !== location.origin) return; // games come from their own site; the page keeps them
   if (req.mode === "navigate") {
     // The page: fresh when online (and kept up to date), the saved one when not.

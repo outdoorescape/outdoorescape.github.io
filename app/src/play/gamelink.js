@@ -265,7 +265,7 @@ function reusedLock(stations, i, lock, nameOf) {
  * settingsOf(station): its tool's settings, for what the phone can do with
  * them (a Morse station's signals, to flash).
  */
-export async function buildPlay(event, { nameOf = () => "", sheets = [], settingsOf = () => ({}), iter = ITER, raster } = {}) {
+export async function buildPlay(event, { nameOf = () => "", sheets = [], settingsOf = () => ({}), iter = ITER, raster, photos = [] } = {}) {
   const play = event.play || {};
   const page = event.page || {};
   const id = play.id || newGameId();
@@ -283,6 +283,8 @@ export async function buildPlay(event, { nameOf = () => "", sheets = [], setting
   const ha = hintRule(play);
   if (ha) meta.ha = ha;
   if (iter !== ITER) meta.it = iter; // the phone makes its keys the same way
+  // The photos the pages link to, so the phone can keep them for playing offline.
+  if (photos.length) meta.ph = photos;
   const lockBox = (obj, secrets, salt) => lockBoxWith(obj, secrets, salt, iter);
   const startSecrets = play.startCode?.trim() ? [normAnswer(play.startCode)] : [""];
   // A station whose answer is a picture: pictures to tap, and the right

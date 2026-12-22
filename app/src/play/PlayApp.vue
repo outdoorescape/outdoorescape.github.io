@@ -613,9 +613,18 @@ watch(
   { immediate: true },
 );
 
+// The game's photos (on the server, a month): fetched now, while there's
+// signal, so the offline copy (play-sw.js) has them when a station opens.
+function keepPhotos() {
+  const urls = state.meta?.ph;
+  if (!Array.isArray(urls) || !urls.length || !("caches" in window)) return;
+  for (const u of urls) if (/^https:\/\/[^/]+\/photos\/[0-9a-f]{40}$/.test(u)) fetch(u, { mode: "cors" }).catch(() => {});
+}
+
 onMounted(async () => {
   await readAddress();
   await openWhatWeCan();
+  keepPhotos();
   if (scrollTo.value != null) setTimeout(() => document.getElementById(`st-${scrollTo.value}`)?.scrollIntoView({ block: "start" }), 300);
 });
 window.addEventListener("hashchange", async () => {
