@@ -179,6 +179,8 @@ onBeforeUnmount(() => clearTimeout(timer));
         <button class="ghost small" @click="seenMessage">{{ words.gotIt }}</button>
       </div>
 
+      <!-- At the end of the game, under the finale. -->
+      <Teleport to="#live-end" defer>
       <section v-if="finale && board" class="card board">
         <h2>🏆 {{ words.board }}</h2>
         <p class="small">{{ words.counts(board.started, board.finished) }}</p>
@@ -212,6 +214,7 @@ onBeforeUnmount(() => clearTimeout(timer));
           </div>
         </form>
       </div>
+      </Teleport>
     </template>
   </template>
 </template>

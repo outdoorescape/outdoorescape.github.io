@@ -836,6 +836,8 @@ window.addEventListener("hashchange", async () => {
         <p><SpeakButton id="finale" :text="`${w.finaleTitle} ${finale}`" :lang="state.meta.l" :label="w.readAloud" />{{ finale }}</p>
       </section>
 
+      <!-- A run's fastest table and problem reports (LiveBar puts them here). -->
+      <div id="live-end" />
       <section v-if="report" class="card report">
         <h2>⏱️ {{ w.reportTitle }}</h2>
         <p v-if="report.total != null" class="total">{{ w.reportTotal(clock(report.total)) }}</p>
