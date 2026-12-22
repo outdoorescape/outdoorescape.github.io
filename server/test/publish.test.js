@@ -68,7 +68,6 @@ describe("publishing through the server", () => {
     const no = await member("omer", { can: false });
     expect((await call("GET", "/me", { token: yes })).body.user.canPublish).toBe(true);
     expect((await call("GET", "/me", { token: no })).body.user.canPublish).toBe(false);
-    expect((await call("PUT", "/games/desert", { token: no, body: game() })).body.error).toBe("may-not-publish");
     env.PUBLISH_OPEN = "1";
     expect((await call("GET", "/me", { token: no })).body.user.canPublish).toBe(true);
     expect((await call("PUT", "/games/desert", { token: no, body: game() })).status).toBe(200);
@@ -142,5 +141,131 @@ describe("publishing through the server", () => {
     env.GITHUB_TOKEN = "wrong";
     const r = await call("PUT", "/games/desert", { token, body: game() });
     expect(r).toEqual({ status: 502, body: { error: "github", reason: "bad-token" } });
+  });
+});
+
+describe("members who may not publish on their own", () => {
+  const admin = () => member("ada", { admin: true });
+  const send = async (token, slug = "desert", body = game()) => call("PUT", `/games/${slug}`, { token, body });
+
+  it("sends a request, which waits with its files and publishes nothing", async () => {
+    const omer = await member("omer", { can: false });
+    const r = await send(omer);
+    expect(r.status).toBe(202);
+    expect(r.body).toMatchObject({ waiting: true, request: { slug: "desert", title: "Desert", state: "waiting", event: "ev1" } });
+    expect(gh.files.size).toBe(0);
+    expect(env.FILES.files.has(`requests/${r.body.request.id}.json`)).toBe(true);
+    expect((await call("GET", "/games/requests", { token: omer })).body.requests.map((q) => q.state)).toEqual(["waiting"]);
+  });
+
+  it("keeps one request per address: a newer one replaces it", async () => {
+    const omer = await member("omer", { can: false });
+    const first = (await send(omer)).body.request;
+    await send(omer, "desert", game("Desert 2"));
+    const mine = (await call("GET", "/games/requests", { token: omer })).body.requests;
+    expect(mine.map((q) => [q.title, q.state])).toEqual([["Desert 2", "waiting"], ["Desert", "withdrawn"]]);
+    expect(env.FILES.files.has(`requests/${first.id}.json`)).toBe(false);
+  });
+
+  it("lets an admin look, then approve: published for the member, whose game it is", async () => {
+    const omer = await member("omer", { can: false });
+    const ada = await admin();
+    const { id } = (await send(omer)).body.request;
+    expect((await call("GET", "/me", { token: ada })).body.user.waiting).toBe(1);
+    const list = (await call("GET", "/admin/requests", { token: ada })).body.requests;
+    expect(list).toEqual([expect.objectContaining({ id, slug: "desert", user: expect.objectContaining({ name: "omer" }) })]);
+    const look = (await call("GET", `/admin/requests/${id}`, { token: ada })).body;
+    expect(look.files.find((f) => f.name === "index.html").text).toBe("<h1>Desert</h1>");
+
+    expect((await call("POST", `/admin/requests/${id}/approve`, { token: ada })).body.changed).toContain("index.html");
+    expect(gh.text("desert/index.html")).toBe("<h1>Desert</h1>");
+    expect((await call("GET", "/games", { token: omer })).body.games.map((g) => g.slug)).toEqual(["desert"]);
+    expect((await call("GET", "/games/requests", { token: omer })).body.requests[0].state).toBe("approved");
+    expect((await call("GET", "/me", { token: ada })).body.user.waiting).toBe(0);
+    // Decided once only; and the owner may take their game down themselves.
+    expect((await call("POST", `/admin/requests/${id}/approve`, { token: ada })).status).toBe(409);
+    expect((await call("DELETE", "/games/desert", { token: omer })).body).toEqual({ ok: true });
+    expect(gh.text("desert/index.html")).toBeNull();
+  });
+
+  it("lets an admin turn one down, with a word to the member", async () => {
+    const omer = await member("omer", { can: false });
+    const ada = await admin();
+    const { id } = (await send(omer)).body.request;
+    expect((await call("POST", `/admin/requests/${id}/reject`, { token: ada, body: { note: "Please add a lead" } })).body).toEqual({ ok: true });
+    expect((await call("GET", "/games/requests", { token: omer })).body.requests[0]).toMatchObject({ state: "rejected", note: "Please add a lead" });
+    expect(gh.files.size).toBe(0);
+    expect(env.FILES.files.size).toBe(0);
+    expect((await call("GET", "/admin/requests?state=done", { token: ada })).body.requests[0]).toMatchObject({ id, decidedBy: "ada" });
+  });
+
+  it("moves an approved game from its old address", async () => {
+    const omer = await member("omer", { can: false });
+    const ada = await admin();
+    await call("POST", `/admin/requests/${(await send(omer, "old-name")).body.request.id}/approve`, { token: ada });
+    const { id } = (await send(omer, "new-name", game("Desert", { replaces: "old-name" }))).body.request;
+    expect(gh.text("old-name/index.html")).not.toBeNull();
+    await call("POST", `/admin/requests/${id}/approve`, { token: ada });
+    expect(gh.text("old-name/index.html")).toBeNull();
+    expect(gh.text("new-name/index.html")).not.toBeNull();
+    expect(JSON.parse(gh.text("games.json")).map((g) => g.slug)).toEqual(["new-name"]);
+  });
+
+  it("can't ask for someone else's address, or leave a request that has since lost it", async () => {
+    const dana = await member("dana");
+    const omer = await member("omer", { can: false });
+    const ada = await admin();
+    const { id } = (await send(omer)).body.request;
+    await send(dana); // Dana publishes there first.
+    expect((await call("POST", `/admin/requests/${id}/approve`, { token: ada })).body.error).toBe("taken");
+    expect((await send(omer)).body.error).toBe("taken");
+  });
+
+  it("withdraws, and limits how many wait at once", async () => {
+    const omer = await member("omer", { can: false });
+    const { id } = (await send(omer)).body.request;
+    expect((await call("DELETE", `/games/requests/${id}`, { token: omer })).body).toEqual({ ok: true });
+    expect((await call("GET", "/games/requests", { token: omer })).body.requests[0].state).toBe("withdrawn");
+    for (const n of [1, 2, 3, 4, 5]) expect((await send(omer, `game-${n}`)).status).toBe(202);
+    expect((await send(omer, "game-6")).body.error).toBe("too-many-waiting");
+    // Another member can't withdraw Omer's.
+    const dana = await member("dana", { can: false });
+    const last = (await call("GET", "/games/requests", { token: omer })).body.requests[0].id;
+    expect((await call("DELETE", `/games/requests/${last}`, { token: dana })).status).toBe(404);
+  });
+});
+
+describe("admins and people", () => {
+  it("lists everyone, with what they have and may do", async () => {
+    const ada = await member("ada", { admin: true });
+    const omer = await member("omer", { can: false });
+    await call("PUT", "/events/ev1", { token: omer, body: { event: { id: "ev1", name: "x", stations: [] }, version: 0 } });
+    await call("PUT", "/games/desert", { token: omer, body: game() });
+    const users = (await call("GET", "/admin/users", { token: ada })).body.users;
+    expect(users.find((u) => u.name === "omer")).toMatchObject({ role: "member", canPublish: false, blocked: false, events: 1, games: 0, waiting: 1 });
+    expect(users.find((u) => u.name === "ada")).toMatchObject({ role: "admin" });
+  });
+
+  it("lets an admin allow publishing, make admins and block, and only an admin", async () => {
+    const ada = await member("ada", { admin: true });
+    const omer = await member("omer", { can: false });
+    const id = (await call("GET", "/me", { token: omer })).body.user.id;
+    expect((await call("GET", "/admin/users", { token: omer })).body.error).toBe("not-admin");
+    expect((await call("PATCH", `/admin/users/${id}`, { token: omer, body: { canPublish: true } })).status).toBe(403);
+
+    expect((await call("PATCH", `/admin/users/${id}`, { token: ada, body: { canPublish: true } })).body.user.canPublish).toBe(true);
+    expect((await call("PUT", "/games/desert", { token: omer, body: game() })).status).toBe(200);
+    expect((await call("PATCH", `/admin/users/${id}`, { token: ada, body: { admin: true } })).body.user.role).toBe("admin");
+    await call("PATCH", `/admin/users/${id}`, { token: ada, body: { admin: false } });
+    // Blocking signs them out everywhere.
+    expect((await call("PATCH", `/admin/users/${id}`, { token: ada, body: { blocked: true } })).body.user.blocked).toBe(true);
+    expect((await call("GET", "/me", { token: omer })).status).toBe(401);
+  });
+
+  it("won't let an admin block themselves or drop their own admin", async () => {
+    const ada = await member("ada", { admin: true });
+    const id = (await call("GET", "/me", { token: ada })).body.user.id;
+    expect((await call("PATCH", `/admin/users/${id}`, { token: ada, body: { blocked: true } })).body.error).toBe("not-yourself");
+    expect((await call("PATCH", `/admin/users/${id}`, { token: ada, body: { admin: false } })).body.error).toBe("not-yourself");
   });
 });

@@ -10,11 +10,13 @@
 //                                          409 { error: "changed", version } if it moved on
 //   DELETE /events/:id?version=n          → { ok }
 //   /games…                               publishing: see publish.js
+//   /admin/…                              admins: people and requests, see admin.js
 //
 // A signed-in browser sends "Authorization: Bearer <token>".
 
 import { verifyGoogle } from "./google.js";
-import { Fail, games, mayPublish } from "./publish.js";
+import { Answer, Fail, games, mayPublish } from "./publish.js";
+import { admin, waitingCount } from "./admin.js";
 
 const SESSION_DAYS = 60;
 const MAX_EVENT = 25 * 1024 * 1024; // an event with its pictures
@@ -35,7 +37,7 @@ function cors(req, env) {
   if (!allowed.includes(origin)) return {};
   return {
     "Access-Control-Allow-Origin": origin,
-    "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
+    "Access-Control-Allow-Methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS",
     "Access-Control-Allow-Headers": "Authorization, Content-Type",
     "Access-Control-Max-Age": "86400",
     Vary: "Origin",
@@ -166,15 +168,21 @@ export async function handle(req, env, deps = {}) {
       await env.DB.prepare("DELETE FROM sessions WHERE hash = ?").bind(await sha256(token)).run();
       return reply(req, env, { ok: true });
     }
-    if (path === "/me" && req.method === "GET") return reply(req, env, { user: publicUser(user, env) });
+    if (path === "/me" && req.method === "GET") {
+      // An admin also hears how many games wait for approval.
+      const me = publicUser(user, env);
+      if (user.role === "admin") me.waiting = await waitingCount(env);
+      return reply(req, env, { user: me });
+    }
     if (path === "/events" && req.method === "GET") {
       const { results } = await env.DB.prepare("SELECT id, name, version, updated, size FROM events WHERE owner_id = ? ORDER BY updated DESC")
         .bind(user.id)
         .all();
       return reply(req, env, { events: results });
     }
-    if (path === "/games" || path.startsWith("/games/")) {
-      const out = await games(req, env, user, path, now, deps, readJson);
+    if (path === "/games" || path.startsWith("/games/") || path.startsWith("/admin/")) {
+      const out = path.startsWith("/admin/") ? await admin(req, env, user, path, now, deps, readJson) : await games(req, env, user, path, now, deps, readJson);
+      if (out instanceof Answer) return reply(req, env, out.body, out.status);
       if (out) return reply(req, env, out);
     }
     const m = /^\/events\/([\w-]{1,64})$/.exec(path);
