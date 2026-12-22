@@ -13,6 +13,7 @@ describe("game flow", () => {
   it("finds missing answers, wrong code lengths and dead ends", () => {
     const r = checkFlow([st("1", { answer: "", code: "" }), st("2", { code: "12 3", lockDigits: "4", opens: "" }), st("3")]);
     expect(codes(r[0])).toEqual(["flow-no-answer"]);
+    expect(r[0].issues[0].message).toBeUndefined();
     expect(r[0].status).toBe("warn");
     expect(codes(r[1])).toEqual(["lock-length", "flow-no-opens"]);
     expect(r[1].issues[0]).toMatchObject({ got: 3, want: 4 });
@@ -60,5 +61,12 @@ describe("game flow", () => {
     const [f] = checkFlow(stations, { messageOf: () => "the well is dry" });
     expect(f.issues.map((x) => x.code)).toContain("flow-answer-not-in-message");
     expect(checkFlow(stations, { messageOf: () => "the word is spring" })[0].issues).toEqual([]);
+  });
+
+  it("offers the puzzle's message where a station has no answer", () => {
+    const messageOf = (x) => (x.id === "1" ? " THE KEY IS UNDER THE ROCK " : "");
+    const r = checkFlow([st("1", { answer: "" }), st("2", { answer: "" })], { messageOf });
+    expect(r[0].issues[0]).toMatchObject({ code: "flow-no-answer", message: "THE KEY IS UNDER THE ROCK" });
+    expect(r[1].issues[0].message).toBeUndefined();
   });
 });

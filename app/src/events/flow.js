@@ -31,7 +31,10 @@ export function checkFlow(stations, { empty = new Set(), messageOf = () => "" } 
     const gps = lock === "gps";
     if (gps && !parseLatLon(st.place)) issues.push({ level: "error", code: "flow-gps-no-place" });
     // A GPS lock opens at a place and a key lock with its key: neither needs an answer.
-    if (!gps && lock !== "key" && !code && !norm(st.answer)) issues.push({ level: "warn", code: "flow-no-answer" });
+    const message = String(messageOf(st) || "").trim();
+    // With the puzzle's message on hand, so the studio can offer it as the
+    // answer: it may be the answer, or a question that leads to it.
+    if (!gps && lock !== "key" && !code && !norm(st.answer)) issues.push({ level: "warn", code: "flow-no-answer", ...(message ? { message } : {}) });
     if (HAS_CODE.has(lock) && !code) issues.push({ level: "warn", code: "flow-lock-no-code" });
     for (const x of checkCode(st.code, lock, st.lockDigits)) issues.push({ level: "error", ...x });
     // A key lock: its key waits in an earlier station's box, never behind its own lock.
@@ -40,7 +43,6 @@ export function checkFlow(stations, { empty = new Set(), messageOf = () => "" } 
       if (j < 0) issues.push({ level: "warn", code: "flow-key-where" });
       else if (j >= i) issues.push({ level: "error", code: "flow-key-later", n: j + 1 });
     }
-    const message = String(messageOf(st) || "").trim();
     if (message && !answerReached(message, st.answer)) issues.push({ level: "warn", code: "flow-answer-not-in-message", message, answer: st.answer });
     if (!norm(st.opens) && i < stations.length - 1) issues.push({ level: "warn", code: "flow-no-opens" });
     const same = opens.get(norm(st.opens));

@@ -138,6 +138,11 @@ async function tryGame() {
     tryStatus.value = "";
   }
 }
+// A station without an answer whose puzzle has a message: offer the message.
+const messageForAnswer = (i) => flow.value[i]?.issues.find((x) => x.code === "flow-no-answer")?.message || "";
+function useMessage(i) {
+  event.value.stations[i].answer = messageForAnswer(i);
+}
 const flow = computed(() => (event.value ? (settingsSeen.value, checkFlow(event.value.stations, { empty, messageOf })) : []));
 const problems = computed(() =>
   flow.value
@@ -300,6 +305,7 @@ const teamGames = computed(() =>
         <ul v-if="problems.length" class="problems">
           <li v-for="(p, j) in problems" :key="j" :class="p.level">
             <b>{{ t("ev.station", { n: p.n }) }}:</b> {{ t("problem." + p.code, p) }}
+            <button v-if="p.code === 'flow-no-answer' && p.message" class="use-message" @click="useMessage(p.n - 1)">{{ t("flow.useMessage") }}</button>
           </li>
         </ul>
         <p v-else class="all-good">✓ {{ t("flow.allGood") }}</p>
@@ -444,7 +450,10 @@ const teamGames = computed(() =>
                         </label>
                       </div>
                       <div class="fields">
-                        <label><span>{{ t("gp.stAnswer") }}</span><input type="text" dir="auto" v-model="st.answer" :placeholder="t('flow.answerPh')" /></label>
+                        <label>
+                          <span>{{ t("gp.stAnswer") }}</span><input type="text" dir="auto" v-model="st.answer" :placeholder="t('flow.answerPh')" />
+                          <button v-if="messageForAnswer(i)" type="button" class="use-message" :title="messageForAnswer(i)" @click="useMessage(i)">{{ t("flow.useMessage") }}</button>
+                        </label>
                         <label v-if="lockTypeOf(st) === 'gps'">
                           <span>{{ t("gps.backup") }}</span>
                           <input type="text" dir="auto" v-model="st.code" :placeholder="t('gps.backupPh')" />
@@ -771,6 +780,15 @@ const teamGames = computed(() =>
   display: flex;
   flex-direction: column;
   gap: 3px;
+}
+.use-message {
+  margin-inline-start: 6px;
+  padding: 1px 8px;
+  font-size: 12px;
+}
+label .use-message {
+  margin: 4px 0 0;
+  align-self: flex-start;
 }
 .problems .error {
   color: var(--err);
