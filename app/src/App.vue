@@ -21,7 +21,7 @@ import BrandMark from "./components/BrandMark.vue";
 import { CalendarDays, ChevronDown, LayoutGrid, Menu, Printer, UserRound, X } from "lucide-vue-next";
 import { account } from "./account/account.js";
 // The account page's words load with it; only its name is needed up here.
-addMessages({ he: { "accp.nav": "החשבון שלי" }, en: { "accp.nav": "My account" } });
+addMessages({ he: { "accp.nav": "החשבון שלי", "accp.navSignIn": "התחברות" }, en: { "accp.nav": "My account", "accp.navSignIn": "Sign in" } });
 import { theme, THEMES } from "./theme.js";
 // Signed in: events are saved to the account as they change, from any page.
 if (accountsOn) import("./account/sync.js").then((m) => m.startSync());
@@ -185,12 +185,9 @@ onBeforeUnmount(() => {
       </div>
     </details>
     <a class="events-btn" href="#/events" :class="{ active: eventRoute && eventRoute.view !== 'account' }"><CalendarDays :size="16" aria-hidden="true" />{{ t("ev.nav") }}</a>
-    <a
-      v-if="account.user" class="events-btn me" href="#/account" :class="{ active: eventRoute?.view === 'account' }"
-      :title="t('accp.nav')" :aria-label="t('accp.nav')"
-    >
-      <img v-if="account.user.picture" :src="account.user.picture" alt="" referrerpolicy="no-referrer" />
-      <UserRound v-else :size="16" aria-hidden="true" />
+    <a v-if="accountsOn" class="events-btn me" href="#/account" :class="{ active: eventRoute?.view === 'account' }">
+      <img v-if="account.user?.picture" :src="account.user.picture" alt="" referrerpolicy="no-referrer" />
+      <UserRound v-else :size="16" aria-hidden="true" />{{ account.user ? t("accp.nav") : t("accp.navSignIn") }}
     </a>
     <div class="menu" ref="menu">
       <button class="menu-btn" :aria-expanded="menuOpen" @click="menuOpen = !menuOpen">
@@ -478,12 +475,9 @@ onBeforeUnmount(() => {
   border-radius: var(--r-sm);
   transition: background var(--t-fast) var(--ease);
 }
-.events-btn.me {
-  padding: 4px;
-}
 .events-btn.me img {
-  width: 26px;
-  height: 26px;
+  width: 20px;
+  height: 20px;
   border-radius: 50%;
   display: block;
 }
