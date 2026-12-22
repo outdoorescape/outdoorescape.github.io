@@ -24,8 +24,8 @@ export async function captureSheets(component, settingsKey, roles = ["puzzle"], 
   try {
     const find = () => [...host.querySelectorAll(roles.map((r) => `.sheet[data-role="${r}"]`).join(","))];
     let sheets = [];
-    for (let t = 0; t < 40 && !sheets.length; t++) {
-      await sleep(150);
+    for (let t = 0; t < 120 && !sheets.length; t++) {
+      await sleep(50);
       sheets = find();
     }
     if (!sheets.length) return [];

@@ -89,11 +89,20 @@ async function tryGame() {
     const nameOf = (type) => challengeOf({ type })?.name[pageLang] || "";
     const sheets = [];
     if (ev.play.sheets !== false) {
-      for (const [i, st] of ev.stations.entries()) {
-        tryStatus.value = t("pub.copying", { n: i + 1, of: ev.stations.length });
-        const component = challengeOf(st)?.component;
-        sheets.push(component ? await captureSheets(component, stationKey(ev.id, st.id), ["puzzle"], {}, { cardTheme: gameTheme(ev), teamMark: ev.team || null }) : []);
-      }
+      // A few stations at a time: each mostly waits for its pages to settle.
+      let done = 0;
+      let next = 0;
+      const copy = async () => {
+        while (next < ev.stations.length) {
+          const i = next++;
+          const st = ev.stations[i];
+          const component = challengeOf(st)?.component;
+          sheets[i] = component ? await captureSheets(component, stationKey(ev.id, st.id), ["puzzle"], {}, { cardTheme: gameTheme(ev), teamMark: ev.team || null }) : [];
+          tryStatus.value = t("pub.copying", { n: Math.min(++done + 1, ev.stations.length), of: ev.stations.length });
+        }
+      };
+      tryStatus.value = t("pub.copying", { n: 1, of: ev.stations.length });
+      await Promise.all(Array.from({ length: 4 }, copy));
     }
     tryStatus.value = "…";
     const css = sheets.some((s) => s.length) ? await sheetStyles() : "";
