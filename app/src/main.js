@@ -10,6 +10,8 @@ import "./style.css";
 import "./styles/tool.css";
 import "./theme.js";
 import { installImposition } from "./print/impose.js";
+import { installStaleReload } from "./staleReload.js";
 
+installStaleReload();
 installImposition();
 createApp(App).mount("#app");

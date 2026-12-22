@@ -7,7 +7,9 @@ import "@fontsource/heebo/800.css";
 import "@fontsource/rubik/700.css";
 import "@fontsource/rubik/800.css";
 import "../themes.css";
+import { installStaleReload } from "../staleReload.js";
 
+installStaleReload();
 createApp(PlayApp).mount("#app");
 
 // Once the game has been opened with signal, it opens again without one.
