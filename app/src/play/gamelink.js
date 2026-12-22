@@ -15,6 +15,7 @@ import { hintRule } from "./hinttime.js";
 import { pictureChoices } from "./pickpics.js";
 import { storyText } from "../events/stories.js";
 import { encode } from "../tools/codes/codes.js";
+import { phoneMask, planCamGrille } from "../tools/camgrille/camgrille.js";
 import { DEFAULT_RADIUS, gridFor, parseLatLon, placeSecrets } from "../locks/geo.js";
 
 const enc = new TextEncoder();
@@ -198,6 +199,18 @@ export function morseOf(st, settingsOf) {
   return words.length ? words : null;
 }
 
+/**
+ * What the phone's camera adds to a station, or null: { k: "r" } shows the
+ * camera through a red filter (the red filter message); { k: "g", n, w } a
+ * mask with windows over a letter grid poster (the camera grille).
+ */
+export function cameraOf(st, settingsOf) {
+  if (st.type === "red-filter") return (settingsOf(st) || {}).phone ? { k: "r" } : null;
+  if (st.type !== "camera-grille") return null;
+  const plan = planCamGrille(settingsOf(st) || {});
+  return plan.problems.length ? null : phoneMask(plan);
+}
+
 const lockTypeOf = (st) => st.lockType || (parseInt(st.lockDigits, 10) ? "digits" : "none");
 
 /**
@@ -281,6 +294,9 @@ export async function buildPlay(event, { nameOf = () => "", sheets = [], setting
     // A Morse station: its signals (not the letters), so the phone can flash them.
     const mo = morseOf(st, settingsOf);
     if (mo) content.mo = mo;
+    // Something to look at through the camera: the filter, or the mask.
+    const cm = cameraOf(st, settingsOf);
+    if (cm) content.cm = cm;
     // A key lock: which station's box held its key.
     const holder = lock === "key" ? keyHolder(stations, st) : -1;
     if (holder >= 0 && holder < i) content.ky = { n: holder + 1, ti: stations[holder].title || nameOf(stations[holder].type) };

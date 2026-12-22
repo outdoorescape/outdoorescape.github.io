@@ -7,6 +7,7 @@ import BrandMark from "../components/BrandMark.vue";
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from "vue";
 import LockSim from "../locks/LockSim.vue";
 import SheetView from "./SheetView.vue";
+import CameraView from "./CameraView.vue";
 import CompassLock from "../locks/CompassLock.vue";
 import { answerCheck, answerTries, arriveSalt, normAnswer, normCode, openBox, readHash, readRelease, releaseSalt, saltFor } from "./gamelink.js";
 import { bearing, distance, fixSecrets, parseLatLon } from "../locks/geo.js";
@@ -704,6 +705,7 @@ window.addEventListener("hashchange", async () => {
             <button class="ghost" @click="flashMorse(i)">{{ w.morse.button }}</button>
             <p class="small">{{ w.morse.hint }}</p>
           </div>
+          <CameraView v-if="state.open[i].cm" :key="`cam-${i}`" :cam="state.open[i].cm" :words="w.camera" />
           <SheetView v-if="state.open[i].sh?.length" :sheets="state.open[i].sh" :css="css" :dir="state.meta.l === 'he' ? 'rtl' : 'ltr'" :words="w.sheets" />
 
           <div v-if="state.open[i].h.length" class="hints">

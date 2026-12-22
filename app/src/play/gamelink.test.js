@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { fixSecrets } from "../locks/geo.js";
-import { answerTries, arriveSalt, buildPlay, morseOf, gameLink, normAnswer, normCode, openBox, newReleaseCode, readHash, readRelease, releaseLink, releaseSalt, saltFor, secretsOf, stationLink } from "./gamelink.js";
+import { answerTries, arriveSalt, buildPlay, cameraOf, morseOf, gameLink, normAnswer, normCode, openBox, newReleaseCode, readHash, readRelease, releaseLink, releaseSalt, saltFor, secretsOf, stationLink } from "./gamelink.js";
 
 const event = () => ({
   name: "Desert",
@@ -89,6 +89,22 @@ describe("phone game links", () => {
     const st = await openBox(built.boxes[1], "undertheacacia", saltFor("game1", 1));
     expect(st.mo).toEqual([["...", "---", "..."], ["....", ".."]]);
     expect(JSON.stringify(st)).not.toContain("SOS");
+  });
+
+  it("locks what the camera shows in the box: the red filter, or the grille's windows", async () => {
+    const ev = event();
+    ev.stations[1] = { id: "g", type: "camera-grille", title: "Poster", answer: "BENCH", opens: "Pouch 2" };
+    ev.stations[2] = { id: "r", type: "red-filter", title: "Red", answer: "x" };
+    const settings = { g: { message: "BENCH", seed: 2 }, r: { phone: true } };
+    const settingsOf = (st) => settings[st.id] || {};
+    expect(cameraOf(ev.stations[2], settingsOf)).toEqual({ k: "r" });
+    expect(cameraOf(ev.stations[2], () => ({ phone: false }))).toBeNull();
+    expect(cameraOf({ type: "symbols" }, settingsOf)).toBeNull();
+    const built = await buildPlay(ev, { settingsOf });
+    const st = await openBox(built.boxes[1], "undertheacacia", saltFor("game1", 1));
+    expect(st.cm).toMatchObject({ k: "g", n: 5 });
+    expect(st.cm.w).toHaveLength(5);
+    expect(JSON.stringify(st)).not.toContain("BENCH");
   });
 
   it("opens a compass station with the directions faced, as the phone enters them", async () => {
