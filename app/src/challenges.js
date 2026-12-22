@@ -92,6 +92,21 @@ export const CHALLENGES = [
     component: defineAsyncComponent(() => import("./tools/redfilter/RedFilterTool.vue")),
   },
   {
+    id: "camera-grille",
+    kind: ["hands", "words"],
+    level: 1,
+    gives: ["number", "word", "sentence"],
+    prep: "print",
+    storageKey: "outdoorescape.camgrille.v1",
+    icon: "📷",
+    name: { he: "רשת דרך המצלמה", en: "Camera grille" },
+    desc: {
+      he: "כרזה של אותיות גדולות ברשת. בטלפון נפתחת המצלמה עם מסכה שיש בה חלונות: מיישרים את הפינות וקוראים את התשובה.",
+      en: "A poster of big letters in a grid. The phone opens its camera with a mask that has windows: line up the corners and read the answer.",
+    },
+    component: defineAsyncComponent(() => import("./tools/camgrille/CamGrilleTool.vue")),
+  },
+  {
     id: "overlay",
     kind: ["hands"],
     level: 1,
