@@ -3,6 +3,7 @@
 //   POST   /auth/google   { credential }  → { token, user }   sign in
 //   POST   /auth/signout                  → { ok }
 //   GET    /me                            → { user }   with user.news: { invites, decided, waiting? }
+//   POST   /photos, GET /photos/:id       photos for challenges, kept a month, see photos.js
 //   GET    /events                        → { events: [{ id, name, version, updated, size, role, owner }] }
 //                                          mine (role "owner") and those I co-organise ("organiser")
 //   GET    /events/:id                    → { version, event }
@@ -26,9 +27,10 @@ import { eventRole } from "./access.js";
 import { news, organisers } from "./organisers.js";
 import { players, runs } from "./runs.js";
 import { fetchTry, leaveTry } from "./tries.js";
+import { addPhoto, photoResponse } from "./photos.js";
 
 const SESSION_DAYS = 60;
-const MAX_EVENT = 25 * 1024 * 1024; // an event with its pictures
+const MAX_EVENT = 25 * 1024 * 1024; // (older studios sent the photos inside)
 
 const enc = new TextEncoder();
 async function sha256(text) {
@@ -140,6 +142,9 @@ async function putEvent(req, env, user, id, now) {
   if (length > MAX_EVENT) throw new Fail(413, "too-big");
   const { event, version = 0 } = await readJson(req, MAX_EVENT);
   checkEvent(event, id);
+  // Photos are kept apart, for a month (photos.js); an older studio's copy
+  // inside the event isn't kept.
+  for (const st of event.stations) if (typeof st?.image === "string" && st.image.startsWith("data:")) st.image = null;
   const row = await eventFor(env, user, id);
   const current = row ? row.version : 0;
   if (version !== current) throw new Fail(409, "changed", { version: current });
@@ -183,7 +188,13 @@ export async function handle(req, env, deps = {}) {
       if (out) return reply(req, env, out);
     }
 
+    if (path.startsWith("/photos/") && req.method === "GET") {
+      const res = await photoResponse(env, path, now);
+      if (res) return res;
+    }
+
     const user = await who(req, env, now);
+    if (path === "/photos" && req.method === "POST") return reply(req, env, await addPhoto(req, env, user, now));
     if (path === "/tries" && req.method === "POST") return reply(req, env, await leaveTry(req, env, user, now, readJson));
     if (path === "/auth/signout" && req.method === "POST") {
       const token = /^Bearer (\S+)$/.exec(req.headers.get("Authorization"))[1];

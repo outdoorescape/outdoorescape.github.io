@@ -191,3 +191,68 @@ describe("try-outs left for a phone", () => {
     expect((await call("POST", "/tries", { token: a, body: { boxes: "no" } })).status).toBe(400);
   });
 });
+
+// A tiny JPEG's first bytes are enough for the server to know it.
+const JPEG = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3, 4, 5, 6, 7, 8]);
+async function raw(method, path, { token, bytes, now = NOW } = {}) {
+  const headers = { Origin: ORIGIN };
+  if (token) headers.Authorization = `Bearer ${token}`;
+  return handle(new Request(`https://api.test${path}`, { method, headers, body: bytes }), env, { ...deps, now });
+}
+const DAY = 24 * 60 * 60 * 1000;
+
+describe("photos", () => {
+  it("keeps a photo a month, for anyone with its address, and then deletes it", async () => {
+    const { token, user } = await signIn("g-1");
+    const sent = await (await raw("POST", "/photos", { token, bytes: JPEG })).json();
+    expect(sent.id).toMatch(/^[0-9a-f]{40}$/);
+    expect(sent.expires).toBe(NOW + 30 * DAY);
+    expect(env.FILES.meta.get(`photos/${sent.id}`)).toEqual({ user: user.id, at: String(NOW) });
+
+    const res = await raw("GET", `/photos/${sent.id}`); // no sign-in
+    expect(res.status).toBe(200);
+    expect(res.headers.get("Content-Type")).toBe("image/jpeg");
+    expect(res.headers.get("Access-Control-Allow-Origin")).toBe("*");
+    expect(new Uint8Array(await res.arrayBuffer())).toEqual(JPEG);
+
+    // The same photo again: the same file, and no longer than its month.
+    const again = await (await raw("POST", "/photos", { token, bytes: JPEG, now: NOW + 10 * DAY })).json();
+    expect(again).toEqual(sent);
+
+    expect((await raw("GET", `/photos/${sent.id}`, { now: NOW + 30 * DAY })).status).toBe(404);
+    expect(env.FILES.files.has(`photos/${sent.id}`)).toBe(false);
+    // Sent again after that, it's a new month.
+    const later = await (await raw("POST", "/photos", { token, bytes: JPEG, now: NOW + 31 * DAY })).json();
+    expect(later).toEqual({ id: sent.id, expires: NOW + 61 * DAY });
+  });
+
+  it("is swept by the timer when its month is up", async () => {
+    const { sweepPhotos } = await import("../src/photos.js");
+    const { token } = await signIn("g-1");
+    const { id } = await (await raw("POST", "/photos", { token, bytes: JPEG })).json();
+    await sweepPhotos(env, NOW + 29 * DAY);
+    expect(env.FILES.files.has(`photos/${id}`)).toBe(true);
+    await sweepPhotos(env, NOW + 30 * DAY);
+    expect(env.FILES.files.has(`photos/${id}`)).toBe(false);
+  });
+
+  it("takes only photos, only from someone signed in", async () => {
+    const { token } = await signIn("g-1");
+    expect((await raw("POST", "/photos", { bytes: JPEG })).status).toBe(401);
+    const text = await raw("POST", "/photos", { token, bytes: new TextEncoder().encode("<svg onload=alert(1)>") });
+    expect(text.status).toBe(400);
+    expect((await text.json()).error).toBe("not-a-photo");
+    expect((await raw("GET", "/photos/not-a-photo-id")).status).not.toBe(200);
+  });
+
+  it("doesn't keep photos inside a saved event", async () => {
+    const { token } = await signIn("g-1");
+    const ev = eventOf("ev1");
+    ev.stations[0].image = "data:image/jpeg;base64,AAAA";
+    ev.stations[0].photo = { id: "a".repeat(40) };
+    expect((await call("PUT", "/events/ev1", { token, body: { event: ev, version: 0 } })).status).toBe(200);
+    const back = (await call("GET", "/events/ev1", { token })).body.event;
+    expect(back.stations[0].image).toBeNull();
+    expect(back.stations[0].photo).toEqual({ id: "a".repeat(40) });
+  });
+});

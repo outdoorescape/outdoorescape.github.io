@@ -22,19 +22,36 @@ export function fakeD1() {
 
 export function fakeR2() {
   const files = new Map();
+  const binary = (v) => v instanceof ArrayBuffer || ArrayBuffer.isView(v);
   return {
     files,
     meta: new Map(),
+    types: new Map(),
     async put(key, value, opts = {}) {
-      files.set(key, String(value));
+      files.set(key, binary(value) ? new Uint8Array(value.buffer ? value.buffer.slice(value.byteOffset, value.byteOffset + value.byteLength) : value) : String(value));
       this.meta.set(key, opts.customMetadata || {});
+      this.types.set(key, opts.httpMetadata || {});
     },
     get(key) {
-      return Promise.resolve(files.has(key) ? { text: async () => files.get(key), customMetadata: this.meta.get(key) || {} } : null);
+      if (!files.has(key)) return Promise.resolve(null);
+      const v = files.get(key);
+      const bytes = () => (typeof v === "string" ? new TextEncoder().encode(v) : v);
+      return Promise.resolve({
+        text: async () => (typeof v === "string" ? v : new TextDecoder().decode(v)),
+        arrayBuffer: async () => bytes().slice().buffer,
+        body: bytes(),
+        size: bytes().length,
+        customMetadata: this.meta.get(key) || {},
+        httpMetadata: this.types.get(key) || {},
+      });
+    },
+    async head(key) {
+      return files.has(key) ? { key, customMetadata: this.meta.get(key) || {}, httpMetadata: this.types.get(key) || {} } : null;
     },
     async delete(key) {
       files.delete(key);
       this.meta.delete(key);
+      this.types.delete(key);
     },
     // One page holds everything here.
     async list({ prefix = "" } = {}) {
