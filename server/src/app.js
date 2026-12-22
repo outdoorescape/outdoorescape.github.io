@@ -13,6 +13,8 @@
 //   /events/:id/organisers, /invites, /news   co-organisers and news: see organisers.js
 //   /games…                               publishing: see publish.js
 //   /admin/…                              admins: people and requests, see admin.js
+//   /runs…                                live and long-lived runs of a game, see runs.js
+//   /play/…                               the phone game in a run (no sign-in), see runs.js
 //
 // A signed-in browser sends "Authorization: Bearer <token>".
 
@@ -21,6 +23,7 @@ import { Answer, Fail, games, mayPublish } from "./publish.js";
 import { admin } from "./admin.js";
 import { eventRole } from "./access.js";
 import { news, organisers } from "./organisers.js";
+import { players, runs } from "./runs.js";
 
 const SESSION_DAYS = 60;
 const MAX_EVENT = 25 * 1024 * 1024; // an event with its pictures
@@ -167,6 +170,12 @@ export async function handle(req, env, deps = {}) {
   try {
     if (path === "/auth/google" && req.method === "POST") return reply(req, env, await signIn(req, env, now, deps));
     if (path === "/") return reply(req, env, { ok: true, service: "outdoorescape" });
+    // The phone game in a run: no sign-in, each team has a key of its own.
+    if (path.startsWith("/play/")) {
+      const out = await players(req, env, path, now, readJson);
+      if (out) return reply(req, env, out);
+      throw new Fail(404, "no-such-path");
+    }
 
     const user = await who(req, env, now);
     if (path === "/auth/signout" && req.method === "POST") {
@@ -200,6 +209,10 @@ export async function handle(req, env, deps = {}) {
     if (path === "/games" || path.startsWith("/games/") || path.startsWith("/admin/")) {
       const out = path.startsWith("/admin/") ? await admin(req, env, user, path, now, deps, readJson) : await games(req, env, user, path, now, deps, readJson);
       if (out instanceof Answer) return reply(req, env, out.body, out.status);
+      if (out) return reply(req, env, out);
+    }
+    if (path === "/runs" || path.startsWith("/runs/")) {
+      const out = await runs(req, env, user, path, now, readJson);
       if (out) return reply(req, env, out);
     }
     const shared = await organisers(req, env, user, path, now, readJson);
