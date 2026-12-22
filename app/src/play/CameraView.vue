@@ -2,11 +2,13 @@
 // Look at something printed through the phone. cam is a station's camera
 // layer: { k: "r" } shows the camera through a red filter (the red noise
 // fades, the blue message stays); { k: "g", n, w } puts a dark mask with
-// windows over it, to line up with a letter grid poster by its corners.
+// windows over it, on a letter grid poster: found by its black corners and
+// drawn on it in perspective (automatic), or lined up by hand.
 // The camera opens only on a tap; nothing is recorded or sent.
 import { computed, nextTick, onBeforeUnmount, ref } from "vue";
 import { MARGIN, MARK } from "../tools/camgrille/camgrille.js";
 import { redFilter } from "./camera.js";
+import { findPoster, homography, project } from "./findPoster.js";
 
 const props = defineProps({
   cam: { type: Object, required: true },
@@ -25,6 +27,11 @@ const video = ref(null);
 const photo = ref(null); // a chosen picture instead of the camera
 let stream = null;
 let frame = 0;
+const auto = ref(true); // find the poster by itself, or line it up by hand
+const seen = ref(false); // the poster is in view (automatic)
+let corners = null; // where its corner squares were last seen, smoothed
+let lost = 0; // frames since
+let small = null; // a smaller copy of each frame to look in
 
 const red = computed(() => props.cam.k === "r");
 
@@ -43,7 +50,60 @@ function draw() {
     const img = ctx.getImageData(0, 0, W, H);
     redFilter(img.data, contrast.value);
     ctx.putImageData(img, 0, 0);
+  } else if (auto.value) follow(ctx);
+}
+
+// Automatic: look for the poster in a half-size copy of the frame, steady
+// its corners across frames, and draw the mask on it in perspective.
+const total = () => props.cam.n + 2 * MARGIN;
+function follow(ctx) {
+  small ||= Object.assign(document.createElement("canvas"), { width: W / 2, height: H / 2 });
+  const sctx = small.getContext("2d", { willReadFrequently: true });
+  sctx.drawImage(canvas.value, 0, 0, W / 2, H / 2);
+  const got = findPoster(sctx.getImageData(0, 0, W / 2, H / 2), { total: total(), mark: MARK });
+  if (got) {
+    const now = got.corners.map((p) => ({ x: p.x * 2, y: p.y * 2 }));
+    const jump = corners ? Math.max(...now.map((p, i) => Math.hypot(p.x - corners[i].x, p.y - corners[i].y))) : Infinity;
+    // Small moves are steadied; a big one is the phone moving: follow it.
+    corners = jump < 25 ? now.map((p, i) => ({ x: corners[i].x * 0.5 + p.x * 0.5, y: corners[i].y * 0.5 + p.y * 0.5 })) : now;
+    lost = 0;
+  } else if (++lost > 6) corners = null;
+  seen.value = !!corners;
+  if (corners) paintMask(ctx, corners);
+}
+
+function paintMask(ctx, at) {
+  const { n, w } = props.cam;
+  const c = MARK / 2;
+  const far = total() - MARK / 2;
+  const Hm = homography([{ x: c, y: c }, { x: far, y: c }, { x: c, y: far }, { x: far, y: far }], at);
+  if (!Hm) return;
+  const quad = (x, y, a) => [project(Hm, x, y), project(Hm, x + a, y), project(Hm, x + a, y + a), project(Hm, x, y + a)];
+  const trace = (pts) => {
+    ctx.moveTo(pts[0].x, pts[0].y);
+    for (const p of pts.slice(1)) ctx.lineTo(p.x, p.y);
+    ctx.closePath();
+  };
+  const windows = w.map((k) => quad(MARGIN + (k % n) + 0.06, MARGIN + Math.floor(k / n) + 0.06, 0.88));
+  ctx.beginPath();
+  ctx.rect(0, 0, W, H);
+  windows.forEach(trace);
+  ctx.fillStyle = "rgba(8, 8, 8, 0.9)";
+  ctx.fill("evenodd");
+  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = "#fff";
+  ctx.beginPath();
+  windows.forEach(trace);
+  ctx.stroke();
+  // The corners it locked on to.
+  ctx.strokeStyle = "#4ade80";
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  for (const p of at) {
+    ctx.moveTo(p.x + 9, p.y);
+    ctx.arc(p.x, p.y, 9, 0, Math.PI * 2);
   }
+  ctx.stroke();
 }
 
 async function start() {
@@ -96,7 +156,7 @@ onBeforeUnmount(close);
 // The mask, in a 300 × 400 view: the grid square in the middle, its windows
 // and corner frames cut out of a dark cover.
 const mask = computed(() => {
-  if (red.value) return null;
+  if (red.value || auto.value) return null;
   const { n, w } = props.cam;
   const side = (size.value / 100) * 300;
   const u = side / (n + 2 * MARGIN);
@@ -130,12 +190,19 @@ const mask = computed(() => {
           <rect v-for="(r, i) in mask.corners" :key="'c' + i" :x="r.x" :y="r.y" :width="r.a" :height="r.a" class="corner" />
         </svg>
         <p v-if="failed && !photo" class="fail">{{ words.noCamera }}</p>
+        <p v-else-if="!red && auto" class="seek" :class="{ found: seen }" aria-live="polite">
+          {{ seen ? words.found : words.seeking }}
+        </p>
       </div>
-      <label v-if="mask" class="slide">
+      <div v-if="!red" class="modes" role="radiogroup">
+        <button class="ghost" role="radio" :aria-checked="auto" :class="{ on: auto }" @click="auto = true">{{ words.auto }}</button>
+        <button class="ghost" role="radio" :aria-checked="!auto" :class="{ on: !auto }" @click="auto = false">{{ words.byHand }}</button>
+      </div>
+      <label v-if="mask && !auto" class="slide">
         {{ words.size }}
         <input type="range" min="40" max="100" v-model.number="size" />
       </label>
-      <label v-else class="slide">
+      <label v-else-if="red" class="slide">
         {{ words.contrast }}
         <input type="range" min="0" max="100" v-model.number="contrast" />
       </label>
@@ -215,6 +282,30 @@ const mask = computed(() => {
   fill: none;
   stroke: #ffd23f;
   stroke-width: 1.6;
+}
+.seek {
+  position: absolute;
+  inset: 10px 10px auto;
+  margin: 0;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  font-size: 0.85rem;
+  text-align: center;
+}
+.seek.found {
+  background: rgba(22, 101, 52, 0.85);
+}
+.modes {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+.modes .on {
+  background: color-mix(in srgb, var(--accent-primary, #b5502a) 18%, transparent);
+  border-color: var(--accent-primary, #b5502a);
 }
 .fail {
   position: absolute;
