@@ -1,7 +1,7 @@
 <script setup>
 // Publishing the game to the site: its phone game, public page and sealed
 // organisers' page go to the games' own site, under short addresses.
-import { computed, onMounted, ref, watch } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import "./playMessages.js";
 import "./publishMessages.js";
 import { lang, t } from "../i18n.js";
@@ -13,6 +13,7 @@ import PublishVersions from "./PublishVersions.vue";
 import { gameUrls, PLAY, SITE, slugOf } from "../publish/github.js";
 import { needsApproval, publisher } from "../publish/publisher.js";
 import { loadRequests, requestFor, withdraw } from "../publish/requests.js";
+import { waitUntilLive } from "../publish/live.js";
 import { qrPath } from "../play/qr.js";
 
 const props = defineProps({ event: { type: Object, required: true } });
@@ -48,12 +49,23 @@ async function publish() {
   try {
     const out = await publishGame(props.event, publisher.value, (text) => (status.value = { ok: true, text }));
     gone.value = false;
-    status.value = { ok: true, text: out.waiting ? t("pub.sent") : out.changed.length ? t("pub.done") : t("pub.same") };
+    status.value = { ok: true, text: out.waiting ? t("pub.sent") : out.changed.length ? t("pub.goingLive") : t("pub.same") };
+    if (!out.waiting && out.changed.length) watchLive(out.live);
   } catch (e) {
     status.value = { ok: false, text: t(`pub.err.${e.code || "failed"}`) };
   } finally {
     busy.value = false;
   }
+}
+
+// Published: the site takes a little while to serve it. Say when it does.
+let watching = 0;
+onBeforeUnmount(() => watching++);
+async function watchLive(live) {
+  const mine = ++watching;
+  const ok = await waitUntilLive(live, { stop: () => mine !== watching });
+  if (mine !== watching) return;
+  status.value = { ok, text: ok ? t("pub.liveNow") : t("pub.slowLive") };
 }
 
 // Sent for an admin's approval: what became of it. (A decision older than

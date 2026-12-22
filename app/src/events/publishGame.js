@@ -23,7 +23,8 @@ export const FILES = ["game.json", "index.html", "organisers.html", SHARE_FILE];
  * Publish (or republish) one event, through the server or with a token
  * (`who`, see publisher.js). progress(text) is told
  * what is happening. Returns { changed } (the files that changed on the
- * site), or { waiting } when it waits for an admin's approval.
+ * site, and `live`: what to watch for until the site serves it), or
+ * { waiting } when it waits for an admin's approval.
  * Throws an error whose code names what went wrong.
  */
 export async function publishGame(ev, who, progress = () => {}) {
@@ -104,5 +105,5 @@ export async function publishGame(ev, who, progress = () => {}) {
     return out;
   }
   ev.publish = { slug: slug, at: Date.now() };
-  return out;
+  return { ...out, live: { url: target.data, text: files[0].text } };
 }
