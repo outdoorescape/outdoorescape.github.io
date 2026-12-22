@@ -59,7 +59,7 @@ async function takeTheirs(ev) {
     <template v-else>
       <div class="who">
         <img v-if="account.user.picture" :src="account.user.picture" alt="" referrerpolicy="no-referrer" />
-        <span>{{ t("acc.signedIn", { name: account.user.name || account.user.email }) }}</span>
+        <a href="#/account" class="me">{{ t("acc.signedIn", { name: account.user.name || account.user.email }) }}</a>
         <span class="state" aria-live="polite">
           <template v-if="sync.busy">{{ t("acc.saving") }}</template>
           <template v-else-if="sync.error"><CloudOff :size="15" aria-hidden="true" /> {{ t(`acc.err.${sync.error}`) }}</template>
@@ -110,6 +110,9 @@ async function takeTheirs(ev) {
   align-items: center;
   gap: 10px;
   font-weight: 600;
+}
+.me {
+  color: inherit;
 }
 .who img {
   width: 28px;

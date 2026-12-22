@@ -1,7 +1,7 @@
 <script setup>
 import { computed, defineAsyncComponent, onBeforeUnmount, ref, watch } from "vue";
 import { CHALLENGES } from "./challenges.js";
-import { lang, LANGS, t } from "./i18n.js";
+import { addMessages, lang, LANGS, t } from "./i18n.js";
 import "./events/messages.js";
 import StudioHome from "./StudioHome.vue";
 import "./events/playtestMessages.js";
@@ -18,7 +18,10 @@ import ImposePreview from "./components/ImposePreview.vue";
 import ToastHost from "./components/ToastHost.vue";
 import PagesBar from "./components/PagesBar.vue";
 import BrandMark from "./components/BrandMark.vue";
-import { CalendarDays, ChevronDown, LayoutGrid, Menu, Printer, X } from "lucide-vue-next";
+import { CalendarDays, ChevronDown, LayoutGrid, Menu, Printer, UserRound, X } from "lucide-vue-next";
+import { account } from "./account/account.js";
+// The account page's words load with it; only its name is needed up here.
+addMessages({ he: { "accp.nav": "החשבון שלי" }, en: { "accp.nav": "My account" } });
 import { theme, THEMES } from "./theme.js";
 // Signed in: events are saved to the account as they change, from any page.
 if (accountsOn) import("./account/sync.js").then((m) => m.startSync());
@@ -33,6 +36,7 @@ const GamePage = defineAsyncComponent(() => import("./events/GamePage.vue"));
 const PlaytestImport = defineAsyncComponent(() => import("./events/PlaytestImport.vue"));
 const EventQr = defineAsyncComponent(() => import("./events/EventQr.vue"));
 const PublishSetup = defineAsyncComponent(() => import("./publish/PublishSetup.vue"));
+const AccountPage = defineAsyncComponent(() => import("./account/AccountPage.vue"));
 
 // The colour theme menu in the top bar.
 const themeMenu = ref(null);
@@ -71,6 +75,7 @@ const current = computed(() => CHALLENGES.find((c) => c.id === route.value && c.
 // #/event/<id>/page (the game's web pages)
 const eventRoute = computed(() => {
   if (route.value === "events") return { view: "list" };
+  if (route.value === "account") return { view: "account" };
   // From the front page: straight into the quick-game wizard, or to the examples.
   const start = route.value.match(/^events\/(quick|examples)$/);
   if (start) return { view: "list", start: start[1] };
@@ -108,6 +113,7 @@ const crumbs = computed(() => {
   if (r.view === "teams") list.push({ label: t(r.kind === "hide" ? "ev.teamsHide" : "ev.teamsCards") });
   if (r.view === "publishing") list.push({ label: t("pub.setupHeading") });
   if (r.view === "playtest") list.push({ label: t("pt.nav") });
+  if (r.view === "account") return [{ label: t("accp.nav") }];
   if (event && r.view === "page") list.push({ label: t("gp.nav") });
   if (event && r.view === "qr") list.push({ label: t("play.qr") });
   if (event && r.view === "extra") list.push({ label: t(r.kind === "certificate" ? "ev.certificate" : "ev.storyCard") });
@@ -178,7 +184,14 @@ onBeforeUnmount(() => {
         </div>
       </div>
     </details>
-    <a class="events-btn" href="#/events" :class="{ active: eventRoute }"><CalendarDays :size="16" aria-hidden="true" />{{ t("ev.nav") }}</a>
+    <a class="events-btn" href="#/events" :class="{ active: eventRoute && eventRoute.view !== 'account' }"><CalendarDays :size="16" aria-hidden="true" />{{ t("ev.nav") }}</a>
+    <a
+      v-if="account.user" class="events-btn me" href="#/account" :class="{ active: eventRoute?.view === 'account' }"
+      :title="t('accp.nav')" :aria-label="t('accp.nav')"
+    >
+      <img v-if="account.user.picture" :src="account.user.picture" alt="" referrerpolicy="no-referrer" />
+      <UserRound v-else :size="16" aria-hidden="true" />
+    </a>
     <div class="menu" ref="menu">
       <button class="menu-btn" :aria-expanded="menuOpen" @click="menuOpen = !menuOpen">
         <LayoutGrid :size="16" aria-hidden="true" />{{ t("nav.all") }}<ChevronDown :size="14" class="caret" aria-hidden="true" />
@@ -237,6 +250,7 @@ onBeforeUnmount(() => {
   <PlaytestImport v-else-if="eventRoute?.view === 'playtest'" :data="eventRoute.data" />
   <EventQr v-else-if="eventRoute?.view === 'qr'" :event-id="eventRoute.eventId" />
   <PublishSetup v-else-if="eventRoute?.view === 'publishing'" :back-to="eventRoute.backTo" />
+  <AccountPage v-else-if="eventRoute?.view === 'account'" />
   <TeamsPrint v-else-if="eventRoute?.view === 'teams'" :key="eventRoute.kind" :group="eventRoute.group" :kind="eventRoute.kind" />
   <ExtraPrint v-else-if="eventRoute?.view === 'extra'" :key="`x-${eventRoute.kind}`" :event-id="eventRoute.eventId" :kind="eventRoute.kind" />
   <EventPrint v-else-if="eventRoute?.view === 'print'" :key="eventRoute.kind" :event-id="eventRoute.eventId" :kind="eventRoute.kind" />
@@ -463,6 +477,15 @@ onBeforeUnmount(() => {
   padding: 6px 12px;
   border-radius: var(--r-sm);
   transition: background var(--t-fast) var(--ease);
+}
+.events-btn.me {
+  padding: 4px;
+}
+.events-btn.me img {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: block;
 }
 .events-btn:hover,
 .events-btn.active {
