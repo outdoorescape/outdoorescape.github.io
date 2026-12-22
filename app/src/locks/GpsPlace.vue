@@ -1,11 +1,13 @@
 <script setup>
-// Where a GPS station opens: coordinates (typed, pasted from a maps link,
-// or taken from this device's position) and how close the phone must come.
+// Where a GPS station opens: coordinates (tapped on a map, typed, pasted from
+// a maps link, or taken from this device's position) and how close the phone must come.
 // mode "lock": the place that opens what follows (a GPS lock); "arrive":
 // the place where the station's own challenge waits for the players.
-import { computed, ref } from "vue";
+import { computed, defineAsyncComponent, ref } from "vue";
 import { t } from "../i18n.js";
 import { DEFAULT_RADIUS, formatLatLon, parseLatLon, RADII } from "./geo.js";
+
+const MapPick = defineAsyncComponent(() => import("./MapPick.vue"));
 
 const props = defineProps({
   station: { type: Object, required: true },
@@ -22,6 +24,11 @@ const point = computed(() => parseLatLon(st[placeKey]));
 const mapUrl = computed(() =>
   point.value ? `https://www.openstreetmap.org/?mlat=${point.value.lat}&mlon=${point.value.lon}#map=18/${point.value.lat}/${point.value.lon}` : "",
 );
+const mapOpen = ref(false);
+function picked(at) {
+  st[placeKey] = formatLatLon(at);
+  locating.value = "";
+}
 const locating = ref("");
 function useHere() {
   if (!navigator.geolocation) return (locating.value = "none");
@@ -52,11 +59,13 @@ function useHere() {
       </label>
     </div>
     <div class="row">
+      <button type="button" :class="{ primary: !point && !mapOpen }" :aria-expanded="mapOpen" @click="mapOpen = !mapOpen">🗺 {{ t(mapOpen ? "map.close" : "map.open") }}</button>
       <button type="button" @click="useHere" :disabled="locating === 'looking'">📍 {{ t("gps.here") }}</button>
-      <a v-if="mapUrl" :href="mapUrl" target="_blank" rel="noopener">🗺 {{ t("gps.map") }}</a>
+      <a v-if="mapUrl" :href="mapUrl" target="_blank" rel="noopener">↗ {{ t("gps.map") }}</a>
       <span v-if="st[placeKey] && !point" class="bad">{{ t("gps.unreadable") }}</span>
       <span v-if="locating" class="note">{{ t(`gps.locating.${locating.split(":")[0]}`, { acc: locating.split(":")[1] }) }}</span>
     </div>
+    <MapPick v-if="mapOpen" :point="point" :radius="st[radiusKey]" @pick="picked" />
     <p v-if="st[radiusKey] < 15" class="warn">{{ t("gps.tight") }}</p>
     <label v-if="mode === 'arrive'" class="check">
       <input type="checkbox" v-model="showWay" />
