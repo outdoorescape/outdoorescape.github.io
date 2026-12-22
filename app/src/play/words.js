@@ -123,6 +123,16 @@ export const WORDS = {
       again: "להתחיל שוב",
       aria: "השקף השני: גוררים אותו, או חיצים להזזה",
     },
+    scytale: {
+      thickness: (k) => `מקל של ${k} אותיות בסיבוב`,
+      thinner: "מקל דק יותר",
+      thicker: "מקל עבה יותר",
+      turnUp: "לסובב למעלה",
+      turnDown: "לסובב למטה",
+      turnHint: "גוררים למעלה ולמטה כדי לסובב",
+      hint: "מחליפים את עובי המקל עד שהאותיות בפס המודגש נקראות. מסובבים כדי לקרוא את ההמשך.",
+      aria: "רצועה על מקל: חיצים למעלה ולמטה לסובב, פלוס ומינוס לעובי",
+    },
     wheel: {
       pair: (outer, inner) => `סובבו את העיגול הפנימי עד ש־${inner} מתחת ל־${outer}.`,
       number: (k) => `ההזזה היא ${k}.`,
@@ -286,6 +296,16 @@ export const WORDS = {
       lined: "✨ The sheets line up",
       again: "Start again",
       aria: "The second sheet: drag it, or move it with the arrows",
+    },
+    scytale: {
+      thickness: (k) => `A rod of ${k} letters around`,
+      thinner: "Thinner rod",
+      thicker: "Thicker rod",
+      turnUp: "Turn up",
+      turnDown: "Turn down",
+      turnHint: "Drag up or down to turn it",
+      hint: "Change the rod's thickness until the letters in the bright band read. Turn it to read on.",
+      aria: "A strip on a rod: up and down arrows turn it, plus and minus change its thickness",
     },
     wheel: {
       pair: (outer, inner) => `Turn the inner ring until ${inner} sits under ${outer}.`,
