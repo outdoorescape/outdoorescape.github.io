@@ -6,10 +6,14 @@ const STORAGE_KEY = "outdoorescape.lang";
 
 export const LANGS = { he: { name: "עברית", dir: "rtl" }, en: { name: "English", dir: "ltr" } };
 
+// Outside a browser (tests, building a game's texts) there is nothing to
+// remember the language in, and no page to set it on.
+const inBrowser = typeof window !== "undefined" && typeof localStorage !== "undefined";
+
 function initialLang() {
-  const saved = localStorage.getItem(STORAGE_KEY);
+  const saved = inBrowser ? localStorage.getItem(STORAGE_KEY) : null;
   if (saved && LANGS[saved]) return saved;
-  return (navigator.language || "").startsWith("he") ? "he" : "en";
+  return (globalThis.navigator?.language || "").startsWith("he") ? "he" : "en";
 }
 
 export const lang = ref(initialLang());
@@ -360,6 +364,7 @@ export function t(key, params = {}) {
 
 // After `messages`, since it runs immediately.
 watchEffect(() => {
+  if (!inBrowser) return;
   localStorage.setItem(STORAGE_KEY, lang.value);
   document.documentElement.lang = lang.value;
   document.documentElement.dir = dir.value;
