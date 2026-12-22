@@ -41,6 +41,7 @@ const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.
   paper: "A4",
   landscape: false,
   answerKey: true,
+  apart: false,
   seed: 1,
 }));
 
@@ -66,7 +67,10 @@ const titleMm = computed(() => frame.value.titlePt * PT_TO_MM * 1.9);
 const textPt = computed(() => frame.value.maxPt);
 const lineMm = computed(() => textPt.value * PT_TO_MM * 1.5);
 const note = computed(() => input.note.trim());
-const cut = computed(() => (parseInt(input.rows, 10) || 1) * (parseInt(input.cols, 10) || 1) > 1);
+// Apart: the map on paper with no route, and the route alone on a page for
+// transparency film, laid over the map with the + marks in the corners.
+const apart = computed(() => !!input.apart);
+const cut = computed(() => !apart.value && (parseInt(input.rows, 10) || 1) * (parseInt(input.cols, 10) || 1) > 1);
 
 // The map as large as fits below the title and above the note.
 const mapTop = computed(() => (input.title.trim() ? titleMm.value + frame.value.mark + 3 : frame.value.mark + 2));
@@ -179,7 +183,12 @@ function print() {
         <textarea id="rm-note" class="short" dir="auto" v-model="s.note" :placeholder="t('rm.optional')" />
       </div>
 
-      <div class="row">
+      <div class="checks">
+        <label><input type="checkbox" v-model="s.apart" /> {{ t("rm.apart") }}</label>
+      </div>
+      <p class="hint">{{ t("rm.apartHint") }}</p>
+
+      <div v-if="!s.apart" class="row">
         <div>
           <label for="rm-rows">{{ t("rm.rows") }}</label>
           <input id="rm-rows" type="number" min="1" max="8" step="1" v-model.number="s.rows" />
@@ -197,7 +206,7 @@ function print() {
           </select>
         </div>
       </div>
-      <p class="hint">{{ t("rm.piecesHint") }}</p>
+      <p v-if="!s.apart" class="hint">{{ t("rm.piecesHint") }}</p>
 
       <h2 class="group">{{ t("common.group.page") }}</h2>
       <div class="row">
@@ -237,18 +246,28 @@ function print() {
         <p v-for="(p, i) in problems" :key="i">{{ t("problem." + p.code, p) }}</p>
       </div>
 
-      <p class="print-tip">{{ t(cut && input.labels === "back" ? "rm.printTipBack" : "rm.printTip") }}</p>
+      <p class="print-tip">{{ t(apart ? "rm.printTipApart" : cut && input.labels === "back" ? "rm.printTipBack" : "rm.printTip") }}</p>
     </aside>
 
     <main class="pages" v-if="ok">
-      <PrintSheet :marks="cut && input.labels === 'back'" :geo="frame" :dir="sheetDir" :title="input.title.trim()" :label="t('rm.pageMap')">
+      <PrintSheet :marks="apart || (cut && input.labels === 'back')" :geo="frame" :dir="sheetDir" :title="input.title.trim()" :label="t('rm.pageMap')">
         <div class="place" :style="{ left: mm(area.x), top: mm(area.y) }">
-          <RouteArt v-bind="art" :cuts="cut ? plan.cuts : ''" :pieces="cut && input.labels === 'front' ? plan.pieces : []" />
+          <RouteArt
+            v-bind="art" :points="apart ? [] : art.points"
+            :cuts="cut ? plan.cuts : ''" :pieces="cut && input.labels === 'front' ? plan.pieces : []"
+          />
         </div>
         <p
           v-if="note" class="note"
           :style="{ top: mm(area.y + area.h + 3), left: mm(frame.mark), right: mm(frame.mark), fontSize: `${textPt}pt` }"
         >{{ note }}</p>
+      </PrintSheet>
+
+      <!-- Apart: the route alone, where it lies on the map, for transparency film -->
+      <PrintSheet v-if="apart" film marks :geo="frame" :dir="sheetDir" :label="t('rm.pageFilm')">
+        <div class="place film-edge" :style="{ left: mm(area.x), top: mm(area.y), width: mm(area.w), height: mm(area.h) }">
+          <RouteArt v-bind="art" image="" :north="false" />
+        </div>
       </PrintSheet>
 
       <!-- The back of the map: each piece's number where it will be, seen from behind -->
@@ -309,6 +328,11 @@ function print() {
   font-family: "Heebo", Arial, sans-serif;
   font-weight: 700;
   line-height: 1.5;
+}
+.film-edge {
+  box-sizing: border-box;
+  outline: 0.2mm dashed #999;
+  line-height: 0;
 }
 .key {
   display: flex;
