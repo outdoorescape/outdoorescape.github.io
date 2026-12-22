@@ -31,6 +31,13 @@ export async function signOut() {
   if (token) await api("/auth/signout", { method: "POST", token }).catch(() => {});
 }
 
+/** The account as the server has it now (a name or what it may do changed). */
+export function updateUser(user) {
+  if (!account.user || user?.id !== account.user.id) return;
+  account.user = user;
+  keep();
+}
+
 /** The server said this browser's session is over: forget it. */
 export function sessionEnded() {
   Object.assign(account, { token: "", user: null });

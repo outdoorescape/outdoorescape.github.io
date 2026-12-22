@@ -4,8 +4,9 @@
 import { computed, ref } from "vue";
 import "./publishMessages.js";
 import { lang, t } from "../i18n.js";
-import { groupVersions, listCommits, restoreVersion, versionUrl } from "../publish/github.js";
+import { groupVersions, listCommits, versionUrl } from "../publish/github.js";
 import { token } from "../publish/token.js";
+import { publisher, restoreVersion } from "../publish/publisher.js";
 import { gameEntry } from "../publish/entry.js";
 
 const props = defineProps({ event: { type: Object, required: true }, slug: { type: String, required: true } });
@@ -43,7 +44,7 @@ async function restore(v) {
   busy.value = true;
   emit("status", { ok: true, text: t("ver.restoring") });
   try {
-    await restoreVersion(token.value, props.slug, v.sha, gameEntry(props.event));
+    await restoreVersion(publisher.value, props.slug, v.sha, gameEntry(props.event));
     props.event.publish = { ...props.event.publish, slug: props.slug, restored: { sha: v.sha, at: v.at } };
     emit("restored");
     emit("status", { ok: true, text: t("ver.done") });
@@ -77,11 +78,11 @@ async function restore(v) {
           <div class="files">{{ t("ver.files", { list: v.files.join(" · ") }) }}</div>
           <div class="acts">
             <a :href="versionUrl(slug, v.sha)" target="_blank" rel="noopener">{{ t("ver.view") }}</a>
-            <button v-if="token && v.kind !== 'remove' && v.sha !== liveSha" :disabled="busy" @click="restore(v)">{{ t("ver.restore") }}</button>
+            <button v-if="publisher && v.kind !== 'remove' && v.sha !== liveSha" :disabled="busy" @click="restore(v)">{{ t("ver.restore") }}</button>
           </div>
         </li>
       </ol>
-      <p v-if="!token && versions.length > 1" class="hint small">{{ t("ver.needToken") }}</p>
+      <p v-if="!publisher && versions.length > 1" class="hint small">{{ t("ver.needToken") }}</p>
       <p v-if="capped" class="hint small">{{ t("ver.more") }}</p>
       <p class="hint small">
         {{ t("ver.public") }} <button class="link" :disabled="loading" @click="load">{{ t("ver.reload") }}</button>

@@ -11,7 +11,7 @@ import QuickGame from "./QuickGame.vue";
 import { publishGame } from "./publishGame.js";
 import "./quickMessages.js";
 import "./publishMessages.js";
-import { token } from "../publish/token.js";
+import { publisher } from "../publish/publisher.js";
 import { lang, t } from "../i18n.js";
 import {
   challengeOf,
@@ -90,7 +90,7 @@ async function republishAll() {
     const head = t("pub.allWorking", { k: k + 1, n: list.length, name: ev.name });
     notice.value = { ok: true, text: head };
     try {
-      await publishGame(ev, token.value, (text) => (notice.value = { ok: true, text: `${head} · ${text}` }));
+      await publishGame(ev, publisher.value, (text) => (notice.value = { ok: true, text: `${head} · ${text}` }));
     } catch (e) {
       failed.push(`${ev.name}: ${t(`pub.err.${e.code || "failed"}`)}`);
     }
@@ -135,8 +135,8 @@ onMounted(async () => {
       <button class="ghost" @click="backup" :disabled="!events.length"><Download :size="16" />{{ t("ev.backup") }}</button>
       <input ref="fileInput" type="file" accept=".json,application/json" hidden @change="importFile" />
       <span class="share-hint">{{ t("ev.shareHint") }}</span>
-      <button v-if="token && stale.length" class="primary" :disabled="republishing" @click="republishAll">🚀 {{ t("pub.all", { n: stale.length }) }}</button>
-      <a :class="['pub-chip', token ? 'on' : '']" href="#/publishing">🚀 {{ token ? t("pub.chipOn") : t("pub.chipOff") }}</a>
+      <button v-if="publisher && stale.length" class="primary" :disabled="republishing" @click="republishAll">🚀 {{ t("pub.all", { n: stale.length }) }}</button>
+      <a :class="['pub-chip', publisher ? 'on' : '']" href="#/publishing">🚀 {{ publisher ? t("pub.chipOn") : t("pub.chipOff") }}</a>
     </div>
     <div ref="quickEl" class="quick-anchor"><QuickGame v-if="quick" @close="quick = false" /></div>
     <p v-if="notice" :class="['notice', notice.ok ? 'ok' : 'bad']">{{ notice.text }}</p>

@@ -10,7 +10,8 @@ import DaySheet from "./DaySheet.vue";
 import { CHALLENGES } from "../challenges.js";
 import { sealedPage } from "./seal.js";
 import { buildPlay } from "../play/gamelink.js";
-import { gameUrls, PLAY, MAIN, publishFiles, SITE, slugOf, unpublish } from "../publish/github.js";
+import { gameUrls, PLAY, MAIN, SITE, slugOf } from "../publish/github.js";
+import { publishFiles, unpublish } from "../publish/publisher.js";
 import { gameEntry } from "../publish/entry.js";
 import { SHARE_FILE, shareImage } from "../publish/shareImage.js";
 import { THEMES } from "../theme.js";
@@ -18,11 +19,12 @@ import { THEMES } from "../theme.js";
 export const FILES = ["game.json", "index.html", "organisers.html", SHARE_FILE];
 
 /**
- * Publish (or republish) one event with the token. progress(text) is told
+ * Publish (or republish) one event, through the server or with a token
+ * (`who`, see publisher.js). progress(text) is told
  * what is happening. Returns the list of files that changed on the site.
  * Throws an error whose code names what went wrong.
  */
-export async function publishGame(ev, token, progress = () => {}) {
+export async function publishGame(ev, who, progress = () => {}) {
   const lang = studioLang.value;
   const nameOf = (type) => challengeOf({ type })?.name[ev.page?.lang || lang] || "";
   const slug = slugOf(ev);
@@ -93,9 +95,9 @@ export async function publishGame(ev, token, progress = () => {}) {
   }
   // Without a passphrase there is no organisers' page: take down an old one.
   const remove = page.passphrase.trim() ? [] : ["organisers.html"];
-  const changed = await publishFiles(token, slug, files, entry, { remove });
+  const changed = await publishFiles(who, slug, files, entry, { remove, event: ev.id });
   // A game moved to a new name: take the old one down.
-  if (ev.publish?.slug && ev.publish.slug !== slug) await unpublish(token, ev.publish.slug, FILES);
+  if (ev.publish?.slug && ev.publish.slug !== slug) await unpublish(who, ev.publish.slug, FILES);
   ev.publish = { slug: slug, at: Date.now() };
   return changed;
 }

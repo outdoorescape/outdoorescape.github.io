@@ -5,6 +5,8 @@ import { SERVER } from "./config.js";
 // Tests point the calls elsewhere (the server's own code, in memory).
 const how = { server: SERVER, fetcher: (...a) => fetch(...a) };
 export const configure = (opts) => Object.assign(how, opts);
+/** Is there a server to call? */
+export const hasServer = () => !!how.server;
 
 export async function api(path, { method = "GET", body, token, server = how.server, fetcher = how.fetcher } = {}) {
   let res;

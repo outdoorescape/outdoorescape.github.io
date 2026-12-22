@@ -11,7 +11,7 @@ import { publishGame } from "./publishGame.js";
 import DeleteEventDialog from "./DeleteEventDialog.vue";
 import PublishVersions from "./PublishVersions.vue";
 import { gameUrls, PLAY, SITE, slugOf } from "../publish/github.js";
-import { token } from "../publish/token.js";
+import { publisher } from "../publish/publisher.js";
 import { qrPath } from "../play/qr.js";
 
 const props = defineProps({ event: { type: Object, required: true } });
@@ -45,7 +45,7 @@ async function publish() {
   busy.value = true;
   status.value = { ok: true, text: t("pub.working") };
   try {
-    const changed = await publishGame(props.event, token.value, (text) => (status.value = { ok: true, text }));
+    const changed = await publishGame(props.event, publisher.value, (text) => (status.value = { ok: true, text }));
     gone.value = false;
     status.value = { ok: true, text: changed.length ? t("pub.done") : t("pub.same") };
   } catch (e) {
@@ -94,7 +94,7 @@ const when = computed(() => fmt(props.event.publish?.at));
       </span>
     </div>
 
-    <template v-if="!token">
+    <template v-if="!publisher">
       <p class="hint">{{ t("pub.lead") }}</p>
       <div class="row">
         <a class="button primary" :href="`#/publishing/${event.id}`">{{ t("pub.connect") }}</a>

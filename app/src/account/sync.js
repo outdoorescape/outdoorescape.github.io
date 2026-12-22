@@ -4,7 +4,7 @@
 // moment later; a change made elsewhere meanwhile (another computer, another
 // tab) is caught by the version and left for the person to choose.
 import { nextTick, reactive, watch } from "vue";
-import { account, sessionEnded } from "./account.js";
+import { account, sessionEnded, updateUser } from "./account.js";
 import { api } from "./api.js";
 import { events, exportEvents, findEvent, importEvents } from "../events/events.js";
 
@@ -67,6 +67,8 @@ export async function refresh() {
   if (!account.user) return;
   try {
     sync.remote = (await api("/events", { token: account.token })).events;
+    // What the account may do (publish, for one) can change on the server.
+    updateUser((await api("/me", { token: account.token })).user);
     sync.error = "";
   } catch (e) {
     failed(e);
