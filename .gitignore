@@ -1,3 +1,5 @@
 private/
+secrets/
 .wrangler/
 *.local
+node_modules/
