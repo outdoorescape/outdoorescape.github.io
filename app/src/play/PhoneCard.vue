@@ -8,6 +8,9 @@
 //                answer (f: letters per word; first: the first box marked)
 //   { m: [{ n, a, b }] }   matches: two teams, a box for each one's goals
 //   { fill, f, ltr? }      a label with boxes to fill
+//   { c, ltr? }  a code or cipher text: large, its spaces and lines kept
+//   { l: [text] }          a list (bullets)
+//   { hr: 1 }    a dividing line (between cards that print apart)
 // What's typed in the boxes stays on this phone, for this station.
 import { reactive, watch } from "vue";
 
@@ -101,6 +104,11 @@ const range = (n) => Array.from({ length: n }, (_, i) => i);
           <span class="team">{{ m.b }}</span>
         </li>
       </ol>
+      <p v-else-if="blk.c != null" class="code" :dir="blk.ltr ? 'ltr' : null">{{ blk.c }}</p>
+      <ul v-else-if="blk.l" class="list">
+        <li v-for="(x, k) in blk.l" :key="k">{{ x }}</li>
+      </ul>
+      <hr v-else-if="blk.hr" />
       <div v-else-if="blk.fill != null" class="fill">
         <p class="strong">{{ blk.fill }}</p>
         <p class="boxes" :dir="blk.ltr ? 'ltr' : null">
@@ -139,6 +147,7 @@ h3 {
 }
 p {
   margin: 0 0 10px;
+  white-space: pre-line; /* a line break in the text stays one */
 }
 .strong {
   font-weight: 700;
@@ -233,5 +242,28 @@ td.name {
 }
 .fill {
   margin-bottom: 8px;
+}
+.code {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #fff;
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.list {
+  margin: 0 0 12px;
+  padding-inline-start: 22px;
+}
+.list li {
+  margin-bottom: 4px;
+}
+hr {
+  border: 0;
+  border-top: 1.5px dashed rgb(0 0 0 / 0.2);
+  margin: 14px 0;
 }
 </style>
