@@ -20,6 +20,7 @@ import PagesBar from "./components/PagesBar.vue";
 import BrandMark from "./components/BrandMark.vue";
 import { CalendarDays, ChevronDown, LayoutGrid, Menu, Printer, UserRound, X } from "lucide-vue-next";
 import { account } from "./account/account.js";
+import { newsCount } from "./account/organisers.js";
 // The account page's words load with it; only its name is needed up here.
 addMessages({ he: { "accp.nav": "החשבון שלי", "accp.navSignIn": "התחברות", "adm.nav": "ניהול" }, en: { "accp.nav": "My account", "accp.navSignIn": "Sign in", "adm.nav": "Admin" } });
 import { theme, THEMES } from "./theme.js";
@@ -191,6 +192,7 @@ onBeforeUnmount(() => {
     <a v-if="accountsOn" class="events-btn me" href="#/account" :class="{ active: ['account', 'admin'].includes(eventRoute?.view) }">
       <img v-if="account.user?.picture" :src="account.user.picture" alt="" referrerpolicy="no-referrer" />
       <UserRound v-else :size="16" aria-hidden="true" />{{ account.user ? t("accp.nav") : t("accp.navSignIn") }}
+      <span v-if="newsCount(account.user)" class="news-dot" :aria-label="String(newsCount(account.user))">{{ newsCount(account.user) }}</span>
     </a>
     <div class="menu" ref="menu">
       <button class="menu-btn" :aria-expanded="menuOpen" @click="menuOpen = !menuOpen">
@@ -478,6 +480,18 @@ onBeforeUnmount(() => {
   padding: 6px 12px;
   border-radius: var(--r-sm);
   transition: background var(--t-fast) var(--ease);
+}
+.news-dot {
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #e8590c;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
 }
 .events-btn.me img {
   width: 20px;

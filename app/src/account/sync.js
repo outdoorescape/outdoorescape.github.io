@@ -11,7 +11,8 @@ import { events, exportEvents, findEvent, importEvents } from "../events/events.
 export const sync = reactive({
   busy: 0, // saves under way
   error: "", // the last failure's code, until a save works
-  remote: [], // the account's list: [{ id, name, version, updated, size }]
+  remote: [], // the account's list: [{ id, name, version, updated, size, role, owner, updatedBy }]
+  checked: 0, // when the list was last fetched
 });
 
 const mine = (ev) => !!account.user && ev.server?.user === account.user.id;
@@ -43,7 +44,7 @@ export async function saveEvent(ev, { force = false } = {}) {
   sync.busy++;
   try {
     const { version } = await api(`/events/${ev.id}`, { method: "PUT", body: { event: bundleOf(ev), version: base }, token: account.token });
-    ev.server = { user: account.user.id, version, saved: stamp };
+    ev.server = { user: account.user.id, version, saved: stamp, ...(ev.server?.role ? { role: ev.server.role } : {}) };
     sync.error = "";
     return true;
   } catch (e) {
@@ -67,8 +68,22 @@ export async function refresh() {
   if (!account.user) return;
   try {
     sync.remote = (await api("/events", { token: account.token })).events;
-    // What the account may do (publish, for one) can change on the server.
+    sync.checked = Date.now();
+    // What the account may do (publish, for one), and its news, can change on the server.
     updateUser((await api("/me", { token: account.token })).user);
+    // Saved since from elsewhere (a co-organiser, another computer), and not
+    // changed here: take the newer copy. Changed here too, the next save
+    // finds the clash and asks.
+    const listed = new Set();
+    for (const r of sync.remote) {
+      listed.add(r.id);
+      let ev = findEvent(r.id);
+      if (ev && mine(ev) && !ev.server.conflict && r.version > ev.server.version && !unsaved(ev)) ev = await bringHere(r.id);
+      if (ev && mine(ev)) ev.server.role = r.role;
+    }
+    // Shared with me before, and no longer (the owner took me off, or deleted
+    // it): this copy stays here, but stops being saved to the account.
+    for (const ev of events) if (mine(ev) && ev.server.role === "organiser" && !listed.has(ev.id)) ev.server = null;
     sync.error = "";
   } catch (e) {
     failed(e);
@@ -84,7 +99,8 @@ export async function bringHere(id) {
   await nextTick();
   const ev = findEvent(id);
   ev.updated ||= Date.now();
-  ev.server = { user: account.user.id, version, saved: ev.updated };
+  const role = sync.remote.find((r) => r.id === id)?.role;
+  ev.server = { user: account.user.id, version, saved: ev.updated, ...(role ? { role } : {}) };
   return ev;
 }
 
@@ -129,4 +145,10 @@ export function startSync({ delay = 2500 } = {}) {
     },
     { immediate: true },
   );
+  // Look again now and then while the studio is in view, and on coming back to it.
+  if (typeof document !== "undefined") {
+    const again = () => document.visibilityState === "visible" && account.user && Date.now() - sync.checked > 60_000 && refresh();
+    document.addEventListener("visibilitychange", again);
+    setInterval(again, 3 * 60_000);
+  }
 }

@@ -41,6 +41,7 @@ import StationThumb from "./StationThumb.vue";
 import PlayPanel from "./PlayPanel.vue";
 import PlaytestsPanel from "./PlaytestsPanel.vue";
 import PublishPanel from "./PublishPanel.vue";
+import OrganisersPanel from "./OrganisersPanel.vue";
 import DeleteEventDialog from "./DeleteEventDialog.vue";
 
 const props = defineProps({ eventId: { type: String, required: true } });
@@ -512,6 +513,7 @@ const teamGames = computed(() =>
 
       <section v-show="tab === 'web'" class="pane">
         <PublishPanel :event="event" />
+        <OrganisersPanel :event="event" />
         <PlayPanel :event="event" />
         <PlaytestsPanel :event="event" />
         <div class="web-page">

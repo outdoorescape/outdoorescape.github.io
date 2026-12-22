@@ -13,6 +13,7 @@ import { account, signOut } from "./account.js";
 import { bringHere, refresh, saveEvent, startSync, sync, unsaved } from "./sync.js";
 import { events, findEvent } from "../events/events.js";
 import AccountBar from "./AccountBar.vue";
+import AccountNews from "./AccountNews.vue";
 
 onMounted(() => {
   if (!accountsOn) return;
@@ -81,6 +82,8 @@ async function leave() {
           </span>
         </div>
       </section>
+
+      <AccountNews :key="user.id" />
 
       <a v-if="user.role === 'admin'" class="card admin-link" href="#/admin">
         <strong>🛡️ {{ t("accp.adminLink") }}</strong>

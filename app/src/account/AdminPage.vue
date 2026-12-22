@@ -33,7 +33,10 @@ const notes = ref({});
 
 async function loadWaiting() {
   waiting.value = await listRequests("waiting");
-  if (account.user) account.user.waiting = waiting.value.length;
+  if (account.user) {
+    account.user.waiting = waiting.value.length;
+    if (account.user.news) account.user.news.waiting = waiting.value.length;
+  }
 }
 async function look(r) {
   if (open.value?.id === r.id) return (open.value = null);
