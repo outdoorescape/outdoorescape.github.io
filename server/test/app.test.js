@@ -256,3 +256,47 @@ describe("photos", () => {
     expect(back.stations[0].photo).toEqual({ id: "a".repeat(40) });
   });
 });
+
+describe("deleting an account", () => {
+  it("deletes its events, photos and sign-ins, and leaves others' events", async () => {
+    const dana = await signIn("g-1");
+    const noa = await signIn("g-2", "Noa");
+    await call("PUT", "/events/mine", { token: dana.token, body: { event: eventOf("mine"), version: 0 } });
+    await call("PUT", "/events/theirs", { token: noa.token, body: { event: eventOf("theirs"), version: 0 } });
+    env.DB.raw.prepare("INSERT INTO event_organisers (event_id, email, user_id, invited_by, created) VALUES ('theirs', 'g-1@x.org', ?, ?, 1)").run(dana.user.id, noa.user.id);
+    const { id } = await (await raw("POST", "/photos", { token: dana.token, bytes: JPEG })).json();
+
+    // It has to be confirmed with the account's email.
+    expect((await call("DELETE", "/me", { token: dana.token, body: { confirm: "nope" } })).status).toBe(400);
+    expect((await call("DELETE", "/me", { token: dana.token, body: { confirm: "G-1@x.org" } })).body).toEqual({ ok: true });
+
+    expect([...env.FILES.files.keys()].filter((k) => k.startsWith("events/mine") || k.startsWith("photos/"))).toEqual([]);
+    expect(env.FILES.files.has("events/theirs/1.json")).toBe(true);
+    expect(env.DB.raw.prepare("SELECT count(*) AS n FROM event_organisers").get().n).toBe(0);
+    expect(env.DB.raw.prepare("SELECT count(*) AS n FROM users").get().n).toBe(1);
+    expect((await call("GET", "/me", { token: dana.token })).status).toBe(401);
+    expect((await call("GET", "/events", { token: noa.token })).body.events.map((e) => e.id)).toEqual(["theirs"]);
+    expect(id).toBeTruthy();
+  });
+
+  it("is refused while it has games on the site", async () => {
+    const dana = await signIn("g-1");
+    env.DB.raw.prepare("INSERT INTO games (slug, owner_id, created, updated) VALUES ('game-x', ?, 1, 1)").run(dana.user.id);
+    const r = await call("DELETE", "/me", { token: dana.token, body: { confirm: "g-1@x.org" } });
+    expect(r.status).toBe(409);
+    expect(r.body).toEqual({ error: "has-games", games: ["game-x"] });
+  });
+});
+
+describe("deleting an event", () => {
+  it("deletes its live runs, their teams and what they sent", async () => {
+    const { token } = await signIn("g-1");
+    await call("PUT", "/events/ev1", { token, body: { event: eventOf("ev1"), version: 0 } });
+    const db = env.DB.raw;
+    db.prepare("INSERT INTO runs (id, game_id, event_id, started_by, kind, stations, state, created) VALUES ('r1', 'g', 'ev1', 'u', 'live', 3, 'on', 1)").run();
+    db.prepare("INSERT INTO run_teams (id, run_id, name, key_hash, joined, seen) VALUES ('t1', 'r1', 'Foxes', 'h', 1, 1)").run();
+    db.prepare("INSERT INTO run_reports (run_id, team_id, station, text, created) VALUES ('r1', 't1', 1, 'stuck', 1)").run();
+    expect((await call("DELETE", "/events/ev1?version=1", { token })).body).toEqual({ ok: true });
+    for (const table of ["runs", "run_teams", "run_reports"]) expect(db.prepare(`SELECT count(*) AS n FROM ${table}`).get().n).toBe(0);
+  });
+});

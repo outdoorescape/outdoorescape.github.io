@@ -3,6 +3,7 @@
 //   POST   /auth/google   { credential }  → { token, user }   sign in
 //   POST   /auth/signout                  → { ok }
 //   GET    /me                            → { user }   with user.news: { invites, decided, waiting? }
+//   DELETE /me    { confirm: email }      → { ok }   the account and all kept for it, see account.js
 //   POST   /photos, GET /photos/:id       photos for challenges, kept a month, see photos.js
 //   GET    /events                        → { events: [{ id, name, version, updated, size, role, owner }] }
 //                                          mine (role "owner") and those I co-organise ("organiser")
@@ -28,6 +29,7 @@ import { news, organisers } from "./organisers.js";
 import { players, runs } from "./runs.js";
 import { fetchTry, leaveTry } from "./tries.js";
 import { addPhoto, photoResponse } from "./photos.js";
+import { deleteAccount } from "./account.js";
 
 const SESSION_DAYS = 60;
 const MAX_EVENT = 25 * 1024 * 1024; // (older studios sent the photos inside)
@@ -195,6 +197,7 @@ export async function handle(req, env, deps = {}) {
 
     const user = await who(req, env, now);
     if (path === "/photos" && req.method === "POST") return reply(req, env, await addPhoto(req, env, user, now));
+    if (path === "/me" && req.method === "DELETE") return reply(req, env, await deleteAccount(req, env, user, now, readJson));
     if (path === "/tries" && req.method === "POST") return reply(req, env, await leaveTry(req, env, user, now, readJson));
     if (path === "/auth/signout" && req.method === "POST") {
       const token = /^Bearer (\S+)$/.exec(req.headers.get("Authorization"))[1];
@@ -257,6 +260,10 @@ export async function handle(req, env, deps = {}) {
         if (base !== row.version) throw new Fail(409, "changed", { version: row.version });
         await env.DB.prepare("DELETE FROM events WHERE id = ?").bind(id).run();
         await env.DB.prepare("DELETE FROM event_organisers WHERE event_id = ?").bind(id).run();
+        // Its live runs, with the teams and what they sent, go too.
+        await env.DB.prepare("DELETE FROM run_reports WHERE run_id IN (SELECT id FROM runs WHERE event_id = ?)").bind(id).run();
+        await env.DB.prepare("DELETE FROM run_teams WHERE run_id IN (SELECT id FROM runs WHERE event_id = ?)").bind(id).run();
+        await env.DB.prepare("DELETE FROM runs WHERE event_id = ?").bind(id).run();
         for (let v = Math.max(1, row.version - KEEP_VERSIONS); v <= row.version; v++) await env.FILES.delete(eventKey(id, v));
         return reply(req, env, { ok: true });
       }
