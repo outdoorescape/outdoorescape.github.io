@@ -116,6 +116,14 @@ export const WORDS = {
       send: "שליחה",
       cancel: "ביטול",
     },
+    wheel: {
+      pair: (outer, inner) => `סובבו את העיגול הפנימי עד ש־${inner} מתחת ל־${outer}.`,
+      number: (k) => `ההזזה היא ${k}.`,
+      hint: "גוררים את העיגול הפנימי בסיבוב (או בחיצים). מוצאים כל אות של המסר בעיגול הפנימי, וקוראים את האות שמעליה בעיגול החיצוני.",
+      aria: "גלגל צופן: חיצים לסובב את העיגול הפנימי",
+      left: "לסובב אחורה",
+      right: "לסובב קדימה",
+    },
     camera: {
       red: "📷 להסתכל דרך מסנן אדום",
       grid: "📷 להסתכל דרך המסכה",
@@ -264,6 +272,14 @@ export const WORDS = {
       reported: "Thanks! The report went to whoever made the game.",
       send: "Send",
       cancel: "Cancel",
+    },
+    wheel: {
+      pair: (outer, inner) => `Turn the inner ring until ${inner} sits under ${outer}.`,
+      number: (k) => `The shift is ${k}.`,
+      hint: "Drag the inner ring round (or use the arrows). Find each letter of the message on the inner ring and read the letter above it on the outer ring.",
+      aria: "Cipher wheel: arrows turn the inner ring",
+      left: "Turn back",
+      right: "Turn on",
     },
     camera: {
       red: "📷 Look through a red filter",
