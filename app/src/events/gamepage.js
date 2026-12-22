@@ -457,12 +457,17 @@ const factHtml = (f) => esc(f).replace(/(^|\s)(\d[\d.,:–\-+]*[a-z]?)/i, (m, a,
  * challengeOf(type): { id, icon, name } of a station's challenge, in the page's language.
  * share: { url, image, description } for a shared link's preview.
  */
-/** "Last updated: …": when the game itself last changed, as a date in the page's language. */
-function updatedLine(event, w, lang) {
-  const at = event.updated;
-  if (!at) return "";
-  const when = new Date(at).toLocaleDateString(lang === "he" ? "he-IL" : "en-GB", { day: "numeric", month: "long", year: "numeric" });
-  return ` · <span class="updated">${esc(w.updated(when))}</span>`;
+/** dd/mm/YYYY HH:MM, the same in every language (the publisher's local time). */
+export function stamp(at) {
+  const d = new Date(at);
+  const two = (n) => String(n).padStart(2, "0");
+  return `${two(d.getDate())}/${two(d.getMonth() + 1)}/${d.getFullYear()} ${two(d.getHours())}:${two(d.getMinutes())}`;
+}
+
+/** "Last updated: …": when the game itself last changed. */
+function updatedLine(event, w) {
+  if (!event.updated) return "";
+  return ` · <span class="updated" dir="auto">${esc(w.updated(`\u2066${stamp(event.updated)}\u2069`))}</span>`;
 }
 
 export function buildPublicPage(
@@ -574,7 +579,7 @@ ${links.map(([label, url]) => `      <a class="btn ghost" href="${esc(safeUrl(ur
   </div>
 </main>
 
-<footer><div class="wrap">Outdoor Escape · ${esc(title)}${updatedLine(event, w, page.lang)}</div></footer>
+<footer><div class="wrap">Outdoor Escape · ${esc(title)}${updatedLine(event, w)}</div></footer>
 </body>
 </html>
 `;
@@ -871,7 +876,7 @@ ${page.notes.trim() ? `  <section>\n    <h2>${w.notes}</h2>\n    ${richText(page
 ${links.length ? `  <section>\n    <h2>${w.links}</h2>\n    <ul class="plain">${links.map(([label, url]) => `<li><a href="${esc(safeUrl(url))}" target="_blank" rel="noopener">${esc(label || url)}</a></li>`).join("")}</ul>\n  </section>` : ""}
 </main>
 
-<footer><div class="wrap"><a href="${esc(publicFile)}">${w.publicPage}</a> · Outdoor Escape${updatedLine(event, w, page.lang)}</div></footer>
+<footer><div class="wrap"><a href="${esc(publicFile)}">${w.publicPage}</a> · Outdoor Escape${updatedLine(event, w)}</div></footer>
 <script>${ORG_SCRIPT}</script>
 </body>
 </html>

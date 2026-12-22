@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildGameFiles, buildOrganiserPage, buildPublicPage, challengeLookup, fileNames, locksNeeded, pageProblems, richText } from "./gamepage.js";
+import { buildGameFiles, buildOrganiserPage, buildPublicPage, challengeLookup, fileNames, locksNeeded, pageProblems, richText, stamp } from "./gamepage.js";
 import { CHALLENGES } from "../challenges.js";
 import { sealedDataOf, unseal } from "./seal.js";
 
@@ -32,12 +32,13 @@ describe("game pages", () => {
     expect(html).toContain('<a href="https://example.org/a" target="_blank" rel="noopener">https://example.org/a</a>.');
   });
 
-  it("says in the footer when the game last changed, in the page's language", () => {
-    const at = Date.UTC(2026, 11, 22, 10);
-    expect(buildPublicPage({ ...event(), updated: at })).toContain('<span class="updated">Last updated: 22 December 2026</span></div></footer>');
-    expect(buildOrganiserPage({ ...event(), updated: at })).toContain("Last updated: 22 December 2026");
+  it("says in the footer when the game last changed, as dd/mm/YYYY HH:MM in every language", () => {
+    const at = new Date(2026, 11, 2, 9, 5).getTime(); // local time, as the publisher's browser has it
+    expect(stamp(at)).toBe("02/12/2026 09:05");
+    expect(buildPublicPage({ ...event(), updated: at })).toContain("Last updated: \u206602/12/2026 09:05\u2069</span></div></footer>");
+    expect(buildOrganiserPage({ ...event(), updated: at })).toContain("Last updated: \u206602/12/2026 09:05\u2069");
     const he = { ...event(), updated: at, page: { ...event().page, lang: "he" } };
-    expect(buildPublicPage(he)).toContain("עודכן לאחרונה: 22 בדצמבר 2026");
+    expect(buildPublicPage(he)).toContain("עודכן לאחרונה: \u206602/12/2026 09:05\u2069");
     // Never changed (an old event): no date.
     expect(buildPublicPage(event())).not.toContain('class="updated"');
   });
