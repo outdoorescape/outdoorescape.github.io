@@ -650,4 +650,19 @@ export const CHALLENGES = [
     },
     component: defineAsyncComponent(() => import("./tools/clocks/ClocksTool.vue")),
   },
+  {
+    id: "pyramid",
+    kind: ["logic"],
+    level: 2,
+    gives: ["number"],
+    prep: "print",
+    storageKey: "outdoorescape.pyramid.v1",
+    icon: "🔺",
+    name: { he: "פירמידת מספרים", en: "Number pyramid" },
+    desc: {
+      he: "כל לבנה היא סכום שתי הלבנים שמתחתיה. משלימים את החסרות בחיבור ובחיסור, והמספר שבראש הוא הקוד.",
+      en: "Each brick is the sum of the two under it. Fill in the missing ones by adding and taking away; the number at the top is the code.",
+    },
+    component: defineAsyncComponent(() => import("./tools/pyramid/PyramidTool.vue")),
+  },
 ];
