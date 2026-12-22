@@ -1,7 +1,7 @@
 <script setup>
 // Publishing the game to the site: its phone game, public page and sealed
 // organisers' page go to the games' own site, under short addresses.
-import { computed, ref, watch } from "vue";
+import { computed, onMounted, ref, watch } from "vue";
 import "./playMessages.js";
 import "./publishMessages.js";
 import { lang, t } from "../i18n.js";
@@ -11,7 +11,8 @@ import { publishGame } from "./publishGame.js";
 import DeleteEventDialog from "./DeleteEventDialog.vue";
 import PublishVersions from "./PublishVersions.vue";
 import { gameUrls, PLAY, SITE, slugOf } from "../publish/github.js";
-import { publisher } from "../publish/publisher.js";
+import { needsApproval, publisher } from "../publish/publisher.js";
+import { loadRequests, requestFor, withdraw } from "../publish/requests.js";
 import { qrPath } from "../play/qr.js";
 
 const props = defineProps({ event: { type: Object, required: true } });
@@ -45,13 +46,31 @@ async function publish() {
   busy.value = true;
   status.value = { ok: true, text: t("pub.working") };
   try {
-    const changed = await publishGame(props.event, publisher.value, (text) => (status.value = { ok: true, text }));
+    const out = await publishGame(props.event, publisher.value, (text) => (status.value = { ok: true, text }));
     gone.value = false;
-    status.value = { ok: true, text: changed.length ? t("pub.done") : t("pub.same") };
+    status.value = { ok: true, text: out.waiting ? t("pub.sent") : out.changed.length ? t("pub.done") : t("pub.same") };
   } catch (e) {
     status.value = { ok: false, text: t(`pub.err.${e.code || "failed"}`) };
   } finally {
     busy.value = false;
+  }
+}
+
+// Sent for an admin's approval: what became of it. (A decision older than
+// the last publish is old news.)
+onMounted(loadRequests);
+const request = computed(() => {
+  const r = requestFor(props.event.id);
+  if (!r || r.state === "withdrawn" || r.state === "approved") return null;
+  if (r.state === "rejected" && (props.event.publish?.at || 0) > r.created) return null;
+  return r;
+});
+async function withdrawIt() {
+  try {
+    await withdraw(request.value);
+    status.value = { ok: true, text: t("pub.withdrawn") };
+  } catch (e) {
+    status.value = { ok: false, text: t(`pub.err.${e.code || "failed"}`) };
   }
 }
 
@@ -120,8 +139,19 @@ const when = computed(() => fmt(props.event.publish?.at));
       <p v-if="published && !gone && state === 'restored'" class="stale-note">{{ t("pub.restoredText", { when: fmt(event.publish.restored.at) }) }}</p>
       <p v-else-if="published && !gone && state === 'changed'" class="stale-note">{{ t("pub.changedText") }}</p>
       <p v-else-if="published && !gone && state === 'studio'" class="hint">✨ {{ t("pub.studioNew") }}</p>
+      <div v-if="request?.state === 'waiting'" class="request">
+        <p>⏳ {{ t("pub.waiting", { when: fmt(request.created) }) }}</p>
+        <button class="link" @click="withdrawIt">{{ t("pub.withdraw") }}</button>
+      </div>
+      <div v-else-if="request?.state === 'rejected'" class="request no">
+        <p>{{ t("pub.rejected", { when: fmt(request.decided) }) }}</p>
+        <p v-if="request.note" class="note" dir="auto">“{{ request.note }}”</p>
+      </div>
+      <p v-if="needsApproval && request?.state !== 'waiting'" class="hint small">{{ t("pub.approvalHint") }}</p>
       <div class="row">
-        <button class="primary" :disabled="busy" @click="publish">{{ published && !gone ? t("pub.update") : t("pub.publish") }}</button>
+        <button class="primary" :disabled="busy" @click="publish">
+          {{ needsApproval ? (request?.state === "waiting" ? t("pub.sendAgain") : t("pub.sendForApproval")) : published && !gone ? t("pub.update") : t("pub.publish") }}
+        </button>
         <button v-if="published && !gone" :disabled="busy" @click="takeDown">{{ t("pub.remove") }}</button>
         <DeleteEventDialog v-if="takingDown" :event="event" mode="unpublish" @close="takingDown = false" @done="status = { ok: true, text: t('pub.removed') }" />
         <a class="link" href="#/publishing">{{ t("pub.settings") }}</a>
@@ -191,6 +221,25 @@ h3 {
   background: #fdf0d5;
   border-color: #ecd09a;
   color: #8a5a00;
+}
+.request {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--warn, #b26a00) 10%, transparent);
+}
+.request p {
+  margin: 0;
+}
+.request.no {
+  flex-direction: column;
+  background: color-mix(in srgb, var(--err, #c62828) 9%, transparent);
+}
+.request .note {
+  font-style: italic;
 }
 .stale-note {
   margin: 0;

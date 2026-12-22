@@ -5,6 +5,7 @@ import { computed, onMounted } from "vue";
 import { LogOut, RefreshCw } from "lucide-vue-next";
 import "./messages.js";
 import "./pageMessages.js";
+import "./adminMessages.js";
 import { lang, t } from "../i18n.js";
 import { toast } from "../composables/toast.js";
 import { accountsOn } from "./config.js";
@@ -80,6 +81,11 @@ async function leave() {
           </span>
         </div>
       </section>
+
+      <a v-if="user.role === 'admin'" class="card admin-link" href="#/admin">
+        <strong>🛡️ {{ t("accp.adminLink") }}</strong>
+        <span v-if="user.waiting" class="waiting">{{ t("accp.adminWaiting", { n: user.waiting }) }}</span>
+      </a>
 
       <section class="stats" :aria-label="t('accp.events')">
         <div><span>{{ t("accp.events") }}</span><strong>{{ sync.remote.length }}</strong></div>
@@ -182,6 +188,21 @@ h2 {
 }
 .tag.off {
   background: color-mix(in srgb, var(--muted) 16%, transparent);
+}
+.admin-link {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: inherit;
+  text-decoration: none;
+}
+.admin-link .waiting {
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 13px;
+  background: color-mix(in srgb, var(--warn, #b26a00) 16%, transparent);
 }
 .stats {
   display: grid;

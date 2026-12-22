@@ -21,7 +21,7 @@ import BrandMark from "./components/BrandMark.vue";
 import { CalendarDays, ChevronDown, LayoutGrid, Menu, Printer, UserRound, X } from "lucide-vue-next";
 import { account } from "./account/account.js";
 // The account page's words load with it; only its name is needed up here.
-addMessages({ he: { "accp.nav": "החשבון שלי", "accp.navSignIn": "התחברות" }, en: { "accp.nav": "My account", "accp.navSignIn": "Sign in" } });
+addMessages({ he: { "accp.nav": "החשבון שלי", "accp.navSignIn": "התחברות", "adm.nav": "ניהול" }, en: { "accp.nav": "My account", "accp.navSignIn": "Sign in", "adm.nav": "Admin" } });
 import { theme, THEMES } from "./theme.js";
 // Signed in: events are saved to the account as they change, from any page.
 if (accountsOn) import("./account/sync.js").then((m) => m.startSync());
@@ -37,6 +37,7 @@ const PlaytestImport = defineAsyncComponent(() => import("./events/PlaytestImpor
 const EventQr = defineAsyncComponent(() => import("./events/EventQr.vue"));
 const PublishSetup = defineAsyncComponent(() => import("./publish/PublishSetup.vue"));
 const AccountPage = defineAsyncComponent(() => import("./account/AccountPage.vue"));
+const AdminPage = defineAsyncComponent(() => import("./account/AdminPage.vue"));
 
 // The colour theme menu in the top bar.
 const themeMenu = ref(null);
@@ -76,6 +77,7 @@ const current = computed(() => CHALLENGES.find((c) => c.id === route.value && c.
 const eventRoute = computed(() => {
   if (route.value === "events") return { view: "list" };
   if (route.value === "account") return { view: "account" };
+  if (route.value === "admin") return { view: "admin" };
   // From the front page: straight into the quick-game wizard, or to the examples.
   const start = route.value.match(/^events\/(quick|examples)$/);
   if (start) return { view: "list", start: start[1] };
@@ -114,6 +116,7 @@ const crumbs = computed(() => {
   if (r.view === "publishing") list.push({ label: t("pub.setupHeading") });
   if (r.view === "playtest") list.push({ label: t("pt.nav") });
   if (r.view === "account") return [{ label: t("accp.nav") }];
+  if (r.view === "admin") return [{ label: t("accp.nav"), href: "#/account" }, { label: t("adm.nav") }];
   if (event && r.view === "page") list.push({ label: t("gp.nav") });
   if (event && r.view === "qr") list.push({ label: t("play.qr") });
   if (event && r.view === "extra") list.push({ label: t(r.kind === "certificate" ? "ev.certificate" : "ev.storyCard") });
@@ -184,8 +187,8 @@ onBeforeUnmount(() => {
         </div>
       </div>
     </details>
-    <a class="events-btn" href="#/events" :class="{ active: eventRoute && eventRoute.view !== 'account' }"><CalendarDays :size="16" aria-hidden="true" />{{ t("ev.nav") }}</a>
-    <a v-if="accountsOn" class="events-btn me" href="#/account" :class="{ active: eventRoute?.view === 'account' }">
+    <a class="events-btn" href="#/events" :class="{ active: eventRoute && !['account', 'admin'].includes(eventRoute.view) }"><CalendarDays :size="16" aria-hidden="true" />{{ t("ev.nav") }}</a>
+    <a v-if="accountsOn" class="events-btn me" href="#/account" :class="{ active: ['account', 'admin'].includes(eventRoute?.view) }">
       <img v-if="account.user?.picture" :src="account.user.picture" alt="" referrerpolicy="no-referrer" />
       <UserRound v-else :size="16" aria-hidden="true" />{{ account.user ? t("accp.nav") : t("accp.navSignIn") }}
     </a>
@@ -248,6 +251,7 @@ onBeforeUnmount(() => {
   <EventQr v-else-if="eventRoute?.view === 'qr'" :event-id="eventRoute.eventId" />
   <PublishSetup v-else-if="eventRoute?.view === 'publishing'" :back-to="eventRoute.backTo" />
   <AccountPage v-else-if="eventRoute?.view === 'account'" />
+  <AdminPage v-else-if="eventRoute?.view === 'admin'" />
   <TeamsPrint v-else-if="eventRoute?.view === 'teams'" :key="eventRoute.kind" :group="eventRoute.group" :kind="eventRoute.kind" />
   <ExtraPrint v-else-if="eventRoute?.view === 'extra'" :key="`x-${eventRoute.kind}`" :event-id="eventRoute.eventId" :kind="eventRoute.kind" />
   <EventPrint v-else-if="eventRoute?.view === 'print'" :key="eventRoute.kind" :event-id="eventRoute.eventId" :kind="eventRoute.kind" />

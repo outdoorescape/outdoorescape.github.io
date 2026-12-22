@@ -12,6 +12,7 @@ import { publishGame } from "./publishGame.js";
 import "./quickMessages.js";
 import "./publishMessages.js";
 import { publisher } from "../publish/publisher.js";
+import { loadRequests } from "../publish/requests.js";
 import { lang, t } from "../i18n.js";
 import {
   challengeOf,
@@ -107,6 +108,8 @@ function remove(event) {
 }
 const quickEl = ref(null);
 onMounted(async () => {
+  // Games an admin approved since: marked published.
+  loadRequests();
   if (props.start === "quick") quick.value = true;
   await nextTick();
   const el = props.start === "quick" ? quickEl.value : props.start === "examples" ? templatesEl.value : null;

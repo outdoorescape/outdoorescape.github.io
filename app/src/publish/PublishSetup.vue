@@ -8,7 +8,7 @@ import { t } from "../i18n.js";
 import { findEvent } from "../events/events.js";
 import { OWNER, REPO, SITE } from "./github.js";
 import { connect, disconnect, remembered, token } from "./token.js";
-import { publisher, VIA_SERVER } from "./publisher.js";
+import { needsApproval, publisher, VIA_SERVER } from "./publisher.js";
 import { account } from "../account/account.js";
 
 const props = defineProps({ backTo: { type: String, default: "" } });
@@ -45,7 +45,7 @@ function forget() {
     <p class="lead">{{ t("pub.setupLead") }}</p>
 
     <section v-if="publisher === VIA_SERVER" class="card connected">
-      <p class="state">✓ {{ t("pub.viaAccount", { name: account.user.name || account.user.email }) }}</p>
+      <p class="state">✓ {{ t(needsApproval ? "pub.viaAccountApproval" : "pub.viaAccount", { name: account.user.name || account.user.email }) }}</p>
       <div class="row">
         <a v-if="backEvent" class="button primary" :href="`#/event/${backEvent.id}`">{{ t("pub.backTo", { name: backEvent.name }) }}</a>
         <a class="button" :href="SITE" target="_blank" rel="noopener">{{ t("pub.openSite") }}</a>
@@ -53,7 +53,6 @@ function forget() {
     </section>
 
     <template v-else>
-      <p v-if="account.user" class="hint">{{ t("pub.accountNotYet") }}</p>
 
       <section v-if="token" class="card connected">
         <p class="state">✓ {{ t("pub.connected") }}</p>

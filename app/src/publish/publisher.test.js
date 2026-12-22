@@ -40,12 +40,18 @@ beforeAll(async () => {
 describe("publishing through the account", () => {
   it("uses the server once the account may publish, with no token in the browser", async () => {
     await acc.signInWith(await idToken("g-1"));
-    expect(pub.publisher.value).toBe("");
+    // Signed in, not yet allowed: through the server, for approval.
+    expect(pub.publisher.value).toBe(pub.VIA_SERVER);
+    expect(pub.needsApproval.value).toBe(true);
+    const sent = await pub.publishFiles(pub.publisher.value, "first", [{ name: "game.json", text: "{}" }], { title: "First" }, { event: "ev0" });
+    expect(sent.waiting).toMatchObject({ slug: "first", state: "waiting" });
+    expect(gh.files.size).toBe(0);
     env.DB.raw.prepare("UPDATE users SET can_publish = 1").run();
     acc.updateUser((await (await import("../account/api.js")).api("/me", { token: acc.account.token })).user);
     expect(pub.publisher.value).toBe(pub.VIA_SERVER);
+    expect(pub.needsApproval.value).toBe(false);
 
-    const changed = await pub.publishFiles(pub.publisher.value, "desert", [{ name: "game.json", text: "{}" }, { name: "index.html", text: "<h1>Desert</h1>" }], { title: "Desert" }, { event: "ev1" });
+    const { changed } = await pub.publishFiles(pub.publisher.value, "desert", [{ name: "game.json", text: "{}" }, { name: "index.html", text: "<h1>Desert</h1>" }], { title: "Desert" }, { event: "ev1" });
     expect(changed).toEqual(["game.json", "index.html", "games.json"]);
     expect(gh.text("desert/index.html")).toBe("<h1>Desert</h1>");
     await pub.unpublish(pub.publisher.value, "desert", ["game.json", "index.html"]);
@@ -57,5 +63,28 @@ describe("publishing through the account", () => {
     await expect(pub.publishFiles(pub.VIA_SERVER, "desert", [{ name: "game.json", text: "{}" }], {})).rejects.toMatchObject({ code: "no-publishing" });
     env.GITHUB_TOKEN = "wrong";
     await expect(pub.publishFiles(pub.VIA_SERVER, "desert", [{ name: "game.json", text: "{}" }], {})).rejects.toMatchObject({ code: "server-github" });
+  });
+});
+
+describe("games sent for approval", () => {
+  it("marks the event published once an admin approves, as of when it was sent", async () => {
+    const ev = await import("../events/events.js");
+    const reqs = await import("./requests.js");
+    const event = ev.findEvent(ev.createEvent("Forest").id);
+    env.DB.raw.prepare("UPDATE users SET can_publish = 0").run();
+    acc.updateUser({ ...acc.account.user, canPublish: false });
+    env.GITHUB_TOKEN = "gh-secret";
+    const { waiting } = await pub.publishFiles(pub.publisher.value, "forest", [{ name: "game.json", text: "{}" }], { title: "Forest" }, { event: event.id });
+    reqs.requestSent(waiting);
+    expect(reqs.requestFor(event.id).state).toBe("waiting");
+    expect(event.publish?.slug).toBeFalsy();
+
+    // An admin approves it (straight on the server here).
+    env.DB.raw.prepare("UPDATE users SET role = 'admin'").run();
+    await pub.server(`/admin/requests/${waiting.id}/approve`, { method: "POST" });
+    await reqs.loadRequests();
+    expect(reqs.requestFor(event.id).state).toBe("approved");
+    expect(event.publish).toEqual({ slug: "forest", at: waiting.created });
+    expect(gh.text("forest/game.json")).toBe("{}");
   });
 });
