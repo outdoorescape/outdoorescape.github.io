@@ -30,3 +30,60 @@ describe("tool settings", () => {
     expect(a.s.message).toBe("SPRING");
   });
 });
+
+describe("undo and redo", () => {
+  afterEach(() => {
+    store.clear();
+    vi.useRealTimers();
+  });
+
+  it("takes back a change, brings it back, and undoes a reset", async () => {
+    vi.useFakeTimers();
+    const h = useToolSettings("t.u", { word: "A", list: [1] });
+    expect(h.canUndo.value).toBe(false);
+    h.s.word = "AB";
+    await nextTick();
+    h.s.word = "ABC";
+    await nextTick();
+    vi.advanceTimersByTime(700);
+    h.s.list.push(2);
+    await nextTick();
+    vi.advanceTimersByTime(700);
+    expect(h.canUndo.value).toBe(true);
+    h.undo();
+    await nextTick();
+    expect(h.s.list).toEqual([1]);
+    expect(h.s.word).toBe("ABC");
+    h.undo();
+    await nextTick();
+    expect(h.s.word).toBe("A"); // quick typing is one step
+    expect(h.canUndo.value).toBe(false);
+    h.redo();
+    h.redo();
+    await nextTick();
+    vi.advanceTimersByTime(700);
+    expect(h.s).toEqual({ word: "ABC", list: [1, 2] });
+    expect(h.canRedo.value).toBe(false);
+    h.reset();
+    await nextTick();
+    expect(h.s).toEqual({ word: "A", list: [1] });
+    h.undo();
+    await nextTick();
+    expect(h.s).toEqual({ word: "ABC", list: [1, 2] });
+  });
+
+  it("forgets what was undone once something new is changed", async () => {
+    vi.useFakeTimers();
+    const h = useToolSettings("t.v", { n: 1 });
+    h.s.n = 2;
+    await nextTick();
+    h.undo();
+    await nextTick();
+    expect(h.s.n).toBe(1);
+    expect(h.canRedo.value).toBe(true);
+    h.s.n = 5;
+    await nextTick();
+    vi.advanceTimersByTime(700);
+    expect(h.canRedo.value).toBe(false);
+  });
+});
