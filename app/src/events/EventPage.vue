@@ -340,6 +340,10 @@ const teamGames = computed(() =>
                 <label class="night-toggle" :title="t('ev.nightHint')">
                   <input type="checkbox" v-model="st.night" /> 🌙 {{ t("ev.night") }}
                 </label>
+                <label class="night-toggle" :title="t('arrive.hint')">
+                  <input type="checkbox" v-model="st.arrive" /> 📍 {{ t("arrive.toggle") }}
+                </label>
+                <GpsPlace v-if="st.arrive" :station="st" mode="arrive" />
                 <details class="card-places" :open="!!st.cardPlaces">
                   <summary>📍 {{ t("ev.cardPlaces") }}</summary>
                   <textarea dir="auto" rows="3" v-model="st.cardPlaces" :placeholder="t('ev.cardPlacesPh')" />
