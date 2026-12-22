@@ -23,10 +23,10 @@ export const events = reactive(load());
 // When each event last changed (its own fields and station list; a station's
 // tool settings are kept elsewhere and touch() marks those).
 const lastSeen = new Map(events.map((e) => [e.id, snapshot(e)]));
-// Publishing and playtest results are kept on the event too, but they don't
-// change the game: they don't count as an edit.
+// Publishing and playtest results, and where the account keeps it, are kept
+// on the event too, but they don't change the game: they don't count as an edit.
 function snapshot(e) {
-  const { updated, publish, playtests, ...rest } = e;
+  const { updated, publish, playtests, server, ...rest } = e;
   return JSON.stringify(rest);
 }
 watch(

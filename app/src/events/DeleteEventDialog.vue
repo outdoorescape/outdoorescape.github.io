@@ -7,6 +7,7 @@ import { computed, onMounted, ref } from "vue";
 import "./deleteMessages.js";
 import { lang, t } from "../i18n.js";
 import { deleteEvent } from "./events.js";
+import { deleteFromAccount } from "../account/sync.js";
 import { deletePhrase, phraseMatches } from "./phrase.js";
 import { gameUrls, PLAY, unpublish } from "../publish/github.js";
 import { token } from "../publish/token.js";
@@ -42,7 +43,15 @@ async function confirmIt() {
       await unpublish(token.value, slug, FILES);
       delete props.event.publish;
     }
-    if (props.mode === "delete") deleteEvent(props.event.id);
+    if (props.mode === "delete") {
+      // From the account too, so it doesn't come back from there.
+      try {
+        await deleteFromAccount(props.event);
+      } catch (e) {
+        throw Object.assign(new Error("account"), { code: e.code === "changed" ? "accountChanged" : "account" });
+      }
+      deleteEvent(props.event.id);
+    }
     dialog.value.close();
     emit("done");
   } catch (e) {

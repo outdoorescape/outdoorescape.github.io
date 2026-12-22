@@ -9,6 +9,7 @@ import "./events/publishMessages.js";
 import "./events/pageMessages.js";
 import "./events/playMessages.js";
 import { challengeOf, findEvent } from "./events/events.js";
+import { accountsOn } from "./account/config.js";
 import { imposeOn } from "./print/impose.js";
 import { brandOn } from "./print/brand.js";
 import { desertCards } from "./print/cardStyle.js";
@@ -19,6 +20,8 @@ import PagesBar from "./components/PagesBar.vue";
 import BrandMark from "./components/BrandMark.vue";
 import { CalendarDays, ChevronDown, LayoutGrid, Menu, Printer, X } from "lucide-vue-next";
 import { theme, THEMES } from "./theme.js";
+// Signed in: events are saved to the account as they change, from any page.
+if (accountsOn) import("./account/sync.js").then((m) => m.startSync());
 // The events' screens load when first opened: a challenge on its own needs none of them.
 const EventsHome = defineAsyncComponent(() => import("./events/EventsHome.vue"));
 const EventPage = defineAsyncComponent(() => import("./events/EventPage.vue"));

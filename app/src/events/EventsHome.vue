@@ -6,6 +6,7 @@ import { computed, nextTick, onMounted, ref } from "vue";
 import "./messages.js";
 import "./flowMessages.js";
 import DeleteEventDialog from "./DeleteEventDialog.vue";
+import AccountBar from "../account/AccountBar.vue";
 import QuickGame from "./QuickGame.vue";
 import { publishGame } from "./publishGame.js";
 import "./quickMessages.js";
@@ -117,6 +118,7 @@ onMounted(async () => {
   <main class="events-home">
     <h1>{{ t("ev.heading") }}</h1>
     <p class="lead">{{ t("ev.lead") }}</p>
+    <AccountBar />
 
     <form class="create" @submit.prevent="create">
       <label for="ev-new">{{ t("ev.newName") }}</label>
