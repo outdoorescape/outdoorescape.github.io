@@ -53,6 +53,15 @@ describe("clock code", () => {
     expect(planClocks({ code: "12345", read: "time" }).problems[0].code).toBe("ck-time-length");
   });
 
+  it("fits the code to the lock's digits", () => {
+    expect(timeText(planClocks({ code: "632", read: "time", lock: 4 }).clocks[0])).toBe("06:32");
+    expect(planClocks({ code: "632", read: "time", lock: 4 }).clocks[0].text).toBe("0632");
+    expect(timeText(planClocks({ code: "0632", read: "time", lock: 3 }).clocks[0])).toBe("6:32");
+    expect(planClocks({ code: "1245", read: "time", lock: 3 }).problems[0].code).toBe("ck-lock");
+    expect(planClocks({ code: "407", lock: 4 }).problems[0]).toMatchObject({ code: "ck-lock", lock: 4, got: 3 });
+    expect(planClocks({ code: "4071", lock: 4 }).problems).toEqual([]);
+  });
+
   it("points the hands the right way", () => {
     expect(handAngles(3, 0)).toEqual({ hour: 90, minute: 0 });
     expect(handAngles(9, 30)).toEqual({ hour: 285, minute: 180 });

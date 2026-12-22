@@ -53,12 +53,21 @@ export function splitHours(digits, rng = Math.random) {
   return go(0);
 }
 
-export function planClocks({ code = "", read = "hour", level = "medium", seed = 1 } = {}) {
+/**
+ * lock: how many digits the lock has (0: don't check). A whole time fits
+ * itself to it: 632 on a 4-digit lock is 06:32, and 0632 on a 3-digit one 6:32.
+ */
+export function planClocks({ code = "", read = "hour", level = "medium", seed = 1, lock = 0 } = {}) {
   const problems = [];
-  const digits = String(code).replace(/\s/g, "");
+  let digits = String(code).replace(/\s/g, "");
+  if (read === "time" && /^\d+$/.test(digits)) {
+    if (lock === 4 && digits.length === 3) digits = `0${digits}`;
+    else if (lock === 3 && digits.length === 4 && digits[0] === "0") digits = digits.slice(1);
+  }
   if (!digits) problems.push({ level: "error", code: "ck-empty" });
   else if (/\D/.test(digits)) problems.push({ level: "error", code: "ck-digits" });
   else if (read !== "time" && digits.length > MAX_DIGITS) problems.push({ level: "error", code: "ck-long", max: MAX_DIGITS });
+  else if (lock && digits.length !== lock) problems.push({ level: "error", code: "ck-lock", lock, got: digits.length });
   if (problems.length) return { clocks: [], problems, read, level };
   const rng = mulberry32(seed * 7919 + 17);
   // Hard: 5 to 50 minutes past, never so near the next hour that the hand

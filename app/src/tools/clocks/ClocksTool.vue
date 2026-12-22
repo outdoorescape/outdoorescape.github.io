@@ -14,6 +14,7 @@ const props = defineProps({ settingsKey: { type: String, default: "" } });
 const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.clocks.v1", () => ({
   code: "4709",
   read: "hour",
+  lock: 4,
   level: "medium",
   numbers: true,
   title: "",
@@ -30,7 +31,13 @@ const frame = computed(() => sheetGeometry(input.paper, input.landscape));
 const sheetDir = computed(() => (lang.value === "he" ? "rtl" : "ltr"));
 const title = computed(() => input.title.trim() || t("ck.sheet.title"));
 const plan = computed(() =>
-  planClocks({ code: input.code, read: input.read, level: input.level, seed: Math.max(1, parseInt(input.seed, 10) || 1) }),
+  planClocks({
+    code: input.code,
+    read: input.read,
+    level: input.level,
+    lock: parseInt(input.lock, 10) || 0,
+    seed: Math.max(1, parseInt(input.seed, 10) || 1),
+  }),
 );
 const how = computed(() => {
   if (input.instructions.trim()) return input.instructions.trim();
@@ -87,7 +94,17 @@ function print() {
           <label for="ck-code">{{ t("ck.code") }}</label>
           <input id="ck-code" type="text" inputmode="numeric" dir="ltr" v-model="s.code" maxlength="8" />
         </div>
-        <div v-if="s.read !== 'time'">
+        <div>
+          <label for="ck-lock">{{ t("ck.lock") }}</label>
+          <select id="ck-lock" v-model.number="s.lock">
+            <option :value="3">{{ t("ck.lockN", { n: 3 }) }}</option>
+            <option :value="4">{{ t("ck.lockN", { n: 4 }) }}</option>
+            <option :value="0">{{ t("ck.lockAny") }}</option>
+          </select>
+        </div>
+      </div>
+      <div v-if="s.read !== 'time'" class="row">
+        <div>
           <label for="ck-level">{{ t("ck.level") }}</label>
           <select id="ck-level" v-model="s.level">
             <option v-for="l in LEVELS" :key="l" :value="l">{{ t(`ck.level.${l}`) }}</option>
