@@ -133,6 +133,24 @@ needs it); only the owner invites, removes people or deletes it. Nothing is
 emailed: invites and other news show in the studio, with a count on the
 account button.
 
+### Live and long-lived games
+
+Apply the runs tables (`0005_runs.sql`) and put the server live again:
+
+```sh
+npx wrangler d1 migrations apply outdoorescape --remote
+npx wrangler deploy
+```
+
+An event saved to the account can then be run from its web tab (**Live
+game**): a live run, where teams join with a name and the organisers watch
+them, send messages and open stations; or a long-lived run that anyone with
+the game's QR code can play until its end date, with a fastest table and
+problem reports. Phones ask the server for news every few seconds (8 s in a
+live game, a minute in a long-lived one); the server's clock does the timing.
+A station's release code reaches the phones only after the organisers open
+that station. Starting a new run of a game ends the one before.
+
 ## Trying it on this computer
 
 ```sh

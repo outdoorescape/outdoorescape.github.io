@@ -158,8 +158,10 @@ creator sets it up once, and then it runs by itself, with no organiser:
 5. **Long-lived games.** Games that run by themselves for anyone passing by,
    with play counts, a "fastest" table, problem reports and an end date.
 
-Done so far: steps 1 and 2 (see `server/README.md` for setting them up), and
-the organisers' release codes, which work without a server. Publishing goes
+Done so far: steps 1, 2, 4 and 5 (see `server/README.md` for setting them
+up), and the organisers' release codes, which work without a server. Live
+runs and long-lived games start from the event's web tab; the organisers
+watch a run on its own page. Publishing goes
 through an admin's approval unless an admin allows a member to publish
 directly, and admins manage people on the studio's admin page. News (invites,
 decisions, games waiting) shows in the studio only, for now; email can come
