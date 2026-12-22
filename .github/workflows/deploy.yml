@@ -37,9 +37,18 @@ jobs:
         working-directory: app
         run: npm test
 
+      - name: Test the server
+        working-directory: server
+        run: npm test
+
       - name: Build
         working-directory: app
         run: npm run build
+        env:
+          # Accounts: set these as repository variables (Settings → Secrets and
+          # variables → Actions → Variables). Unset, the studio has no accounts.
+          VITE_SERVER_URL: ${{ vars.SERVER_URL }}
+          VITE_GOOGLE_CLIENT_ID: ${{ vars.GOOGLE_CLIENT_ID }}
 
       - name: Assemble the site
         run: |
