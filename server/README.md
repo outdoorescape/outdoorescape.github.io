@@ -1,11 +1,14 @@
 # The Outdoor Escape server
 
-A Cloudflare Worker that lets people sign in with Google and keeps their
-events in their account. The studio and the sites stay static pages; they
-call this server only for what needs a user. See
-`docs/accounts-and-live-games.md` for the whole plan. This is its first step.
+A Cloudflare Worker that lets people sign in with Google, keeps their
+events in their account and publishes their games to the games site. The
+studio and the sites stay static pages; they call this server only for what
+needs a user. See `docs/accounts-and-live-games.md` for the whole plan. This
+is its first two steps.
 
 - `src/app.js`: the requests (sign in, sign out, list/get/save/delete events)
+- `src/publish.js`: publishing games (`/games/…`), with the GitHub code the
+  studio uses (`app/src/publish/github.js`)
 - `src/google.js`: checking Google's sign-in tokens
 - `migrations/`: the database tables (D1)
 - `test/`: tests, run in Node with stand-ins for D1 and R2 (`npm test`)
@@ -73,6 +76,45 @@ variables → Actions → Variables**. Add two repository variables:
 
 Run the deploy workflow again, or push anything. The events page then shows
 **Sign in with Google**.
+
+### 4. Publishing through the server (optional)
+
+With this, signed-in people publish without a GitHub token of their own.
+Without it, the studio publishes with a token, as before.
+
+1. Make a fine-grained GitHub token, as on the studio's Publishing page:
+   resource owner **outdoorescape-games**, only the repository
+   **outdoorescape-games.github.io**, permission **Contents: Read and write**,
+   nothing else. Note when it expires, and replace it before then.
+2. Give it to the server (it is kept encrypted by Cloudflare, never in a file):
+
+   ```sh
+   npx wrangler secret put GITHUB_TOKEN
+   ```
+3. Apply the new tables, and put the server live again:
+
+   ```sh
+   npx wrangler d1 migrations apply outdoorescape --remote
+   npx wrangler deploy
+   ```
+4. Make yourself an admin (sign in to the studio once first). An admin may
+   publish, and may take over games published before the server, which
+   belong to nobody yet:
+
+   ```sh
+   npx wrangler d1 execute outdoorescape --remote --command "UPDATE users SET role = 'admin' WHERE email = 'you@example.com'"
+   ```
+
+Who may publish: admins, and members an admin allows, one by one:
+
+```sh
+npx wrangler d1 execute outdoorescape --remote --command "UPDATE users SET can_publish = 1 WHERE email = '…'"
+```
+
+To let every signed-in member publish, set `PUBLISH_OPEN = "1"` under
+`[vars]` in `wrangler.toml` and deploy. Each game's address belongs to
+whoever first published there; nobody else can publish to it or take it down.
+The studio sees the change the next time it loads the account's events.
 
 ## Trying it on this computer
 
