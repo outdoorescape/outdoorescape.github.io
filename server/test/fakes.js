@@ -24,9 +24,23 @@ export function fakeR2() {
   const files = new Map();
   return {
     files,
-    put: async (key, value) => void files.set(key, String(value)),
-    get: async (key) => (files.has(key) ? { text: async () => files.get(key) } : null),
-    delete: async (key) => void files.delete(key),
+    meta: new Map(),
+    async put(key, value, opts = {}) {
+      files.set(key, String(value));
+      this.meta.set(key, opts.customMetadata || {});
+    },
+    get(key) {
+      return Promise.resolve(files.has(key) ? { text: async () => files.get(key), customMetadata: this.meta.get(key) || {} } : null);
+    },
+    async delete(key) {
+      files.delete(key);
+      this.meta.delete(key);
+    },
+    // One page holds everything here.
+    async list({ prefix = "" } = {}) {
+      const objects = [...files.keys()].filter((k) => k.startsWith(prefix)).map((key) => ({ key, customMetadata: this.meta.get(key) || {} }));
+      return { objects, truncated: false };
+    },
   };
 }
 

@@ -15,6 +15,7 @@
 //   /admin/…                              admins: people and requests, see admin.js
 //   /runs…                                live and long-lived runs of a game, see runs.js
 //   /play/…                               the phone game in a run (no sign-in), see runs.js
+//   /tries…                               a studio try-out for a phone, kept minutes, see tries.js
 //
 // A signed-in browser sends "Authorization: Bearer <token>".
 
@@ -24,6 +25,7 @@ import { admin } from "./admin.js";
 import { eventRole } from "./access.js";
 import { news, organisers } from "./organisers.js";
 import { players, runs } from "./runs.js";
+import { fetchTry, leaveTry } from "./tries.js";
 
 const SESSION_DAYS = 60;
 const MAX_EVENT = 25 * 1024 * 1024; // an event with its pictures
@@ -176,8 +178,13 @@ export async function handle(req, env, deps = {}) {
       if (out) return reply(req, env, out);
       throw new Fail(404, "no-such-path");
     }
+    if (path.startsWith("/tries/") && req.method === "GET") {
+      const out = await fetchTry(env, path, now);
+      if (out) return reply(req, env, out);
+    }
 
     const user = await who(req, env, now);
+    if (path === "/tries" && req.method === "POST") return reply(req, env, await leaveTry(req, env, user, now, readJson));
     if (path === "/auth/signout" && req.method === "POST") {
       const token = /^Bearer (\S+)$/.exec(req.headers.get("Authorization"))[1];
       await env.DB.prepare("DELETE FROM sessions WHERE hash = ?").bind(await sha256(token)).run();

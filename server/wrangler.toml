@@ -10,6 +10,10 @@ ALLOWED_ORIGINS = "https://outdoorescape.github.io,http://localhost:4799"
 # The Google sign-in client id (public; from Google Cloud console).
 GOOGLE_CLIENT_ID = "1063668214436-nutjpc5sm3kkafbf0p31n7jimkl05jn4.apps.googleusercontent.com"
 
+# Delete studio try-outs left for a phone once their 10 minutes are up.
+[triggers]
+crons = ["*/10 * * * *"]
+
 [[d1_databases]]
 binding = "DB"
 database_name = "outdoorescape"

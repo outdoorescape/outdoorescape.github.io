@@ -150,3 +150,44 @@ describe("events in an account", () => {
     }
   });
 });
+
+describe("try-outs left for a phone", () => {
+  const game = { meta: { id: "try-abc", n: 1 }, boxes: ["box"], css: ".sheet{}", test: [{ answer: "x" }] };
+  const at = async (ms, fn) => {
+    const was = deps.now;
+    deps.now = NOW + ms;
+    try {
+      return await fn();
+    } finally {
+      deps.now = was;
+    }
+  };
+
+  it("keeps one for ten minutes, for anyone with its short link", async () => {
+    const { token } = await signIn("g-1");
+    expect((await call("POST", "/tries", { body: game })).status).toBe(401);
+    const left = await call("POST", "/tries", { token, body: game });
+    expect(left.status).toBe(200);
+    expect(left.body.id).toMatch(/^[a-z0-9]{12}$/);
+    expect(left.body.expires).toBe(NOW + 10 * 60 * 1000);
+    const got = await at(9 * 60 * 1000, () => call("GET", `/tries/${left.body.id}`));
+    expect(got.body).toEqual(game);
+    expect(got.headers.get("Access-Control-Allow-Origin")).toBe(ORIGIN);
+    expect((await at(11 * 60 * 1000, () => call("GET", `/tries/${left.body.id}`))).body.error).toBe("gone");
+    expect(env.FILES.files.size).toBe(0);
+    expect((await call("GET", "/tries/nosuchone1")).status).toBe(404);
+  });
+
+  it("replaces a person's last one, and sweeps away others whose time is up", async () => {
+    const a = (await signIn("g-1")).token;
+    const b = (await signIn("g-2", "Noa")).token;
+    const first = (await call("POST", "/tries", { token: a, body: game })).body.id;
+    const theirs = (await call("POST", "/tries", { token: b, body: game })).body.id;
+    const second = (await at(60 * 1000, () => call("POST", "/tries", { token: a, body: game }))).body.id;
+    expect((await call("GET", `/tries/${first}`)).status).toBe(404);
+    expect((await call("GET", `/tries/${theirs}`)).status).toBe(200);
+    await at(10.5 * 60 * 1000, () => call("POST", "/tries", { token: a, body: game }));
+    expect([...env.FILES.files.keys()].some((k) => k.endsWith(theirs) || k.endsWith(second))).toBe(false);
+    expect((await call("POST", "/tries", { token: a, body: { boxes: "no" } })).status).toBe(400);
+  });
+});
