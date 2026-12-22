@@ -8,8 +8,8 @@ import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from "vue"
 import LockSim from "../locks/LockSim.vue";
 import SheetView from "./SheetView.vue";
 import CompassLock from "../locks/CompassLock.vue";
-import { answerCheck, answerTries, normAnswer, normCode, openBox, readHash, saltFor } from "./gamelink.js";
-import { fixSecrets, parseLatLon } from "../locks/geo.js";
+import { answerCheck, answerTries, arriveSalt, normAnswer, normCode, openBox, readHash, saltFor } from "./gamelink.js";
+import { bearing, distance, fixSecrets, parseLatLon } from "../locks/geo.js";
 import { readTry } from "./trymode.js";
 import { reading, trend } from "./hotcold.js";
 import { WORDS } from "./words.js";
@@ -231,7 +231,7 @@ async function solved(i, secret, after) {
 // map each reading reaches. Stops when it opens, when a precise reading
 // still doesn't, or after 25 seconds.
 const gps = reactive({}); // i -> { state: looking | far | denied | none | error, acc }
-async function imHere(i) {
+async function imHere(i, attempt = tryFix) {
   if (!navigator.geolocation) return (gps[i] = { state: "none" });
   gps[i] = { state: "looking" };
   let trying = false;
@@ -251,7 +251,7 @@ async function imHere(i) {
       const { latitude: lat, longitude: lon, accuracy } = pos.coords;
       best = Math.min(best, accuracy);
       gps[i] = { state: "looking", acc: Math.round(accuracy) };
-      const opened = await tryFix(i, { lat, lon, accuracy }, () => done);
+      const opened = await attempt(i, { lat, lon, accuracy }, () => done);
       trying = false;
       if (opened) return stop({ state: "here" });
       if (accuracy <= 12) stop({ state: "far", acc: Math.round(accuracy) });
@@ -273,6 +273,62 @@ async function tryFix(i, fix, cancelled = () => false) {
     }
   }
   return false;
+}
+
+// A station that opens when the players get there: its box holds where to
+// go, and the challenge in an inner box that only the place opens.
+async function tryArrive(i, fix, cancelled = () => false) {
+  const st = state.open[i];
+  for (const key of fixSecrets(fix, st.ar.g)) {
+    if (cancelled()) break;
+    const inner = await openBox(st.in, key, arriveSalt(state.meta.id, i));
+    if (inner) {
+      stopWay(i);
+      state.open[i] = inner;
+      // Its hints wait from now, not from when the way was shown.
+      state.times[i] = { ...state.times[i], o: Date.now() };
+      now.value = Date.now();
+      save();
+      feedback.right();
+      return true;
+    }
+  }
+  return false;
+}
+// Showing the way there: distance and direction, as the players walk.
+const way = reactive({}); // i -> { m, dir } | { wait: true }
+const wayWatch = {};
+function showWay(i) {
+  if (!navigator.geolocation) return (gps[i] = { state: "none" });
+  way[i] = { wait: true };
+  const p = state.open[i].ar.p;
+  const to = { lat: p.la, lon: p.lo };
+  wayWatch[i] = navigator.geolocation.watchPosition(
+    (pos) => {
+      const here = { lat: pos.coords.latitude, lon: pos.coords.longitude };
+      const m = distance(here, to);
+      way[i] = { m, dir: w.value.arriveDirs[Math.round(bearing(here, to) / 45) % 8], near: m <= p.r };
+    },
+    (err) => {
+      if (err.code !== 1) return;
+      stopWay(i);
+      gps[i] = { state: "denied" };
+    },
+    { enableHighAccuracy: true, maximumAge: 0 },
+  );
+}
+function stopWay(i) {
+  if (wayWatch[i] != null) navigator.geolocation.clearWatch(wayWatch[i]);
+  delete wayWatch[i];
+  delete way[i];
+}
+const mapsUrl = (p) => `https://www.google.com/maps/dir/?api=1&destination=${p.la},${p.lo}`;
+// In a try-out: arrive without walking there.
+async function pretendArrive(i) {
+  const place = parseLatLon(tester.value?.[i]?.arrive);
+  if (!place) return (gps[i] = { state: "noplace" });
+  gps[i] = { state: "looking", acc: 5 };
+  gps[i] = (await tryArrive(i, { ...place, accuracy: 5 })) ? { state: "here" } : { state: "far", acc: 5 };
 }
 
 // Hot and cold: follow the position and say warmer or colder; at the place
@@ -370,7 +426,10 @@ const now = ref(Date.now());
 const tick = setInterval(() => {
   if (state.meta?.ha) now.value = Date.now();
 }, 15000);
-onBeforeUnmount(() => clearInterval(tick));
+onBeforeUnmount(() => {
+  clearInterval(tick);
+  Object.keys(wayWatch).forEach(stopWay);
+});
 const openedAt = (i) => state.times[i]?.o;
 /** May the players open another hint at station i now? */
 function hintReady(i) {
@@ -537,6 +596,29 @@ window.addEventListener("hashchange", async () => {
           <p v-if="state.solved[i].after.nx" class="next">
             {{ w.arrow }} {{ w.goTo }} <b>{{ state.solved[i].after.nx.ti }}</b><template v-if="state.solved[i].after.nx.wh"> · {{ state.solved[i].after.nx.wh }}</template>
           </p>
+        </template>
+
+        <!-- Opens on arrival: where to go, the way there, and "We're here". -->
+        <template v-else-if="state.open[i]?.in">
+          <h2><span class="num">{{ i + 1 }}</span> {{ state.open[i].ic }} {{ state.open[i].ti }}</h2>
+          <p v-if="state.open[i].wh" class="where">📍 {{ state.open[i].wh }}</p>
+          <p class="ask">🔒 {{ w.arriveText }}</p>
+          <div v-if="state.open[i].ar.p" class="way">
+            <p v-if="way[i]?.near" class="here-now">{{ w.arriveNear }}</p>
+            <p v-else-if="way[i] && !way[i].wait" class="far">{{ w.arriveAway(w.metres(way[i].m), way[i].dir) }}</p>
+            <p v-else-if="way[i]" class="small">{{ w.gpsLooking() }}</p>
+            <div class="way-row">
+              <button v-if="!way[i]" class="ghost" @click="showWay(i)">{{ w.arriveWay }}</button>
+              <button v-else class="ghost small" @click="stopWay(i)">{{ w.arriveStop }}</button>
+              <a class="ghost button" :href="mapsUrl(state.open[i].ar.p)" target="_blank" rel="noopener">{{ w.arriveMaps }}</a>
+            </div>
+          </div>
+          <button class="go wide" :disabled="gps[i]?.state === 'looking'" @click="imHere(i, tryArrive)">
+            {{ gps[i]?.state === "looking" ? w.gpsLooking(gps[i].acc) : w.gpsHere }}
+          </button>
+          <button v-if="tester" class="ghost wide" @click="pretendArrive(i)">{{ w.tryPretend }}</button>
+          <p v-if="gps[i]?.state === 'noplace'" class="nope">{{ w.tryNoPlace }}</p>
+          <p v-else-if="gps[i] && gps[i].state !== 'looking' && gps[i].state !== 'here'" class="nope">{{ w.gps[gps[i].state](gps[i].acc) }}</p>
         </template>
 
         <!-- Open: the challenge, hints and the answer. -->
@@ -748,6 +830,30 @@ h1 {
   justify-content: space-between;
   gap: 10px;
   margin-bottom: 10px;
+}
+.way {
+  margin: 10px 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--accent-secondary) 10%, var(--bg-card));
+}
+.way .far {
+  margin: 0 0 8px;
+  font-size: 1.25em;
+  font-weight: 800;
+}
+.way .here-now {
+  margin: 0 0 8px;
+  font-weight: 800;
+  color: var(--ok, #176842);
+}
+.way-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.way-row a.button {
+  text-decoration: none;
 }
 .top-row h1 {
   flex: 1;
