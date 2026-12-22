@@ -148,6 +148,8 @@ async function readAddress() {
     return;
   }
   const d = got.data;
+  // Another game than the one on screen: start from nothing, not from its progress.
+  if (state.meta && state.meta.id !== d.id) Object.assign(state, fresh());
   const saved = load(d.id);
   if (saved) Object.assign(state, saved);
   if (got.kind === "game") {
