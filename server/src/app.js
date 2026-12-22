@@ -2,13 +2,15 @@
 //
 //   POST   /auth/google   { credential }  → { token, user }   sign in
 //   POST   /auth/signout                  → { ok }
-//   GET    /me                            → { user }
-//   GET    /events                        → { events: [{ id, name, version, updated, size }] }
+//   GET    /me                            → { user }   with user.news: { invites, decided, waiting? }
+//   GET    /events                        → { events: [{ id, name, version, updated, size, role, owner }] }
+//                                          mine (role "owner") and those I co-organise ("organiser")
 //   GET    /events/:id                    → { version, event }
 //   PUT    /events/:id    { event, version } → { version }    version: the one this
 //                                          change was made on (0 for a new event);
 //                                          409 { error: "changed", version } if it moved on
-//   DELETE /events/:id?version=n          → { ok }
+//   DELETE /events/:id?version=n          → { ok }   the owner deletes it; an organiser leaves it
+//   /events/:id/organisers, /invites, /news   co-organisers and news: see organisers.js
 //   /games…                               publishing: see publish.js
 //   /admin/…                              admins: people and requests, see admin.js
 //
@@ -16,7 +18,9 @@
 
 import { verifyGoogle } from "./google.js";
 import { Answer, Fail, games, mayPublish } from "./publish.js";
-import { admin, waitingCount } from "./admin.js";
+import { admin } from "./admin.js";
+import { eventRole } from "./access.js";
+import { news, organisers } from "./organisers.js";
 
 const SESSION_DAYS = 60;
 const MAX_EVENT = 25 * 1024 * 1024; // an event with its pictures
@@ -117,11 +121,13 @@ async function signIn(req, env, now, deps) {
 const eventKey = (id, version) => `events/${id}/${version}.json`;
 const KEEP_VERSIONS = 5;
 
-async function ownEvent(env, user, id) {
+/** The event's row and what this user is to it, or null if there's no such event. */
+async function eventFor(env, user, id) {
   const row = await env.DB.prepare("SELECT * FROM events WHERE id = ?").bind(id).first();
   if (!row) return null;
-  if (row.owner_id !== user.id) throw new Fail(403, "not-yours");
-  return row;
+  const role = await eventRole(env, user.id, id);
+  if (!role) throw new Fail(403, "not-yours");
+  return { ...row, role };
 }
 
 async function putEvent(req, env, user, id, now) {
@@ -129,7 +135,7 @@ async function putEvent(req, env, user, id, now) {
   if (length > MAX_EVENT) throw new Fail(413, "too-big");
   const { event, version = 0 } = await readJson(req, MAX_EVENT);
   checkEvent(event, id);
-  const row = await ownEvent(env, user, id);
+  const row = await eventFor(env, user, id);
   const current = row ? row.version : 0;
   if (version !== current) throw new Fail(409, "changed", { version: current });
   const text = JSON.stringify(event);
@@ -137,15 +143,15 @@ async function putEvent(req, env, user, id, now) {
   await env.FILES.put(eventKey(id, next), text);
   // Only if nobody else moved it on meanwhile; otherwise theirs stays and we say so.
   const res = row
-    ? await env.DB.prepare("UPDATE events SET name = ?, version = ?, size = ?, updated = ? WHERE id = ? AND version = ?")
-        .bind(event.name, next, text.length, now, id, current)
+    ? await env.DB.prepare("UPDATE events SET name = ?, version = ?, size = ?, updated = ?, updated_by = ? WHERE id = ? AND version = ?")
+        .bind(event.name, next, text.length, now, user.id, id, current)
         .run()
-    : await env.DB.prepare("INSERT OR IGNORE INTO events (id, owner_id, name, version, size, created, updated) VALUES (?, ?, ?, ?, ?, ?, ?)")
-        .bind(id, user.id, event.name, next, text.length, now, now)
+    : await env.DB.prepare("INSERT OR IGNORE INTO events (id, owner_id, name, version, size, created, updated, updated_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
+        .bind(id, user.id, event.name, next, text.length, now, now, user.id)
         .run();
   if (!res.meta?.changes) {
-    const now2 = await env.DB.prepare("SELECT version, owner_id FROM events WHERE id = ?").bind(id).first();
-    if (now2 && now2.owner_id !== user.id) throw new Fail(403, "not-yours");
+    const now2 = await env.DB.prepare("SELECT version FROM events WHERE id = ?").bind(id).first();
+    if (now2 && !(await eventRole(env, user.id, id))) throw new Fail(403, "not-yours");
     throw new Fail(409, "changed", { version: now2?.version ?? 0 });
   }
   if (next > KEEP_VERSIONS) await env.FILES.delete(eventKey(id, next - KEEP_VERSIONS));
@@ -169,38 +175,57 @@ export async function handle(req, env, deps = {}) {
       return reply(req, env, { ok: true });
     }
     if (path === "/me" && req.method === "GET") {
-      // An admin also hears how many games wait for approval.
-      const me = publicUser(user, env);
-      if (user.role === "admin") me.waiting = await waitingCount(env);
+      // What's new for them: invites, decisions on their games, and (admins) games waiting.
+      const me = { ...publicUser(user, env), news: await news(env, user) };
+      if (me.news.waiting != null) me.waiting = me.news.waiting;
       return reply(req, env, { user: me });
     }
     if (path === "/events" && req.method === "GET") {
-      const { results } = await env.DB.prepare("SELECT id, name, version, updated, size FROM events WHERE owner_id = ? ORDER BY updated DESC")
-        .bind(user.id)
+      const { results } = await env.DB.prepare(
+        `SELECT e.id, e.name, e.version, e.updated, e.size, e.owner_id, u.name AS owner_name, u.email AS owner_email, b.name AS by_name
+         FROM events e JOIN users u ON u.id = e.owner_id LEFT JOIN users b ON b.id = e.updated_by
+         WHERE e.owner_id = ? OR e.id IN (SELECT event_id FROM event_organisers WHERE user_id = ?)
+         ORDER BY e.updated DESC`,
+      )
+        .bind(user.id, user.id)
         .all();
-      return reply(req, env, { events: results });
+      const events = results.map(({ owner_id, owner_name, owner_email, by_name, ...e }) => ({
+        ...e,
+        role: owner_id === user.id ? "owner" : "organiser",
+        owner: { name: owner_name || "", email: owner_email || "" },
+        updatedBy: by_name || "",
+      }));
+      return reply(req, env, { events });
     }
     if (path === "/games" || path.startsWith("/games/") || path.startsWith("/admin/")) {
       const out = path.startsWith("/admin/") ? await admin(req, env, user, path, now, deps, readJson) : await games(req, env, user, path, now, deps, readJson);
       if (out instanceof Answer) return reply(req, env, out.body, out.status);
       if (out) return reply(req, env, out);
     }
+    const shared = await organisers(req, env, user, path, now, readJson);
+    if (shared) return reply(req, env, shared);
     const m = /^\/events\/([\w-]{1,64})$/.exec(path);
     if (m) {
       const id = m[1];
       if (req.method === "GET") {
-        const row = await ownEvent(env, user, id);
+        const row = await eventFor(env, user, id);
         const file = row && (await env.FILES.get(eventKey(id, row.version)));
         if (!file) throw new Fail(404, "no-event");
         return reply(req, env, { version: row.version, event: JSON.parse(await file.text()) });
       }
       if (req.method === "PUT") return reply(req, env, await putEvent(req, env, user, id, now));
       if (req.method === "DELETE") {
-        const row = await ownEvent(env, user, id);
+        const row = await eventFor(env, user, id);
         if (!row) return reply(req, env, { ok: true });
+        // A co-organiser deleting it leaves it; it stays the owner's.
+        if (row.role !== "owner") {
+          await env.DB.prepare("DELETE FROM event_organisers WHERE event_id = ? AND user_id = ?").bind(id, user.id).run();
+          return reply(req, env, { ok: true, left: true });
+        }
         const base = parseInt(url.searchParams.get("version"), 10);
         if (base !== row.version) throw new Fail(409, "changed", { version: row.version });
         await env.DB.prepare("DELETE FROM events WHERE id = ?").bind(id).run();
+        await env.DB.prepare("DELETE FROM event_organisers WHERE event_id = ?").bind(id).run();
         for (let v = Math.max(1, row.version - KEEP_VERSIONS); v <= row.version; v++) await env.FILES.delete(eventKey(id, v));
         return reply(req, env, { ok: true });
       }

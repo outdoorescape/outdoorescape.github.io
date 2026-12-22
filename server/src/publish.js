@@ -20,6 +20,7 @@
 // before the server (no row) only an admin may take over. An owner may always
 // take their game down or put back one of its earlier versions.
 
+import { eventRole } from "./access.js";
 import { gameExists, publishFiles, PublishError, restoreVersion, unpublish } from "../../app/src/publish/github.js";
 
 export const GAME_FILES = ["game.json", "index.html", "organisers.html", "share.jpg"];
@@ -103,7 +104,7 @@ async function addressFor(env, user, slug, now, gh, { claim = false, eventId = n
   const row = await env.DB.prepare("SELECT * FROM games WHERE slug = ?").bind(slug).first();
   const admin = user.role === "admin";
   if (row) {
-    if (row.owner_id !== user.id && !admin) throw new Fail(403, "taken");
+    if (row.owner_id !== user.id && !admin && !(await eventRole(env, user.id, row.event_id))) throw new Fail(403, "taken");
     return row;
   }
   // Nobody has it here; a game already on the site came from before the server.
@@ -130,8 +131,8 @@ export async function writeGame(env, gh, { ownerId, slug, eventId, files, entry,
   const changed = await onGithub(() => publishFiles(gh.token, slug, files, entry, { fetchFn: gh.fetchFn, remove }));
   await env.DB.prepare("UPDATE games SET event_id = COALESCE(?, event_id), updated = ? WHERE slug = ?").bind(eventId, now, slug).run();
   if (replaces && replaces !== slug) {
-    const old = await env.DB.prepare("SELECT owner_id FROM games WHERE slug = ?").bind(replaces).first();
-    if (old?.owner_id === ownerId) {
+    const old = await env.DB.prepare("SELECT owner_id, event_id FROM games WHERE slug = ?").bind(replaces).first();
+    if (old && (old.owner_id === ownerId || (await eventRole(env, ownerId, old.event_id)))) {
       await onGithub(() => unpublish(gh.token, replaces, GAME_FILES, { fetchFn: gh.fetchFn }));
       await env.DB.prepare("DELETE FROM games WHERE slug = ?").bind(replaces).run();
     }
@@ -141,9 +142,9 @@ export async function writeGame(env, gh, { ownerId, slug, eventId, files, entry,
 
 /** Make the address the requester's (for an admin's approval): fails if it's someone else's by now. */
 export async function addressForRequest(env, gh, req, now) {
-  const row = await env.DB.prepare("SELECT owner_id FROM games WHERE slug = ?").bind(req.slug).first();
+  const row = await env.DB.prepare("SELECT owner_id, event_id FROM games WHERE slug = ?").bind(req.slug).first();
   if (row) {
-    if (row.owner_id !== req.user_id) throw new Fail(409, "taken");
+    if (row.owner_id !== req.user_id && !(await eventRole(env, req.user_id, row.event_id))) throw new Fail(409, "taken");
     return;
   }
   if (await onGithub(() => gameExists(req.slug, gh))) throw new Fail(409, "taken");

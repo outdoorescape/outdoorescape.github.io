@@ -56,12 +56,6 @@ async function waitingRequest(env, id) {
   return r;
 }
 
-/** How many games wait for an admin (shown on the admin's account). */
-export async function waitingCount(env) {
-  const r = await env.DB.prepare("SELECT COUNT(*) AS n FROM publish_requests WHERE state = 'waiting'").first();
-  return r?.n ?? 0;
-}
-
 /** Answer an /admin request, or null if the path isn't one. */
 export async function admin(req, env, me, path, now, deps, readJson) {
   if (!path.startsWith("/admin/")) return null;
