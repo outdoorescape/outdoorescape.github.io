@@ -114,7 +114,11 @@ export function imposer() {
     ".ip,.one{break-after:page}.ip:last-child,.one:last-child{break-after:auto}" +
     ".ip{position:relative;width:210mm;height:296mm;overflow:hidden;background:#fff}" +
     ".ic{position:absolute;overflow:hidden;direction:ltr}.it{transform-origin:0 0;width:max-content}" +
-    ".ip .sheet,.one .sheet{page:auto!important;box-shadow:none!important;margin:0!important;break-after:auto!important}" +
+    // contain:size: a card's own size, not its contents', counts when the
+    // browser measures the page. Without it Chrome measured a card's cut mark
+    // (an absolutely placed ✂) as making the page wider than A4, and shrank
+    // the whole print to about 87%. Every card has its size set, so nothing moves.
+    ".ip .sheet,.one .sheet{page:auto!important;box-shadow:none!important;margin:0!important;break-after:auto!important;contain:size}" +
     ".cut{position:absolute;border:0 dashed #444;-webkit-print-color-adjust:exact;print-color-adjust:exact}" +
     ".cut.v{border-left-width:.4mm}.cut.h{border-top-width:.4mm}";
 
