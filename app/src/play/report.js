@@ -9,7 +9,10 @@ const DAY = 24 * 3600;
 /** The report from the phone game's progress. */
 export function makeReport(state, now = Date.now()) {
   const n = Math.min(state.meta?.n || 0, MAX_STATIONS);
-  const times = state.times || {};
+  // In a run, the clock starts when the team joined (as the server counts),
+  // not when the game was first opened on this phone.
+  const from = state.from || 0;
+  const times = Object.fromEntries(Object.entries(state.times || {}).map(([i, t]) => [i, t?.o ? { ...t, o: Math.max(t.o, from) } : t || {}]));
   const s = Array.from({ length: n }, (_, i) => {
     const t = times[i] || {};
     const sec = t.o && t.s && t.s >= t.o ? Math.round((t.s - t.o) / 1000) : null;

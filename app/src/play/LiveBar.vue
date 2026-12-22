@@ -14,7 +14,7 @@ const props = defineProps({
   words: { type: Object, required: true },
   finale: { type: Boolean, default: false },
 });
-const emit = defineEmits(["release"]);
+const emit = defineEmits(["release", "joined"]);
 
 const gameId = computed(() => props.state.meta?.id || "");
 const run = ref(null); // the run that's on: { id, kind, title, state, n, ends, msg }
@@ -51,6 +51,7 @@ async function enter(as) {
     const got = await api(`/play/runs/${run.value.id}/join`, { method: "POST", body: { name: as } });
     join.value = { run: run.value.id, team: got.team, key: got.key, name: got.name, sent: {}, msgSeen: 0, applied: [] };
     saveJoin(gameId.value, join.value);
+    emit("joined", Date.now());
     tick();
   } catch (e) {
     err.value = e.code === "name" ? props.words.needName : props.words.offline;

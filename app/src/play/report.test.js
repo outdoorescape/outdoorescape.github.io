@@ -17,6 +17,14 @@ describe("playtest reports", () => {
     expect(r.g).toBe("abc123");
   });
 
+  it("counts from joining a run, as the organisers' table does", () => {
+    const r = makeReport({ ...state, from: t0 + 60000 }, t0 + 500000);
+    expect(r.s[0][0]).toBe(65);
+    expect(r.total).toBe(365);
+    // Joined before the first station opened: nothing changes.
+    expect(makeReport({ ...state, from: t0 - 5000 }, t0 + 500000).total).toBe(425);
+  });
+
   it("travels in a link and comes back the same, Hebrew title and all", () => {
     const r = makeReport(state, t0);
     const text = encodeReport(r);

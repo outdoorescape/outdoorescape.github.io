@@ -100,11 +100,18 @@ async function readPublished() {
 // A try-out from the studio: the game it built, with the tester's notes.
 const tester = ref(null);
 const showAnswers = ref(false);
-function readTryOut() {
+async function readTryOut() {
   if (!new URLSearchParams(location.search).has("try")) return null;
   const game = readTry(location.search);
   if (!game) {
-    problem.value = "noGame";
+    // On another device: the game in the address, without the puzzle pages.
+    const got = /^#t=/.test(location.hash) && (await readHash(location.hash));
+    if (got) {
+      const { tn, ...data } = got.data;
+      tester.value = Array.isArray(tn) ? tn : [];
+      return { kind: "game", data };
+    }
+    problem.value = "noTry";
     return { kind: "none" };
   }
   tester.value = game.test || [];
@@ -134,7 +141,7 @@ function readOpenLink() {
 // What the address brings: a whole game, or one station from its QR code.
 async function readAddress() {
   if (readOpenLink()) return;
-  let got = readTryOut() || (await readPublished());
+  let got = (await readTryOut()) || (await readPublished());
   if (got?.kind === "none") return;
   if (got?.kind === "saved") {
     Object.assign(state, got.data);
@@ -174,7 +181,7 @@ async function openWhatWeCan() {
     if (state.open[i] || !state.boxes[i]) continue;
     const secret = i === 0 ? "" : state.solved[i - 1]?.secret;
     if (secret == null) continue;
-    const content = await openBox(state.boxes[i], secret, saltFor(state.meta.id, i));
+    const content = await openBox(state.boxes[i], secret, saltFor(state.meta.id, i), state.meta.it);
     if (content) {
       state.open[i] = content;
       mark(i, "o");
@@ -203,7 +210,7 @@ async function tryAnswer(i, how, picked = "") {
   let after = null;
   let secret = input;
   for (const t of tries) {
-    after = await openBox(st.a, t, saltFor(state.meta.id, i + 1));
+    after = await openBox(st.a, t, saltFor(state.meta.id, i + 1), state.meta.it);
     if (after) {
       secret = t;
       break;
@@ -294,7 +301,7 @@ async function tryFix(i, fix, cancelled = () => false) {
   const st = state.open[i];
   for (const key of fixSecrets(fix, st.gp)) {
     if (cancelled()) break;
-    const after = await openBox(st.a, key, saltFor(state.meta.id, i + 1));
+    const after = await openBox(st.a, key, saltFor(state.meta.id, i + 1), state.meta.it);
     if (after) {
       await solved(i, key, after);
       return true;
@@ -309,7 +316,7 @@ async function tryArrive(i, fix, cancelled = () => false) {
   const st = state.open[i];
   for (const key of fixSecrets(fix, st.ar.g)) {
     if (cancelled()) break;
-    const inner = await openBox(st.in, key, arriveSalt(state.meta.id, i));
+    const inner = await openBox(st.in, key, arriveSalt(state.meta.id, i), state.meta.it);
     if (inner) {
       stopWay(i);
       state.open[i] = inner;
@@ -332,7 +339,7 @@ async function tryRelease(i, code = releaseTyped[i]) {
   const digits = String(code || "").replace(/\D/g, "");
   if (!st?.rl || !digits) return false;
   busy.value = `r${i}`;
-  const inner = await openBox(st.in, digits, releaseSalt(state.meta.id, i));
+  const inner = await openBox(st.in, digits, releaseSalt(state.meta.id, i), state.meta.it);
   busy.value = "";
   if (!inner) {
     releaseWrong[i] = true;
@@ -349,6 +356,11 @@ async function tryRelease(i, code = releaseTyped[i]) {
 }
 
 // The organisers opened a station in a live game: now, or once it's reached.
+// Joined a run: the game's clock starts now, as the organisers' does.
+function liveJoined(at) {
+  state.from = at;
+  save();
+}
 async function liveRelease(i, code) {
   state.rel = { ...(state.rel || {}), [i]: code };
   await openWhatWeCan();
@@ -439,7 +451,7 @@ async function pretendHere(i) {
 // The start code, when the game has one.
 const start = ref("");
 async function tryStart() {
-  const content = await openBox(state.boxes[0], normAnswer(start.value), saltFor(state.meta.id, 0));
+  const content = await openBox(state.boxes[0], normAnswer(start.value), saltFor(state.meta.id, 0), state.meta.it);
   if (!content) {
     wrong.start = (wrong.start || 0) + 1;
     return;
@@ -453,7 +465,7 @@ async function tryStart() {
 const prevTyped = reactive({});
 async function tryPrevious(i) {
   const input = normAnswer(prevTyped[i]) || normCode(prevTyped[i], "directions");
-  const content = await openBox(state.boxes[i], input, saltFor(state.meta.id, i));
+  const content = await openBox(state.boxes[i], input, saltFor(state.meta.id, i), state.meta.it);
   if (!content) {
     wrong[`p${i}`] = (wrong[`p${i}`] || 0) + 1;
     return;
@@ -589,6 +601,7 @@ window.addEventListener("hashchange", async () => {
   <main class="play" :class="{ big: prefs.big }">
     <p v-if="problem === 'noGame'" class="empty">{{ WORDS.he.noGame }}<br /><span dir="ltr">{{ WORDS.en.noGame }}</span></p>
     <p v-else-if="problem === 'openFirst'" class="empty">{{ WORDS.he.openFirst }}<br /><span dir="ltr">{{ WORDS.en.openFirst }}</span></p>
+    <p v-else-if="problem === 'noTry'" class="empty">{{ WORDS.he.noTry }}<br /><span dir="ltr">{{ WORDS.en.noTry }}</span></p>
 
     <template v-else-if="state.meta">
       <header class="top">
@@ -617,7 +630,7 @@ window.addEventListener("hashchange", async () => {
         <button class="ghost small" @click="showAnswers = !showAnswers">{{ showAnswers ? w.tryHide : w.tryShow }}</button>
       </div>
       <p v-if="offline" class="offline">📵 {{ w.offline }}</p>
-      <LiveBar v-if="!tester" :state="state" :words="w.live" :finale="!!finale" @release="liveRelease" />
+      <LiveBar v-if="!tester" :state="state" :words="w.live" :finale="!!finale" @release="liveRelease" @joined="liveJoined" />
       <AdventureMap
         v-if="state.meta.n"
         :n="state.meta.n"
