@@ -87,6 +87,17 @@ export function placeOf(st) {
 }
 
 /**
+ * Where a station's challenge waits, when the organisers chose "opens when
+ * the players get there": { lat, lon, r }, or null.
+ */
+export function arrivalOf(st) {
+  const p = st?.arrive && parseLatLon(st.arriveAt);
+  return p ? { ...p, r: parseInt(st.arriveRadius, 10) || DEFAULT_RADIUS } : null;
+}
+/** The salt of the inner box a station's challenge waits in until the players arrive. */
+export const arriveSalt = (gameId, i) => `${gameId}/${i}/here`;
+
+/**
  * The secrets that open what follows a station: its answer, its code, and
  * for a GPS station each square of the map around its place. A GPS station
  * with a backup code (its code field) opens with that and the place only:
@@ -260,7 +271,21 @@ export async function buildPlay(event, { nameOf = () => "", sheets = [], setting
     if (lock === "gps" && normAnswer(st.code) && answersOf(st.answer).length)
       content.ah = await Promise.all(answersOf(st.answer).map((a) => answerCheck(a, saltFor(id, i))));
     const secrets = i === 0 ? startSecrets : secretsAt[i - 1];
-    boxes.push(await lockBox(content, secrets, saltFor(id, i)));
+    // Opens on arrival: the station's box holds only where to go (and, if
+    // the organisers let the phone show the way, the place), and the
+    // challenge in a box of its own that only being there opens.
+    const arrive = arrivalOf(st);
+    const box = arrive
+      ? {
+          i,
+          ti: content.ti,
+          ic: content.ic,
+          wh: content.wh,
+          ar: { g: gridFor(arrive), ...(st.arriveShow !== false ? { p: { la: +arrive.lat.toFixed(5), lo: +arrive.lon.toFixed(5), r: arrive.r } } : {}) },
+          in: await lockBox(content, placeSecrets(arrive), arriveSalt(id, i)),
+        }
+      : content;
+    boxes.push(await lockBox(box, secrets, saltFor(id, i)));
   }
   return { id, meta, boxes, needsStart: startSecrets[0] !== "" };
 }

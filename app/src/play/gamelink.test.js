@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { fixSecrets } from "../locks/geo.js";
-import { answerTries, buildPlay, morseOf, gameLink, normAnswer, normCode, openBox, readHash, saltFor, secretsOf, stationLink } from "./gamelink.js";
+import { answerTries, arriveSalt, buildPlay, morseOf, gameLink, normAnswer, normCode, openBox, readHash, saltFor, secretsOf, stationLink } from "./gamelink.js";
 
 const event = () => ({
   name: "Desert",
@@ -22,6 +22,33 @@ describe("phone game links", () => {
     ev.stations[1].hotCold = true;
     expect((await open()).hc).toEqual({ la: 29.78691, lo: 34.98844, r: 40 });
   }, 30000);
+
+  it("keeps a station's challenge shut until the players reach its place", async () => {
+    const ev = event();
+    ev.stations[1] = { ...ev.stations[1], arrive: true, arriveAt: "29.786912, 34.988437", arriveRadius: 25, playText: "Count the palms" };
+    const built = await buildPlay(ev);
+    const outer = await openBox(built.boxes[1], "undertheacacia", saltFor("game1", 1));
+    // Before arriving: where to go and the way there, not the challenge.
+    expect(outer).toMatchObject({ i: 1, ti: "Lock", wh: "By the acacia", ar: { p: { la: 29.78691, lo: 34.98844, r: 25 } } });
+    expect(outer.tx).toBeUndefined();
+    expect(outer.a).toBeUndefined();
+    const at = (lat, lon) => fixSecrets({ lat, lon, accuracy: 8 }, outer.ar.g);
+    const tryAt = async (lat, lon) => {
+      for (const key of at(lat, lon)) {
+        const inner = await openBox(outer.in, key, arriveSalt("game1", 1));
+        if (inner) return inner;
+      }
+      return null;
+    };
+    // A kilometre away it stays shut; at the place the challenge opens.
+    expect(await tryAt(29.796, 34.988437)).toBeNull();
+    const inner = await tryAt(29.78693, 34.98845);
+    expect(inner).toMatchObject({ ti: "Lock", tx: "Count the palms", cd: true });
+    // Without "show the way", the place isn't in the station.
+    ev.stations[1].arriveShow = false;
+    const hidden = await openBox((await buildPlay(ev)).boxes[1], "undertheacacia", saltFor("game1", 1));
+    expect(hidden.ar.p).toBeUndefined();
+  }, 60000);
 
   it("tries the whole typed message, then runs of its words", async () => {
     expect(answerTries("חפשו מתחת לשיטה")).toEqual(["חפשומתחתלשיטה", "חפשומתחת", "מתחתלשיטה", "חפשו", "מתחת", "לשיטה"]);

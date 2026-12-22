@@ -16,6 +16,7 @@ export function testNotes(event) {
     code: st.code || "",
     lock: lockTypeOf(st),
     place: st.place || "",
+    arrive: st.arrive ? st.arriveAt || "" : "",
   }));
 }
 

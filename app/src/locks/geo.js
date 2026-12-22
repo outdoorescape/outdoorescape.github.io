@@ -76,6 +76,13 @@ export function fixSecrets({ lat, lon, accuracy = 0 }, grid, { slack = 15, max =
   return list.sort((x, y) => x.d - y.d).slice(0, max).map((x) => x.k);
 }
 
+/** The compass bearing from p to q, in degrees from north (0–360). */
+export function bearing(p, q) {
+  const dy = (q.lat - p.lat) * M_PER_DEG;
+  const dx = (q.lon - p.lon) * M_PER_DEG * Math.cos((((p.lat + q.lat) / 2) * Math.PI) / 180);
+  return ((Math.atan2(dx, dy) * 180) / Math.PI + 360) % 360;
+}
+
 /** Metres between two points (the studio's check, and hot and cold on the phone). */
 export function distance(p, q) {
   const dy = (p.lat - q.lat) * M_PER_DEG;
