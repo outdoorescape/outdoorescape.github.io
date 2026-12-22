@@ -67,6 +67,14 @@ describe("publishing to the games repository", () => {
     await expect(checkToken("t", fakeGitHub({ push: false }).fetchFn)).rejects.toMatchObject({ code: "read-only" });
   });
 
+  it("writes a picture given as base64, once", async () => {
+    const pic = Buffer.from("JPEGBYTES").toString("base64");
+    const files = [{ name: "share.jpg", b64: pic }];
+    expect(await publishFiles("t", "ramon", files, { title: "Ramon" }, { fetchFn: gh.fetchFn })).toEqual(["share.jpg", "games.json"]);
+    expect(gh.files.get("ramon/share.jpg").text).toBe("JPEGBYTES");
+    expect(await publishFiles("t", "ramon", files, { title: "Ramon" }, { fetchFn: gh.fetchFn })).toEqual([]);
+  });
+
   it("writes a game's files and lists it, and skips what hasn't changed", async () => {
     const files = [{ name: "game.json", text: "{\"a\":1}" }, { name: "index.html", text: "<p>שלום</p>" }];
     const changed = await publishFiles("t", "ramon", files, { title: "Ramon" }, { fetchFn: gh.fetchFn });

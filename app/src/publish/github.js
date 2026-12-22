@@ -91,10 +91,12 @@ function client(token, fetchFn = globalThis.fetch.bind(globalThis)) {
       await call("DELETE", `/repos/${REPO}/contents/${encodeURI(path)}`, { message: `Remove ${path}`, sha: old.sha });
       return true;
     },
-    async write(path, text, message) {
+    /** Write text, or (with { b64 }) a binary file given as base64. */
+    async write(path, text, message, { b64 = null } = {}) {
       const old = await call("GET", `/repos/${REPO}/contents/${encodeURI(path)}`);
-      if (old && b64ToUtf8(old.content || "") === text) return false; // unchanged
-      await call("PUT", `/repos/${REPO}/contents/${encodeURI(path)}`, { message, content: utf8ToB64(text), ...(old ? { sha: old.sha } : {}) });
+      const content = b64 ?? utf8ToB64(text);
+      if (old && (old.content || "").replace(/\s/g, "") === content) return false; // unchanged
+      await call("PUT", `/repos/${REPO}/contents/${encodeURI(path)}`, { message, content, ...(old ? { sha: old.sha } : {}) });
       return true;
     },
   };
@@ -109,14 +111,15 @@ export async function checkToken(token, fetchFn) {
 }
 
 /**
- * Write a game's files. files: [{ name, text }] inside the game's folder.
+ * Write a game's files. files: [{ name, text }] inside the game's folder
+ * ({ name, b64 } for a picture).
  * Also updates games.json. Returns the names that changed.
  */
 export async function publishFiles(token, slug, files, entry, { fetchFn, remove = [], message = (name) => `Publish ${slug}: ${name}` } = {}) {
   const gh = client(token, fetchFn);
   const changed = [];
   for (const f of files) {
-    if (await gh.write(`${slug}/${f.name}`, f.text, message(f.name))) changed.push(f.name);
+    if (await gh.write(`${slug}/${f.name}`, f.text, message(f.name), { b64: f.b64 ?? null })) changed.push(f.name);
   }
   for (const name of remove) if (await gh.remove(`${slug}/${name}`)) changed.push(name);
   const list = await gh.read("games.json");
