@@ -52,17 +52,64 @@ function editByHand() {
   s.drawing = pictureToText(picture.value);
   s.source = "draw";
 }
-const painting = ref(null); // the value being painted while the mouse is down
+// The live settings, not the delayed copy, so a quick drag keeps every square
+// and the editor shows each square at once.
+const drawn = computed(() => textToPicture(s.drawing, clamp(s.rows, 3, 30, 14), clamp(s.cols, 3, 30, 26)));
+const painting = ref(null); // the value being painted while the pointer is down
 function paint(r, c, start = false) {
   if (s.source !== "draw") return;
-  // The live settings, not the delayed copy, so a quick drag keeps every square.
-  const pic = textToPicture(s.drawing, clamp(s.rows, 3, 30, 14), clamp(s.cols, 3, 30, 26));
+  const pic = drawn.value.map((row) => [...row]);
   if (start) painting.value = pic[r][c] ? 0 : 1;
-  if (painting.value == null) return;
+  if (painting.value == null || pic[r]?.[c] == null || pic[r][c] === painting.value) return;
   pic[r][c] = painting.value;
   s.drawing = pictureToText(pic);
 }
 const stopPaint = () => (painting.value = null);
+// Mouse, finger or pen: the square under the pointer as it moves.
+const cellAt = (e) => {
+  const el = document.elementFromPoint(e.clientX, e.clientY);
+  return el?.dataset?.r != null ? [+el.dataset.r, +el.dataset.c] : null;
+};
+function pointerDown(e) {
+  const at = cellAt(e);
+  if (!at) return;
+  e.preventDefault();
+  cur.value = at;
+  paint(...at, true);
+}
+function pointerMove(e) {
+  if (painting.value == null) return;
+  const at = cellAt(e);
+  if (at) paint(...at);
+}
+// Keyboard: the arrows move a frame, Space fills or clears its square,
+// Shift with the arrows carries the square's colour along.
+const cur = ref([0, 0]);
+const editing = ref(false);
+const said = ref("");
+function drawKey(e) {
+  const pic = drawn.value;
+  // The grid may have shrunk since the frame was last moved.
+  const r = Math.min(cur.value[0], pic.length - 1);
+  const c = Math.min(cur.value[1], pic[0].length - 1);
+  const moves = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1], Home: [0, -c], End: [0, pic[0].length - 1 - c] };
+  if (moves[e.key]) {
+    const [dr, dc] = moves[e.key];
+    const next = [Math.min(pic.length - 1, Math.max(0, r + dr)), Math.min(pic[0].length - 1, Math.max(0, c + dc))];
+    if (e.shiftKey) {
+      painting.value = pic[r][c];
+      paint(...next);
+      painting.value = null;
+    }
+    cur.value = next;
+  } else if (e.key === " " || e.key === "Enter") {
+    paint(r, c, true);
+    painting.value = null;
+  } else return;
+  e.preventDefault();
+  const [nr, nc] = cur.value;
+  said.value = t("ng.keyAt", { r: nr + 1, c: nc + 1, on: !!drawn.value[nr][nc] });
+}
 function clearDrawing() {
   s.drawing = "";
 }
@@ -100,7 +147,7 @@ function print() {
 </script>
 
 <template>
-  <div class="tool" @mouseup="stopPaint" @mouseleave="stopPaint">
+  <div class="tool" @pointerup="stopPaint" @mouseleave="stopPaint">
     <aside class="panel">
       <div>
         <h1>{{ t("ng.title") }}</h1>
@@ -145,15 +192,30 @@ function print() {
 
       <div v-else>
         <p class="hint">{{ t("ng.drawHint") }}</p>
-        <div class="editor" :style="{ gridTemplateColumns: `repeat(${cols}, 1fr)` }" dir="ltr">
-          <template v-for="(row, r) in picture" :key="r">
+        <div
+          class="editor"
+          :style="{ gridTemplateColumns: `repeat(${drawn[0].length}, 1fr)` }"
+          dir="ltr"
+          tabindex="0"
+          role="application"
+          :aria-label="t('ng.keys')"
+          @pointerdown="pointerDown"
+          @pointermove="pointerMove"
+          @pointerup="stopPaint"
+          @pointercancel="stopPaint"
+          @keydown="drawKey"
+          @focus="editing = true"
+          @blur="editing = false"
+        >
+          <template v-for="(row, r) in drawn" :key="r">
             <span
               v-for="(v, c) in row" :key="c"
-              :class="['px', { on: v }]"
-              @mousedown.prevent="paint(r, c, true)"
-              @mouseenter="paint(r, c)"
+              :class="['px', { on: v, here: editing && cur[0] === r && cur[1] === c }]"
+              :data-r="r"
+              :data-c="c"
             />
           </template>
+          <span class="sr-only" aria-live="polite">{{ said }}</span>
         </div>
         <button class="small" @click="clearDrawing">{{ t("ng.clear") }}</button>
       </div>
@@ -234,7 +296,21 @@ button.small {
   border: 1px solid var(--border);
   margin-top: 6px;
   user-select: none;
+  touch-action: none;
   max-width: 100%;
+}
+.editor:focus-visible {
+  outline: 3px solid var(--focus, #1d4ed8);
+  outline-offset: 2px;
+}
+.px.here {
+  outline: 2px solid #1d4ed8;
+  outline-offset: -2px;
+  position: relative;
+  z-index: 1;
+}
+.px.on.here {
+  outline-color: #fde047;
 }
 .px {
   aspect-ratio: 1;
