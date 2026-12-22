@@ -15,6 +15,8 @@ import { lang, t, tIn } from "../../i18n.js";
 import { mm, PAPER, PT_TO_MM, sheetGeometry, usePageSize } from "../../print/paper.js";
 import { cleanPoints, routeLength } from "./routemap.js";
 import PhotoNotice from "../../components/PhotoNotice.vue";
+import PhoneOption from "../../components/PhoneOption.vue";
+import { routeOnPaperOnly } from "./phone.js";
 
 // In an event, each station keeps its own settings under its own key.
 const props = defineProps({ settingsKey: { type: String, default: "" } });
@@ -44,6 +46,7 @@ const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.
   landscape: false,
   answerKey: true,
   apart: false,
+  phone: false,
   seed: 1,
 }));
 
@@ -251,6 +254,7 @@ function print() {
         <label v-if="(s.rows || 1) * (s.cols || 1) > 1"><input type="checkbox" v-model="s.tabs" /> {{ t("rm.tabs") }}</label>
         <label><input type="checkbox" v-model="s.landscape" /> {{ t("rm.landscape") }}</label>
         <label><input type="checkbox" v-model="s.answerKey" /> {{ t("rm.answerKey") }}</label>
+        <PhoneOption :settings="s" :note="routeOnPaperOnly(s) ? t('rm.phoneNote.' + routeOnPaperOnly(s)) : ''" />
       </div>
 
       <div class="buttons">
@@ -274,6 +278,7 @@ function print() {
       <PrintSheet :marks="apart || (cut && input.labels === 'back')" :geo="frame" :dir="sheetDir" :title="input.title.trim()" :label="t('rm.pageMap')">
         <div class="place" :style="{ left: mm(area.x), top: mm(area.y) }">
           <RouteArt
+            data-fig="route"
             v-bind="art" :points="apart ? [] : art.points"
             :cuts="cut ? plan.cuts : ''" :pieces="cut && input.labels === 'front' ? plan.pieces : []"
           />

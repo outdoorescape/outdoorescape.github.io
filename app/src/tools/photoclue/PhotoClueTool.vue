@@ -11,6 +11,7 @@ import { lang, t, tIn } from "../../i18n.js";
 import { mm, PAPER, PT_TO_MM, sheetGeometry, usePageSize } from "../../print/paper.js";
 import { cropDpi, normalizeCrop, planCrops } from "./photoclue.js";
 import PhotoNotice from "../../components/PhotoNotice.vue";
+import PhoneOption from "../../components/PhoneOption.vue";
 
 // In an event, each station keeps its own settings under its own key.
 const props = defineProps({ settingsKey: { type: String, default: "" } });
@@ -29,6 +30,7 @@ const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.
   paper: "A5",
   landscape: false,
   answerKey: true,
+  phone: false,
   cropX: 0.4,
   cropY: 0.4,
   cropW: 0.15,
@@ -225,6 +227,7 @@ function print() {
         <label><input type="checkbox" v-model="s.gray" /> {{ t("pc.gray") }}</label>
         <label><input type="checkbox" v-model="s.landscape" /> {{ t("pc.landscape") }}</label>
         <label><input type="checkbox" v-model="s.answerKey" /> {{ t("pc.answerKey") }}</label>
+        <PhoneOption :settings="s" />
       </div>
 
       <div class="buttons">
@@ -247,6 +250,7 @@ function print() {
       >
         <div class="place" :style="{ left: mm(c.left), top: mm(c.top) }">
           <PhotoCrop
+            :data-fig="i === 0 ? 'photo' : undefined"
             :image="image" :img-w="imgW" :img-h="imgH" :crop="c.crop"
             :width="c.w" :height="c.h" :shape="input.shape" :gray="input.gray"
           />

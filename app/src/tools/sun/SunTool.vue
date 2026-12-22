@@ -3,6 +3,7 @@ import { computed } from "vue";
 import "./messages.js";
 import PrintSheet from "../../components/PrintSheet.vue";
 import SunCard from "./SunCard.vue";
+import PhoneOption from "../../components/PhoneOption.vue";
 import { useToolSettings } from "../../composables/useToolSettings.js";
 import SettingsHistory from "../../components/SettingsHistory.vue";
 import { lang, t, tIn } from "../../i18n.js";
@@ -47,6 +48,7 @@ const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.
     showPicture: true,
     paper: "A6",
     answerKey: true,
+    phone: false,
   };
 });
 
@@ -252,6 +254,7 @@ function print() {
         <label><input type="checkbox" v-model="s.showMetres" /> {{ t("sun.showMetres") }}</label>
         <label><input type="checkbox" v-model="s.showWindow" /> {{ t("sun.showWindow") }}</label>
         <label><input type="checkbox" v-model="s.answerKey" /> {{ t("sun.answerKey") }}</label>
+        <PhoneOption :settings="s" />
       </div>
 
       <div class="buttons">

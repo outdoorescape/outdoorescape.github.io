@@ -4,6 +4,7 @@ import "./messages.js";
 import PrintSheet from "../../components/PrintSheet.vue";
 import { useToolSettings } from "../../composables/useToolSettings.js";
 import SettingsHistory from "../../components/SettingsHistory.vue";
+import PhoneOption from "../../components/PhoneOption.vue";
 import { lang, t } from "../../i18n.js";
 import { mm, PAPER, PT_TO_MM, sheetGeometry, usePageSize } from "../../print/paper.js";
 import { picturesFor } from "../pictures/pictures.js";
@@ -21,6 +22,7 @@ const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.
   paper: "A4",
   landscape: false,
   answerKey: true,
+  phone: false,
   seed: 1,
 }));
 
@@ -119,6 +121,7 @@ function print() {
 
       <div class="checks">
         <label><input type="checkbox" v-model="s.answerKey" /> {{ t("sh.answerKey") }}</label>
+        <PhoneOption :settings="s" />
       </div>
 
       <div class="buttons">
@@ -138,12 +141,13 @@ function print() {
       <PrintSheet v-for="role in input.answerKey ? ['puzzle', 'key'] : ['puzzle']" :key="role" :role="role" :geo="frame" :dir="sheetDir"
         :title="role === 'key' ? t('sh.sheet.keyTitle') : title" :label="role === 'key' ? t('sh.pageKey') : t('sh.pagePuzzle')">
         <div class="body" :style="{ top: mm(layout.top), left: mm(frame.mark), width: mm(layout.w), height: mm(layout.h) }">
-          <img :src="shadow" class="shadow" alt="" :style="{ width: mm(layout.shadowMm), height: mm(layout.shadowMm) }" />
+          <!-- The shadow and the choices, for the phone's card (phone.js); not on the answer page. -->
+          <img :src="shadow" class="shadow" alt="" :data-fig="role === 'puzzle' ? 'shadow' : undefined" :style="{ width: mm(layout.shadowMm), height: mm(layout.shadowMm) }" />
           <p class="ask" :style="{ height: mm(layout.askMm) }">
             <span aria-hidden="true">👆 ❓ 👇 ⭕</span>
             <span>{{ t("sh.sheet.ask") }}</span>
           </p>
-          <div class="choices" :style="{ gridTemplateColumns: `repeat(${layout.cols}, ${mm(layout.cell)})`, gridAutoRows: mm(layout.cell) }">
+          <div class="choices" :data-fig="role === 'puzzle' ? 'choices' : undefined" :style="{ gridTemplateColumns: `repeat(${layout.cols}, ${mm(layout.cell)})`, gridAutoRows: mm(layout.cell) }">
             <span v-for="p in plan.choices" :key="p.id" class="choice" :class="{ right: role === 'key' && p.id === plan.answer.id }">
               <span class="pic" :style="{ fontSize: mm(layout.cell * 0.5) }">{{ p.emoji }}</span>
             </span>

@@ -6,21 +6,34 @@
 import { acrosticCard } from "./acrostic/phone.js";
 import { bookCard } from "./book/phone.js";
 import { bullsCard } from "./bulls/phone.js";
+import { chessCard } from "./chess/phone.js";
 import { classicCiphersCard } from "./classic-ciphers/phone.js";
+import { clocksCard } from "./clocks/phone.js";
+import { countCard } from "./count/phone.js";
 import { crosswordCard } from "./crossword/phone.js";
 import { footballCard } from "./football/phone.js";
 import { guidebookCard } from "./guidebook/phone.js";
 import { jumbleCard } from "./jumble/phone.js";
+import { knightCard } from "./knight/phone.js";
 import { letterMazeCard } from "./lettermaze/phone.js";
 import { letterSumsCard } from "./lettersums/phone.js";
 import { lockCodeCard } from "./lockcode/phone.js";
 import { logicgridCard } from "./logicgrid/phone.js";
+import { mapCard } from "./map/phone.js";
+import { matchstickCard } from "./matchstick/phone.js";
 import { nonogramCard } from "./nonogram/phone.js";
 import { noteCard } from "./note/phone.js";
 import { numberPuzzleCard } from "./numberpuzzle/phone.js";
+import { photoClueCard } from "./photoclue/phone.js";
+import { pictureDiffCard } from "./picturediff/phone.js";
+import { pictureSumsCard } from "./picturesums/phone.js";
 import { pyramidCard } from "./pyramid/phone.js";
 import { riddleCardsCard } from "./riddlecards/phone.js";
 import { routeCard } from "./route/phone.js";
+import { routeMapCard } from "./routemap/phone.js";
+import { shadowsCard } from "./shadows/phone.js";
+import { sunCard } from "./sun/phone.js";
+import { symbolsCard } from "./symbols/phone.js";
 import { wordsearchCard } from "./wordsearch/phone.js";
 
 // By challenge id. A builder returns null when its card can't stand in for
@@ -30,21 +43,34 @@ export const PHONE_CARDS = {
   acrostic: acrosticCard,
   "book-cipher": bookCard,
   bulls: bullsCard,
+  chess: chessCard,
   "classic-ciphers": classicCiphersCard,
+  clocks: clocksCard,
+  count: countCard,
   crossword: crosswordCard,
   football: footballCard,
   guidebook: guidebookCard,
   jumble: jumbleCard,
+  knight: knightCard,
   "letter-maze": letterMazeCard,
   "letter-sums": letterSumsCard,
   "lock-code": lockCodeCard,
   "logic-grid": logicgridCard,
+  map: mapCard,
+  matchstick: matchstickCard,
   nonogram: nonogramCard,
   note: noteCard,
   "number-puzzle": numberPuzzleCard,
+  "photo-clue": photoClueCard,
+  "picture-diff": pictureDiffCard,
+  "picture-sums": pictureSumsCard,
   pyramid: pyramidCard,
   "riddle-cards": riddleCardsCard,
   route: routeCard,
+  "route-map": routeMapCard,
+  shadows: shadowsCard,
+  sun: sunCard,
+  symbols: symbolsCard,
   "word-search": wordsearchCard,
 };
 

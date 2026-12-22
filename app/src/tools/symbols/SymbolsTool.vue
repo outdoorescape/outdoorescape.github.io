@@ -3,6 +3,7 @@ import { computed } from "vue";
 import "./messages.js";
 import "../wheel/messages.js"; // shares the "off-wheel" warning text
 import PrintSheet from "../../components/PrintSheet.vue";
+import PhoneOption from "../../components/PhoneOption.vue";
 import SymbolGlyph from "./SymbolGlyph.vue";
 import { useToolSettings } from "../../composables/useToolSettings.js";
 import SettingsHistory from "../../components/SettingsHistory.vue";
@@ -26,6 +27,7 @@ const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.
   paper: "A4",
   landscape: false,
   answerKey: true,
+  phone: false,
   seed: 1,
 }));
 
@@ -107,6 +109,7 @@ function print() {
         <label><input type="checkbox" v-model="s.landscape" /> {{ t("common.landscape") }}</label>
         <label><input type="checkbox" v-model="s.shuffle" /> {{ t("symbols.shuffle") }}</label>
         <label><input type="checkbox" v-model="s.answerKey" /> {{ t("symbols.answerKey") }}</label>
+        <PhoneOption :settings="s" />
       </div>
 
       <div class="buttons">
@@ -127,7 +130,7 @@ function print() {
     <main class="pages" v-if="ok">
       <PrintSheet :geo="frame" :dir="sheetDir" :title="input.title.trim()" :label="t('symbols.pageMessage')">
         <div class="area" :style="{ top: mm(msgTop) }">
-          <div class="words" :style="{ gap: `${size * 0.35}mm ${size * 0.9}mm` }">
+          <div class="words" data-fig="message" :style="{ gap: `${size * 0.35}mm ${size * 0.9}mm` }">
             <template v-for="(word, wi) in plan.words" :key="wi">
               <!-- An Enter in the message: a new row, with a little more space -->
               <span v-if="word.br" class="row-break" />
@@ -144,7 +147,7 @@ function print() {
 
       <PrintSheet :geo="frame" :dir="sheetDir" :title="sheetT('symbols.sheet.keyTitle')" :label="t('symbols.pageKey')">
         <div class="area" :style="{ top: mm(keyTop) }">
-          <div class="key" :style="{ gridTemplateColumns: `repeat(auto-fill, minmax(${keySize * 2.4}mm, 1fr))` }">
+          <div class="key" data-fig="legend" :style="{ gridTemplateColumns: `repeat(auto-fill, minmax(${keySize * 2.4}mm, 1fr))` }">
             <div v-for="k in plan.key" :key="k.letter" class="key-cell">
               <SymbolGlyph :symbol="k.symbol" :size="keySize" />
               <span :style="{ fontSize: `${keySize * 0.75}mm` }">{{ k.letter }}</span>

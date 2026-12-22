@@ -2,6 +2,7 @@
 import { computed } from "vue";
 import "./messages.js";
 import PrintSheet from "../../components/PrintSheet.vue";
+import PhoneOption from "../../components/PhoneOption.vue";
 import { useToolSettings } from "../../composables/useToolSettings.js";
 import SettingsHistory from "../../components/SettingsHistory.vue";
 import { lang, t } from "../../i18n.js";
@@ -17,6 +18,7 @@ const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.
   set: "fruit",
   title: "",
   answerKey: true,
+  phone: false,
   paper: "A5",
   seed: 1,
 }));
@@ -102,6 +104,7 @@ function print() {
 
       <div class="checks">
         <label><input type="checkbox" v-model="s.answerKey" /> {{ t("ps.answerKey") }}</label>
+        <PhoneOption :settings="s" />
       </div>
 
       <div class="buttons">
@@ -122,7 +125,7 @@ function print() {
         <div class="body" :style="{ top: mm(layout.top), left: mm(frame.mark), right: mm(frame.mark), fontSize: `${layout.textPt}pt` }">
           <p class="ask">{{ t("ps.sheet.ask") }}</p>
           <!-- Sums read left to right in every language. -->
-          <div class="sums" dir="ltr" :style="{ fontSize: mm(layout.pic) }">
+          <div class="sums" dir="ltr" data-fig="sums" :style="{ fontSize: mm(layout.pic) }">
             <div v-for="(e, i) in plan.equations" :key="i" class="sum">
               <template v-for="(tok, j) in e.tokens" :key="j">
                 <span v-if="j % 2 === 0" class="pic">{{ plan.pictures[tok] }}</span>

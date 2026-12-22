@@ -68,7 +68,7 @@ const rays = Array.from({ length: 8 }, (_, i) => {
     </div>
     <div class="time">{{ T("sun.sheet.at", { time: "" }) }}<bdi>{{ clue.timeText }}</bdi></div>
 
-    <svg v-if="opts.showPicture" viewBox="-50 -50 100 100" :style="{ width: `${picSize}mm`, height: `${picSize}mm`, direction: 'ltr' }">
+    <svg v-if="opts.showPicture" :data-fig="`sun-${clue.n}`" viewBox="-50 -50 100 100" :style="{ width: `${picSize}mm`, height: `${picSize}mm`, direction: 'ltr' }">
       <path :d="shadowPath" fill="#9a9a9a" />
       <circle :cx="0" :cy="-shadowLen" r="3.6" fill="#9a9a9a" />
       <text

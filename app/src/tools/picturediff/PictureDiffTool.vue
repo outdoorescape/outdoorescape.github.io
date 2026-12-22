@@ -4,6 +4,7 @@ import "./messages.js";
 import PrintSheet from "../../components/PrintSheet.vue";
 import { useToolSettings } from "../../composables/useToolSettings.js";
 import SettingsHistory from "../../components/SettingsHistory.vue";
+import PhoneOption from "../../components/PhoneOption.vue";
 import { lang, t } from "../../i18n.js";
 import { mm, PAPER, PT_TO_MM, sheetGeometry, usePageSize } from "../../print/paper.js";
 import { picturesFor } from "../pictures/pictures.js";
@@ -21,6 +22,7 @@ const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.
   paper: "A4",
   landscape: true,
   answerKey: true,
+  phone: false,
   seed: 1,
 }));
 
@@ -137,6 +139,7 @@ function print() {
 
       <div class="checks">
         <label><input type="checkbox" v-model="s.answerKey" /> {{ t("pd.answerKey") }}</label>
+        <PhoneOption :settings="s" />
       </div>
 
       <div class="buttons">
@@ -155,20 +158,19 @@ function print() {
     <main class="pages" v-if="ok">
       <PrintSheet :geo="frame" :dir="sheetDir" :title="title" :label="t('pd.pagePuzzle')">
         <div class="body" :style="{ top: mm(layout.top), left: mm(frame.mark), width: mm(layout.w), height: mm(layout.h + layout.askMm) }">
-          <div
-            v-for="sc in scenes"
-            :key="sc.k"
-            class="scene"
-            :style="{ left: mm(sc.x), top: mm(sc.y), width: mm(layout.sceneW), height: mm(layout.sceneH) }"
-          >
-            <span class="badge">{{ sc.k + 1 }}</span>
-            <span
-              v-for="it in sc.items"
-              :key="it.id"
-              class="thing"
-              :style="{ left: mm(it.x * layout.sceneW), top: mm(it.y * layout.sceneH), fontSize: mm(it.font), transform: `translate(-50%, -50%) rotate(${it.turn}deg)` }"
-              >{{ it.emoji }}</span
-            >
+          <!-- Placed by a wrapper, so the picture itself (data-fig, for the
+               phone's card in phone.js) carries no offset of its own. -->
+          <div v-for="sc in scenes" :key="sc.k" class="spot" :style="{ left: mm(sc.x), top: mm(sc.y) }">
+            <div class="scene" :data-fig="`pic-${sc.k + 1}`" :style="{ width: mm(layout.sceneW), height: mm(layout.sceneH) }">
+              <span class="badge">{{ sc.k + 1 }}</span>
+              <span
+                v-for="it in sc.items"
+                :key="it.id"
+                class="thing"
+                :style="{ left: mm(it.x * layout.sceneW), top: mm(it.y * layout.sceneH), fontSize: mm(it.font), transform: `translate(-50%, -50%) rotate(${it.turn}deg)` }"
+                >{{ it.emoji }}</span
+              >
+            </div>
           </div>
           <p class="ask" :style="{ top: mm(layout.h + 1.5) }">
             <span class="cue" aria-hidden="true">👀 ❓ 🏃</span>
@@ -179,20 +181,17 @@ function print() {
 
       <PrintSheet v-if="input.answerKey" role="key" :geo="frame" :dir="sheetDir" :title="t('pd.sheet.keyTitle')" :label="t('pd.pageKey')">
         <div class="body" :style="{ top: mm(layout.top), left: mm(frame.mark), width: mm(layout.w), height: mm(layout.h + layout.askMm) }">
-          <div
-            v-for="sc in scenes"
-            :key="sc.k"
-            class="scene"
-            :style="{ left: mm(sc.x), top: mm(sc.y), width: mm(layout.sceneW), height: mm(layout.sceneH) }"
-          >
-            <span class="badge">{{ sc.k + 1 }}</span>
-            <span
-              v-for="it in sc.items"
-              :key="it.id"
-              :class="['thing', { ring: sc.k === answerScene && it.id === plan.answer.id }]"
-              :style="{ left: mm(it.x * layout.sceneW), top: mm(it.y * layout.sceneH), fontSize: mm(it.font), transform: `translate(-50%, -50%) rotate(${it.turn}deg)` }"
-              >{{ it.emoji }}</span
-            >
+          <div v-for="sc in scenes" :key="sc.k" class="spot" :style="{ left: mm(sc.x), top: mm(sc.y) }">
+            <div class="scene" :style="{ width: mm(layout.sceneW), height: mm(layout.sceneH) }">
+              <span class="badge">{{ sc.k + 1 }}</span>
+              <span
+                v-for="it in sc.items"
+                :key="it.id"
+                :class="['thing', { ring: sc.k === answerScene && it.id === plan.answer.id }]"
+                :style="{ left: mm(it.x * layout.sceneW), top: mm(it.y * layout.sceneH), fontSize: mm(it.font), transform: `translate(-50%, -50%) rotate(${it.turn}deg)` }"
+                >{{ it.emoji }}</span
+              >
+            </div>
           </div>
           <p class="ask key" :style="{ top: mm(layout.h + 1.5) }">
             {{ t("pd.sheet.keyAnswer", { emoji: plan.answer.emoji, name: answerName }) }}
@@ -207,8 +206,11 @@ function print() {
 .body {
   position: absolute;
 }
-.scene {
+.spot {
   position: absolute;
+}
+.scene {
+  position: relative;
   box-sizing: border-box;
   border: 0.6mm solid #333;
   border-radius: 4mm;

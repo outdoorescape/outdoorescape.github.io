@@ -10,6 +10,7 @@ import { lang, t, tIn } from "../../i18n.js";
 import { mm, PAPER, PT_TO_MM, sheetGeometry, usePageSize } from "../../print/paper.js";
 import { planMap } from "./map.js";
 import PhotoNotice from "../../components/PhotoNotice.vue";
+import PhoneOption from "../../components/PhoneOption.vue";
 
 // In an event, each station keeps its own settings under its own key.
 const props = defineProps({ settingsKey: { type: String, default: "" } });
@@ -33,6 +34,7 @@ const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.
   paper: "A4",
   landscape: false,
   answerKey: true,
+  phone: false,
   seed: 1,
 }));
 
@@ -171,6 +173,7 @@ function print() {
         <label><input type="checkbox" v-model="s.writeLines" /> {{ t("map.writeLines") }}</label>
         <label><input type="checkbox" v-model="s.landscape" /> {{ t("map.landscape") }}</label>
         <label><input type="checkbox" v-model="s.answerKey" /> {{ t("map.answerKey") }}</label>
+        <PhoneOption :settings="s" />
       </div>
 
       <div class="buttons">
@@ -191,6 +194,7 @@ function print() {
       <PrintSheet :geo="frame" :dir="sheetDir" :title="input.title.trim()" :label="t('map.pageMap')">
         <div class="place" :style="{ left: mm(mapLeft), top: mm(mapTop) }">
           <MapGrid
+            data-fig="map"
             :plan="plan" :width="mapSize.w" :height="mapSize.h" :label="LABEL"
             :image="usingPicture ? image : ''" :grid-lines="input.gridLines"
           />

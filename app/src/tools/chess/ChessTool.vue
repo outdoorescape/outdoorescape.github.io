@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, reactive, ref, watch } from "vue";
 import "./messages.js";
 import PrintSheet from "../../components/PrintSheet.vue";
 import ChessBoard from "./ChessBoard.vue";
+import PhoneOption from "../../components/PhoneOption.vue";
 import { useToolSettings } from "../../composables/useToolSettings.js";
 import SettingsHistory from "../../components/SettingsHistory.vue";
 import { lang, t, tIn } from "../../i18n.js";
@@ -25,6 +26,7 @@ const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.
   paper: "A6",
   landscape: true, // a board per card: the board beside its words, like the Timna cards
   seed: 1,
+  phone: false,
 }));
 usePageSize(() => s.paper, () => !!s.landscape);
 s.custom ||= {};
@@ -236,6 +238,7 @@ function print() {
       <div class="checks">
         <label><input type="checkbox" v-model="s.landscape" /> {{ t("common.landscape") }}</label>
         <label><input type="checkbox" v-model="s.answerKey" /> {{ t("ch.answerKey") }}</label>
+        <PhoneOption :settings="s" />
       </div>
 
       <div class="buttons">
@@ -263,7 +266,7 @@ function print() {
             v-if="layout.side" class="body side"
             :style="{ top: mm(layout.top), bottom: mm(frame.mark + 1), left: mm(frame.mark), right: mm(frame.mark) }"
           >
-            <ChessBoard :board="b.board" :cell="layout.single" />
+            <ChessBoard :board="b.board" :cell="layout.single" :data-fig="`board-${b.i + 1}`" />
             <div class="words fit">
               <p class="task">{{ sheetT("ch.sheet.task") }}</p>
               <p>{{ whichLine(b.i) }}</p>
@@ -272,7 +275,7 @@ function print() {
             </div>
           </div>
           <div v-else class="body" :style="{ top: mm(layout.top), left: mm(frame.mark), right: mm(frame.mark), fontSize: `${layout.textPt}pt` }">
-            <ChessBoard :board="b.board" :cell="layout.single" />
+            <ChessBoard :board="b.board" :cell="layout.single" :data-fig="`board-${b.i + 1}`" />
             <p class="task">{{ sheetT("ch.sheet.task") }}</p>
             <p>{{ whichLine(b.i) }}</p>
             <p class="small">{{ total > 1 ? sheetT("ch.sheet.boardKofN", { k: b.i + 1, n: total }) + " · " : "" }}{{ sheetT("ch.sheet.rules") }}</p>
@@ -285,7 +288,7 @@ function print() {
           <p v-if="total > 1">{{ sheetT(input.by === "file" ? "ch.sheet.allFile" : "ch.sheet.allRank") }}</p>
           <div class="grid" :style="{ gridTemplateColumns: `repeat(${layout.cols}, auto)` }">
             <figure v-for="b in boards" :key="b.i">
-              <ChessBoard :board="b.board" :cell="layout.grid" />
+              <ChessBoard :board="b.board" :cell="layout.grid" :data-fig="`board-${b.i + 1}`" />
               <figcaption>{{ sheetT(input.by === "file" ? "ch.sheet.gridFile" : "ch.sheet.gridRank", { k: b.i + 1 }) }}</figcaption>
             </figure>
           </div>

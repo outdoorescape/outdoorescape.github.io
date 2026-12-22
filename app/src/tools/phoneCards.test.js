@@ -13,7 +13,7 @@ const guidebook = {
 describe("phone cards", () => {
   it("are made only when the organisers chose the phone version", () => {
     expect(phoneCardOf({ type: "football" }, football, "en")).toBeNull();
-    expect(phoneCardOf({ type: "sun" }, { phone: true }, "en")).toBeNull();
+    expect(phoneCardOf({ type: "cube" }, { phone: true }, "en")).toBeNull();
   });
 
   it("lay out the league table, and the matches to work out", () => {

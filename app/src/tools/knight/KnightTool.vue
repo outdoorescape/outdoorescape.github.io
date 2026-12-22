@@ -4,6 +4,7 @@ import "./messages.js";
 import PrintSheet from "../../components/PrintSheet.vue";
 import KnightBoard from "./KnightBoard.vue";
 import KnightMoves from "./KnightMoves.vue";
+import PhoneOption from "../../components/PhoneOption.vue";
 import { useToolSettings } from "../../composables/useToolSettings.js";
 import SettingsHistory from "../../components/SettingsHistory.vue";
 import { lang, t, tIn } from "../../i18n.js";
@@ -27,6 +28,7 @@ const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.
   answerKey: true,
   paper: "A5",
   seed: 1,
+  phone: false,
 }));
 
 usePageSize(() => s.paper);
@@ -149,6 +151,7 @@ function print() {
 
       <div class="checks">
         <label><input type="checkbox" v-model="s.answerKey" /> {{ t("kn.answerKey") }}</label>
+        <PhoneOption :settings="s" />
       </div>
 
       <div class="buttons">
@@ -168,9 +171,9 @@ function print() {
       <PrintSheet :geo="frame" :dir="sheetDir" :title="sheetT('kn.sheet.title')" :label="t('kn.pagePuzzle')">
         <div class="body" :style="{ top: mm(layout.top), left: mm(frame.mark), right: mm(frame.mark), fontSize: `${layout.textPt}pt` }">
           <p v-if="input.how === 'words'" class="notes">{{ sheetT("kn.sheet.how") }}</p>
-          <KnightMoves v-else-if="input.how === 'picture'" :size="MOVES_MM" />
+          <KnightMoves v-else-if="input.how === 'picture'" :size="MOVES_MM" data-fig="moves" />
           <p v-if="showStartLine" class="notes start">{{ startText }}</p>
-          <KnightBoard :plan="plan" :cell="layout.cell" :labels="coords" :star="!coords" :piece="input.start === 'knight'" />
+          <KnightBoard :plan="plan" :cell="layout.cell" :labels="coords" :star="!coords" :piece="input.start === 'knight'" data-fig="board" />
         </div>
       </PrintSheet>
 

@@ -4,6 +4,7 @@ import "./messages.js";
 import PrintSheet from "../../components/PrintSheet.vue";
 import { useToolSettings } from "../../composables/useToolSettings.js";
 import SettingsHistory from "../../components/SettingsHistory.vue";
+import PhoneOption from "../../components/PhoneOption.vue";
 import { lang, t } from "../../i18n.js";
 import { mm, PAPER, PT_TO_MM, sheetGeometry, usePageSize } from "../../print/paper.js";
 import { LEVELS, planCount, SETS } from "./count.js";
@@ -19,6 +20,7 @@ const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.
   paper: "A4",
   landscape: false,
   answerKey: true,
+  phone: false,
   seed: 1,
 }));
 
@@ -109,6 +111,7 @@ function print() {
 
       <div class="checks">
         <label><input type="checkbox" v-model="s.answerKey" /> {{ t("cn.answerKey") }}</label>
+        <PhoneOption :settings="s" />
       </div>
 
       <div class="buttons">
@@ -138,7 +141,8 @@ function print() {
           </div>
           <p class="ask" :style="{ height: mm(layout.askMm) }">{{ t(`cn.sheet.ask.${plan.level}`) }}</p>
 
-          <div v-if="plan.boxes" class="boxes" dir="ltr" :style="{ gridTemplateColumns: `repeat(${layout.cols}, ${mm(layout.box)})` }">
+          <!-- The picture, for the phone's card (phone.js); not on the answer page. -->
+          <div v-if="plan.boxes" class="boxes" dir="ltr" :data-fig="role === 'puzzle' ? 'pic' : undefined" :style="{ gridTemplateColumns: `repeat(${layout.cols}, ${mm(layout.box)})` }">
             <div v-for="(box, k) in plan.boxes" :key="k" class="box" :style="{ width: mm(layout.box), height: mm(layout.box) }">
               <span
                 v-for="(th, j) in box"
@@ -149,7 +153,7 @@ function print() {
               <b v-if="role === 'key'" class="tally">{{ plan.items[k].count }}</b>
             </div>
           </div>
-          <div v-else class="box scene" :style="{ width: mm(layout.sceneW), height: mm(layout.sceneH) }">
+          <div v-else class="box scene" :data-fig="role === 'puzzle' ? 'pic' : undefined" :style="{ width: mm(layout.sceneW), height: mm(layout.sceneH) }">
             <span
               v-for="(th, j) in plan.scene"
               :key="j"
