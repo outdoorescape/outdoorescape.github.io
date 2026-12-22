@@ -18,6 +18,11 @@ import { encode } from "../tools/codes/codes.js";
 import { phoneMask, planCamGrille } from "../tools/camgrille/camgrille.js";
 import { planWheel } from "../tools/wheel/wheel.js";
 import { overlayOf, scytaleOf } from "./phonePuzzles.js";
+import { EXAMPLE_MESSAGE } from "../tools/exampleMessage.js";
+
+// Challenges the phone handles itself, which start with an example message:
+// a station nobody has edited has no settings yet, yet prints that message.
+const STARTS_WITH_EXAMPLE = new Set(["wheel", "scytale", "overlay"]);
 import { DEFAULT_RADIUS, gridFor, parseLatLon, placeSecrets } from "../locks/geo.js";
 
 const enc = new TextEncoder();
@@ -277,6 +282,11 @@ export async function buildPlay(event, { nameOf = () => "", sheets = [], setting
     // A story chosen for the game opens it, so the phone reads it aloud.
     in: (event.story && storyText(event.story, page.lang || "he")) || play.intro || page.lead || "",
     n: stations.length,
+  };
+  const given = settingsOf;
+  settingsOf = (st) => {
+    const s = given(st) || {};
+    return STARTS_WITH_EXAMPLE.has(st.type) && !("message" in s) ? { message: EXAMPLE_MESSAGE[meta.l] || EXAMPLE_MESSAGE.he, ...s } : s;
   };
   const ha = hintRule(play);
   if (ha) meta.ha = ha;
