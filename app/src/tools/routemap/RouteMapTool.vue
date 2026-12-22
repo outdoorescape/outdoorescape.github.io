@@ -1,5 +1,6 @@
 <script setup>
-import { computed } from "vue";
+import { computed, ref } from "vue";
+import { Maximize2 } from "lucide-vue-next";
 import "./messages.js";
 import "../jigsaw/messages.js"; // its problem messages (piece size)
 import PrintSheet from "../../components/PrintSheet.vue";
@@ -54,6 +55,9 @@ const hasMap = computed(() => !!image.value && !!imageSize.value);
 const aspect = computed(() => (imageSize.value ? imageSize.value.w / imageSize.value.h : 1));
 
 const setPoints = (pts) => (s.points = cleanPoints(pts));
+// Drawing on a map as large as the window allows.
+const big = ref(null);
+const openBig = () => big.value?.showModal();
 const undo = () => (s.points = cleanPoints(s.points).slice(0, -1));
 const clear = () => (s.points = []);
 const points = computed(() => cleanPoints(input.points));
@@ -151,10 +155,25 @@ function print() {
         <RouteEditor :image="image" :aspect="aspect" :points="s.points" :smooth="s.smooth" @update="setPoints" />
         <p class="hint">{{ t("rm.editHint") }}</p>
         <div class="buttons small">
+          <button class="primary" @click="openBig"><Maximize2 :size="15" aria-hidden="true" /> {{ t("rm.bigger") }}</button>
           <button @click="undo" :disabled="!s.points.length">{{ t("rm.undo") }}</button>
           <button @click="clear" :disabled="!s.points.length">{{ t("rm.clear") }}</button>
           <span class="count">{{ t("rm.points", { n: s.points.length }) }}</span>
         </div>
+        <dialog ref="big" class="big-map" :aria-label="t('rm.bigger')">
+          <div class="big-bar">
+            <b>{{ t("rm.title") }}</b>
+            <span class="count">{{ t("rm.points", { n: s.points.length }) }}</span>
+            <span class="spacer" />
+            <button @click="undo" :disabled="!s.points.length">{{ t("rm.undo") }}</button>
+            <button @click="clear" :disabled="!s.points.length">{{ t("rm.clear") }}</button>
+            <button class="primary" @click="big.close()">{{ t("rm.done") }}</button>
+          </div>
+          <div class="big-area" :style="{ width: `min(94vw - 32px, (100vh - 190px) * ${aspect})` }">
+            <RouteEditor :image="image" :aspect="aspect" :points="s.points" :smooth="s.smooth" @update="setPoints" />
+          </div>
+          <p class="hint">{{ t("rm.editHint") }}</p>
+        </dialog>
       </div>
 
       <div class="row">
@@ -312,6 +331,39 @@ function print() {
 .buttons.small {
   margin-top: 8px;
   align-items: center;
+}
+.big-map {
+  width: auto;
+  max-width: 96vw;
+  max-height: 96vh;
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--bg-card, #fff);
+}
+.big-map::backdrop {
+  background: rgb(0 0 0 / 0.55);
+}
+.big-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.big-bar .spacer {
+  flex: 1;
+}
+.big-area {
+  margin: 0 auto;
+}
+.big-map .hint {
+  max-width: 80ch;
+}
+@media (max-width: 600px) {
+  .big-bar b,
+  .big-bar .count {
+    display: none;
+  }
 }
 .count {
   font-size: 12px;
