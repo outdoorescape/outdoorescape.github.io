@@ -17,6 +17,7 @@ import { storyText } from "../events/stories.js";
 import { encode } from "../tools/codes/codes.js";
 import { phoneMask, planCamGrille } from "../tools/camgrille/camgrille.js";
 import { planWheel } from "../tools/wheel/wheel.js";
+import { overlayOf, scytaleOf } from "./phonePuzzles.js";
 import { DEFAULT_RADIUS, gridFor, parseLatLon, placeSecrets } from "../locks/geo.js";
 
 const enc = new TextEncoder();
@@ -262,7 +263,7 @@ function reusedLock(stations, i, lock, nameOf) {
  * settingsOf(station): its tool's settings, for what the phone can do with
  * them (a Morse station's signals, to flash).
  */
-export async function buildPlay(event, { nameOf = () => "", sheets = [], settingsOf = () => ({}), iter = ITER } = {}) {
+export async function buildPlay(event, { nameOf = () => "", sheets = [], settingsOf = () => ({}), iter = ITER, raster } = {}) {
   const play = event.play || {};
   const page = event.page || {};
   const id = play.id || newGameId();
@@ -289,6 +290,9 @@ export async function buildPlay(event, { nameOf = () => "", sheets = [], setting
     const list = [...secretsOf(st).filter(Boolean), ...(picks[k] ? [normAnswer(picks[k].name)] : [])];
     return list.length ? [...new Set(list)] : [""];
   });
+  // Two transparencies: the message is drawn (in the studio) for the phone.
+  if (!raster && typeof document !== "undefined" && stations.some((st) => st.type === "overlay"))
+    raster = (await import("../print/rasterize.js")).rasterizeText;
   // Each station's box stands alone, so they're all made at once.
   const boxes = await Promise.all(stations.map(async (st, i) => {
     const next = stations[i + 1];
@@ -321,8 +325,14 @@ export async function buildPlay(event, { nameOf = () => "", sheets = [], setting
     const cm = cameraOf(st, settingsOf);
     // A cipher wheel: the rings turn on the phone, so no discs to cut out.
     const cw = wheelOf(st, settingsOf);
+    // Two transparencies to slide, and a strip to wind on a rod: handled on
+    // the phone, so not their printed sheets.
+    const ov = await overlayOf(st, settingsOf, raster);
+    const sc = scytaleOf(st, settingsOf);
     if (cm) content.cm = cm;
     else if (cw) content.cw = cw;
+    else if (ov) content.ov = ov;
+    else if (sc) content.sc = sc;
     else if (sheets[i]?.length) content.sh = sheets[i];
     if (picks[i]) content.pk = picks[i].choices;
     // A Morse station: its signals (not the letters), so the phone can flash them.
