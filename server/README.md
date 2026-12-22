@@ -8,7 +8,8 @@ is its first two steps.
 
 - `src/app.js`: the requests (sign in, sign out, list/get/save/delete events)
 - `src/publish.js`: publishing games (`/games/…`), with the GitHub code the
-  studio uses (`app/src/publish/github.js`)
+  studio uses (`app/src/publish/github.js`), and requests for approval
+- `src/admin.js`: what admins see and do (`/admin/…`): people and requests
 - `src/google.js`: checking Google's sign-in tokens
 - `migrations/`: the database tables (D1)
 - `test/`: tests, run in Node with stand-ins for D1 and R2 (`npm test`)
@@ -91,7 +92,8 @@ Without it, the studio publishes with a token, as before.
    ```sh
    npx wrangler secret put GITHUB_TOKEN
    ```
-3. Apply the new tables, and put the server live again:
+3. Apply the new tables (`0002_games.sql`, `0003_publish_requests.sql`), and
+   put the server live again:
 
    ```sh
    npx wrangler d1 migrations apply outdoorescape --remote
@@ -105,16 +107,19 @@ Without it, the studio publishes with a token, as before.
    npx wrangler d1 execute outdoorescape --remote --command "UPDATE users SET role = 'admin' WHERE email = 'you@example.com'"
    ```
 
-Who may publish: admins, and members an admin allows, one by one:
+Who may publish: admins, and members an admin allows ("publishes directly").
+Every other signed-in member sends each game for approval: it waits on the
+server until an admin approves it (the server then publishes it, as theirs)
+or turns it down with a note. Admins do all this in the studio, on the admin
+page (**My account → Admin page**, or `#/admin`): the games waiting, with a
+preview of each one's public page; the last decisions; and everyone with an
+account, where they can allow publishing, make admins and block people.
 
-```sh
-npx wrangler d1 execute outdoorescape --remote --command "UPDATE users SET can_publish = 1 WHERE email = '…'"
-```
-
-To let every signed-in member publish, set `PUBLISH_OPEN = "1"` under
-`[vars]` in `wrangler.toml` and deploy. Each game's address belongs to
-whoever first published there; nobody else can publish to it or take it down.
-The studio sees the change the next time it loads the account's events.
+To let every signed-in member publish without approval, set
+`PUBLISH_OPEN = "1"` under `[vars]` in `wrangler.toml` and deploy. Each
+game's address belongs to whoever first published there; nobody else can
+publish to it or take it down. The studio sees a change to someone's
+permissions the next time it loads their account's events.
 
 ## Trying it on this computer
 
