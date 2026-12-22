@@ -1,6 +1,7 @@
-// Printed challenges that become things to handle on the phone: two
-// transparencies to slide over each other, and a scytale strip to wind on a
-// rod. What the phone gets is only what it needs to draw them.
+// Printed challenges that become things to handle on the phone, when the
+// organisers choose it in the challenge ("phone"): two transparencies to
+// slide over each other, and a scytale strip to wind on a rod. What the phone
+// gets is only what it needs to draw them.
 import { planScytale } from "../tools/scytale/scytale.js";
 
 // The message's picture for two transparencies, sized so its letters stay
@@ -68,7 +69,9 @@ const rtlOf = (text) => (text.match(/[֐-׿]/g) || []).length >= (text.match(/[A
  */
 export async function overlayOf(st, settingsOf, raster) {
   if (st.type !== "overlay" || !raster) return null;
-  const text = String((settingsOf(st) || {}).message || "").trim();
+  const set = settingsOf(st) || {};
+  if (!set.phone) return null; // chosen in the challenge: otherwise its printed pages
+  const text = String(set.message || "").trim();
   if (!text) return null;
   try {
     const { cols, rows } = overlaySize(text);
@@ -82,6 +85,7 @@ export async function overlayOf(st, settingsOf, raster) {
 export function scytaleOf(st, settingsOf) {
   if (st.type !== "scytale") return null;
   const s = settingsOf(st) || {};
+  if (!s.phone) return null;
   const plan = planScytale({
     rodD: 30,
     stripW: 12,

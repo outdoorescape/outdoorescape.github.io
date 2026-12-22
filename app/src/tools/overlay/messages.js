@@ -12,6 +12,8 @@ addMessages({
     "overlay.mirror": "להפוך את הדף השני (כשמניחים אותו הפוך, פנים אל פנים)",
     "overlay.preview": "להציג על המסך את שני הדפים מונחים יחד",
     "overlay.answerKey": "להוסיף דף פתרון למנחה",
+    "overlay.phone": "📱 במשחק בטלפון: שני שקפים להזיז על המסך",
+    "overlay.phoneHint": "בתחנה הזאת במשחק בטלפון מופיעים שני שקפים של רעש: גוררים אחד על השני עד שהמסר מופיע, במקום הדפים להדפסה. בלי הסימון, גם הטלפון מראה את הדפים, ומדפיסים על שקפים אמיתיים.",
     "overlay.summary": ({ cols, rows, sub }) => `${cols}×${rows} פיקסלים, ריבועים של ${sub} מ"מ.`,
     "overlay.working": "מכין…",
     "overlay.printTip":
@@ -35,6 +37,8 @@ addMessages({
     "overlay.mirror": "Mirror the second sheet (when it is laid face down)",
     "overlay.preview": "Show both sheets stacked on screen",
     "overlay.answerKey": "Add an answer key for the game master",
+    "overlay.phone": "📱 In the phone game: two sheets to slide on the screen",
+    "overlay.phoneHint": "This station in the phone game shows two sheets of noise: drag one onto the other until the message shows, instead of the pages to print. Without it, the phone shows the pages too, and they are printed on real transparencies.",
     "overlay.summary": ({ cols, rows, sub }) => `${cols}×${rows} pixels, ${sub} mm squares.`,
     "overlay.working": "Preparing…",
     "overlay.printTip":

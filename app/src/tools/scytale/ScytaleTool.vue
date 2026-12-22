@@ -29,6 +29,7 @@ const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.
   markStart: true,
   rodTemplate: true,
   answerKey: true,
+  phone: false,
   paper: "A4",
   seed: 1,
 }));
@@ -149,7 +150,9 @@ function print() {
         <label><input type="checkbox" v-model="s.markStart" /> {{ t("scytale.markStart") }}</label>
         <label><input type="checkbox" v-model="s.rodTemplate" /> {{ t("scytale.rodTemplate") }}</label>
         <label><input type="checkbox" v-model="s.answerKey" /> {{ t("scytale.answerKey") }}</label>
+        <label><input type="checkbox" v-model="s.phone" /> {{ t("scytale.phone") }}</label>
       </div>
+      <p v-if="input.phone" class="hint">{{ t("scytale.phoneHint") }}</p>
 
       <div class="buttons">
         <button class="primary" @click="print" :disabled="errors.length > 0">{{ t("common.print") }}</button>

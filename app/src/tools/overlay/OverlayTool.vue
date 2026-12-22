@@ -25,6 +25,7 @@ const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.
   mirror: false,
   preview: false,
   answerKey: true,
+  phone: false,
   seed: 1,
 }));
 
@@ -124,7 +125,9 @@ function print() {
         <label><input type="checkbox" v-model="s.preview" /> {{ t("overlay.preview") }}</label>
         <label><input type="checkbox" v-model="s.mirror" /> {{ t("overlay.mirror") }}</label>
         <label><input type="checkbox" v-model="s.answerKey" /> {{ t("overlay.answerKey") }}</label>
+        <label><input type="checkbox" v-model="s.phone" /> {{ t("overlay.phone") }}</label>
       </div>
+      <p v-if="input.phone" class="hint">{{ t("overlay.phoneHint") }}</p>
 
       <div class="buttons">
         <button class="primary" @click="print" :disabled="!ok || !sheets">{{ t("common.print") }}</button>

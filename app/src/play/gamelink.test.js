@@ -289,18 +289,12 @@ describe("a lock used again", () => {
 
   it("turns a cipher wheel station into rings to turn on the phone", () => {
     const st = { type: "wheel" };
-    const cw = wheelOf(st, () => ({ message: "ABC", shift: 3 }));
+    expect(wheelOf(st, () => ({ message: "ABC", shift: 3 }))).toBeNull(); // the printed wheel
+    const cw = wheelOf(st, () => ({ message: "ABC", shift: 3, phone: true }));
     expect(cw).toEqual({ a: "ABCDEFGHIJKLMNOPQRSTUVWXYZ", c: "DEF", r: 0, p: ["A", "D"] });
-    expect(wheelOf(st, () => ({ message: "שלום", shift: 1, clue: "number", clueText: "  בהצלחה " }))).toMatchObject({ r: 1, n: 1, x: "בהצלחה" });
-    expect(wheelOf(st, () => ({ message: "ABC", shift: 3, clue: "none" }))).not.toHaveProperty("p");
-    expect(wheelOf(st, () => ({ message: "" }))).toBeNull();
-    expect(wheelOf({ type: "codes" }, () => ({ message: "ABC" }))).toBeNull();
-  });
-
-  it("gives a station nobody has edited its example message on the phone too", async () => {
-    const ev = { id: "e1", name: "x", play: { id: "abcdef12" }, page: { lang: "en" }, stations: [{ id: "a", type: "wheel" }, { id: "b", type: "scytale" }] };
-    const built = await buildPlay(ev, { settingsOf: () => ({}), iter: 1 });
-    const first = await openBox(built.boxes[0], "", saltFor("abcdef12", 0), 1);
-    expect(first.cw.c).toHaveLength("The key is under the mushroom rock".length);
+    expect(wheelOf(st, () => ({ message: "שלום", shift: 1, clue: "number", clueText: "  בהצלחה ", phone: true }))).toMatchObject({ r: 1, n: 1, x: "בהצלחה" });
+    expect(wheelOf(st, () => ({ message: "ABC", shift: 3, clue: "none", phone: true }))).not.toHaveProperty("p");
+    expect(wheelOf(st, () => ({ message: "", phone: true }))).toBeNull();
+    expect(wheelOf({ type: "codes" }, () => ({ message: "ABC", phone: true }))).toBeNull();
   });
 });

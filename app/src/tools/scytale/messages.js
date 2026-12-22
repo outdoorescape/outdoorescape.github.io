@@ -19,6 +19,8 @@ addMessages({
     "scytale.markStart": "לסמן את תחילת הרצועה",
     "scytale.rodTemplate": "להוסיף תבנית לגליל נייר בקוטר הנכון",
     "scytale.answerKey": "להוסיף דף פתרון והוראות למנחה",
+    "scytale.phone": "📱 במשחק בטלפון: רצועה על מקל במסך",
+    "scytale.phoneHint": "בתחנה הזאת במשחק בטלפון מופיעים מקל ורצועה: בוחרים את עובי המקל ומסובבים אותו כדי לקרוא, במקום הדפים להדפסה. בלי הסימון, גם הטלפון מראה את הדפים ואת הרצועה גוזרים ומלפפים על מקל אמיתי.",
     "scytale.paper": "גודל נייר",
     "scytale.seed": "סידור #",
     "scytale.summary": ({ perTurn, turns, length, pieces }) =>
@@ -79,6 +81,8 @@ addMessages({
     "scytale.markStart": "Mark the start of the strip",
     "scytale.rodTemplate": "Add a template for a paper tube of the right diameter",
     "scytale.answerKey": "Add an answer key with instructions for the game master",
+    "scytale.phone": "📱 In the phone game: a strip on a rod on the screen",
+    "scytale.phoneHint": "This station in the phone game shows a rod and a strip: choose the rod's thickness and turn it to read, instead of the pages to print. Without it, the phone shows the pages too, and the strip is cut out and wound on a real rod.",
     "scytale.paper": "Paper size",
     "scytale.seed": "Arrangement #",
     "scytale.summary": ({ perTurn, turns, length, pieces }) =>

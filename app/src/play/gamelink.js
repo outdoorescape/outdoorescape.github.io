@@ -18,11 +18,6 @@ import { encode } from "../tools/codes/codes.js";
 import { phoneMask, planCamGrille } from "../tools/camgrille/camgrille.js";
 import { planWheel } from "../tools/wheel/wheel.js";
 import { overlayOf, scytaleOf } from "./phonePuzzles.js";
-import { EXAMPLE_MESSAGE } from "../tools/exampleMessage.js";
-
-// Challenges the phone handles itself, which start with an example message:
-// a station nobody has edited has no settings yet, yet prints that message.
-const STARTS_WITH_EXAMPLE = new Set(["wheel", "scytale", "overlay"]);
 import { DEFAULT_RADIUS, gridFor, parseLatLon, placeSecrets } from "../locks/geo.js";
 
 const enc = new TextEncoder();
@@ -225,7 +220,8 @@ export function cameraOf(st, settingsOf) {
 }
 
 /**
- * A cipher wheel station on the phone, or null: the two rings to turn, the
+ * A cipher wheel station on the phone, when the organisers chose it, or
+ * null: the two rings to turn, the
  * encrypted message and the card's clue. { a: the alphabet, c: the cipher,
  * r: right to left, p: [outer, inner] (the letter pair clue) or n: the shift
  * (the number clue), x: the organisers' own clue }.
@@ -233,6 +229,7 @@ export function cameraOf(st, settingsOf) {
 export function wheelOf(st, settingsOf) {
   if (st.type !== "wheel") return null;
   const s = settingsOf(st) || {};
+  if (!s.phone) return null; // chosen in the challenge: otherwise its printed pages
   const plan = planWheel({ ...s, seed: Math.max(1, parseInt(s.seed, 10) || 1) });
   if (plan.problems?.some((p) => p.level === "error")) return null;
   const out = { a: plan.alphabet.join(""), c: plan.cipher, r: plan.rtl ? 1 : 0 };
@@ -282,11 +279,6 @@ export async function buildPlay(event, { nameOf = () => "", sheets = [], setting
     // A story chosen for the game opens it, so the phone reads it aloud.
     in: (event.story && storyText(event.story, page.lang || "he")) || play.intro || page.lead || "",
     n: stations.length,
-  };
-  const given = settingsOf;
-  settingsOf = (st) => {
-    const s = given(st) || {};
-    return STARTS_WITH_EXAMPLE.has(st.type) && !("message" in s) ? { message: EXAMPLE_MESSAGE[meta.l] || EXAMPLE_MESSAGE.he, ...s } : s;
   };
   const ha = hintRule(play);
   if (ha) meta.ha = ha;

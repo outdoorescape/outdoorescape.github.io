@@ -26,6 +26,7 @@ const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.
   clueText: "",
   paper: "A4",
   answerKey: true,
+  phone: false,
 }));
 
 usePageSize(() => s.paper);
@@ -95,7 +96,9 @@ function print() {
 
       <div class="checks">
         <label><input type="checkbox" v-model="s.answerKey" /> {{ t("wheel.answerKey") }}</label>
+        <label><input type="checkbox" v-model="s.phone" /> {{ t("wheel.phone") }}</label>
       </div>
+      <p v-if="input.phone" class="hint">{{ t("wheel.phoneHint") }}</p>
 
       <div class="buttons">
         <button class="primary" @click="print" :disabled="!ok">{{ t("common.print") }}</button>

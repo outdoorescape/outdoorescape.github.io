@@ -16,6 +16,8 @@ addMessages({
     "wheel.clueTextHint": "(לא חובה, מודפס בכרטיס)",
     "wheel.paper": "גודל נייר",
     "wheel.answerKey": "להוסיף דף פתרון למנחה",
+    "wheel.phone": "📱 במשחק בטלפון: גלגל לסובב על המסך",
+    "wheel.phoneHint": "בתחנה הזאת במשחק בטלפון מופיעים המסר המוצפן, הרמז ושני עיגולים שמסובבים באצבע, במקום הדפים להדפסה. בלי הסימון, גם הטלפון מראה את הדפים ואת הגלגל גוזרים ומרכיבים.",
     "wheel.summary": ({ shift, n }) => `הזזה של ${shift} מתוך ${n} אותיות.`,
     "wheel.printTip":
       "גוזרים את שני העיגולים, מניחים את הקטן על הגדול ומחברים בסיכת פרפר במרכז. כדאי להדפיס על בריסטול.",
@@ -51,6 +53,8 @@ addMessages({
     "wheel.clueTextHint": "(optional, printed on the card)",
     "wheel.paper": "Paper size",
     "wheel.answerKey": "Add an answer key for the game master",
+    "wheel.phone": "📱 In the phone game: a wheel to turn on the screen",
+    "wheel.phoneHint": "This station in the phone game shows the encrypted message, the clue and two rings to turn with a finger, instead of the pages to print. Without it, the phone shows the pages too, and the wheel is cut out and put together.",
     "wheel.summary": ({ shift, n }) => `Shift of ${shift} out of ${n} letters.`,
     "wheel.printTip":
       "Cut out both discs, lay the small one on the large one and join them with a split pin through the centre. Card stock works best.",
