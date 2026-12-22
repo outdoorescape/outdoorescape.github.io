@@ -158,10 +158,12 @@ creator sets it up once, and then it runs by itself, with no organiser:
 5. **Long-lived games.** Games that run by themselves for anyone passing by,
    with play counts, a "fastest" table, problem reports and an end date.
 
-Done so far: step 1, and step 2 without co-organisers yet (see
-`server/README.md` for setting them up), and the organisers' release codes,
-which work without a server. For now an admin allows each member to publish;
-step 3's approval queue can replace that.
+Done so far: steps 1 and 2 (see `server/README.md` for setting them up), and
+the organisers' release codes, which work without a server. Publishing goes
+through an admin's approval unless an admin allows a member to publish
+directly, and admins manage people on the studio's admin page. News (invites,
+decisions, games waiting) shows in the studio only, for now; email can come
+later.
 
 ## What we need to set up
 

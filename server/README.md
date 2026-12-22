@@ -10,6 +10,8 @@ is its first two steps.
 - `src/publish.js`: publishing games (`/games/…`), with the GitHub code the
   studio uses (`app/src/publish/github.js`), and requests for approval
 - `src/admin.js`: what admins see and do (`/admin/…`): people and requests
+- `src/organisers.js`: co-organisers, invites and news (`/events/:id/organisers`,
+  `/invites`, `/news`); `src/access.js`: who may work on an event
 - `src/google.js`: checking Google's sign-in tokens
 - `migrations/`: the database tables (D1)
 - `test/`: tests, run in Node with stand-ins for D1 and R2 (`npm test`)
@@ -120,6 +122,16 @@ To let every signed-in member publish without approval, set
 game's address belongs to whoever first published there; nobody else can
 publish to it or take it down. The studio sees a change to someone's
 permissions the next time it loads their account's events.
+
+### Co-organisers
+
+The owner of an event invites people by email, on the event's web tab
+(**Co-organisers**). Whoever signs in with that Google address sees the
+invite on **My account** and can join. Co-organisers open, change and
+publish the event (at its game's address, with approval if their account
+needs it); only the owner invites, removes people or deletes it. Nothing is
+emailed: invites and other news show in the studio, with a count on the
+account button.
 
 ## Trying it on this computer
 
