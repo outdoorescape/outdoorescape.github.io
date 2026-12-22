@@ -123,7 +123,7 @@ export function imposer() {
    * and landscape sheets share and turn; A4 portrait sheets print as they are.
    */
   function imposedBody(sheets, rtl) {
-    const groups = sheets.map((s) => s.role || "puzzle");
+    const groups = sheets.map((s) => (s.role || "puzzle") + (s.film ? ":film" : ""));
     const { pages, pageOf } = planImposition(sheets.map((s) => formatOf(s.w, s.h)), { rtl, groups });
     let html = "";
     sheets.forEach((s, i) => {

@@ -14,6 +14,8 @@ const props = defineProps({
   role: { type: String, default: "puzzle" }, // puzzle | key (for the game master); an event prints them apart
   // The + marks in the corners, for sheets laid one on another (an overlay, a grille) to line them up.
   marks: { type: Boolean, default: false },
+  // Printed on transparency film: it never shares a page with paper sheets.
+  film: { type: Boolean, default: false },
 });
 
 // In an event's print packet: the station's number, for a corner of the page,
@@ -121,7 +123,7 @@ const titleStyle = computed(() => ({
 
 <template>
   <div class="page-label" v-if="label" :data-role="role">{{ label }}</div>
-  <section ref="sheetEl" class="sheet" :class="{ desert: desertCards, night }" :dir="dir" :data-theme="cardTheme || undefined" :data-role="role" :style="{ width: mm(geo.w), height: mm(geo.h - 0.5), page: pageName, '--cut-inset': mm(cutAt) }">
+  <section ref="sheetEl" class="sheet" :class="{ desert: desertCards, night }" :dir="dir" :data-theme="cardTheme || undefined" :data-role="role" :data-film="film || undefined" :style="{ width: mm(geo.w), height: mm(geo.h - 0.5), page: pageName, '--cut-inset': mm(cutAt) }">
     <div
       class="safe-frame"
       :style="{ top: mm(geo.marginY), left: mm(geo.marginX), width: mm(geo.frameW), height: mm(geo.frameH) }"

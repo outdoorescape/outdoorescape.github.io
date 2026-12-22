@@ -28,9 +28,12 @@ export function planFor(sheets) {
   // data-impose-apart), answers and players' cards never share a page; a
   // single tool's puzzle and its answer do, to save paper.
   const apart = sheets.length > 0 && !!sheets[0].closest("[data-impose-apart]");
+  // Sheets for transparency film go on their own pages, whatever else.
+  const film = sheets.some((el) => el.dataset.film);
+  const group = (el) => (apart ? el.dataset.role || "puzzle" : "") + (el.dataset.film ? ":film" : "");
   return planImposition(
     sheets.map((el) => el.style.page),
-    { rtl, groups: apart ? sheets.map((el) => el.dataset.role || "puzzle") : [] },
+    { rtl, groups: apart || film ? sheets.map(group) : [] },
   );
 }
 

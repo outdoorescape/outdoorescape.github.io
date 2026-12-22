@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { planImposition } from "./impose.js";
+import { planFor, planImposition } from "./impose.js";
 
 const at = (page) => page.slots.map((s) => [s.index, s.x, s.y, s.rotate]);
 
@@ -58,5 +58,15 @@ describe("planImposition", () => {
     const { pages, pageOf } = planImposition(["A6-portrait", "A6-portrait", "A6-portrait"], { groups: ["puzzle", "key", "puzzle"] });
     expect(pageOf).toEqual([0, 1, 0]);
     expect(pages.map((p) => p.group)).toEqual(["puzzle", "key"]);
+  });
+});
+
+describe("planFor", () => {
+  const sheet = (page, data = {}) => ({ style: { page }, dataset: data, getAttribute: () => "ltr", closest: () => null });
+  it("keeps a sheet for transparency film off the paper sheets' pages", () => {
+    const { pageOf } = planFor([sheet("A5-portrait"), sheet("A5-portrait", { film: "true" }), sheet("A5-portrait")]);
+    expect(pageOf[0]).not.toBe(-1);
+    expect(pageOf[0]).toBe(pageOf[2]);
+    expect(pageOf[1]).not.toBe(pageOf[0]);
   });
 });

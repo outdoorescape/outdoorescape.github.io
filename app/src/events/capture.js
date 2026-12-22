@@ -33,7 +33,7 @@ export async function captureSheets(component, settingsKey, roles = ["puzzle"], 
     await document.fonts?.ready;
     return find().map((el) => {
       const r = el.getBoundingClientRect();
-      const sheet = { html: clean(el.outerHTML), w: Math.round(r.width), h: Math.round(r.height) };
+      const sheet = { html: clean(el.outerHTML), w: Math.round(r.width), h: Math.round(r.height), ...(el.dataset.film ? { film: true } : {}) };
       return roles.length > 1 ? { ...sheet, role: el.dataset.role } : sheet;
     });
   } finally {
