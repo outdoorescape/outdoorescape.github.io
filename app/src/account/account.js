@@ -31,6 +31,16 @@ export async function signOut() {
   if (token) await api("/auth/signout", { method: "POST", token }).catch(() => {});
 }
 
+/**
+ * Delete the account on the server, with everything kept for it. confirm: its
+ * email, typed again. The events stay on this computer, as local ones.
+ */
+export async function deleteAccount(confirm) {
+  await api("/me", { method: "DELETE", token: account.token, body: { confirm } });
+  Object.assign(account, { token: "", user: null });
+  localStorage.removeItem(KEY);
+}
+
 /** The account as the server has it now (a name or what it may do changed). */
 export function updateUser(user) {
   if (!account.user || user?.id !== account.user.id) return;

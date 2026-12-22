@@ -1,7 +1,7 @@
 <script setup>
 // The account page (#/account): who is signed in, what they may do, and each
 // event: in the account, on this computer, or both, and what to do about it.
-import { computed, onMounted } from "vue";
+import { computed, onMounted, ref } from "vue";
 import { LogOut, RefreshCw } from "lucide-vue-next";
 import "./messages.js";
 import "./pageMessages.js";
@@ -9,7 +9,8 @@ import "./adminMessages.js";
 import { lang, t } from "../i18n.js";
 import { toast } from "../composables/toast.js";
 import { accountsOn } from "./config.js";
-import { account, signOut } from "./account.js";
+import { account, deleteAccount, signOut } from "./account.js";
+import "../privacy/messages.js";
 import { bringHere, refresh, saveEvent, startSync, sync, unsaved } from "./sync.js";
 import { events, findEvent } from "../events/events.js";
 import AccountBar from "./AccountBar.vue";
@@ -52,6 +53,30 @@ async function act(row) {
     sync.error = e.code || "server";
   }
 }
+// Deleting the account: its email typed again.
+const deleting = ref(false);
+const confirmText = ref("");
+const deleteError = ref("");
+const deleteBusy = ref(false);
+const mayDelete = computed(() => confirmText.value.trim().toLowerCase() === String(account.user?.email || "").toLowerCase() && !deleteBusy.value);
+async function deleteIt() {
+  if (!mayDelete.value) return;
+  deleteBusy.value = true;
+  deleteError.value = "";
+  const me = account.user.id;
+  try {
+    await deleteAccount(confirmText.value.trim());
+    // What was saved in the account stays here, as this computer's own.
+    for (const ev of events) if (ev.server?.user === me) ev.server = null;
+    toast(t("accp.deleted"));
+    location.hash = "#/events";
+  } catch (e) {
+    deleteError.value = e.code === "has-games" ? t("accp.deleteHasGames", { games: (e.data?.games || []).join(", ") }) : t(`acc.err.${e.code || "server"}`);
+  } finally {
+    deleteBusy.value = false;
+  }
+}
+
 async function leave() {
   await signOut();
   location.hash = "#/events";
@@ -132,6 +157,23 @@ async function leave() {
         <p class="muted">{{ t("accp.keptText") }}</p>
         <button class="ghost" @click="leave"><LogOut :size="15" aria-hidden="true" /> {{ t("accp.signOutHere") }}</button>
         <p class="muted small">{{ t("accp.signOutNote") }}</p>
+      </section>
+
+      <section class="card danger">
+        <h2>{{ t("accp.deleteTitle") }}</h2>
+        <p class="muted">{{ t("accp.deleteText") }} <a href="privacy.html" target="_blank" rel="noopener">{{ t("privacy.link") }}</a></p>
+        <button v-if="!deleting" class="ghost" @click="deleting = true">{{ t("accp.deleteStart") }}</button>
+        <form v-else class="delete-form" @submit.prevent="deleteIt">
+          <label>
+            <span>{{ t("accp.deleteConfirm", { email: account.user.email }) }}</span>
+            <input v-model="confirmText" type="email" dir="ltr" autocomplete="off" />
+          </label>
+          <div class="row">
+            <button class="danger-btn" :disabled="!mayDelete">{{ t("accp.deleteGo") }}</button>
+            <button type="button" class="ghost" @click="(deleting = false), (confirmText = '')">{{ t("accp.deleteCancel") }}</button>
+          </div>
+          <p v-if="deleteError" class="err" role="alert">{{ deleteError }}</p>
+        </form>
       </section>
     </template>
   </main>
@@ -280,5 +322,32 @@ th {
   td:nth-child(4) {
     display: none;
   }
+}
+.danger h2 {
+  color: var(--err);
+}
+.delete-form label {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.delete-form input {
+  max-width: 340px;
+}
+.delete-form .row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.danger-btn {
+  background: var(--err);
+  border-color: var(--err);
+  color: #fff;
+}
+.danger-btn:disabled {
+  opacity: 0.5;
+}
+.err {
+  color: var(--err);
 }
 </style>
