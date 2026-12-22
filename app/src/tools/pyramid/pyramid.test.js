@@ -24,9 +24,20 @@ describe("number pyramid", () => {
         }
   });
 
+  it("prints one of the two bricks under the top when easy or medium, and neither when hard", () => {
+    for (const rows of [3, 4, 5, 6])
+      for (const seed of [1, 2, 3, 4]) {
+        const code = String(40 * rows + seed);
+        const under = (level) => planPyramid({ code, rows, level, seed }).given.filter((k) => k.startsWith(`${rows - 2},`)).length;
+        expect(under("easy")).toBe(1);
+        expect(under("medium")).toBe(1);
+        expect(under("hard")).toBe(0);
+      }
+  });
+
   it("prints fewer bricks the harder it is", () => {
     const n = (level) => planPyramid({ code: "250", rows: 5, level, seed: 4 }).given.length;
-    expect(n("easy")).toBe(5);
+    expect(n("easy")).toBe(6); // the base and one brick under the top
     expect(n("hard")).toBeLessThanOrEqual(n("medium"));
   });
 

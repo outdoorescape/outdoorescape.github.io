@@ -103,20 +103,28 @@ export function planPyramid({ code = "", rows = 4, level = "medium", seed = 1 } 
   const base = baseFor(top, n, rng);
   if (!base) return { rows: [], given: [], n, top: null, problems: [{ level: "error", code: "py-range", lo: topRange(n)[0], hi: topRange(n)[1], n }] };
   const full = build(base);
-  // Which bricks are printed. Easy: the base only. Medium and hard: start
-  // from every brick but the top and take bricks away, at random, while the
-  // rest still lead step by step to every brick (medium stops two short).
+  // Which bricks are printed. The two under the top are never both printed
+  // (the top would be a single sum): easy and medium print one of them, hard
+  // neither. Easy: the base too, so it is all adding. Medium and hard: start
+  // from every other brick and take bricks away, at random, while the rest
+  // still lead step by step to every brick (medium stops two short).
+  const keep = n > 2 && level !== "hard" ? `${n - 2},${Math.floor(rng() * 2)}` : null;
+  const underTop = (r) => r === n - 2;
   const cells = full.flatMap((row, r) => row.map((_, i) => [r, i])).filter(([r]) => r < n - 1);
-  let given = new Set(level === "easy" ? full[0].map((_, i) => `0,${i}`) : cells.map(([r, i]) => `${r},${i}`));
+  const known = (set) => full.map((row, r) => row.map((v, i) => (set.has(`${r},${i}`) ? v : null)));
+  let given = new Set(
+    level === "easy" ? full[0].map((_, i) => `0,${i}`) : cells.filter(([r]) => !underTop(r)).map(([r, i]) => `${r},${i}`),
+  );
+  if (keep) given.add(keep);
   if (level !== "easy") {
     const goal = level === "medium" ? n + 2 : n;
     for (const [r, i] of shuffle(cells, rng)) {
       if (given.size <= goal) break;
       const k = `${r},${i}`;
+      if (k === keep || !given.has(k)) continue;
       const without = new Set(given);
       without.delete(k);
-      const known = full.map((row, rr) => row.map((v, ii) => (without.has(`${rr},${ii}`) ? v : null)));
-      if (solved(propagate(known))) given = without;
+      if (solved(propagate(known(without)))) given = without;
     }
   }
   return { rows: full, given: [...given], n, top, problems };
