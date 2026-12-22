@@ -97,6 +97,27 @@ export function arrivalOf(st) {
 /** The salt of the inner box a station's challenge waits in until the players arrive. */
 export const arriveSalt = (gameId, i) => `${gameId}/${i}/here`;
 
+// --- Opened by the organisers -------------------------------------------------
+// A station can wait for the organisers: its challenge is in an inner box that
+// a short code opens. They read the code out, or hang its QR code at the
+// place for the players to scan (the QR's link carries the code).
+
+/** A new code for a station that the organisers open: 5 digits. */
+export function newReleaseCode() {
+  const n = globalThis.crypto.getRandomValues(new Uint32Array(1))[0] % 100000;
+  return String(n).padStart(5, "0");
+}
+/** The station's code, when the organisers open it, or "". */
+export const releaseOf = (st) => (st?.release && !st.arrive ? String(st.releaseCode || "").replace(/\D/g, "") : "");
+export const releaseSalt = (gameId, i) => `${gameId}/${i}/open`;
+/** The link in a station's QR code: the phone opens that station with it. */
+export const releaseLink = (base, gameId, i, code) => `${base}#open=${gameId}.${i + 1}.${code}`;
+/** Read an #open= link: { id, i, code } or null. */
+export function readRelease(hash) {
+  const m = /^#?open=([\w-]+)\.(\d+)\.(\d+)$/.exec(hash || "");
+  return m ? { id: m[1], i: parseInt(m[2], 10) - 1, code: m[3] } : null;
+}
+
 /**
  * The secrets that open what follows a station: its answer, its code, and
  * for a GPS station each square of the map around its place. A GPS station
@@ -275,7 +296,10 @@ export async function buildPlay(event, { nameOf = () => "", sheets = [], setting
     // the organisers let the phone show the way, the place), and the
     // challenge in a box of its own that only being there opens.
     const arrive = arrivalOf(st);
-    const box = arrive
+    const release = releaseOf(st);
+    const box = release
+      ? { i, ti: content.ti, ic: content.ic, wh: content.wh, rl: 1, in: await lockBox(content, [release], releaseSalt(id, i)) }
+      : arrive
       ? {
           i,
           ti: content.ti,

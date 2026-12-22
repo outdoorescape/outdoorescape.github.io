@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { fixSecrets } from "../locks/geo.js";
-import { answerTries, arriveSalt, buildPlay, morseOf, gameLink, normAnswer, normCode, openBox, readHash, saltFor, secretsOf, stationLink } from "./gamelink.js";
+import { answerTries, arriveSalt, buildPlay, morseOf, gameLink, normAnswer, normCode, openBox, newReleaseCode, readHash, readRelease, releaseLink, releaseSalt, saltFor, secretsOf, stationLink } from "./gamelink.js";
 
 const event = () => ({
   name: "Desert",
@@ -48,6 +48,23 @@ describe("phone game links", () => {
     ev.stations[1].arriveShow = false;
     const hidden = await openBox((await buildPlay(ev)).boxes[1], "undertheacacia", saltFor("game1", 1));
     expect(hidden.ar.p).toBeUndefined();
+  }, 60000);
+
+  it("keeps a station's challenge shut until the organisers' code opens it", async () => {
+    const ev = event();
+    ev.stations[1] = { ...ev.stations[1], release: true, releaseCode: "40718", playText: "Count the palms" };
+    const built = await buildPlay(ev);
+    const outer = await openBox(built.boxes[1], "undertheacacia", saltFor("game1", 1));
+    expect(outer).toMatchObject({ i: 1, ti: "Lock", wh: "By the acacia", rl: 1 });
+    expect(outer.tx).toBeUndefined();
+    expect(await openBox(outer.in, "40719", releaseSalt("game1", 1))).toBeNull();
+    expect(await openBox(outer.in, "40718", releaseSalt("game1", 1))).toMatchObject({ tx: "Count the palms" });
+    // The QR code's link carries the station and the code.
+    const link = releaseLink("https://x/play.html", "game1", 1, "40718");
+    expect(link).toBe("https://x/play.html#open=game1.2.40718");
+    expect(readRelease(new URL(link).hash)).toEqual({ id: "game1", i: 1, code: "40718" });
+    expect(readRelease("#g=abc")).toBeNull();
+    expect(newReleaseCode()).toMatch(/^\d{5}$/);
   }, 60000);
 
   it("tries the whole typed message, then runs of its words", async () => {

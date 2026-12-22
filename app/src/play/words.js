@@ -2,6 +2,12 @@
 export const WORDS = {
   he: {
     noGame: "אין כאן משחק. פתחו את הקישור שקיבלתם מהמארגנים, או סרקו את הקוד שבתחנה.",
+    openFirst: "הקוד הזה פותח תחנה במשחק. התחילו את המשחק בטלפון הזה, וסרקו אותו שוב כשתגיעו לתחנה.",
+    releaseText: "התחנה הזאת נפתחת כשהמארגנים מרשים: בקשו מהם את הקוד, או סרקו את קוד ה־QR שבמקום.",
+    releaseCode: "הקוד מהמארגנים",
+    releaseOpen: "לפתוח",
+    releaseWrong: "זה לא הקוד. בדקו עם המארגנים.",
+    releaseTry: "הקוד של התחנה",
     progress: (done, n) => `${done} מתוך ${n} תחנות`,
     offline: "אין קליטה כרגע: המשחק ממשיך מהעותק שבטלפון.",
     hcStart: "🔥 חם או קר?",
@@ -102,6 +108,12 @@ export const WORDS = {
   },
   en: {
     noGame: "There's no game here. Open the link the organisers sent you, or scan the code at a station.",
+    openFirst: "This code opens a station of a game. Start the game on this phone, then scan it again when you reach the station.",
+    releaseText: "This station opens when the organisers say so: ask them for the code, or scan the QR code at the place.",
+    releaseCode: "The organisers' code",
+    releaseOpen: "Open",
+    releaseWrong: "That's not the code. Check with the organisers.",
+    releaseTry: "The station's code",
     progress: (done, n) => `${done} of ${n} stations`,
     offline: "No signal right now: the game carries on from the copy on this phone.",
     hcStart: "🔥 Hot or cold?",

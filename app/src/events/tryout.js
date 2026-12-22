@@ -2,7 +2,7 @@
 // computer before anything is published. It is kept in this browser under
 // its own id, so trying it never mixes with the real game's progress, and
 // it carries what the tester needs: each station's answers and places.
-import { buildPlay } from "../play/gamelink.js";
+import { buildPlay, releaseOf } from "../play/gamelink.js";
 import { lockTypeOf } from "./flow.js";
 import { settingsOf } from "./events.js";
 import { tryGameId, tryKey } from "../play/trymode.js";
@@ -17,6 +17,7 @@ export function testNotes(event) {
     lock: lockTypeOf(st),
     place: st.place || "",
     arrive: st.arrive ? st.arriveAt || "" : "",
+    release: releaseOf(st),
   }));
 }
 

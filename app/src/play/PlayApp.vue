@@ -8,7 +8,7 @@ import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from "vue"
 import LockSim from "../locks/LockSim.vue";
 import SheetView from "./SheetView.vue";
 import CompassLock from "../locks/CompassLock.vue";
-import { answerCheck, answerTries, arriveSalt, normAnswer, normCode, openBox, readHash, saltFor } from "./gamelink.js";
+import { answerCheck, answerTries, arriveSalt, normAnswer, normCode, openBox, readHash, readRelease, releaseSalt, saltFor } from "./gamelink.js";
 import { bearing, distance, fixSecrets, parseLatLon } from "../locks/geo.js";
 import { readTry } from "./trymode.js";
 import { reading, trend } from "./hotcold.js";
@@ -25,7 +25,8 @@ import { clock, encodeReport, makeReport } from "./report.js";
 
 // went: GPS stations whose place the players have worked out (now walking there).
 // times: when each station opened and was solved, tries: wrong answers (for the playtest report).
-const state = reactive({ meta: null, boxes: {}, open: {}, solved: {}, hints: {}, went: {}, times: {}, tries: {}, needsStart: false });
+const fresh = () => ({ meta: null, boxes: {}, open: {}, solved: {}, hints: {}, went: {}, times: {}, tries: {}, needsStart: false, rel: {} });
+const state = reactive(fresh());
 function mark(i, what) {
   const t = (state.times[i] ||= {});
   if (!t[what]) t[what] = Date.now();
@@ -108,8 +109,28 @@ function readTryOut() {
   return { kind: "game", data: { ...game.meta, s: game.boxes } };
 }
 
+// A station's QR code from the organisers (#open=<game>.<station>.<code>):
+// the game already on this phone, with the code kept until that station is
+// reached. The code leaves the address, so it isn't shared on by accident.
+function readOpenLink() {
+  const rel = readRelease(location.hash);
+  if (!rel) return false;
+  history.replaceState(null, "", location.pathname + location.search);
+  const saved = load(rel.id);
+  if (!saved) {
+    problem.value = "openFirst";
+    return true;
+  }
+  Object.assign(state, fresh(), saved);
+  state.rel = { ...(state.rel || {}), [rel.i]: rel.code };
+  scrollTo.value = rel.i;
+  save();
+  return true;
+}
+
 // What the address brings: a whole game, or one station from its QR code.
 async function readAddress() {
+  if (readOpenLink()) return;
   let got = readTryOut() || (await readPublished());
   if (got?.kind === "none") return;
   if (got?.kind === "saved") {
@@ -154,6 +175,8 @@ async function openWhatWeCan() {
       mark(i, "o");
     } else if (i === 0) state.needsStart = true;
   }
+  // Codes from the organisers' QR codes, for stations now reached.
+  for (const [k, code] of Object.entries(state.rel || {})) if (state.open[k]?.rl && (await tryRelease(+k, code))) delete state.rel[k];
   save();
 }
 
@@ -295,6 +318,31 @@ async function tryArrive(i, fix, cancelled = () => false) {
   }
   return false;
 }
+// A station the organisers open: its code (typed, or from the QR's link)
+// opens the inner box.
+const releaseTyped = reactive({});
+const releaseWrong = reactive({});
+async function tryRelease(i, code = releaseTyped[i]) {
+  const st = state.open[i];
+  const digits = String(code || "").replace(/\D/g, "");
+  if (!st?.rl || !digits) return false;
+  busy.value = `r${i}`;
+  const inner = await openBox(st.in, digits, releaseSalt(state.meta.id, i));
+  busy.value = "";
+  if (!inner) {
+    releaseWrong[i] = true;
+    feedback.wrong();
+    return false;
+  }
+  releaseWrong[i] = false;
+  state.open[i] = inner;
+  state.times[i] = { ...state.times[i], o: Date.now() };
+  now.value = Date.now();
+  save();
+  feedback.right();
+  return true;
+}
+
 // Showing the way there: distance and direction, as the players walk.
 const way = reactive({}); // i -> { m, dir } | { wait: true }
 const wayWatch = {};
@@ -529,6 +577,7 @@ window.addEventListener("hashchange", async () => {
 <template>
   <main class="play" :class="{ big: prefs.big }">
     <p v-if="problem === 'noGame'" class="empty">{{ WORDS.he.noGame }}<br /><span dir="ltr">{{ WORDS.en.noGame }}</span></p>
+    <p v-else-if="problem === 'openFirst'" class="empty">{{ WORDS.he.openFirst }}<br /><span dir="ltr">{{ WORDS.en.openFirst }}</span></p>
 
     <template v-else-if="state.meta">
       <header class="top">
@@ -599,6 +648,23 @@ window.addEventListener("hashchange", async () => {
         </template>
 
         <!-- Opens on arrival: where to go, the way there, and "We're here". -->
+        <template v-else-if="state.open[i]?.rl">
+          <h2><span class="num">{{ i + 1 }}</span> {{ state.open[i].ic }} {{ state.open[i].ti }}</h2>
+          <p v-if="state.open[i].wh" class="where">📍 {{ state.open[i].wh }}</p>
+          <p class="ask">🔒 {{ w.releaseText }}</p>
+          <p v-if="tester && showAnswers && tester[i]?.release" class="notes">
+            <span>🔓 {{ w.releaseTry }}: <b dir="ltr">{{ tester[i].release }}</b></span>
+          </p>
+          <form class="answer" @submit.prevent="tryRelease(i)">
+            <input
+              v-model="releaseTyped[i]" inputmode="numeric" autocomplete="off" dir="ltr"
+              :placeholder="w.releaseCode" :aria-label="w.releaseCode" @input="releaseWrong[i] = false"
+            />
+            <button class="go" :disabled="busy === `r${i}`">{{ w.releaseOpen }}</button>
+          </form>
+          <p v-if="releaseWrong[i]" class="nope">{{ w.releaseWrong }}</p>
+        </template>
+
         <template v-else-if="state.open[i]?.in">
           <h2><span class="num">{{ i + 1 }}</span> {{ state.open[i].ic }} {{ state.open[i].ti }}</h2>
           <p v-if="state.open[i].wh" class="where">📍 {{ state.open[i].wh }}</p>
