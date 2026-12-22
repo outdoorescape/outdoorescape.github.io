@@ -100,9 +100,12 @@ describe("phone game links", () => {
     expect(cameraOf(ev.stations[2], settingsOf)).toEqual({ k: "r" });
     expect(cameraOf(ev.stations[2], () => ({ phone: false }))).toBeNull();
     expect(cameraOf({ type: "symbols" }, settingsOf)).toBeNull();
-    const built = await buildPlay(ev, { settingsOf });
+    const sheets = [[], [{ html: "<p>poster</p>", w: 210, h: 297 }]];
+    const built = await buildPlay(ev, { settingsOf, sheets });
     const st = await openBox(built.boxes[1], "undertheacacia", saltFor("game1", 1));
     expect(st.cm).toMatchObject({ k: "g", n: 5 });
+    // the poster is out in the street, not on the screen
+    expect(st.sh).toBeUndefined();
     expect(st.cm.w).toHaveLength(5);
     expect(JSON.stringify(st)).not.toContain("BENCH");
   });

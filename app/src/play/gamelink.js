@@ -289,14 +289,15 @@ export async function buildPlay(event, { nameOf = () => "", sheets = [], setting
       an: answersOf(st.answer).length > 0 || !!picks[i],
       a: await lockBox(after, secretsAt[i], saltFor(id, i + 1)),
     };
-    if (sheets[i]?.length) content.sh = sheets[i];
+    // Something to look at through the camera: the filter, or the mask. Its
+    // page is on a wall out there, so the phone doesn't show it too.
+    const cm = cameraOf(st, settingsOf);
+    if (cm) content.cm = cm;
+    else if (sheets[i]?.length) content.sh = sheets[i];
     if (picks[i]) content.pk = picks[i].choices;
     // A Morse station: its signals (not the letters), so the phone can flash them.
     const mo = morseOf(st, settingsOf);
     if (mo) content.mo = mo;
-    // Something to look at through the camera: the filter, or the mask.
-    const cm = cameraOf(st, settingsOf);
-    if (cm) content.cm = cm;
     // A key lock: which station's box held its key.
     const holder = lock === "key" ? keyHolder(stations, st) : -1;
     if (holder >= 0 && holder < i) content.ky = { n: holder + 1, ti: stations[holder].title || nameOf(stations[holder].type) };
