@@ -9,6 +9,7 @@ import LockSim from "../locks/LockSim.vue";
 import SheetView from "./SheetView.vue";
 import CameraView from "./CameraView.vue";
 import WheelView from "./WheelView.vue";
+import OverlayView from "./OverlayView.vue";
 import LiveBar from "./LiveBar.vue";
 import CompassLock from "../locks/CompassLock.vue";
 import { answerCheck, answerTries, arriveSalt, normAnswer, normCode, openBox, readHash, readRelease, releaseSalt, saltFor } from "./gamelink.js";
@@ -749,6 +750,7 @@ window.addEventListener("hashchange", async () => {
           </div>
           <CameraView v-if="state.open[i].cm" :key="`cam-${i}`" :cam="state.open[i].cm" :words="w.camera" />
           <WheelView v-if="state.open[i].cw" :key="`wheel-${i}`" :wheel="state.open[i].cw" :words="w.wheel" />
+          <OverlayView v-if="state.open[i].ov" :key="`ov-${i}`" :overlay="state.open[i].ov" :words="w.overlay" />
           <SheetView v-if="state.open[i].sh?.length" :sheets="state.open[i].sh" :css="css" :dir="state.meta.l === 'he' ? 'rtl' : 'ltr'" :words="w.sheets" />
 
           <div v-if="state.open[i].h.length" class="hints">

@@ -117,6 +117,12 @@ export const WORDS = {
       send: "שליחה",
       cancel: "ביטול",
     },
+    overlay: {
+      hint: "גוררים את השקף השני על הראשון. כשהם מונחים בדיוק זה על זה, המסר מופיע.",
+      lined: "✨ השקפים מונחים זה על זה",
+      again: "להתחיל שוב",
+      aria: "השקף השני: גוררים אותו, או חיצים להזזה",
+    },
     wheel: {
       pair: (outer, inner) => `סובבו את העיגול הפנימי עד ש־${inner} מתחת ל־${outer}.`,
       number: (k) => `ההזזה היא ${k}.`,
@@ -274,6 +280,12 @@ export const WORDS = {
       reported: "Thanks! The report went to whoever made the game.",
       send: "Send",
       cancel: "Cancel",
+    },
+    overlay: {
+      hint: "Drag the second sheet onto the first. When they lie exactly on each other, the message shows.",
+      lined: "✨ The sheets line up",
+      again: "Start again",
+      aria: "The second sheet: drag it, or move it with the arrows",
     },
     wheel: {
       pair: (outer, inner) => `Turn the inner ring until ${inner} sits under ${outer}.`,
