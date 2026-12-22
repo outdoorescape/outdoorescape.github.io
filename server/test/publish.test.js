@@ -84,7 +84,7 @@ describe("publishing through the server", () => {
   });
 
   it("leaves games from before the server to an admin, who can take them over", async () => {
-    gh.files.set("old/game.json", Buffer.from("{}").toString("base64"));
+    gh.seed("old/game.json", "{}");
     const dana = await member("dana");
     const admin = await member("ada", { admin: true });
     expect((await call("PUT", "/games/old", { token: dana, body: game() })).body.error).toBe("taken");

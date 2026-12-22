@@ -1,50 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { REPO, checkToken, gameUrls, groupVersions, listCommits, publishFiles, restoreVersion, savedToken, saveToken, slugOf, tokenRemembered, unpublish } from "./github.js";
+import { fakeGithub } from "../../../server/test/fakes.js";
+import { checkToken, gameUrls, groupVersions, listCommits, publishFiles, restoreVersion, savedToken, saveToken, slugOf, tokenRemembered, unpublish } from "./github.js";
 
-// A pretend GitHub: files by path, a commit for every change (with the files
-// as they were then), and a log of the calls.
-function fakeGitHub({ push = true } = {}) {
-  const files = new Map();
-  const commits = [];
-  const log = [];
-  const headers = [];
-  let n = 0;
-  const b64 = (t) => Buffer.from(t, "utf8").toString("base64");
-  const commit = (message) =>
-    commits.unshift({ sha: `c${commits.length + 1}`.padEnd(40, "0"), commit: { message, committer: { date: new Date().toISOString() } }, files: new Map(files) });
-  const fetchFn = async (url, opts) => {
-    const u = new URL(url);
-    const path = decodeURI(u.pathname);
-    log.push(`${opts.method} ${path}`);
-    headers.push(opts.headers);
-    const json = (status, body) => ({ status, ok: status < 300, json: async () => body, text: async () => body });
-    if (path === `/repos/${REPO}`) return json(200, { permissions: { push } });
-    if (path === `/repos/${REPO}/commits`) {
-      const folder = `${u.searchParams.get("path")}/`;
-      return json(200, commits.filter((c, i) => [...c.files.keys(), ...(commits[i + 1]?.files.keys() || [])].some((k) => k.startsWith(folder))));
-    }
-    const file = path.replace(`/repos/${REPO}/contents/`, "");
-    const ref = u.searchParams.get("ref");
-    if (opts.method === "GET" && ref) {
-      const old = commits.find((c) => c.sha === ref)?.files.get(file);
-      return old ? json(200, old.text) : json(404, {});
-    }
-    if (opts.method === "GET") return files.has(file) ? json(200, { sha: files.get(file).sha, content: b64(files.get(file).text) }) : json(404, {});
-    if (opts.method === "PUT") {
-      const body = JSON.parse(opts.body);
-      if (files.has(file) && body.sha !== files.get(file).sha) return json(409, {});
-      files.set(file, { sha: `s${++n}`, text: Buffer.from(body.content, "base64").toString("utf8") });
-      commit(body.message);
-      return json(201, {});
-    }
-    if (opts.method === "DELETE") {
-      files.delete(file);
-      commit(JSON.parse(opts.body).message);
-      return json(200, {});
-    }
-  };
-  return { files, commits, log, headers, fetchFn };
-}
+// A pretend GitHub (shared with the server's tests): files by path, the Git
+// data API for writing, and every commit with the files as they were then.
+const fakeGitHub = (opts = {}) => {
+  const gh = fakeGithub({ token: "t", ...opts });
+  gh.fetchFn = gh.fetch;
+  return gh;
+};
 
 describe("publishing to the games repository", () => {
   let gh;
@@ -71,7 +35,7 @@ describe("publishing to the games repository", () => {
     const pic = Buffer.from("JPEGBYTES").toString("base64");
     const files = [{ name: "share.jpg", b64: pic }];
     expect(await publishFiles("t", "ramon", files, { title: "Ramon" }, { fetchFn: gh.fetchFn })).toEqual(["share.jpg", "games.json"]);
-    expect(gh.files.get("ramon/share.jpg").text).toBe("JPEGBYTES");
+    expect(gh.text("ramon/share.jpg")).toBe("JPEGBYTES");
     expect(await publishFiles("t", "ramon", files, { title: "Ramon" }, { fetchFn: gh.fetchFn })).toEqual([]);
   });
 
@@ -79,8 +43,8 @@ describe("publishing to the games repository", () => {
     const files = [{ name: "game.json", text: "{\"a\":1}" }, { name: "index.html", text: "<p>שלום</p>" }];
     const changed = await publishFiles("t", "ramon", files, { title: "Ramon" }, { fetchFn: gh.fetchFn });
     expect(changed).toEqual(["game.json", "index.html", "games.json"]);
-    expect(gh.files.get("ramon/index.html").text).toBe("<p>שלום</p>");
-    const listed = JSON.parse(gh.files.get("games.json").text);
+    expect(gh.text("ramon/index.html")).toBe("<p>שלום</p>");
+    const listed = JSON.parse(gh.text("games.json"));
     expect(listed).toMatchObject([{ slug: "ramon", title: "Ramon" }]);
     expect(listed[0].updated).toMatch(/^\d{4}-/);
     expect(listed[0].created).toBe(listed[0].updated);
@@ -90,10 +54,38 @@ describe("publishing to the games repository", () => {
     later();
     expect(await publishFiles("t", "ramon", files, { title: "Ramon" }, { fetchFn: gh.fetchFn })).toEqual(["index.html", "games.json"]);
 
-    const ramon = JSON.parse(gh.files.get("games.json").text)[0];
+    const ramon = JSON.parse(gh.text("games.json"))[0];
     expect(ramon.created < ramon.updated).toBe(true);
     await publishFiles("t", "timna", files, { title: "Timna" }, { fetchFn: gh.fetchFn });
-    expect(JSON.parse(gh.files.get("games.json").text).map((g) => g.slug)).toEqual(["timna", "ramon"]);
+    expect(JSON.parse(gh.text("games.json")).map((g) => g.slug)).toEqual(["timna", "ramon"]);
+  });
+
+  it("writes a whole publish in one commit, so the site rebuilds once", async () => {
+    const files = [{ name: "game.json", text: "{}" }, { name: "index.html", text: "<p>hi</p>" }, { name: "share.jpg", b64: Buffer.from("JPEG").toString("base64") }];
+    await publishFiles("t", "ramon", files, { title: "R" }, { fetchFn: gh.fetchFn });
+    expect(gh.commits).toHaveLength(1);
+    expect([...gh.files.keys()].sort()).toEqual(["games.json", "ramon/game.json", "ramon/index.html", "ramon/share.jpg"]);
+    await publishFiles("t", "ramon", files.slice(0, 1), { title: "R" }, { fetchFn: gh.fetchFn, remove: ["index.html", "share.jpg"] });
+    expect(gh.commits).toHaveLength(2);
+    await unpublish("t", "ramon", ["game.json", "index.html"], { fetchFn: gh.fetchFn });
+    expect(gh.commits).toHaveLength(3);
+    expect([...gh.files.keys()]).toEqual(["games.json"]);
+  });
+
+  it("reads again and retries when someone else published meanwhile", async () => {
+    const real = gh.fetchFn;
+    let raced = false;
+    const racing = async (url, opts) => {
+      // Just before our commit lands, another publish gets in first.
+      if (!raced && opts.method === "PATCH") {
+        raced = true;
+        gh.seed("other/game.json", "{}");
+      }
+      return real(url, opts);
+    };
+    expect(await publishFiles("t", "ramon", [{ name: "game.json", text: "{}" }], { title: "R" }, { fetchFn: racing })).toEqual(["game.json", "games.json"]);
+    expect(gh.text("other/game.json")).toBe("{}");
+    expect(gh.text("ramon/game.json")).toBe("{}");
   });
 
   it("removes files a game no longer has", async () => {
@@ -109,7 +101,7 @@ describe("publishing to the games repository", () => {
     await publishFiles("t", "ramon", [{ name: "game.json", text: "{}" }], { title: "R" }, { fetchFn: gh.fetchFn });
     await unpublish("t", "ramon", ["game.json", "index.html"], { fetchFn: gh.fetchFn });
     expect(gh.files.has("ramon/game.json")).toBe(false);
-    expect(JSON.parse(gh.files.get("games.json").text)).toEqual([]);
+    expect(JSON.parse(gh.text("games.json"))).toEqual([]);
   });
 
   it("puts an earlier version back, and takes down files it didn't have", async () => {
@@ -121,19 +113,19 @@ describe("publishing to the games repository", () => {
 
     let versions = groupVersions(await listCommits("ramon", { fetchFn: gh.fetchFn }), "ramon");
     expect(versions.map((v) => [v.kind, v.files])).toEqual([
-      ["publish", ["organisers.html", "index.html", "game.json"]],
-      ["publish", ["index.html", "game.json"]],
+      ["publish", ["game.json", "index.html", "organisers.html"]],
+      ["publish", ["game.json", "index.html"]],
     ]);
-    expect(gh.headers.at(-1).Authorization).toBeUndefined(); // reading needs no token
+    expect(gh.calls.at(-1).auth).toBeUndefined(); // reading needs no token
 
     vi.setSystemTime(Date.now() + 60 * 60 * 1000);
     const changed = await restoreVersion("t", "ramon", versions[1].sha, { title: "R" }, { fetchFn: gh.fetchFn });
     expect(changed).toEqual(["game.json", "index.html", "organisers.html", "games.json"]);
-    expect(gh.files.get("ramon/index.html").text).toBe("<p>one</p>");
+    expect(gh.text("ramon/index.html")).toBe("<p>one</p>");
     expect(gh.files.has("ramon/organisers.html")).toBe(false);
 
     versions = groupVersions(await listCommits("ramon", { fetchFn: gh.fetchFn }), "ramon");
-    expect(versions[0]).toMatchObject({ kind: "restore", from: versions[2].sha.slice(0, 7), files: ["index.html", "game.json"] });
+    expect(versions[0]).toMatchObject({ kind: "restore", from: versions[2].sha.slice(0, 7), files: ["game.json", "index.html"] });
     expect(versions).toHaveLength(3);
   });
 
@@ -149,6 +141,7 @@ describe("publishing to the games repository", () => {
     const c = (sha, message, min) => ({ sha, commit: { message, committer: { date: new Date(Date.UTC(2026, 0, 1, 10, min)).toISOString() } } });
     const versions = groupVersions(
       [
+        c("f", "Publish g: game.json, index.html; remove organisers.html", 200),
         c("e", "Remove g/game.json", 90),
         c("d", "Publish g: index.html", 31),
         c("c", "Remove g/organisers.html", 30), // a publish without a passphrase takes this one down
@@ -159,6 +152,7 @@ describe("publishing to the games repository", () => {
       "g",
     );
     expect(versions.map((v) => [v.sha, v.kind, v.files.join()])).toEqual([
+      ["f", "publish", "game.json,index.html"],
       ["e", "remove", "game.json"],
       ["d", "publish", "index.html,game.json"],
       ["a", "publish", "game.json"],

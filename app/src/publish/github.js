@@ -19,6 +19,7 @@ export const SITE = `https://${OWNER}.github.io/`;
 /** Published pages always point at the live studio, wherever they were published from. */
 export const PLAY = `${MAIN}play.html`;
 const API = "https://api.github.com";
+const BRANCH = "main";
 const TOKEN_KEY = "outdoorescape.publish.token";
 
 // Kept for this tab only (sessionStorage) unless asked to remember it on this
@@ -38,12 +39,6 @@ export function slugOf(event) {
   return slug || `game-${event.play?.id || "x"}`;
 }
 
-const utf8ToB64 = (text) => {
-  const bytes = new TextEncoder().encode(text);
-  let s = "";
-  for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-  return btoa(s);
-};
 const b64ToUtf8 = (b64) => new TextDecoder().decode(Uint8Array.from(atob(b64.replace(/\s/g, "")), (c) => c.charCodeAt(0)));
 
 export class PublishError extends Error {
@@ -81,26 +76,71 @@ function client(token, fetchFn = globalThis.fetch.bind(globalThis)) {
       const res = await request("GET", `/repos/${REPO}/contents/${encodeURI(path)}?ref=${encodeURIComponent(ref)}`, null, "application/vnd.github.raw+json");
       return res ? res.text() : null;
     },
-    async read(path) {
-      const file = await call("GET", `/repos/${REPO}/contents/${encodeURI(path)}`);
-      return file && { sha: file.sha, text: b64ToUtf8(file.content || "") };
+    /** The branch as it is now: its commit, its tree, and each file's git sha. */
+    async snapshot() {
+      const ref = await call("GET", `/repos/${REPO}/git/ref/heads/${BRANCH}`);
+      if (!ref) throw new PublishError("no-access", 404);
+      const commit = await call("GET", `/repos/${REPO}/git/commits/${ref.object.sha}`);
+      const tree = await call("GET", `/repos/${REPO}/git/trees/${commit.tree.sha}?recursive=1`);
+      if (tree.truncated) throw new PublishError("failed", 0);
+      return { head: ref.object.sha, tree: commit.tree.sha, files: new Map(tree.tree.filter((e) => e.type === "blob").map((e) => [e.path, e.sha])) };
     },
-    async remove(path) {
-      const old = await call("GET", `/repos/${REPO}/contents/${encodeURI(path)}`);
-      if (!old) return false;
-      await call("DELETE", `/repos/${REPO}/contents/${encodeURI(path)}`, { message: `Remove ${path}`, sha: old.sha });
-      return true;
+    async readBlob(sha) {
+      const blob = await call("GET", `/repos/${REPO}/git/blobs/${sha}`);
+      return b64ToUtf8(blob?.content || "");
     },
-    /** Write text, or (with { b64 }) a binary file given as base64. */
-    async write(path, text, message, { b64 = null } = {}) {
-      const old = await call("GET", `/repos/${REPO}/contents/${encodeURI(path)}`);
-      const content = b64 ?? utf8ToB64(text);
-      if (old && (old.content || "").replace(/\s/g, "") === content) return false; // unchanged
-      await call("PUT", `/repos/${REPO}/contents/${encodeURI(path)}`, { message, content, ...(old ? { sha: old.sha } : {}) });
-      return true;
+    /**
+     * One commit on top of the snapshot: writes [{ path, text } | { path, b64 }]
+     * and deletes [path]. Fails (422) if the branch moved on meanwhile.
+     */
+    async commit(snap, writes, deletes, message) {
+      const tree = [];
+      for (const w of writes) {
+        if (w.b64 != null) {
+          const blob = await call("POST", `/repos/${REPO}/git/blobs`, { content: w.b64.replace(/\s/g, ""), encoding: "base64" });
+          tree.push({ path: w.path, mode: "100644", type: "blob", sha: blob.sha });
+        } else tree.push({ path: w.path, mode: "100644", type: "blob", content: w.text });
+      }
+      for (const path of deletes) tree.push({ path, mode: "100644", type: "blob", sha: null });
+      const made = await call("POST", `/repos/${REPO}/git/trees`, { base_tree: snap.tree, tree });
+      const commit = await call("POST", `/repos/${REPO}/git/commits`, { message, tree: made.sha, parents: [snap.head] });
+      await call("PATCH", `/repos/${REPO}/git/refs/heads/${BRANCH}`, { sha: commit.sha });
     },
   };
 }
+
+// Git's name for a file's content, to tell what changed without reading it.
+const enc = new TextEncoder();
+const bytesOf = (f) => (f.b64 != null ? Uint8Array.from(atob(f.b64.replace(/\s/g, "")), (c) => c.charCodeAt(0)) : enc.encode(f.text));
+async function gitSha(bytes) {
+  const head = enc.encode(`blob ${bytes.length}\0`);
+  const all = new Uint8Array(head.length + bytes.length);
+  all.set(head);
+  all.set(bytes, head.length);
+  return [...new Uint8Array(await crypto.subtle.digest("SHA-1", all))].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+// Someone else committed between our reading and writing: read again and redo.
+async function retrying(work) {
+  for (let tries = 1; ; tries++) {
+    try {
+      return await work();
+    } catch (e) {
+      if (!(e instanceof PublishError) || e.status !== 422 || tries >= 3) throw e;
+    }
+  }
+}
+
+async function readList(gh, snap) {
+  if (!snap.files.has("games.json")) return [];
+  try {
+    const list = JSON.parse(await gh.readBlob(snap.files.get("games.json")));
+    return Array.isArray(list) ? list : [];
+  } catch {
+    return [];
+  }
+}
+const listText = (games) => JSON.stringify(games, null, 1) + "\n";
 
 /** Can this token write to the games repository? */
 export async function checkToken(token, fetchFn) {
@@ -117,41 +157,51 @@ export async function gameExists(slug, { token = "", fetchFn } = {}) {
 
 /**
  * Write a game's files. files: [{ name, text }] inside the game's folder
- * ({ name, b64 } for a picture).
- * Also updates games.json. Returns the names that changed.
+ * ({ name, b64 } for a picture); remove: names to take down. Also updates
+ * games.json. All in one commit, so the site rebuilds once and never shows
+ * half a game. Returns the names that changed.
  */
-export async function publishFiles(token, slug, files, entry, { fetchFn, remove = [], message = (name) => `Publish ${slug}: ${name}` } = {}) {
+export async function publishFiles(token, slug, files, entry, { fetchFn, remove = [], kind = "Publish", from = "" } = {}) {
   const gh = client(token, fetchFn);
-  const changed = [];
-  for (const f of files) {
-    if (await gh.write(`${slug}/${f.name}`, f.text, message(f.name), { b64: f.b64 ?? null })) changed.push(f.name);
-  }
-  for (const name of remove) if (await gh.remove(`${slug}/${name}`)) changed.push(name);
-  const list = await gh.read("games.json");
-  let games = [];
-  try {
-    games = JSON.parse(list?.text || "[]");
-  } catch {
-    games = [];
-  }
-  // The date moves only when the game itself changed.
-  const before = games.find((g) => g.slug === slug);
-  const updated = changed.length || !before?.updated ? new Date().toISOString() : before.updated;
-  const created = before?.created || before?.updated || updated;
-  games = [{ slug, ...entry, created, updated }, ...games.filter((g) => g.slug !== slug)];
-  if (await gh.write("games.json", JSON.stringify(games, null, 1) + "\n", `List ${slug}`)) changed.push("games.json");
-  return changed;
+  return retrying(async () => {
+    const snap = await gh.snapshot();
+    const writes = [];
+    const changed = [];
+    for (const f of files) {
+      const path = `${slug}/${f.name}`;
+      if (snap.files.get(path) === (await gitSha(bytesOf(f)))) continue; // unchanged
+      writes.push({ path, text: f.text, b64: f.b64 ?? null });
+      changed.push(f.name);
+    }
+    const gone = remove.filter((name) => snap.files.has(`${slug}/${name}`));
+    let games = await readList(gh, snap);
+    // The date moves only when the game itself changed.
+    const before = games.find((g) => g.slug === slug);
+    const updated = changed.length || gone.length || !before?.updated ? new Date().toISOString() : before.updated;
+    const created = before?.created || before?.updated || updated;
+    games = [{ slug, ...entry, created, updated }, ...games.filter((g) => g.slug !== slug)];
+    const list = listText(games);
+    const listed = snap.files.get("games.json") !== (await gitSha(enc.encode(list)));
+    if (!writes.length && !gone.length && !listed) return [];
+    if (listed) writes.push({ path: "games.json", text: list });
+    const what = changed.length || gone.length ? `${kind} ${slug}: ${changed.join(", ")}${gone.length ? `; remove ${gone.join(", ")}` : ""}${from ? ` (from ${from})` : ""}` : `List ${slug}`;
+    await gh.commit(snap, writes, gone.map((name) => `${slug}/${name}`), what);
+    return [...changed, ...gone, ...(listed ? ["games.json"] : [])];
+  });
 }
 
-/** Take a game off the site: delete its files and its line in games.json. */
+/** Take a game off the site: delete its files and its line in games.json, in one commit. */
 export async function unpublish(token, slug, names, { fetchFn } = {}) {
   const gh = client(token, fetchFn);
-  for (const name of names) await gh.remove(`${slug}/${name}`);
-  const list = await gh.read("games.json");
-  if (list) {
-    const games = JSON.parse(list.text || "[]").filter((g) => g.slug !== slug);
-    await gh.write("games.json", JSON.stringify(games, null, 1) + "\n", `Unlist ${slug}`);
-  }
+  return retrying(async () => {
+    const snap = await gh.snapshot();
+    const gone = names.filter((name) => snap.files.has(`${slug}/${name}`));
+    const games = await readList(gh, snap);
+    const kept = games.filter((g) => g.slug !== slug);
+    const listed = kept.length !== games.length;
+    if (!gone.length && !listed) return;
+    await gh.commit(snap, listed ? [{ path: "games.json", text: listText(kept) }] : [], gone.map((name) => `${slug}/${name}`), gone.length ? `Remove ${slug}/${gone.join(", ")}` : `Unlist ${slug}`);
+  });
 }
 
 // Every publish leaves commits in the games repository, one per file, so its
@@ -175,11 +225,12 @@ export function groupVersions(commits, slug) {
   const out = [];
   for (const c of commits) {
     const msg = String(c.commit?.message || "");
-    const m = msg.match(/^(Publish|Restore|Remove) ([^:/\s]+)[:/] ?(\S+)/);
+    // One file a commit before, several since: "Publish g: game.json, index.html; remove organisers.html".
+    const m = msg.match(/^(Publish|Restore|Remove) ([^:/\s]+)[:/] ?([^;(\n]*)/);
     if (!m || (slug && m[2] !== slug)) continue;
     const at = Date.parse(c.commit?.committer?.date || c.commit?.author?.date || "") || 0;
-    const file = m[3];
-    const kind = m[1] === "Remove" ? (file === "game.json" ? "remove" : "drop") : KINDS[m[1]];
+    const files = m[3].split(",").map((f) => f.trim()).filter(Boolean);
+    const kind = m[1] === "Remove" ? (files.includes("game.json") ? "remove" : "drop") : KINDS[m[1]];
     const from = msg.match(/\(from ([0-9a-f]{7,40})\)/)?.[1] || "";
     const last = out[out.length - 1];
     // Newest first: this commit is older than the last one seen.
@@ -187,10 +238,10 @@ export function groupVersions(commits, slug) {
       last.oldest = at;
       if (kind === "drop") continue;
       if (last.kind === "drop") Object.assign(last, { kind, files: [], from });
-      if (!last.files.includes(file)) last.files.push(file);
+      for (const f of files) if (!last.files.includes(f)) last.files.push(f);
       continue;
     }
-    out.push({ sha: c.sha, at, oldest: at, kind, files: kind === "drop" ? [] : [file], from });
+    out.push({ sha: c.sha, at, oldest: at, kind, files: kind === "drop" ? [] : files, from });
   }
   return out.map(({ oldest, kind, ...v }) => ({ ...v, kind: kind === "drop" ? "remove" : kind }));
 }
@@ -209,7 +260,7 @@ export async function restoreVersion(token, slug, sha, entry, { fetchFn, names =
     else files.push({ name, text });
   }
   if (!files.some((f) => f.name === "game.json")) throw new PublishError("no-version", 404);
-  return publishFiles(token, slug, files, entry, { fetchFn, remove, message: (name) => `Restore ${slug}: ${name} (from ${sha.slice(0, 7)})` });
+  return publishFiles(token, slug, files, entry, { fetchFn, remove, kind: "Restore", from: sha.slice(0, 7) });
 }
 
 /** The address of a version's files on GitHub. */
