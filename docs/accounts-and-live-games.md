@@ -109,6 +109,37 @@ waiting.
    catches up when the signal returns. A release code the organiser reads out
    remains as a fallback.
 
+## A stable QR code for each game
+
+A published game already has an address that doesn't change when it is
+published again (`play.html?g=<name>`). Its QR code can be printed once, well
+before the day, on a poster, a flyer or an invitation.
+
+With live runs, the same QR code leads to whichever run of the game is on:
+
+- **A run is on:** scanning joins it, as a new team.
+- **No run is on:** the phone shows when the next one starts, or, if the
+  organisers allow it, the game plays on its own like today.
+- **The stations' QR cards** ("opens station 3", already in the studio) stay
+  the same from run to run. In a live run the server can also ask for the
+  organiser's go-ahead, not only the code.
+
+## Games strangers can play
+
+A public game can be marked **anyone can play it**:
+
+- **Set up by someone else:** the gallery offers a kit for the game (the
+  cards, the station QR cards and the organisers' page, with its codes). Anyone
+  can print it, hang it in their own park or school and run it.
+- **Posted in public places:** the creator hangs the start QR and the stations'
+  QR cards where people pass (with permission). Anyone who scans the start
+  plays; the stations open on arrival or with the QR posted there. No organiser
+  is needed.
+- **Keeping it safe and tidy:** these games go through the same approval as
+  public events. Each has a report button on the phone. The server counts
+  plays, so a game can show "played 120 times", and the creator can take it
+  down at any moment.
+
 ## The steps
 
 1. **Sign-in and events on the server.** The studio saves events to the
@@ -117,8 +148,13 @@ waiting.
 2. **Publishing through the server.** No more tokens. Co-organisers by invite.
 3. **Public events and moderation.** Sharing settings, the inspiration
    gallery with *Use as a starting point*, reports and the admin page.
-4. **Live runs.** Starting a run, teams joining, the organiser's controls,
-   timing and results.
+4. **Live runs.** Starting a run, teams joining by the game's stable QR code,
+   the organiser's controls, timing and results.
+5. **Games anyone can play.** The setup kit in the gallery, play counts and
+   reports on the phone.
+
+Done so far: step 1 (see `server/README.md` for setting it up), and the
+organisers' release codes, which work without a server.
 
 ## What we need to set up
 
