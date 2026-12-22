@@ -23,6 +23,10 @@ addMessages({
     "codes.keySheet": "להוסיף דף מפתח",
     "codes.answerKey": "להוסיף דף פתרון למנחה",
     "codes.summary": ({ letters, words }) => `${letters} אותיות ב־${words} מילים.`,
+    "codes.flash": "🔦 לאותת מהטלפון",
+    "codes.flashHint": "למשחק שטח: המסך מהבהב את המסר שוב ושוב, ואפשר לכוון אותו אל השחקנים מרחוק. אפשר להוסיף צפצוף, ובחלק מהטלפונים (אנדרואיד) גם את הפנס.",
+    "codes.flashWords": { title: "מכוונים את הטלפון אל השחקנים", stop: "■ עצירה", sound: "🔊 צפצוף", torch: "🔦 פנס", slow: "🐢 לאט", medium: "רגיל", fast: "🐇 מהר", noTorch: "בטלפון הזה אי אפשר להדליק את הפנס מהדפדפן. המסך מהבהב במקומו." },
+    "codes.flashRound": ({ n }) => `סבב ${n}`,
     "codes.printTip": "את דף המפתח אפשר להסתיר בתחנה אחרת, או לא להדפיס בכלל כשהקוד מוכר לשחקנים.",
     "codes.printTipTap":
       "בקוד הקשה כל אות היא שתי קבוצות של נקודות: למעלה השורה בריבוע ולמטה העמודה. אפשר גם להקיש את המסר על דלת או צינור ולתת לשחקנים לפענח.",
@@ -84,6 +88,10 @@ addMessages({
     "codes.keySheet": "Add a key sheet",
     "codes.answerKey": "Add an answer key for the game master",
     "codes.summary": ({ letters, words }) => `${letters} letters in ${words} words.`,
+    "codes.flash": "🔦 Flash it from the phone",
+    "codes.flashHint": "For a field game: the screen flashes the message over and over, to point at the players from afar. A beep can go with it, and on some phones (Android) the flashlight.",
+    "codes.flashWords": { title: "Point the phone at the players", stop: "■ Stop", sound: "🔊 Beep", torch: "🔦 Flashlight", slow: "🐢 Slow", medium: "Normal", fast: "🐇 Fast", noTorch: "This phone doesn't let the browser turn on the flashlight. The screen flashes instead." },
+    "codes.flashRound": ({ n }) => `Round ${n}`,
     "codes.printTip": "Hide the key sheet at another station, or leave it out when players know the code.",
     "codes.printTipTap":
       "In tap code each letter is two groups of dots: the row in the square on top, the column below. You can also knock the message on a door or pipe for players to decode.",

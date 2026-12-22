@@ -1,5 +1,5 @@
 <script setup>
-import { computed } from "vue";
+import { computed, onUnmounted } from "vue";
 import "./messages.js";
 import PrintSheet from "../../components/PrintSheet.vue";
 import CodeSymbol from "./CodeSymbol.vue";
@@ -8,6 +8,7 @@ import SettingsHistory from "../../components/SettingsHistory.vue";
 import { lang, t, tIn } from "../../i18n.js";
 import { mm, PAPER, PT_TO_MM, sheetGeometry, usePageSize } from "../../print/paper.js";
 import { joinRows, rowBreaks } from "../../print/rows.js";
+import { morseFlasher } from "../../play/morse.js";
 import { countLines, encode, keyTable, LAYOUT, lineHeight, ROW_GAP, TAP, WORD_GAP, WRITE_H } from "./codes.js";
 
 // In an event, each station keeps its own settings under its own key.
@@ -36,6 +37,17 @@ const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.
 usePageSize(() => s.paper, () => !!s.landscape);
 
 const enc = computed(() => encode(input.message, input.code));
+
+// Morse: the organiser's phone flashes the message over and over (its screen,
+// and its flashlight where the phone allows), for a field game's distant signal.
+const flasher = morseFlasher();
+onUnmounted(() => flasher.stop());
+const flash = () =>
+  flasher.start(
+    enc.value.words.map((w) => w.map((l) => l.sym)),
+    { ...tIn(lang.value, "codes.flashWords"), round: (n) => t("codes.flashRound", { n }) },
+    lang.value === "he" ? "rtl" : "ltr",
+  );
 const frame = computed(() => sheetGeometry(input.paper, !!input.landscape));
 const embossing = computed(() => input.code === "braille" && input.emboss);
 const problems = computed(() => {
@@ -174,6 +186,11 @@ function print() {
         <SettingsHistory />
       </div>
 
+      <div v-if="s.code === 'morse' && ok" class="flash">
+        <button class="ghost" @click="flash">{{ t("codes.flash") }}</button>
+        <p>{{ t("codes.flashHint") }}</p>
+      </div>
+
       <div class="status" :class="!ok ? 'err' : problems.length ? 'warn' : 'ok'">
         <p v-if="ok">{{ t("codes.summary", { letters: decoded.replace(/\s/g, "").length, words: enc.words.length }) }}</p>
         <p v-for="(p, i) in problems" :key="i">{{ t("problem." + p.code, p) }}</p>
@@ -257,6 +274,15 @@ function print() {
 </template>
 
 <style scoped>
+.flash {
+  margin: 12px 0;
+}
+.flash p {
+  margin: 6px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--muted);
+}
 .message,
 .key {
   position: absolute;
