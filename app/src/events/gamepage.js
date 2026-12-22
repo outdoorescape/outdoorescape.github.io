@@ -303,7 +303,30 @@ const CONTOURS = (() => {
   return `<svg class="contours" viewBox="0 0 1200 420" preserveAspectRatio="none" aria-hidden="true">${paths.map((d) => `<path d="${d}" />`).join("")}</svg>`;
 })();
 
-function head(page, title, { root = "../", extraCss = "" } = {}) {
+// What a shared link shows (WhatsApp, Telegram, Facebook…): title,
+// description, the game's picture and its address.
+function shareTags(title, share) {
+  if (!share) return "";
+  const tags = [
+    ["og:type", "website"],
+    ["og:site_name", "Outdoor Escape"],
+    ["og:title", title],
+    ["og:description", share.description || ""],
+    ["og:url", share.url || ""],
+    ["og:image", share.image || ""],
+    ["og:image:width", share.image ? "1200" : ""],
+    ["og:image:height", share.image ? "630" : ""],
+  ].filter(([, v]) => v);
+  return [
+    share.description ? `<meta name="description" content="${esc(share.description)}" />` : "",
+    ...tags.map(([k, v]) => `<meta property="${k}" content="${esc(v)}" />`),
+    `<meta name="twitter:card" content="${share.image ? "summary_large_image" : "summary"}" />`,
+  ]
+    .filter(Boolean)
+    .join("\n");
+}
+
+function head(page, title, { root = "../", extraCss = "", share = null } = {}) {
   const dir = page.lang === "he" ? "rtl" : "ltr";
   return `<!DOCTYPE html>
 <html lang="${page.lang}" dir="${dir}" data-theme="${esc(page.theme || "sandstone")}">
@@ -311,6 +334,7 @@ function head(page, title, { root = "../", extraCss = "" } = {}) {
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>${esc(title)}</title>
+${shareTags(title, share)}
 <link rel="icon" href="${esc(root)}brand/outdoorescape-mark.svg" type="image/svg+xml" />
 <link rel="stylesheet" href="${esc(root)}fonts/fonts.css" />
 <style>
@@ -424,10 +448,11 @@ const factHtml = (f) => esc(f).replace(/(^|\s)(\d[\d.,:–\-+]*[a-z]?)/i, (m, a,
  * playUrl: a link to play the game on the phone, when it's published.
  * gallery: the games gallery's address, for the breadcrumbs.
  * challengeOf(type): { id, icon, name } of a station's challenge, in the page's language.
+ * share: { url, image, description } for a shared link's preview.
  */
 export function buildPublicPage(
   event,
-  { organiserFile = fileNames(event).organiserFile, withOrganisers = true, root = "../", playUrl = "", gallery = "", challengeOf = () => null, pack = null } = {},
+  { organiserFile = fileNames(event).organiserFile, withOrganisers = true, root = "../", playUrl = "", gallery = "", challengeOf = () => null, pack = null, share = null } = {},
 ) {
   const page = { ...pageDefaults(), ...event.page };
   const w = WORDS[page.lang] || WORDS.en;
@@ -453,7 +478,7 @@ export function buildPublicPage(
   // How long the game takes, measured in its playtests.
   const tested = summarize(event.playtests, event.stations.length);
   if (page.showLength !== false && tested.total != null) facts = [w.factLength(duration(tested.total, page.lang), tested.count), ...facts];
-  return `${head(page, title, { root })}
+  return `${head(page, title, { root, share })}
 <body>
 <header class="top"><div class="wrap">
   <a class="brand" href="${esc(root)}"><img class="mark" src="${esc(root)}brand/outdoorescape-mark.svg" alt="" width="30" height="30" />${w.home}</a><span class="spacer"></span>

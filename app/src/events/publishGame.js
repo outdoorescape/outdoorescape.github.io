@@ -12,8 +12,10 @@ import { sealedPage } from "./seal.js";
 import { buildPlay } from "../play/gamelink.js";
 import { gameUrls, PLAY, MAIN, publishFiles, SITE, slugOf, unpublish } from "../publish/github.js";
 import { gameEntry } from "../publish/entry.js";
+import { SHARE_FILE, shareImage } from "../publish/shareImage.js";
+import { THEMES } from "../theme.js";
 
-export const FILES = ["game.json", "index.html", "organisers.html"];
+export const FILES = ["game.json", "index.html", "organisers.html", SHARE_FILE];
 
 /**
  * Publish (or republish) one event with the token. progress(text) is told
@@ -57,6 +59,14 @@ export async function publishGame(ev, token, progress = () => {}) {
     progress(t("pub.working"));
   }
   const built = await buildPlay(ev, { nameOf, sheets, settingsOf: settingsOf(ev) });
+  // The picture a shared link shows, in the game's colours.
+  const entry = gameEntry(ev);
+  const picture = await shareImage(
+    entry,
+    { stations: (n) => (page.lang === "he" ? (n === 1 ? "תחנה אחת" : `${n} תחנות`) : n === 1 ? "1 station" : `${n} stations`), site: SITE.replace(/^https:\/\/|\/$/g, "") },
+    (THEMES[page.theme] || THEMES.sandstone).swatch,
+  ).catch(() => null);
+  const share = { url: target.page, image: picture ? `${target.page}${SHARE_FILE}` : "", description: entry.lead };
   const game = { v: 1, meta: built.meta, boxes: built.boxes };
   if (css && sheets.some((s) => s.length)) game.css = css;
   const files = [
@@ -71,15 +81,16 @@ export async function publishGame(ev, token, progress = () => {}) {
         gallery: SITE,
         challengeOf: challengeLookup(CHALLENGES, page.lang),
         pack: printPublic && css ? { css, stations: pack } : null,
+        share,
       }),
     },
   ];
+  if (picture) files.push({ name: SHARE_FILE, b64: picture });
   if (page.passphrase.trim()) {
     const plain = buildOrganiserPage(ev, { nameOf, publicFile: "./", root: MAIN, settingsOf: settingsOf(ev), pack: withOrganisers && css ? { css, stations: pack, extras } : null });
     const title = `${page.title || ev.name} – ${page.lang === "he" ? "דף המארגנים" : "Organisers' page"}`;
     files.push({ name: "organisers.html", text: await sealedPage(plain, page.passphrase.trim(), title) });
   }
-  const entry = gameEntry(ev);
   // Without a passphrase there is no organisers' page: take down an old one.
   const remove = page.passphrase.trim() ? [] : ["organisers.html"];
   const changed = await publishFiles(token, slug, files, entry, { remove });

@@ -32,6 +32,18 @@ describe("game pages", () => {
     expect(html).toContain('<a href="https://example.org/a" target="_blank" rel="noopener">https://example.org/a</a>.');
   });
 
+  it("tells a shared link what to show", () => {
+    const url = "https://outdoorescape-games.github.io/desert/";
+    const html = buildPublicPage(event(), { share: { url, image: `${url}share.jpg`, description: "A desert walk & puzzles" } });
+    expect(html).toContain(`<meta property="og:image" content="${url}share.jpg" />`);
+    expect(html).toContain(`<meta property="og:url" content="${url}" />`);
+    expect(html).toContain('<meta property="og:description" content="A desert walk &amp; puzzles" />');
+    expect(html).toContain('<meta name="twitter:card" content="summary_large_image" />');
+    expect(html).toMatch(/<meta property="og:title" content="[^"]+" \/>/);
+    // Not on a page built without it, like the organisers' page.
+    expect(buildPublicPage(event())).not.toContain("og:image");
+  });
+
   it("links to the main site and the phone game when published", () => {
     const html = buildPublicPage(event(), { root: "https://outdoorescape.github.io/", playUrl: "https://outdoorescape.github.io/play.html?g=desert" });
     expect(html).toContain('href="https://outdoorescape.github.io/studio.html"');

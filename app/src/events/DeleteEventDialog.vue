@@ -2,6 +2,7 @@
 // Deleting an event, or taking its game off the site, asks for a phrase to be
 // retyped. A published event warns that its game is still on the site, and
 // can take it down in the same step.
+import { SHARE_FILE } from "../publish/shareImage.js";
 import { computed, onMounted, ref } from "vue";
 import "./deleteMessages.js";
 import { lang, t } from "../i18n.js";
@@ -17,7 +18,7 @@ const props = defineProps({
 });
 const emit = defineEmits(["close", "done"]);
 
-const FILES = ["game.json", "index.html", "organisers.html"];
+const FILES = ["game.json", "index.html", "organisers.html", SHARE_FILE];
 const dialog = ref(null);
 const phrase = deletePhrase(lang.value);
 const typed = ref("");
