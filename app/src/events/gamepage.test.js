@@ -32,6 +32,16 @@ describe("game pages", () => {
     expect(html).toContain('<a href="https://example.org/a" target="_blank" rel="noopener">https://example.org/a</a>.');
   });
 
+  it("says in the footer when the game last changed, in the page's language", () => {
+    const at = Date.UTC(2026, 11, 22, 10);
+    expect(buildPublicPage({ ...event(), updated: at })).toContain('<span class="updated">Last updated: 22 December 2026</span></div></footer>');
+    expect(buildOrganiserPage({ ...event(), updated: at })).toContain("Last updated: 22 December 2026");
+    const he = { ...event(), updated: at, page: { ...event().page, lang: "he" } };
+    expect(buildPublicPage(he)).toContain("עודכן לאחרונה: 22 בדצמבר 2026");
+    // Never changed (an old event): no date.
+    expect(buildPublicPage(event())).not.toContain('class="updated"');
+  });
+
   it("gives the organisers a station's opening code and its QR code, and the players neither", () => {
     const ev = { name: "G", page: { lang: "en", passphrase: "x" }, play: { id: "g1" }, stations: [{ type: "note", title: "Gate", release: true, releaseCode: "40718" }] };
     const org = buildOrganiserPage(ev);

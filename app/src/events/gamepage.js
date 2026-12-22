@@ -102,6 +102,7 @@ const WORDS = {
     morseWords: { title: "מכוונים את הטלפון אל השחקנים", stop: "■ עצירה", sound: "🔊 צפצוף", torch: "🔦 פנס", slow: "🐢 לאט", medium: "רגיל", fast: "🐇 מהר", noTorch: "בטלפון הזה אי אפשר להדליק את הפנס מהדפדפן. המסך מהבהב במקומו.", round: "סבב {n}" },
     summary: "כל הקודים במבט אחד",
     publicPage: "הדף הציבורי",
+    updated: (when) => `עודכן לאחרונה: ${when}`,
     print: "הדפסה",
     links: "קישורים",
     pack: "🖨 חבילת הדפסה",
@@ -202,6 +203,7 @@ const WORDS = {
     morseWords: { title: "Point the phone at the players", stop: "■ Stop", sound: "🔊 Beep", torch: "🔦 Flashlight", slow: "🐢 Slow", medium: "Normal", fast: "🐇 Fast", noTorch: "This phone doesn't let the browser turn on the flashlight. The screen flashes instead.", round: "Round {n}" },
     summary: "Every code at a glance",
     publicPage: "The public page",
+    updated: (when) => `Last updated: ${when}`,
     print: "Print",
     links: "Links",
     pack: "🖨 Print pack",
@@ -455,6 +457,14 @@ const factHtml = (f) => esc(f).replace(/(^|\s)(\d[\d.,:–\-+]*[a-z]?)/i, (m, a,
  * challengeOf(type): { id, icon, name } of a station's challenge, in the page's language.
  * share: { url, image, description } for a shared link's preview.
  */
+/** "Last updated: …": when the game itself last changed, as a date in the page's language. */
+function updatedLine(event, w, lang) {
+  const at = event.updated;
+  if (!at) return "";
+  const when = new Date(at).toLocaleDateString(lang === "he" ? "he-IL" : "en-GB", { day: "numeric", month: "long", year: "numeric" });
+  return ` · <span class="updated">${esc(w.updated(when))}</span>`;
+}
+
 export function buildPublicPage(
   event,
   { organiserFile = fileNames(event).organiserFile, withOrganisers = true, root = "../", playUrl = "", gallery = "", challengeOf = () => null, pack = null, share = null } = {},
@@ -564,7 +574,7 @@ ${links.map(([label, url]) => `      <a class="btn ghost" href="${esc(safeUrl(ur
   </div>
 </main>
 
-<footer><div class="wrap">Outdoor Escape · ${esc(title)}</div></footer>
+<footer><div class="wrap">Outdoor Escape · ${esc(title)}${updatedLine(event, w, page.lang)}</div></footer>
 </body>
 </html>
 `;
@@ -861,7 +871,7 @@ ${page.notes.trim() ? `  <section>\n    <h2>${w.notes}</h2>\n    ${richText(page
 ${links.length ? `  <section>\n    <h2>${w.links}</h2>\n    <ul class="plain">${links.map(([label, url]) => `<li><a href="${esc(safeUrl(url))}" target="_blank" rel="noopener">${esc(label || url)}</a></li>`).join("")}</ul>\n  </section>` : ""}
 </main>
 
-<footer><div class="wrap"><a href="${esc(publicFile)}">${w.publicPage}</a> · Outdoor Escape</div></footer>
+<footer><div class="wrap"><a href="${esc(publicFile)}">${w.publicPage}</a> · Outdoor Escape${updatedLine(event, w, page.lang)}</div></footer>
 <script>${ORG_SCRIPT}</script>
 </body>
 </html>
