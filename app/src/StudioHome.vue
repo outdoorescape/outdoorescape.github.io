@@ -9,6 +9,7 @@ import { FILTERS, SORTS, counts, emptyFilter, filterList, isFiltered, readFilter
 import { lang, t } from "./i18n.js";
 import { SITE as GAMES_SITE } from "./publish/github.js";
 import { buildInfo } from "./build.js";
+import "./privacy/messages.js";
 
 const build = computed(() => buildInfo(lang.value));
 const Arrow = computed(() => (lang.value === "he" ? ArrowLeft : ArrowRight));
@@ -162,6 +163,7 @@ const STARTS = [
     <footer class="hub-links">
       <a href="./index.html">{{ t("nav.home") }}</a>
       <a :href="GAMES_SITE" target="_blank" rel="noopener">{{ t("nav.gallery") }}</a>
+      <a href="./privacy.html">{{ t("privacy.link") }}</a>
       <span v-if="build.label || build.sha" class="build">
         {{ build.label }}<template v-if="build.label && build.sha"> · </template>
         <a v-if="build.url" :href="build.url" target="_blank" rel="noopener" class="sha">{{ build.sha }}</a>

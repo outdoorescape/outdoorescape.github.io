@@ -82,6 +82,7 @@ export const TEXT = {
     footerTagline: "הרפתקאות שטח, טיפוס וחידות",
     footerGame: "משחק תמנע",
     footerStudio: "הסטודיו",
+    footerPrivacy: "פרטיות",
     footerTheme: "ערכת צבעים",
   },
   en: {
@@ -166,6 +167,7 @@ export const TEXT = {
     footerTagline: "Outdoor adventures, climbing and puzzles",
     footerGame: "Timna game",
     footerStudio: "Studio",
+    footerPrivacy: "Privacy",
     footerTheme: "Colour theme",
   },
 };

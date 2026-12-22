@@ -3,6 +3,7 @@
 import { computed, onMounted, ref, watch } from "vue";
 import { Cloud, CloudOff, LogOut } from "lucide-vue-next";
 import "./messages.js";
+import "../privacy/messages.js";
 import { lang, t } from "../i18n.js";
 import { toast } from "../composables/toast.js";
 import { accountsOn } from "./config.js";
@@ -55,6 +56,7 @@ async function takeTheirs(ev) {
     <template v-if="!account.user">
       <p class="pitch"><Cloud :size="18" aria-hidden="true" /> {{ t("acc.pitch") }}</p>
       <div ref="button" class="google" />
+      <p class="privacy-note">{{ t("privacy.signIn") }} <a href="privacy.html" target="_blank" rel="noopener">{{ t("privacy.link") }}</a></p>
     </template>
     <template v-else>
       <div class="who">
@@ -136,5 +138,10 @@ async function takeTheirs(ev) {
 }
 .google {
   min-height: 44px;
+}
+.privacy-note {
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: var(--muted);
 }
 </style>

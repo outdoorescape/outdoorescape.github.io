@@ -13,9 +13,9 @@ function commit() {
   }
 }
 
-// Three pages: index.html (the site's home page, styled with Tailwind),
+// Four pages: index.html (the site's home page, styled with Tailwind),
 // studio.html (the studio; every challenge is reached from it) and
-// play.html (a game from a link, played on the phones).
+// play.html (a game from a link, played on the phones) and privacy.html.
 export default defineConfig({
   plugins: [vue(), tailwindcss()],
   base: "./",
@@ -27,5 +27,5 @@ export default defineConfig({
   define: { __BUILD__: JSON.stringify({ sha: commit(), time: new Date().toISOString() }) },
   server: { open: "/studio.html" },
   preview: { open: "/studio.html" },
-  build: { rollupOptions: { input: ["index.html", "studio.html", "play.html"] } },
+  build: { rollupOptions: { input: ["index.html", "studio.html", "play.html", "privacy.html"] } },
 });

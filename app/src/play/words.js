@@ -91,6 +91,7 @@ export const WORDS = {
     reportWhat: "רק הזמנים והמספרים נשלחים. הקישור פותח את הסטודיו אצל המארגנים ושומר אותם עם המשחק.",
     wellDone: "כל הכבוד!",
     restart: "להתחיל מחדש",
+    privacy: "פרטיות",
     sheets: { puzzle: "דף החידה", zoom: "⤢ בגודל מלא", fit: "⤡ להקטין", print: "להדפיס את החידה" },
     live: {
       liveOn: "משחק חי מתקיים עכשיו",
@@ -265,6 +266,7 @@ export const WORDS = {
     reportWhat: "Only the times and numbers are sent. The link opens the organisers' studio and keeps them with the game.",
     wellDone: "Well done!",
     restart: "Start again",
+    privacy: "Privacy",
     sheets: { puzzle: "The puzzle page", zoom: "⤢ Full size", fit: "⤡ Fit to screen", print: "Print the puzzle" },
     live: {
       liveOn: "A live game is on now",

@@ -46,6 +46,8 @@ const problem = ref("");
 const offline = ref(false); // playing from the copy on this phone
 const busy = ref("");
 const w = computed(() => WORDS[state.meta?.l] || WORDS.he);
+// The play page lives on the site, beside its privacy page.
+const privacyUrl = new URL("privacy.html", location.href).href;
 // A Morse station: the screen (and, if asked, a beep and the flashlight) flashes its signals.
 const flasher = morseFlasher();
 const flashMorse = (i) => flasher.start(state.open[i].mo, w.value.morse, state.meta?.l === "en" ? "ltr" : "rtl");
@@ -906,7 +908,7 @@ window.addEventListener("hashchange", async () => {
 
       <footer>
         <button class="ghost small" @click="restart">↺ {{ w.restart }}</button>
-        <span>Outdoor Escape</span>
+        <span>Outdoor Escape · <a :href="privacyUrl" target="_blank" rel="noopener">{{ w.privacy }}</a></span>
       </footer>
     </template>
   </main>

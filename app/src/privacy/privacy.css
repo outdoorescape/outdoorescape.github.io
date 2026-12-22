@@ -1,0 +1,56 @@
+body {
+  margin: 0;
+  background: var(--sand);
+  color: var(--rock);
+}
+#privacy {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 24px 20px 48px;
+  font-size: 17px;
+  line-height: 1.65;
+}
+#privacy nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+#privacy nav a {
+  color: var(--copper);
+  font-weight: 700;
+}
+#privacy .lang {
+  font: inherit;
+  font-size: 14px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+#privacy h1 {
+  margin: 0 0 4px;
+  font-size: 32px;
+}
+#privacy .updated {
+  margin: 0 0 20px;
+  opacity: 0.7;
+  font-size: 14px;
+}
+#privacy .intro {
+  font-size: 19px;
+}
+#privacy h2 {
+  margin: 28px 0 6px;
+  font-size: 21px;
+}
+#privacy p {
+  margin: 0 0 10px;
+}
+#privacy footer {
+  margin-top: 40px;
+  opacity: 0.6;
+  font-size: 14px;
+}
