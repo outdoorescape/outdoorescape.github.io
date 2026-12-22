@@ -120,6 +120,39 @@ describe("events in the account", () => {
     expect((await elsewhere("/events")).events.map((e) => e.id)).not.toContain("fromlaptop");
   });
 
+  it("keeps a station's photo on the server apart, and brings it back", async () => {
+    const a = ev.findEvent(ev.createEvent("Map game").id);
+    ev.addStation(a, "map");
+    const key = ev.stationKey(a.id, a.stations[0].id);
+    // A JPEG's first bytes, and enough of it to be a photo.
+    const jpeg = btoa(String.fromCharCode(0xff, 0xd8, 0xff, 0xe0) + "x".repeat(30000));
+    localStorage.setItem(`${key}.image`, `data:image/jpeg;base64,${jpeg}`);
+    ev.touch(a);
+    expect(await sync.saveEvent(a)).toBe(true);
+    const saved = (await elsewhere(`/events/${a.id}`)).event;
+    expect(saved.stations[0].image).toBeNull();
+    const { id } = saved.stations[0].photo;
+    expect(id).toMatch(/^[0-9a-f]{40}$/);
+    expect(env.FILES.files.has(`photos/${id}`)).toBe(true);
+    expect(JSON.stringify(saved)).not.toContain(jpeg.slice(0, 200));
+
+    // Another computer: no copy of its own, so it comes from the server.
+    localStorage.removeItem(`${key}.image`);
+    await sync.bringHere(a.id);
+    expect(localStorage.getItem(`${key}.image`)).toBe(`data:image/jpeg;base64,${jpeg}`);
+
+    // Its month gone by on the server: this computer's own copy stays.
+    env.FILES.delete(`photos/${id}`);
+    await sync.bringHere(a.id);
+    expect(localStorage.getItem(`${key}.image`)).toBe(`data:image/jpeg;base64,${jpeg}`);
+    expect(sync.sync.photosGone).toBe(0);
+    // …and without one, it's counted as gone.
+    localStorage.removeItem(`${key}.image`);
+    await sync.bringHere(a.id);
+    expect(localStorage.getItem(`${key}.image`)).toBeNull();
+    expect(sync.sync.photosGone).toBe(1);
+  });
+
   it("forgets a session the server no longer knows", async () => {
     await elsewhere("/auth/signout", { method: "POST" });
     await sync.refresh();

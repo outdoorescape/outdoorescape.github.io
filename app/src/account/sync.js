@@ -6,13 +6,15 @@
 import { nextTick, reactive, watch } from "vue";
 import { account, sessionEnded, updateUser } from "./account.js";
 import { api } from "./api.js";
-import { events, exportEvents, findEvent, importEvents } from "../events/events.js";
+import { events, exportEvents, findEvent, importEvents, stationKey } from "../events/events.js";
+import { fetchPhoto, isPhoto, photoId, sendPhoto } from "./photos.js";
 
 export const sync = reactive({
   busy: 0, // saves under way
   error: "", // the last failure's code, until a save works
   remote: [], // the account's list: [{ id, name, version, updated, size, role, owner, updatedBy }]
   checked: 0, // when the list was last fetched
+  photosGone: 0, // photos the account no longer had (a month went by) when events were brought here
 });
 
 const mine = (ev) => !!account.user && ev.server?.user === account.user.id;
@@ -30,9 +32,16 @@ function failed(e) {
 }
 
 // The event as the server keeps it: the export bundle, without what only
-// this computer needs to know.
-function bundleOf(ev) {
+// this computer needs to know, and each station's photo by its id (sent to
+// the server apart, where it's kept a month; this computer keeps its own copy).
+async function bundleOf(ev) {
   const { server, ...rest } = exportEvents([ev.id]).events[0];
+  for (const st of rest.stations) {
+    if (!isPhoto(st.image)) continue;
+    const { id } = await sendPhoto(st.image, { days: 7 });
+    st.photo = { id };
+    st.image = null;
+  }
   return rest;
 }
 
@@ -43,7 +52,7 @@ export async function saveEvent(ev, { force = false } = {}) {
   const stamp = ev.updated || Date.now();
   sync.busy++;
   try {
-    const { version } = await api(`/events/${ev.id}`, { method: "PUT", body: { event: bundleOf(ev), version: base }, token: account.token });
+    const { version } = await api(`/events/${ev.id}`, { method: "PUT", body: { event: await bundleOf(ev), version: base }, token: account.token });
     ev.server = { user: account.user.id, version, saved: stamp, ...(ev.server?.role ? { role: ev.server.role } : {}) };
     sync.error = "";
     return true;
@@ -93,6 +102,19 @@ export async function refresh() {
 /** Bring an event from the account onto this computer (replacing the copy here). */
 export async function bringHere(id) {
   const { version, event } = await api(`/events/${id}`, { token: account.token });
+  // The photos: this computer's own copy when it has it, otherwise the
+  // server's (gone once its month is up: then it's chosen again).
+  const here = new Map();
+  const local = findEvent(id);
+  for (const st of local?.stations || []) {
+    const img = localStorage.getItem(`${stationKey(id, st.id)}.image`);
+    if (isPhoto(img)) here.set(await photoId(img), img);
+  }
+  for (const st of event.stations || []) {
+    if (st.image || !st.photo?.id) continue;
+    st.image = here.get(st.photo.id) || (await fetchPhoto(st.photo.id));
+    if (!st.image) sync.photosGone++;
+  }
   importEvents([event], { replace: true });
   // The events list notes the change it sees; after that, this copy is
   // exactly the account's.

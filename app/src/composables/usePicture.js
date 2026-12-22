@@ -1,8 +1,10 @@
 import { ref, watch } from "vue";
+import { shrinkPhoto } from "../account/photos.js";
 
 /**
- * A picture the user chooses from their computer, kept in the browser
- * (apart from the settings, as it can be large) so it survives a reload.
+ * A picture the user chooses from their computer, made smaller (a phone's
+ * photo is many times what A4 needs) and kept in the browser (apart from the
+ * settings) so it survives a reload. See account/photos.js for where else it goes.
  * Returns { image (data URL), size ({ w, h } in pixels once loaded),
  *           notSaved (too large to keep), pick (file input change handler) }.
  */
@@ -23,21 +25,23 @@ export function usePicture(storageKey) {
     { immediate: true },
   );
 
-  function pick(e) {
+  async function pick(e) {
     const file = e.target.files?.[0];
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      image.value = reader.result;
-      try {
-        localStorage.setItem(storageKey, reader.result);
-        notSaved.value = false;
-      } catch {
-        localStorage.removeItem(storageKey);
-        notSaved.value = true;
-      }
-    };
-    reader.readAsDataURL(file);
+    let src;
+    try {
+      src = await shrinkPhoto(file);
+    } catch {
+      return; // not a picture the browser can read
+    }
+    image.value = src;
+    try {
+      localStorage.setItem(storageKey, src);
+      notSaved.value = false;
+    } catch {
+      localStorage.removeItem(storageKey);
+      notSaved.value = true;
+    }
   }
 
   return { image, size, notSaved, pick };

@@ -69,6 +69,7 @@ async function takeTheirs(ev) {
         </span>
         <button class="ghost small" @click="signOut"><LogOut :size="14" aria-hidden="true" /> {{ t("acc.signOut") }}</button>
       </div>
+      <p v-if="sync.photosGone" class="line">📷 {{ t("acc.photosGone", { n: sync.photosGone }) }}</p>
       <p v-if="here.length" class="line">
         {{ t("acc.localOnly", { n: here.length }) }}
         <button class="small" @click="saveAll">{{ t("acc.saveHere") }}</button>
