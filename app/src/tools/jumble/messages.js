@@ -1,0 +1,68 @@
+import { addMessages } from "../../i18n.js";
+
+addMessages({
+  he: {
+    "jb.title": "מילים מבולבלות",
+    "jb.intro": "האותיות של כל מילה מעורבבות. מסדרים כל מילה, ובכל אחת משבצת אחת מוקפת בעיגול: האותיות המוקפות, מילה אחר מילה, הן התשובה.",
+    "jb.answer": "התשובה",
+    "jb.words": "המילים, אחת בשורה",
+    "jb.wordsHint": "אפשר להוסיף רמז אחרי =, למשל: גמל = הולך במדבר. לכל אות בתשובה צריך מילה שיש בה האות הזו.",
+    "jb.mixOrder": "המילים בסדר אחר, ומספר קטן ליד כל עיגול אומר איפה האות שלו בתשובה",
+    "jb.instructions": "הוראה לשחקנים",
+    "jb.paper": "גודל נייר",
+    "jb.sheetTitle": "כותרת הדף",
+    "jb.answerKey": "להוסיף דף פתרון למנחה",
+    "jb.remix": "ערבוב אחר",
+    "jb.summary": ({ n }) => `${n} מילים מבולבלות`,
+    "jb.tip": "מילים קצרות ומוכרות קלות לסידור. רמז ליד מילה ארוכה עוזר מאוד לילדים.",
+    "jb.pagePuzzle": "המילים",
+    "jb.pageKey": "פתרון למנחה",
+    "problem.jb-no-answer": "צריך תשובה.",
+    "problem.jb-no-words": "צריך מילים.",
+    "problem.jb-many": ({ max }) => `עד ${max} מילים.`,
+    "problem.jb-few": ({ need, have }) => `בתשובה ${need} אותיות, וצריך מילה לכל אחת. יש ${have}.`,
+    "problem.jb-missing": ({ letters }) => `אין מילה פנויה עם האותיות: ${letters}. אפשר להוסיף מילה שיש בה אותן.`,
+    "problem.jb-extra": ({ n }) => (n === 1 ? "מילה אחת מיותרת: היא תודפס בלי עיגול." : `${n} מילים מיותרות: הן יודפסו בלי עיגול.`),
+  },
+  en: {
+    "jb.title": "Word jumble",
+    "jb.intro": "The letters of each word are mixed up. Put every word back together; one square in each is circled, and the circled letters, word by word, are the answer.",
+    "jb.answer": "The answer",
+    "jb.words": "The words, one to a line",
+    "jb.wordsHint": "A clue can follow =, like: CAMEL = it crosses the desert. Each letter of the answer needs a word that has it.",
+    "jb.mixOrder": "The words in another order, with a small number by each circle saying where its letter goes",
+    "jb.instructions": "Instruction for the players",
+    "jb.paper": "Paper",
+    "jb.sheetTitle": "Page title",
+    "jb.answerKey": "Add an answer page for the game master",
+    "jb.remix": "Mix again",
+    "jb.summary": ({ n }) => `${n} jumbled words`,
+    "jb.tip": "Short, familiar words are easiest to unjumble. A clue by a long word helps children a lot.",
+    "jb.pagePuzzle": "The words",
+    "jb.pageKey": "Game master's key",
+    "problem.jb-no-answer": "Enter an answer.",
+    "problem.jb-no-words": "Enter some words.",
+    "problem.jb-many": ({ max }) => `Up to ${max} words.`,
+    "problem.jb-few": ({ need, have }) => `The answer has ${need} letters and each needs a word. There are ${have}.`,
+    "problem.jb-missing": ({ letters }) => `No free word has these letters: ${letters}. Add a word that has them.`,
+    "problem.jb-extra": ({ n }) => (n === 1 ? "One word too many: it prints without a circle." : `${n} words too many: they print without a circle.`),
+  },
+});
+
+// Printed in the words' own language.
+addMessages({
+  he: {
+    "jb.sheet.title": "מילים מבולבלות",
+    "jb.sheet.how": "סדרו את האותיות של כל מילה. האותיות שבעיגולים, מלמעלה למטה, הן התשובה.",
+    "jb.sheet.howMixed": "סדרו את האותיות של כל מילה. כל אות בעיגול עוברת למקום שהמספר שלה אומר.",
+    "jb.sheet.answer": "התשובה:",
+    "jb.sheet.keyTitle": "פתרון: מילים מבולבלות",
+  },
+  en: {
+    "jb.sheet.title": "Word jumble",
+    "jb.sheet.how": "Unjumble each word. The circled letters, from top to bottom, are the answer.",
+    "jb.sheet.howMixed": "Unjumble each word. Each circled letter goes to the place its number gives.",
+    "jb.sheet.answer": "The answer:",
+    "jb.sheet.keyTitle": "Key: word jumble",
+  },
+});

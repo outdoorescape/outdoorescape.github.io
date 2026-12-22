@@ -665,4 +665,19 @@ export const CHALLENGES = [
     },
     component: defineAsyncComponent(() => import("./tools/pyramid/PyramidTool.vue")),
   },
+  {
+    id: "jumble",
+    kind: ["words"],
+    level: 1,
+    gives: ["word", "sentence"],
+    prep: "print",
+    storageKey: "outdoorescape.jumble.v1",
+    icon: "🔀",
+    name: { he: "מילים מבולבלות", en: "Word jumble" },
+    desc: {
+      he: "מילים שהאותיות שלהן התערבבו. מסדרים אותן, ואות אחת בעיגול מכל מילה מרכיבה את התשובה.",
+      en: "Words with their letters mixed up. Put them right, and one circled letter from each spells the answer.",
+    },
+    component: defineAsyncComponent(() => import("./tools/jumble/JumbleTool.vue")),
+  },
 ];
