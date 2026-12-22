@@ -8,6 +8,7 @@ import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from "vue"
 import LockSim from "../locks/LockSim.vue";
 import SheetView from "./SheetView.vue";
 import CameraView from "./CameraView.vue";
+import LiveBar from "./LiveBar.vue";
 import CompassLock from "../locks/CompassLock.vue";
 import { answerCheck, answerTries, arriveSalt, normAnswer, normCode, openBox, readHash, readRelease, releaseSalt, saltFor } from "./gamelink.js";
 import { bearing, distance, fixSecrets, parseLatLon } from "../locks/geo.js";
@@ -346,6 +347,12 @@ async function tryRelease(i, code = releaseTyped[i]) {
   return true;
 }
 
+// The organisers opened a station in a live game: now, or once it's reached.
+async function liveRelease(i, code) {
+  state.rel = { ...(state.rel || {}), [i]: code };
+  await openWhatWeCan();
+}
+
 // Showing the way there: distance and direction, as the players walk.
 const way = reactive({}); // i -> { m, dir } | { wait: true }
 const wayWatch = {};
@@ -609,6 +616,7 @@ window.addEventListener("hashchange", async () => {
         <button class="ghost small" @click="showAnswers = !showAnswers">{{ showAnswers ? w.tryHide : w.tryShow }}</button>
       </div>
       <p v-if="offline" class="offline">📵 {{ w.offline }}</p>
+      <LiveBar v-if="!tester" :state="state" :words="w.live" :finale="!!finale" @release="liveRelease" />
       <AdventureMap
         v-if="state.meta.n"
         :n="state.meta.n"
