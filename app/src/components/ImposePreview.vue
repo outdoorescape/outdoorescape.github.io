@@ -14,8 +14,12 @@ const THUMB_H = 100; // px, height of a page picture in the card
 const papers = ref([]); // [{ key, imposed, w, h, build: () => element }]
 const sheetCount = ref(0);
 const open = ref(false);
-// Folded to a pill on a phone, where the card would cover the pages.
-const folded = ref(typeof matchMedia !== "undefined" && matchMedia("(max-width: 700px)").matches);
+// Folded to a pill on a phone, where the card would cover the pages: read
+// once mounted (while the page loads the width may not be the phone's yet)
+// and again when the width changes.
+const folded = ref(false);
+const phone = typeof matchMedia === "undefined" ? null : matchMedia("(max-width: 700px)");
+const onPhone = () => (folded.value = !!phone?.matches);
 
 let observer = null;
 let timer = null;
@@ -53,8 +57,13 @@ function watchDocument(on) {
   schedule();
 }
 
-onMounted(() => watch(imposeOn, watchDocument, { immediate: true }));
+onMounted(() => {
+  onPhone();
+  phone?.addEventListener("change", onPhone);
+  watch(imposeOn, watchDocument, { immediate: true });
+});
 onBeforeUnmount(() => {
+  phone?.removeEventListener("change", onPhone);
   observer?.disconnect();
   clearTimeout(timer);
 });
