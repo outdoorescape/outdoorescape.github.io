@@ -152,11 +152,14 @@ export async function lockBox(obj, secrets, salt) {
   const iv = rand(12);
   const data = new Uint8Array(await subtle().encrypt({ name: "AES-GCM", iv }, key, await deflate(enc.encode(JSON.stringify(obj)))));
   const parts = [Uint8Array.of(secrets.length)];
-  for (const secret of secrets) {
-    const wrapIv = rand(12);
-    const wrapped = new Uint8Array(await subtle().encrypt({ name: "AES-GCM", iv: wrapIv }, await keyFrom(secret, salt), raw));
-    parts.push(wrapIv, wrapped);
-  }
+  // The keys are slow to make on purpose, so they're made side by side.
+  const wraps = await Promise.all(
+    secrets.map(async (secret) => {
+      const wrapIv = rand(12);
+      return [wrapIv, new Uint8Array(await subtle().encrypt({ name: "AES-GCM", iv: wrapIv }, await keyFrom(secret, salt), raw))];
+    }),
+  );
+  for (const w of wraps) parts.push(...w);
   parts.push(iv, data);
   const out = new Uint8Array(parts.reduce((a, p) => a + p.length, 0));
   let at = 0;
@@ -281,9 +284,8 @@ export async function buildPlay(event, { nameOf = () => "", sheets = [], setting
     const list = [...secretsOf(st).filter(Boolean), ...(picks[k] ? [normAnswer(picks[k].name)] : [])];
     return list.length ? [...new Set(list)] : [""];
   });
-  const boxes = [];
-  for (let i = 0; i < stations.length; i++) {
-    const st = stations[i];
+  // Each station's box stands alone, so they're all made at once.
+  const boxes = await Promise.all(stations.map(async (st, i) => {
     const next = stations[i + 1];
     const lock = lockTypeOf(st);
     const after = {
@@ -349,8 +351,8 @@ export async function buildPlay(event, { nameOf = () => "", sheets = [], setting
           in: await lockBox(content, placeSecrets(arrive), arriveSalt(id, i)),
         }
       : content;
-    boxes.push(await lockBox(box, secrets, saltFor(id, i)));
-  }
+    return lockBox(box, secrets, saltFor(id, i));
+  }));
   return { id, meta, boxes, needsStart: startSecrets[0] !== "" };
 }
 
