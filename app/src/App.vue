@@ -38,6 +38,7 @@ const PlaytestImport = defineAsyncComponent(() => import("./events/PlaytestImpor
 const EventQr = defineAsyncComponent(() => import("./events/EventQr.vue"));
 const PublishSetup = defineAsyncComponent(() => import("./publish/PublishSetup.vue"));
 const AccountPage = defineAsyncComponent(() => import("./account/AccountPage.vue"));
+const RunPage = defineAsyncComponent(() => import("./events/RunPage.vue"));
 const AdminPage = defineAsyncComponent(() => import("./account/AdminPage.vue"));
 
 // The colour theme menu in the top bar.
@@ -93,6 +94,9 @@ const eventRoute = computed(() => {
   // A game's story card and certificate.
   const extra = route.value.match(/^event\/([^/]+)\/print\/(certificate|story)$/);
   if (extra) return { view: "extra", eventId: extra[1], kind: extra[2] };
+  // A live or long-lived run of the game, as its organisers watch it.
+  const live = route.value.match(/^event\/([^/]+)\/live\/([\w-]+)$/);
+  if (live) return { view: "live", eventId: live[1], runId: live[2] };
   const page = route.value.match(/^event\/([^/]+)\/(page|qr)$/);
   if (page) return { view: page[2], eventId: page[1] };
   const m = route.value.match(/^event\/([^/]+)(?:\/(station|print)\/([^/]+))?$/);
@@ -120,6 +124,7 @@ const crumbs = computed(() => {
   if (r.view === "admin") return [{ label: t("accp.nav"), href: "#/account" }, { label: t("adm.nav") }];
   if (event && r.view === "page") list.push({ label: t("gp.nav") });
   if (event && r.view === "qr") list.push({ label: t("play.qr") });
+  if (event && r.view === "live") list.push({ label: "🏁" });
   if (event && r.view === "extra") list.push({ label: t(r.kind === "certificate" ? "ev.certificate" : "ev.storyCard") });
   if (event && r.view === "print") list.push({ label: t({ gm: "ev.printGm", labels: "ev.printLabels", day: "ev.printDay" }[r.kind] || "ev.printPlayers") });
   return list;
@@ -253,6 +258,7 @@ onBeforeUnmount(() => {
   <EventQr v-else-if="eventRoute?.view === 'qr'" :event-id="eventRoute.eventId" />
   <PublishSetup v-else-if="eventRoute?.view === 'publishing'" :back-to="eventRoute.backTo" />
   <AccountPage v-else-if="eventRoute?.view === 'account'" />
+  <RunPage v-else-if="eventRoute?.view === 'live'" :key="eventRoute.runId" :event-id="eventRoute.eventId" :run-id="eventRoute.runId" />
   <AdminPage v-else-if="eventRoute?.view === 'admin'" />
   <TeamsPrint v-else-if="eventRoute?.view === 'teams'" :key="eventRoute.kind" :group="eventRoute.group" :kind="eventRoute.kind" />
   <ExtraPrint v-else-if="eventRoute?.view === 'extra'" :key="`x-${eventRoute.kind}`" :event-id="eventRoute.eventId" :kind="eventRoute.kind" />

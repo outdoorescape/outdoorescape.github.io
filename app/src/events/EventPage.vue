@@ -42,6 +42,7 @@ import PlayPanel from "./PlayPanel.vue";
 import PlaytestsPanel from "./PlaytestsPanel.vue";
 import PublishPanel from "./PublishPanel.vue";
 import OrganisersPanel from "./OrganisersPanel.vue";
+import LivePanel from "./LivePanel.vue";
 import DeleteEventDialog from "./DeleteEventDialog.vue";
 
 const props = defineProps({ eventId: { type: String, required: true } });
@@ -515,6 +516,7 @@ const teamGames = computed(() =>
         <PublishPanel :event="event" />
         <OrganisersPanel :event="event" />
         <PlayPanel :event="event" />
+        <LivePanel :event="event" />
         <PlaytestsPanel :event="event" />
         <div class="web-page">
           <h3>🌐 {{ t("gp.nav") }}</h3>

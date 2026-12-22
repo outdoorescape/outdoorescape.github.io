@@ -1,0 +1,222 @@
+<script setup>
+// On the event's phone tab: start a live game, or leave the game up for
+// anyone passing by, and the runs so far. Needs an account (the server keeps
+// the runs) and the event saved in it.
+import { computed, ref, watch } from "vue";
+import "./liveMessages.js";
+import { lang, t } from "../i18n.js";
+import { account } from "../account/account.js";
+import { accountsOn } from "../account/config.js";
+import { listRuns, startRun } from "../account/runs.js";
+import { saveEvent } from "../account/sync.js";
+
+const props = defineProps({ event: { type: Object, required: true } });
+
+const inAccount = computed(() => !!account.user && !!props.event.server?.version);
+const kind = ref("live");
+const title = ref("");
+const inMonth = new Date(Date.now() + 30 * 86400_000).toISOString().slice(0, 10);
+const until = ref(inMonth);
+const runs = ref([]);
+const busy = ref(false);
+const error = ref("");
+
+function fail(e) {
+  const key = `live.err.${e.code}`;
+  error.value = t(key) === key ? t("live.err") : t(key);
+}
+async function load() {
+  error.value = "";
+  if (!inAccount.value) return (runs.value = []);
+  try {
+    runs.value = await listRuns(props.event.id);
+  } catch (e) {
+    fail(e);
+  }
+}
+watch([() => props.event.id, inAccount], load, { immediate: true });
+
+async function keep() {
+  busy.value = true;
+  error.value = "";
+  try {
+    if (!(await saveEvent(props.event))) error.value = t("live.err");
+  } catch (e) {
+    fail(e);
+  } finally {
+    busy.value = false;
+  }
+}
+
+const going = computed(() => runs.value.some((r) => r.state !== "over"));
+async function start() {
+  busy.value = true;
+  error.value = "";
+  try {
+    const ends = kind.value === "open" && until.value ? new Date(`${until.value}T23:59:59`).getTime() : null;
+    const got = await startRun(props.event, { kind: kind.value, title: title.value.trim() || props.event.name, ends });
+    location.hash = `#/event/${props.event.id}/live/${got.run.id}`;
+  } catch (e) {
+    fail(e);
+  } finally {
+    busy.value = false;
+  }
+}
+const when = (ms) => new Date(ms).toLocaleString(lang.value === "he" ? "he-IL" : "en-GB", { dateStyle: "medium", timeStyle: "short" });
+</script>
+
+<template>
+  <div v-if="accountsOn" class="live-panel">
+    <h3>{{ t("live.title") }}</h3>
+    <p class="hint">{{ t("live.intro") }}</p>
+    <p v-if="!account.user" class="hint">{{ t("live.signIn") }}</p>
+    <div v-else-if="!inAccount" class="row">
+      <p class="hint">{{ t("live.notSaved") }}</p>
+      <button :disabled="busy" @click="keep">{{ t("live.save") }}</button>
+    </div>
+    <template v-else>
+      <div class="kinds" role="radiogroup">
+        <label :class="{ on: kind === 'live' }">
+          <input v-model="kind" type="radio" value="live" />
+          <strong>{{ t("live.kindLive") }}</strong>
+          <span>{{ t("live.kindLiveHint") }}</span>
+        </label>
+        <label :class="{ on: kind === 'open' }">
+          <input v-model="kind" type="radio" value="open" />
+          <strong>{{ t("live.kindOpen") }}</strong>
+          <span>{{ t("live.kindOpenHint") }}</span>
+        </label>
+      </div>
+      <div class="row">
+        <label class="grow">{{ t("live.runTitle") }}
+          <input v-model="title" type="text" dir="auto" :placeholder="event.name" maxlength="80" />
+        </label>
+        <label v-if="kind === 'open'">{{ t("live.ends") }}
+          <input v-model="until" type="date" :min="new Date().toISOString().slice(0, 10)" />
+        </label>
+        <button class="primary" :disabled="busy || !event.stations.length" @click="start">
+          {{ kind === "open" ? t("live.startOpen") : t("live.start") }}
+        </button>
+      </div>
+      <p v-if="going" class="hint">{{ t("live.replaces") }}</p>
+      <p v-if="error" class="bad">{{ error }}</p>
+
+      <template v-if="runs.length">
+        <h4>{{ t("live.runs") }}</h4>
+        <ul class="runs">
+          <li v-for="r in runs" :key="r.id">
+            <span class="k">{{ r.kind === "open" ? "🌳" : "🏁" }}</span>
+            <span class="name" dir="auto">{{ r.title }}</span>
+            <span :class="['state', r.state]">{{ t(`live.state.${r.state}`) }}</span>
+            <span class="muted">{{ when(r.created) }}</span>
+            <span class="muted">{{ t("live.teamsCount", { n: r.teams, f: r.finished }) }}</span>
+            <a class="button small" :href="`#/event/${event.id}/live/${r.id}`">{{ t("live.open") }}</a>
+          </li>
+        </ul>
+      </template>
+    </template>
+  </div>
+</template>
+
+<style scoped>
+.live-panel {
+  margin: 18px 0;
+  padding: 16px 18px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--bg-card, #fff);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+h3,
+h4 {
+  margin: 0;
+}
+.hint {
+  margin: 0;
+}
+.kinds {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 10px;
+}
+.kinds label {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px 8px;
+  padding: 10px 12px;
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  cursor: pointer;
+}
+.kinds label.on {
+  border-color: var(--accent-primary, #b5502a);
+  background: color-mix(in srgb, var(--accent-primary, #b5502a) 7%, transparent);
+}
+.kinds input {
+  grid-row: span 2;
+  margin-top: 3px;
+}
+.kinds span {
+  font-size: 13px;
+  color: var(--muted);
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+}
+.row label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+}
+.grow {
+  flex: 1;
+  min-width: 200px;
+}
+.runs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.runs li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border);
+}
+.name {
+  font-weight: 600;
+  flex: 1;
+  min-width: 120px;
+}
+.state {
+  font-size: 12px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--muted) 15%, transparent);
+}
+.state.on {
+  background: color-mix(in srgb, #16a34a 18%, transparent);
+}
+.state.paused {
+  background: color-mix(in srgb, #f59e0b 22%, transparent);
+}
+.muted {
+  font-size: 13px;
+  color: var(--muted);
+}
+.bad {
+  margin: 0;
+  color: var(--err);
+}
+</style>
