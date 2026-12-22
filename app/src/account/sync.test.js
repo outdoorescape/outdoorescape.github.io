@@ -95,8 +95,10 @@ describe("events in the account", () => {
     expect(sync.conflicts()).toEqual([]);
     expect(sync.unsaved(now)).toBe(false);
     // Or keeping this one, over it.
-    now.name = "Mine";
+    // Changed elsewhere first, then here: the other way round, a slow machine
+    // could save "Mine" before the other change arrives, and no clash happens.
     await elsewhere(`/events/${a.id}`, { method: "PUT", body: { event: { ...theirs, name: "Theirs again" }, version: now.server.version } });
+    now.name = "Mine";
     await nextTick();
     await until(() => sync.conflicts().length > 0);
     expect(sync.conflicts()).toHaveLength(1);
