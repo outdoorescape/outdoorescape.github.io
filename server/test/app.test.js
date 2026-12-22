@@ -1,0 +1,152 @@
+import { beforeEach, describe, expect, it } from "vitest";
+import { handle } from "../src/app.js";
+import { fakeD1, fakeR2 } from "./fakes.js";
+
+const CLIENT = "client-123.apps.googleusercontent.com";
+const ORIGIN = "https://outdoorescape.github.io";
+
+// A key pair standing in for Google's, and ID tokens signed with it.
+const pair = await crypto.subtle.generateKey(
+  { name: "RSASSA-PKCS1-v1_5", modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" },
+  true,
+  ["sign", "verify"],
+);
+const jwk = { ...(await crypto.subtle.exportKey("jwk", pair.publicKey)), kid: "k1" };
+const b64url = (bytes) => Buffer.from(bytes).toString("base64url");
+async function idToken(claims, { kid = "k1", key = pair.privateKey } = {}) {
+  const h = b64url(JSON.stringify({ alg: "RS256", kid, typ: "JWT" }));
+  const p = b64url(JSON.stringify({ iss: "https://accounts.google.com", aud: CLIENT, exp: Math.floor(NOW / 1000) + 3600, email_verified: true, ...claims }));
+  const sig = await crypto.subtle.sign("RSASSA-PKCS1-v1_5", key, new TextEncoder().encode(`${h}.${p}`));
+  return `${h}.${p}.${b64url(new Uint8Array(sig))}`;
+}
+
+const NOW = Date.UTC(2026, 11, 22);
+let env;
+const deps = { now: NOW, google: { getKeys: async () => [jwk] } };
+async function call(method, path, { token, body, origin = ORIGIN } = {}) {
+  const headers = { Origin: origin };
+  if (token) headers.Authorization = `Bearer ${token}`;
+  if (body !== undefined) headers["Content-Type"] = "application/json";
+  const res = await handle(new Request(`https://api.test${path}`, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) }), env, deps);
+  return { status: res.status, body: res.status === 204 ? null : await res.json(), headers: res.headers };
+}
+const signIn = async (sub, name = "Dana") => (await call("POST", "/auth/google", { body: { credential: await idToken({ sub, name, email: `${sub}@x.org` }) } })).body;
+const eventOf = (id, name = "Desert", extra = {}) => ({ id, name, stations: [{ id: "s1", type: "note", answer: "secret", settings: { message: "hi" }, image: null }], ...extra });
+
+beforeEach(() => {
+  env = { DB: fakeD1(), FILES: fakeR2(), GOOGLE_CLIENT_ID: CLIENT, ALLOWED_ORIGINS: `${ORIGIN},http://localhost:4799` };
+});
+
+describe("signing in", () => {
+  it("makes an account from a Google sign-in, and keeps it the next time", async () => {
+    const first = await signIn("g-1");
+    expect(first.user).toMatchObject({ name: "Dana", email: "g-1@x.org", role: "member" });
+    expect(first.token.length).toBeGreaterThan(30);
+    const again = await signIn("g-1", "Dana B");
+    expect(again.user.id).toBe(first.user.id);
+    expect((await call("GET", "/me", { token: again.token })).body.user.name).toBe("Dana B");
+    // The session's token is never stored, only its hash.
+    const stored = env.DB.raw.prepare("SELECT hash FROM sessions").all().map((r) => r.hash);
+    expect(stored).not.toContain(first.token);
+  });
+
+  it("turns away a token that isn't Google's, isn't ours or has expired", async () => {
+    const other = await crypto.subtle.generateKey(
+      { name: "RSASSA-PKCS1-v1_5", modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" },
+      true,
+      ["sign", "verify"],
+    );
+    for (const credential of [
+      await idToken({ sub: "x" }, { key: other.privateKey }),
+      await idToken({ sub: "x", aud: "someone-else" }),
+      await idToken({ sub: "x", exp: Math.floor(NOW / 1000) - 10 }),
+      await idToken({ sub: "x", iss: "https://evil.example" }),
+      "not.a.token",
+    ]) {
+      const r = await call("POST", "/auth/google", { body: { credential } });
+      expect(r.status).toBe(401);
+      expect(r.body.error).toBe("bad-sign-in");
+    }
+  });
+
+  it("asks for a sign-in, and forgets a signed-out session", async () => {
+    expect((await call("GET", "/events")).status).toBe(401);
+    expect((await call("GET", "/events", { token: "made-up" })).status).toBe(401);
+    const { token } = await signIn("g-1");
+    expect((await call("POST", "/auth/signout", { token })).status).toBe(200);
+    expect((await call("GET", "/me", { token })).status).toBe(401);
+  });
+
+  it("lets only our own pages call it", async () => {
+    const ok = await call("OPTIONS", "/events");
+    expect(ok.headers.get("Access-Control-Allow-Origin")).toBe(ORIGIN);
+    const other = await call("OPTIONS", "/events", { origin: "https://evil.example" });
+    expect(other.headers.get("Access-Control-Allow-Origin")).toBeNull();
+  });
+
+  it("keeps a blocked user out", async () => {
+    const { token, user } = await signIn("g-1");
+    env.DB.raw.prepare("UPDATE users SET blocked = 1 WHERE id = ?").run(user.id);
+    expect((await call("GET", "/events", { token })).status).toBe(403);
+    expect((await call("POST", "/auth/google", { body: { credential: await idToken({ sub: "g-1" }) } })).status).toBe(403);
+  });
+});
+
+describe("events in an account", () => {
+  it("saves an event, lists it, and gives it back whole", async () => {
+    const { token } = await signIn("g-1");
+    const put = await call("PUT", "/events/ev1", { token, body: { event: eventOf("ev1"), version: 0 } });
+    expect(put.body).toEqual({ version: 1 });
+    const list = await call("GET", "/events", { token });
+    expect(list.body.events).toEqual([expect.objectContaining({ id: "ev1", name: "Desert", version: 1 })]);
+    const got = await call("GET", "/events/ev1", { token });
+    expect(got.body).toEqual({ version: 1, event: eventOf("ev1") });
+  });
+
+  it("refuses a save made on an old version, and says which is current", async () => {
+    const { token } = await signIn("g-1");
+    await call("PUT", "/events/ev1", { token, body: { event: eventOf("ev1"), version: 0 } });
+    await call("PUT", "/events/ev1", { token, body: { event: eventOf("ev1", "Desert 2"), version: 1 } });
+    const stale = await call("PUT", "/events/ev1", { token, body: { event: eventOf("ev1", "Old tab"), version: 1 } });
+    expect(stale.status).toBe(409);
+    expect(stale.body).toEqual({ error: "changed", version: 2 });
+    expect((await call("GET", "/events/ev1", { token })).body.event.name).toBe("Desert 2");
+    // A second "new" event with an id already used is a clash too.
+    expect((await call("PUT", "/events/ev1", { token, body: { event: eventOf("ev1"), version: 0 } })).status).toBe(409);
+  });
+
+  it("keeps the last five versions and no more", async () => {
+    const { token } = await signIn("g-1");
+    for (let v = 0; v < 8; v++) await call("PUT", "/events/ev1", { token, body: { event: eventOf("ev1", `v${v + 1}`), version: v } });
+    expect([...env.FILES.files.keys()].sort()).toEqual([4, 5, 6, 7, 8].map((v) => `events/ev1/${v}.json`));
+  });
+
+  it("keeps each person's events to themselves", async () => {
+    const dana = await signIn("g-1");
+    const omer = await signIn("g-2", "Omer");
+    await call("PUT", "/events/ev1", { token: dana.token, body: { event: eventOf("ev1"), version: 0 } });
+    expect((await call("GET", "/events", { token: omer.token })).body.events).toEqual([]);
+    expect((await call("GET", "/events/ev1", { token: omer.token })).status).toBe(403);
+    expect((await call("PUT", "/events/ev1", { token: omer.token, body: { event: eventOf("ev1"), version: 1 } })).status).toBe(403);
+    expect((await call("DELETE", "/events/ev1?version=1", { token: omer.token })).status).toBe(403);
+    expect((await call("GET", "/events/ev1", { token: dana.token })).status).toBe(200);
+  });
+
+  it("deletes an event and its files, only on its current version", async () => {
+    const { token } = await signIn("g-1");
+    await call("PUT", "/events/ev1", { token, body: { event: eventOf("ev1"), version: 0 } });
+    await call("PUT", "/events/ev1", { token, body: { event: eventOf("ev1"), version: 1 } });
+    expect((await call("DELETE", "/events/ev1?version=1", { token })).status).toBe(409);
+    expect((await call("DELETE", "/events/ev1?version=2", { token })).body).toEqual({ ok: true });
+    expect((await call("GET", "/events", { token })).body.events).toEqual([]);
+    expect(env.FILES.files.size).toBe(0);
+  });
+
+  it("takes only what looks like an event", async () => {
+    const { token } = await signIn("g-1");
+    for (const event of [null, { id: "other", name: "x", stations: [] }, { id: "ev1", stations: [] }, { id: "ev1", name: "x", stations: [{ id: 1 }] }]) {
+      const r = await call("PUT", "/events/ev1", { token, body: { event, version: 0 } });
+      expect(r.status).toBe(400);
+    }
+  });
+});

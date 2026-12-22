@@ -1,0 +1,21 @@
+# The Outdoor Escape server: sign-in and events kept in each user's account.
+# See README.md for setting it up.
+name = "outdoorescape"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+# Pages allowed to call the server (comma separated).
+ALLOWED_ORIGINS = "https://outdoorescape.github.io,http://localhost:4799"
+# The Google sign-in client id (public; from Google Cloud console).
+GOOGLE_CLIENT_ID = ""
+
+[[d1_databases]]
+binding = "DB"
+database_name = "outdoorescape"
+database_id = "" # filled in by `wrangler d1 create outdoorescape`
+migrations_dir = "migrations"
+
+[[r2_buckets]]
+binding = "FILES"
+bucket_name = "outdoorescape-files"

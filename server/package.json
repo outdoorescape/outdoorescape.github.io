@@ -1,0 +1,10 @@
+{
+  "name": "outdoorescape-server",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "../app/node_modules/.bin/vitest run --root .",
+    "dev": "npx wrangler dev",
+    "deploy": "npx wrangler deploy"
+  }
+}
