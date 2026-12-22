@@ -27,6 +27,7 @@ const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.
   preview: false,
   testStrip: true,
   answerKey: true,
+  phone: false,
   seed: 1,
 }));
 
@@ -115,7 +116,9 @@ function print() {
         <label><input type="checkbox" v-model="s.preview" /> {{ t("red.preview") }}</label>
         <label><input type="checkbox" v-model="s.testStrip" /> {{ t("red.testStrip") }}</label>
         <label><input type="checkbox" v-model="s.answerKey" /> {{ t("red.answerKey") }}</label>
+        <label><input type="checkbox" v-model="s.phone" /> {{ t("red.phone") }}</label>
       </div>
+      <p v-if="input.phone" class="hint">{{ t("red.phoneHint") }}</p>
 
       <div class="buttons">
         <button class="primary" @click="print" :disabled="!ok">{{ t("common.print") }}</button>

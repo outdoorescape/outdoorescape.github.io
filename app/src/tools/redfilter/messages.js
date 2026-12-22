@@ -24,6 +24,8 @@ addMessages({
     "red.preview": "להציג על המסך כמו דרך מסנן אדום",
     "red.testStrip": "להוסיף דף בדיקה עם שלושת הגוונים",
     "red.answerKey": "להוסיף דף פתרון למנחה",
+    "red.phone": "📷 הטלפון הוא המסנן: מסתכלים על הדף דרך המצלמה במשחק בטלפון",
+    "red.phoneHint": "בלי צלופן: בתחנה הזאת במשחק בטלפון יש כפתור שפותח את המצלמה עם מסנן אדום. כדאי לבדוק עם הדף המודפס בתאורה של המקום.",
     "red.printTip":
       "מדפסות שונות מדפיסות צבעים אחרת. כדאי להדפיס קודם את דף הבדיקה, להסתכל עליו דרך הצלופן ולבחור את הגוון שעובד הכי טוב.",
     "red.pageMessage": "דף המסר",
@@ -58,6 +60,8 @@ addMessages({
     "red.preview": "Show on screen as through a red filter",
     "red.testStrip": "Add a test page with the three shades",
     "red.answerKey": "Add an answer key for the game master",
+    "red.phone": "📷 The phone is the filter: look at the page through the camera in the phone game",
+    "red.phoneHint": "No cellophane: this station in the phone game has a button that opens the camera through a red filter. Try it with the printed page in the place's light.",
     "red.printTip":
       "Printers reproduce colours differently. Print the test page first, look at it through the cellophane and pick the shade that works best.",
     "red.pageMessage": "Message page",
