@@ -9,20 +9,15 @@
 //                                          change was made on (0 for a new event);
 //                                          409 { error: "changed", version } if it moved on
 //   DELETE /events/:id?version=n          → { ok }
+//   /games…                               publishing: see publish.js
 //
 // A signed-in browser sends "Authorization: Bearer <token>".
 
 import { verifyGoogle } from "./google.js";
+import { Fail, games, mayPublish } from "./publish.js";
 
 const SESSION_DAYS = 60;
 const MAX_EVENT = 25 * 1024 * 1024; // an event with its pictures
-
-class Fail extends Error {
-  constructor(status, code, extra = {}) {
-    super(code);
-    Object.assign(this, { status, code, extra });
-  }
-}
 
 const enc = new TextEncoder();
 async function sha256(text) {
@@ -49,7 +44,7 @@ function cors(req, env) {
 const reply = (req, env, body, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json; charset=utf-8", ...cors(req, env) } });
 
-const publicUser = (u) => ({ id: u.id, name: u.name || "", email: u.email || "", picture: u.picture || "", role: u.role });
+const publicUser = (u, env) => ({ id: u.id, name: u.name || "", email: u.email || "", picture: u.picture || "", role: u.role, canPublish: mayPublish(u, env) });
 
 async function readJson(req, max = 64 * 1024) {
   const text = await req.text();
@@ -111,7 +106,7 @@ async function signIn(req, env, now, deps) {
   await env.DB.prepare("INSERT INTO sessions (hash, user_id, created, expires) VALUES (?, ?, ?, ?)")
     .bind(await sha256(token), user.id, now, now + SESSION_DAYS * 86400_000)
     .run();
-  return { token, user: publicUser(user) };
+  return { token, user: publicUser(user, env) };
 }
 
 // Each version of an event is a file of its own; the table says which is
@@ -155,7 +150,7 @@ async function putEvent(req, env, user, id, now) {
   return { version: next };
 }
 
-/** Answer one request. deps: for tests ({ now, google: { getKeys } }). */
+/** Answer one request. deps: for tests ({ now, google: { getKeys }, github: { fetch } }). */
 export async function handle(req, env, deps = {}) {
   const now = deps.now ?? Date.now();
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors(req, env) });
@@ -171,12 +166,16 @@ export async function handle(req, env, deps = {}) {
       await env.DB.prepare("DELETE FROM sessions WHERE hash = ?").bind(await sha256(token)).run();
       return reply(req, env, { ok: true });
     }
-    if (path === "/me" && req.method === "GET") return reply(req, env, { user: publicUser(user) });
+    if (path === "/me" && req.method === "GET") return reply(req, env, { user: publicUser(user, env) });
     if (path === "/events" && req.method === "GET") {
       const { results } = await env.DB.prepare("SELECT id, name, version, updated, size FROM events WHERE owner_id = ? ORDER BY updated DESC")
         .bind(user.id)
         .all();
       return reply(req, env, { events: results });
+    }
+    if (path === "/games" || path.startsWith("/games/")) {
+      const out = await games(req, env, user, path, now, deps, readJson);
+      if (out) return reply(req, env, out);
     }
     const m = /^\/events\/([\w-]{1,64})$/.exec(path);
     if (m) {

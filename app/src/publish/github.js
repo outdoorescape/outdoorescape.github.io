@@ -110,6 +110,11 @@ export async function checkToken(token, fetchFn) {
   return true;
 }
 
+/** Is there a game in this folder on the site? */
+export async function gameExists(slug, { token = "", fetchFn } = {}) {
+  return !!(await client(token, fetchFn).call("GET", `/repos/${REPO}/contents/${encodeURI(slug)}/game.json`));
+}
+
 /**
  * Write a game's files. files: [{ name, text }] inside the game's folder
  * ({ name, b64 } for a picture).
