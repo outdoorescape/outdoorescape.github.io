@@ -196,7 +196,7 @@ onBeforeUnmount(() => {
     <a class="events-btn" href="#/events" :class="{ active: eventRoute && !['account', 'admin'].includes(eventRoute.view) }"><CalendarDays :size="16" aria-hidden="true" />{{ t("ev.nav") }}</a>
     <a v-if="accountsOn" class="events-btn me" href="#/account" :class="{ active: ['account', 'admin'].includes(eventRoute?.view) }">
       <img v-if="account.user?.picture" :src="account.user.picture" alt="" referrerpolicy="no-referrer" />
-      <UserRound v-else :size="16" aria-hidden="true" />{{ account.user ? t("accp.nav") : t("accp.navSignIn") }}
+      <UserRound v-else :size="16" aria-hidden="true" /><span class="me-label">{{ account.user ? t("accp.nav") : t("accp.navSignIn") }}</span>
       <span v-if="newsCount(account.user)" class="news-dot" :aria-label="String(newsCount(account.user))">{{ newsCount(account.user) }}</span>
     </a>
     <div class="menu" ref="menu">
@@ -498,6 +498,16 @@ onBeforeUnmount(() => {
   font-weight: 700;
   line-height: 18px;
   text-align: center;
+}
+/* Narrower screens: the account button is its icon (the full menu ☰ shows the words). */
+@media (max-width: 1320px) and (min-width: 901px) {
+  .events-btn.me .me-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
 }
 .events-btn.me img {
   width: 20px;
