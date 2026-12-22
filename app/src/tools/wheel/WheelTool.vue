@@ -8,13 +8,14 @@ import SettingsHistory from "../../components/SettingsHistory.vue";
 import { lang, t, tIn } from "../../i18n.js";
 import { mm, PAPER, sheetGeometry, usePageSize } from "../../print/paper.js";
 import { discSizes, planWheel } from "./wheel.js";
+import { EXAMPLE_MESSAGE } from "../exampleMessage.js";
 
 // In an event, each station keeps its own settings under its own key.
 const props = defineProps({ settingsKey: { type: String, default: "" } });
 
 const DEFAULTS = {
-  he: { message: "המפתח מתחת לסלע הפטרייה" },
-  en: { message: "The key is under the mushroom rock" },
+  he: { message: EXAMPLE_MESSAGE.he },
+  en: { message: EXAMPLE_MESSAGE.en },
 };
 
 const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.wheel.v1", () => ({
