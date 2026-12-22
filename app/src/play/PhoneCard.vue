@@ -11,8 +11,23 @@
 //   { c, ltr? }  a code or cipher text: large, its spaces and lines kept
 //   { l: [text] }          a list (bullets)
 //   { hr: 1 }    a dividing line (between cards that print apart)
+//   { g: rows, ... }  a grid: rows of cells, each one of
+//                null  no square (a gap)       "#"  a black square
+//                "?"   a box to type in; "?12" with a small 12 in its corner;
+//                "?12*3" or "?*3" shaded, a small 3 in the other corner; "?*" shaded
+//                ""    an empty square         any other text: printed in it
+//     tap: "mark" | "fill" | "tick"  tapping a square (not a box) marks it:
+//                highlights it / fills it black, then ✗ / ✗, then ✓
+//     top: [..]  a heading over each column ("\n" stacks, as nonogram clues)
+//     side: [..] a heading before each row      vt: 1  the top ones upright
+//     box: [h, w]  thicker lines around each h×w block (a sudoku)
+//     w: ["..."]  walls (a maze): a string a row, a hex digit a square,
+//                the sum of its walls: 1 top, 2 right, 4 bottom, 8 left
+//     num: 1     the boxes take numbers (whole numbers; no moving on)
+//     center: 1  rows of different lengths, centred (a pyramid)
+//     ltr: 1     the rows are left to right even in a right-to-left card
 // What's typed in the boxes stays on this phone, for this station.
-import { reactive, watch } from "vue";
+import { onBeforeUnmount, onMounted, reactive, ref, watch } from "vue";
 
 const props = defineProps({
   card: { type: Object, required: true },
@@ -52,10 +67,69 @@ function back(e, key) {
   all[all.indexOf(e.target) - 1]?.focus();
 }
 const range = (n) => Array.from({ length: n }, (_, i) => i);
+
+// Grids: a number box keeps all it's given and stays; a tap cycles a mark.
+function numInput(e, key) {
+  typed[key] = e.target.value.trim();
+}
+const MARKS = { mark: 1, fill: 2, tick: 2 };
+function tap(blk, i, r, c) {
+  if (!blk.tap) return;
+  const key = `${i}.m.${r}.${c}`;
+  const next = ((typed[key] || 0) + 1) % (MARKS[blk.tap] + 1);
+  if (next) typed[key] = next;
+  else delete typed[key];
+}
+const markOf = (i, r, c) => typed[`${i}.m.${r}.${c}`] || 0;
+const kind = (v) => (v == null ? "gap" : v === "#" ? "black" : v[0] === "?" ? "box" : "text");
+// A box's corner numbers: "?12*3" → { n: "12", k: true, m: "3" }.
+function boxOf(v) {
+  const [n, m] = v.slice(1).split("*");
+  return { n, k: m != null, m: m || "" };
+}
+const cols = (blk) => Math.max(...blk.g.map((row) => row.length));
+const WALLS = [
+  [1, "wt"],
+  [2, "wr"],
+  [4, "wb"],
+  [8, "wl"],
+];
+function lineClass(blk, r, c) {
+  if (blk.w) {
+    const bits = parseInt(blk.w[r]?.[c] || "0", 16);
+    return WALLS.filter(([b]) => bits & b).map(([, k]) => k);
+  }
+  if (!blk.box) return null;
+  const [h, w] = blk.box;
+  return { bh: (r + 1) % h === 0 && r + 1 < blk.g.length, bw: (c + 1) % w === 0 && c + 1 < cols(blk) };
+}
+
+// The squares' size: as large as fits the card's width (but not huge).
+const root = ref(null);
+const cell = ref(34);
+let ro = null;
+function fit() {
+  const el = root.value;
+  if (!el) return;
+  const wraps = el.querySelectorAll(".grid-wrap");
+  wraps.forEach((w) => {
+    const blk = props.card.b[+w.dataset.i];
+    const side = w.querySelector(".side")?.offsetWidth || 0;
+    const n = cols(blk);
+    const size = Math.floor((w.clientWidth - side - 10) / n) - 1;
+    w.style.setProperty("--cell", `${Math.max(22, Math.min(44, size))}px`);
+  });
+}
+onMounted(() => {
+  fit();
+  ro = new ResizeObserver(fit);
+  if (root.value) ro.observe(root.value);
+});
+onBeforeUnmount(() => ro?.disconnect());
 </script>
 
 <template>
-  <div class="phone-card" :dir="card.d">
+  <div ref="root" class="phone-card" :dir="card.d">
     <template v-for="(blk, i) in card.b" :key="i">
       <h3 v-if="blk.h != null">{{ blk.h }}</h3>
       <p v-else-if="blk.p != null" :class="{ strong: blk.b }">{{ blk.p }}</p>
@@ -109,6 +183,60 @@ const range = (n) => Array.from({ length: n }, (_, i) => i);
         <li v-for="(x, k) in blk.l" :key="k">{{ x }}</li>
       </ul>
       <hr v-else-if="blk.hr" />
+      <div v-else-if="blk.g" class="grid-wrap" :data-i="i" :dir="blk.ltr ? 'ltr' : null">
+        <div v-if="blk.center" class="grid centred">
+          <div v-for="(row, r) in blk.g" :key="r" class="grow">
+            <template v-for="(v, c) in row" :key="c">
+              <input
+                v-if="kind(v) === 'box'"
+                class="box sq"
+                :class="{ key: boxOf(v).k }"
+                :inputmode="blk.num ? 'numeric' : null"
+                :value="typed[`${i}.${r}.${c}`] || ''"
+                autocomplete="off"
+                :aria-label="`${r + 1}·${c + 1}`"
+                @input="blk.num ? numInput($event, `${i}.${r}.${c}`) : input($event, `${i}.${r}.${c}`)"
+                @keydown="blk.num ? null : back($event, `${i}.${r}.${c}`)"
+              />
+              <span v-else :class="['sq', kind(v)]">{{ kind(v) === "text" ? v : "" }}</span>
+            </template>
+          </div>
+        </div>
+        <div v-else class="grid" :style="{ gridTemplateColumns: `${blk.side ? 'max-content ' : ''}repeat(${cols(blk)}, var(--cell))` }">
+          <template v-if="blk.top">
+            <span v-if="blk.side" class="corner"></span>
+            <span v-for="(h, c) in blk.top" :key="'t' + c" class="top" :class="{ vt: blk.vt }">{{ h }}</span>
+          </template>
+          <template v-for="(row, r) in blk.g" :key="r">
+            <span v-if="blk.side" class="side">{{ blk.side[r] }}</span>
+            <template v-for="c in range(cols(blk))" :key="c">
+              <span v-if="kind(row[c]) === 'box'" class="sq boxsq" :class="[lineClass(blk, r, c), { key: boxOf(row[c]).k }]">
+                <small v-if="boxOf(row[c]).n" class="clue-n">{{ boxOf(row[c]).n }}</small>
+                <small v-if="boxOf(row[c]).m" class="clue-n other">{{ boxOf(row[c]).m }}</small>
+                <input
+                  class="box"
+                  :inputmode="blk.num ? 'numeric' : null"
+                  :value="typed[`${i}.${r}.${c}`] || ''"
+                  :maxlength="blk.num ? 4 : 2"
+                  autocomplete="off"
+                  autocapitalize="characters"
+                  spellcheck="false"
+                  :aria-label="`${r + 1}·${c + 1}`"
+                  @input="blk.num ? numInput($event, `${i}.${r}.${c}`) : input($event, `${i}.${r}.${c}`)"
+                  @keydown="blk.num ? null : back($event, `${i}.${r}.${c}`)"
+                />
+              </span>
+              <span
+                v-else
+                class="sq"
+                :class="[kind(row[c]), lineClass(blk, r, c), blk.tap ? 'tappable ' + blk.tap : '', markOf(i, r, c) ? 'm' + markOf(i, r, c) : '']"
+                :role="blk.tap && kind(row[c]) !== 'black' && kind(row[c]) !== 'gap' ? 'button' : null"
+                @click="kind(row[c]) === 'text' || row[c] === '' ? tap(blk, i, r, c) : null"
+              >{{ kind(row[c]) === "text" ? row[c] : "" }}</span>
+            </template>
+          </template>
+        </div>
+      </div>
       <div v-else-if="blk.fill != null" class="fill">
         <p class="strong">{{ blk.fill }}</p>
         <p class="boxes" :dir="blk.ltr ? 'ltr' : null">
@@ -265,5 +393,167 @@ hr {
   border: 0;
   border-top: 1.5px dashed rgb(0 0 0 / 0.2);
   margin: 14px 0;
+}
+.grid-wrap {
+  --cell: 34px;
+  overflow-x: auto;
+  margin: 0 0 12px;
+  padding: 3px; /* the squares' outlines and walls stay inside the scroll */
+}
+.grid {
+  display: grid;
+  gap: 1px;
+  justify-content: center;
+  width: max-content;
+  min-width: 100%;
+}
+.grid.centred {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.grow {
+  display: flex;
+  gap: 4px;
+}
+.sq {
+  box-sizing: border-box;
+  width: var(--cell);
+  height: var(--cell);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: calc(var(--cell) * 0.5);
+  line-height: 1;
+  background: #fff;
+  color: #111;
+  outline: 1px solid rgb(0 0 0 / 0.3);
+  user-select: none;
+}
+.grid.centred .sq {
+  width: 52px;
+  height: 40px;
+  border-radius: 6px;
+  outline-color: rgb(0 0 0 / 0.4);
+}
+.grid.centred input.sq {
+  font-size: 18px;
+  border: 1.5px solid rgb(0 0 0 / 0.35);
+  outline: 0;
+  text-align: center;
+}
+.sq.gap {
+  background: none;
+  outline: 0;
+}
+.sq.black {
+  background: #222;
+}
+.sq.bw {
+  border-inline-end: 3px solid #222;
+}
+.sq.bh {
+  border-bottom: 3px solid #222;
+}
+.sq.wt {
+  border-top: 3px solid #222;
+}
+.sq.wr {
+  border-right: 3px solid #222;
+}
+.sq.wb {
+  border-bottom: 3px solid #222;
+}
+.sq.wl {
+  border-left: 3px solid #222;
+}
+.sq.tappable {
+  cursor: pointer;
+}
+.sq.mark.m1 {
+  background: #fde68a;
+}
+.sq.fill.m1 {
+  background: #222;
+  color: #fff;
+}
+.sq.fill.m2::after,
+.sq.tick.m1::after {
+  content: "✗";
+  color: #b91c1c;
+}
+.sq.tick.m2::after {
+  content: "✓";
+  color: #15803d;
+}
+.sq.fill.m2::after,
+.sq.tick::after {
+  font-size: calc(var(--cell) * 0.6);
+}
+.boxsq {
+  position: relative;
+  padding: 0;
+}
+.boxsq .box {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+  font-size: calc(var(--cell) * 0.5);
+}
+.boxsq.key .box,
+.grid.centred .box.key {
+  background: #fde68a;
+}
+.grid.centred .box.key {
+  border: 2.5px solid var(--accent, #c2410c);
+}
+.clue-n.other {
+  inset-inline-start: auto;
+  inset-inline-end: 2px;
+  color: var(--accent, #c2410c);
+  font-weight: 800;
+}
+.clue-n {
+  position: absolute;
+  inset-inline-start: 2px;
+  top: 1px;
+  font-size: calc(var(--cell) * 0.27);
+  font-weight: 600;
+  pointer-events: none;
+}
+.top,
+.side,
+.corner {
+  font-size: 13px;
+  font-weight: 700;
+  color: inherit;
+}
+.top {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  text-align: center;
+  white-space: pre-line;
+  line-height: 1.15;
+  padding-bottom: 3px;
+  width: var(--cell);
+}
+.top.vt {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  align-items: center;
+  justify-content: flex-start;
+  padding: 3px 0;
+  white-space: nowrap;
+}
+.side {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-inline-end: 6px;
+  white-space: nowrap;
 }
 </style>
