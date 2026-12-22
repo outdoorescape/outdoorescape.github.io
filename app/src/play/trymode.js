@@ -15,3 +15,17 @@ export function readTry(search, storage = localStorage) {
     return null;
   }
 }
+
+/**
+ * Keep a try-out fetched from the server (a short link), so it plays on
+ * after the server has let it go. Earlier ones go. False if there's no room.
+ */
+export function keepTry(id, game, storage = localStorage) {
+  for (const key of Object.keys(storage)) if (key.startsWith("outdoorescape.try.")) storage.removeItem(key);
+  try {
+    storage.setItem(tryKey(id), JSON.stringify(game));
+    return true;
+  } catch {
+    return false;
+  }
+}

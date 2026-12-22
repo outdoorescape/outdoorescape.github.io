@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { prepareTry, readTry, tryGameId } from "./tryout.js";
+import { prepareTry, readTry, shortTry, tryGameId } from "./tryout.js";
+import { keepTry } from "../play/trymode.js";
 import { openBox, readHash, saltFor } from "../play/gamelink.js";
 
 const memory = () => {
@@ -42,5 +43,26 @@ describe("trying a game in the studio", () => {
     const first = await openBox(got.data.s[0], "", saltFor(got.data.id, 0), got.data.it);
     expect(first.ti).toBeDefined();
     expect(first.sh).toBeUndefined();
+  });
+
+  it("leaves the try-out, puzzle pages and all, for a short link a phone then keeps", async () => {
+    const storage = memory();
+    const sheets = [[{ html: "<div class='sheet'>maze</div>", w: 400, h: 560 }], []];
+    await prepareTry(event(), { base: "https://x.org/play.html", storage, sheets, css: ".sheet{}" });
+    let sent;
+    const out = await shortTry("abc123", { base: "https://x.org/play.html?try=old#t=x", storage, send: async (game) => ((sent = game), { id: "k3x9p2q8w1z0", expires: 5 }) });
+    expect(out).toEqual({ url: "https://x.org/play.html?try=k3x9p2q8w1z0", expires: 5 });
+    expect(sent.css).toBe(".sheet{}");
+    expect(sent.test[1]).toMatchObject({ code: "4955" });
+    // Like localStorage: its keys are its own properties.
+    const phone = Object.defineProperties({}, {
+      getItem: { value(k) { return Object.hasOwn(this, k) ? this[k] : null; } },
+      setItem: { value(k, v) { this[k] = String(v); } },
+      removeItem: { value(k) { delete this[k]; } },
+    });
+    phone.setItem("outdoorescape.try.older", "{}");
+    expect(keepTry("k3x9p2q8w1z0", sent, phone)).toBe(true);
+    expect(phone.getItem("outdoorescape.try.older")).toBeNull();
+    expect(readTry("?try=k3x9p2q8w1z0", phone).css).toBe(".sheet{}");
   });
 });

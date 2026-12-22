@@ -50,3 +50,14 @@ export async function prepareTry(event, { nameOf = () => "", sheets = [], css = 
   }
   return tryLink(base.split("#")[0].split("?")[0], id, bare || built, test);
 }
+
+/**
+ * A short link for a phone: the try-out (with its puzzle pages) left on the
+ * server for a few minutes, where the phone fetches it. send(game) → { id, expires }.
+ * Returns { url, expires }.
+ */
+export async function shortTry(id, { send, base = new URL("play.html", location.href).href, storage = localStorage } = {}) {
+  const game = JSON.parse(storage.getItem(tryKey(id)));
+  const left = await send(game);
+  return { url: `${base.split("#")[0].split("?")[0]}?try=${encodeURIComponent(left.id)}`, expires: left.expires };
+}

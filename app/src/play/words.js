@@ -2,7 +2,7 @@
 export const WORDS = {
   he: {
     noGame: "אין כאן משחק. פתחו את הקישור שקיבלתם מהמארגנים, או סרקו את הקוד שבתחנה.",
-    noTry: "הניסיון הזה שמור רק בדפדפן שבנה אותו. לחצו שוב על \"לנסות את המשחק\" בסטודיו והעתיקו את הקישור החדש: הוא פותח את המשחק בכל טלפון.",
+    noTry: "הניסיון הזה לא כאן: הוא נשמר בדפדפן אחר, או שעברו 10 הדקות שבהן אפשר לפתוח אותו בטלפון. לחצו שוב על \"לנסות את המשחק\" בסטודיו לקישור חדש.",
     openFirst: "הקוד הזה פותח תחנה במשחק. התחילו את המשחק בטלפון הזה, וסרקו אותו שוב כשתגיעו לתחנה.",
     releaseText: "התחנה הזאת נפתחת כשהמארגנים מרשים: בקשו מהם את הקוד, או סרקו את קוד ה־QR שבמקום.",
     releaseCode: "הקוד מהמארגנים",
@@ -160,7 +160,7 @@ export const WORDS = {
   },
   en: {
     noGame: "There's no game here. Open the link the organisers sent you, or scan the code at a station.",
-    noTry: "This try-out is kept only in the browser that built it. Press \"Try the game\" in the studio again and copy the new link: it opens the game on any phone.",
+    noTry: "This try-out isn't here: it was kept in another browser, or the 10 minutes for opening it on a phone are up. Press \"Try the game\" in the studio again for a new link.",
     openFirst: "This code opens a station of a game. Start the game on this phone, then scan it again when you reach the station.",
     releaseText: "This station opens when the organisers say so: ask them for the code, or scan the QR code at the place.",
     releaseCode: "The organisers' code",

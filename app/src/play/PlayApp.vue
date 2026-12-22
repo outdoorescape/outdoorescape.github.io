@@ -13,7 +13,8 @@ import LiveBar from "./LiveBar.vue";
 import CompassLock from "../locks/CompassLock.vue";
 import { answerCheck, answerTries, arriveSalt, normAnswer, normCode, openBox, readHash, readRelease, releaseSalt, saltFor } from "./gamelink.js";
 import { bearing, distance, fixSecrets, parseLatLon } from "../locks/geo.js";
-import { readTry } from "./trymode.js";
+import { keepTry, readTry } from "./trymode.js";
+import { api, hasServer } from "../account/api.js";
 import { reading, trend } from "./hotcold.js";
 import { WORDS } from "./words.js";
 import { morseFlasher } from "./morse.js";
@@ -97,6 +98,22 @@ async function readPublished() {
   }
 }
 
+// A try-out's short link: fetched from the server and kept on this phone.
+async function fetchTry() {
+  const id = new URLSearchParams(location.search).get("try");
+  if (!hasServer() || !/^[a-z0-9]{6,32}$/.test(id || "")) return null;
+  try {
+    const game = await api(`/tries/${id}`);
+    if (!game?.meta || !Array.isArray(game.boxes)) return null;
+    keepTry(id, game);
+    tester.value = Array.isArray(game.test) ? game.test : [];
+    css.value = typeof game.css === "string" ? game.css : "";
+    return { kind: "game", data: { ...game.meta, s: game.boxes } };
+  } catch {
+    return null;
+  }
+}
+
 // A try-out from the studio: the game it built, with the tester's notes.
 const tester = ref(null);
 const showAnswers = ref(false);
@@ -111,6 +128,9 @@ async function readTryOut() {
       tester.value = Array.isArray(tn) ? tn : [];
       return { kind: "game", data };
     }
+    // A short link: the studio left it on the server for a few minutes.
+    const fetched = await fetchTry();
+    if (fetched) return fetched;
     problem.value = "noTry";
     return { kind: "none" };
   }

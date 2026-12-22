@@ -27,7 +27,11 @@ import {
   removeStation,
   stationKey,
 } from "./events.js";
-import { prepareTry } from "./tryout.js";
+import { prepareTry, shortTry } from "./tryout.js";
+import { account } from "../account/account.js";
+import { hasServer } from "../account/api.js";
+import { server } from "../publish/publisher.js";
+import { qrPath } from "../play/qr.js";
 import { STORIES } from "./stories.js";
 import { THEMES } from "../theme.js";
 import { captureSheets, sheetStyles } from "./capture.js";
@@ -77,6 +81,14 @@ function messageOf(st) {
 // Try the whole phone game here, before publishing (events/tryout.js).
 const tryBusy = ref(false);
 const tryStatus = ref("");
+// The try-out for a phone: a short link (and QR code) when signed in, else the long one.
+const phoneTry = ref(null);
+const TRY_MINUTES = 10;
+async function copyPhoneTry() {
+  await navigator.clipboard.writeText(phoneTry.value.url);
+  phoneTry.value.copied = true;
+  setTimeout(() => phoneTry.value && (phoneTry.value.copied = false), 1800);
+}
 async function tryGame() {
   const ev = event.value;
   // Opened now, while the click still counts, so no pop-up blocker stops it.
@@ -109,6 +121,16 @@ async function tryGame() {
     const url = await prepareTry(ev, { nameOf, sheets, css });
     if (win) win.location.href = url;
     else window.open(url, "_blank");
+    const short = hasServer() && !!account.token;
+    phoneTry.value = { url, short: false, making: short };
+    if (short) {
+      try {
+        const left = await shortTry(ev.play.id, { send: (game) => server("/tries", { method: "POST", body: game }) });
+        phoneTry.value = { url: left.url, short: true, qr: qrPath(left.url) };
+      } catch {
+        phoneTry.value = { url, short: false };
+      }
+    }
   } catch {
     win?.close();
   } finally {
@@ -284,6 +306,17 @@ const teamGames = computed(() =>
         <div class="try-row">
           <button class="primary" :disabled="tryBusy" @click="tryGame">{{ tryBusy ? tryStatus || "…" : "▶ " + t("flow.tryGame") }}</button>
           <span class="hint">{{ t("flow.tryGameHint") }}</span>
+        </div>
+        <div v-if="phoneTry" class="phone-try">
+          <svg v-if="phoneTry.qr" :viewBox="`0 0 ${phoneTry.qr.size} ${phoneTry.qr.size}`" shape-rendering="crispEdges" role="img" :aria-label="t('flow.tryPhone')">
+            <rect :width="phoneTry.qr.size" :height="phoneTry.qr.size" fill="#fff" />
+            <path :d="phoneTry.qr.path" fill="#000" />
+          </svg>
+          <div>
+            <b>📱 {{ t("flow.tryPhone") }}</b>
+            <p class="hint">{{ phoneTry.making ? t("flow.tryPhoneMaking") : phoneTry.short ? t("flow.tryPhoneShort", { min: TRY_MINUTES }) : t("flow.tryPhoneLong") }}</p>
+            <button :disabled="phoneTry.making" @click="copyPhoneTry">{{ phoneTry.copied ? t("flow.tryCopied") : t("flow.tryCopy") }}</button>
+          </div>
         </div>
       </section>
 
@@ -1156,6 +1189,23 @@ label {
   color: var(--rock);
   margin-inline-end: 8px;
   letter-spacing: 2px;
+}
+.phone-try {
+  display: flex;
+  gap: 0.9rem;
+  align-items: center;
+  margin-top: 0.6rem;
+  padding: 0.6rem 0.8rem;
+  border: 1px dashed var(--border, #ccc);
+  border-radius: 0.6rem;
+}
+.phone-try svg {
+  width: 7.5rem;
+  height: 7.5rem;
+  flex-shrink: 0;
+}
+.phone-try .hint {
+  margin: 0.25rem 0 0.5rem;
 }
 .try-row {
   display: flex;
