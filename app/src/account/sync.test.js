@@ -34,6 +34,11 @@ const fetcher = async (url, init) => {
   return handle(new Request(url, init), env, { google: { getKeys: async () => [jwk] } });
 };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+// Waits for something the background saving does, however slow the machine.
+async function until(check, ms = 3000) {
+  const end = Date.now() + ms;
+  while (!check() && Date.now() < end) await sleep(10);
+}
 
 let ev, acc, sync, api;
 beforeAll(async () => {
@@ -65,7 +70,7 @@ describe("events in the account", () => {
     puts = 0;
     a.name = "Desert night";
     await nextTick();
-    await sleep(80);
+    await until(() => puts > 0 && !sync.unsaved(a));
     expect(puts).toBe(1);
     expect((await elsewhere(`/events/${a.id}`)).event.name).toBe("Desert night");
     // Saving doesn't count as a change: nothing more is sent.
@@ -81,7 +86,7 @@ describe("events in the account", () => {
     await elsewhere(`/events/${a.id}`, { method: "PUT", body: { event: { ...theirs, name: "From the laptop" }, version } });
     a.name = "From here";
     await nextTick();
-    await sleep(80);
+    await until(() => sync.conflicts().length > 0);
     expect(sync.conflicts()).toEqual([a]);
     // Taking the account's copy.
     await sync.bringHere(a.id);
@@ -93,7 +98,7 @@ describe("events in the account", () => {
     now.name = "Mine";
     await elsewhere(`/events/${a.id}`, { method: "PUT", body: { event: { ...theirs, name: "Theirs again" }, version: now.server.version } });
     await nextTick();
-    await sleep(80);
+    await until(() => sync.conflicts().length > 0);
     expect(sync.conflicts()).toHaveLength(1);
     expect(await sync.saveEvent(now, { force: true })).toBe(true);
     expect((await elsewhere(`/events/${a.id}`)).event.name).toBe("Mine");
