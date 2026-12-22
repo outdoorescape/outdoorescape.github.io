@@ -11,6 +11,7 @@ import CameraView from "./CameraView.vue";
 import WheelView from "./WheelView.vue";
 import OverlayView from "./OverlayView.vue";
 import ScytaleView from "./ScytaleView.vue";
+import PhoneCard from "./PhoneCard.vue";
 import LiveBar from "./LiveBar.vue";
 import CompassLock from "../locks/CompassLock.vue";
 import { answerCheck, answerTries, arriveSalt, normAnswer, normCode, openBox, readHash, readRelease, releaseSalt, saltFor } from "./gamelink.js";
@@ -548,6 +549,8 @@ watch(now, () => {
 function restart() {
   if (!confirm(w.value.restartAsk)) return;
   Object.assign(state, { open: {}, solved: {}, hints: {}, times: {}, tries: {}, needsStart: false });
+  // What was typed in the stations' boxes goes too.
+  for (const key of Object.keys(localStorage)) if (key.startsWith(`outdoorescape.card.${state.meta.id}.`)) localStorage.removeItem(key);
   save();
   openWhatWeCan();
 }
@@ -753,6 +756,7 @@ window.addEventListener("hashchange", async () => {
           <WheelView v-if="state.open[i].cw" :key="`wheel-${i}`" :wheel="state.open[i].cw" :words="w.wheel" />
           <OverlayView v-if="state.open[i].ov" :key="`ov-${i}`" :overlay="state.open[i].ov" :words="w.overlay" />
           <ScytaleView v-if="state.open[i].sc" :key="`sc-${i}`" :scytale="state.open[i].sc" :words="w.scytale" />
+          <PhoneCard v-if="state.open[i].pc" :key="`pc-${i}`" :card="state.open[i].pc" :store="`outdoorescape.card.${state.meta.id}.${i}`" />
           <SheetView v-if="state.open[i].sh?.length" :sheets="state.open[i].sh" :css="css" :dir="state.meta.l === 'he' ? 'rtl' : 'ltr'" :words="w.sheets" />
 
           <div v-if="state.open[i].h.length" class="hints">

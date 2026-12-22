@@ -1,0 +1,23 @@
+<script setup>
+// In a challenge's settings: the opt-in for its version made for the phone
+// (tools/phoneCards.js). The studio prefers paper; this is the exception.
+import { addMessages, t } from "../i18n.js";
+
+defineProps({ settings: { type: Object, required: true } }); // the tool's settings (s)
+
+addMessages({
+  he: {
+    "phoneOpt.label": "📱 במשחק בטלפון: גרסה שמותאמת למסך",
+    "phoneOpt.hint": "בתחנה הזאת במשחק בטלפון מופיעים הטקסט, הטבלאות והשאלות מסודרים למסך, עם משבצות למילוי, במקום הדפים להדפסה מוקטנים. בלי הסימון, הטלפון מראה את הדפים כמו שהם מודפסים.",
+  },
+  en: {
+    "phoneOpt.label": "📱 In the phone game: a version made for the screen",
+    "phoneOpt.hint": "This station in the phone game shows its text, tables and questions laid out for the screen, with boxes to fill in, instead of the printed pages shrunk to fit. Without it, the phone shows the pages as they print.",
+  },
+});
+</script>
+
+<template>
+  <label><input type="checkbox" v-model="settings.phone" /> {{ t("phoneOpt.label") }}</label>
+  <p v-if="settings.phone" class="hint">{{ t("phoneOpt.hint") }}</p>
+</template>

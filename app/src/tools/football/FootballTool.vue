@@ -2,20 +2,16 @@
 import { computed, ref } from "vue";
 import "./messages.js";
 import PrintSheet from "../../components/PrintSheet.vue";
+import PhoneOption from "../../components/PhoneOption.vue";
 import { useToolSettings } from "../../composables/useToolSettings.js";
 import SettingsHistory from "../../components/SettingsHistory.vue";
 import { lang, t, tIn } from "../../i18n.js";
 import { useFillCard } from "../../print/fillCard.js";
 import { mm, PAPER, PT_TO_MM, sheetGeometry, usePageSize } from "../../print/paper.js";
-import { planLeague, sortedTable } from "./football.js";
+import { planLeague, sortedTable, TEAM_NAMES as NAMES } from "./football.js";
 
 // In an event, each station keeps its own settings under its own key.
 const props = defineProps({ settingsKey: { type: String, default: "" } });
-
-const NAMES = {
-  he: ["אדומים", "כחולים", "ירוקים", "צהובים"],
-  en: ["Reds", "Blues", "Greens", "Yellows"],
-};
 
 const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.football.v1", () => ({
   message: "2130", // the code: two digits per asked match
@@ -24,6 +20,7 @@ const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.
   columns: "auto", // auto | points | full
   layout: "one", // one: the whole table on one page | rows: each team's row on its own card
   answerKey: true,
+  phone: false,
   paper: "A6",
   landscape: true, // a short card, like the Timna ones
   seed: 1,
@@ -138,6 +135,7 @@ function print() {
       <div class="checks">
         <label><input type="checkbox" v-model="s.landscape" /> {{ t("common.landscape") }}</label>
         <label><input type="checkbox" v-model="s.answerKey" /> {{ t("fb.answerKey") }}</label>
+        <PhoneOption :settings="s" />
       </div>
 
       <div class="buttons">

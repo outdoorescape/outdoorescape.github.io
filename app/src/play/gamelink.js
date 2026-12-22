@@ -292,6 +292,9 @@ export async function buildPlay(event, { nameOf = () => "", sheets = [], setting
     const list = [...secretsOf(st).filter(Boolean), ...(picks[k] ? [normAnswer(picks[k].name)] : [])];
     return list.length ? [...new Set(list)] : [""];
   });
+  // Challenges with a version made for the phone's screen (tools/phoneCards.js):
+  // loaded only here, in the studio, so the phone game doesn't carry them.
+  const { phoneCardOf } = await import("../tools/phoneCards.js");
   // Two transparencies: the message is drawn (in the studio) for the phone.
   if (!raster && typeof document !== "undefined" && stations.some((st) => st.type === "overlay"))
     raster = (await import("../print/rasterize.js")).rasterizeText;
@@ -331,10 +334,12 @@ export async function buildPlay(event, { nameOf = () => "", sheets = [], setting
     // the phone, so not their printed sheets.
     const ov = await overlayOf(st, settingsOf, raster);
     const sc = scytaleOf(st, settingsOf);
+    let card;
     if (cm) content.cm = cm;
     else if (cw) content.cw = cw;
     else if (ov) content.ov = ov;
     else if (sc) content.sc = sc;
+    else if ((card = phoneCardOf(st, settingsOf(st), meta.l))) content.pc = card;
     else if (sheets[i]?.length) content.sh = sheets[i];
     if (picks[i]) content.pk = picks[i].choices;
     // A Morse station: its signals (not the letters), so the phone can flash them.

@@ -5,6 +5,12 @@
 // results that fits the table, so the asked scores have one answer only.
 import { mulberry32 } from "../lettermaze/maze.js";
 
+/** The teams' names until the organisers give their own. */
+export const TEAM_NAMES = {
+  he: ["אדומים", "כחולים", "ירוקים", "צהובים"],
+  en: ["Reds", "Blues", "Greens", "Yellows"],
+};
+
 export const WIN = 3;
 export const DRAW = 1;
 
