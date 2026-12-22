@@ -1079,7 +1079,9 @@ const PACK_SCRIPT = `(function () {
       var f = document.createElement("iframe");
       f.id = "pack-frame";
       f.setAttribute("aria-hidden", "true");
-      f.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden";
+      // A page-sized frame, out of sight: a browser lays out what it prints
+      // from a frame at the frame's own size, and a 0×0 one printed tiny.
+      f.style.cssText = "position:fixed;left:-400mm;top:0;width:210mm;height:297mm;border:0;opacity:0;pointer-events:none";
       f.onload = function () { setTimeout(function () { f.contentWindow.focus(); f.contentWindow.print(); }, 300); };
       f.srcdoc = doc(b.dataset.pack);
       document.body.append(f);
