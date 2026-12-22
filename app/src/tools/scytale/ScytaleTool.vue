@@ -3,6 +3,7 @@ import { computed } from "vue";
 import "./messages.js";
 import PrintSheet from "../../components/PrintSheet.vue";
 import { useToolSettings } from "../../composables/useToolSettings.js";
+import SettingsHistory from "../../components/SettingsHistory.vue";
 import { lang, t, tIn } from "../../i18n.js";
 import { mm, PAPER, sheetGeometry, usePageSize } from "../../print/paper.js";
 import { layoutStrip, planScytale, rodTemplate } from "./scytale.js";
@@ -15,7 +16,7 @@ const DEFAULTS = {
   en: { message: "The key is under the mushroom rock" },
 };
 
-const { s, input, reset, flush } = useToolSettings(props.settingsKey || "outdoorescape.scytale.v1", () => ({
+const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.scytale.v1", () => ({
   ...DEFAULTS[lang.value],
   rodD: 30,
   stripW: 12,
@@ -154,7 +155,7 @@ function print() {
         <button @click="s.seed = (parseInt(s.seed, 10) || 1) + 1" v-if="s.filler === 'random'">
           {{ t("common.reshuffle") }}
         </button>
-        <button @click="reset">{{ t("common.reset") }}</button>
+        <SettingsHistory />
       </div>
 
       <div class="status" :class="statusKind">

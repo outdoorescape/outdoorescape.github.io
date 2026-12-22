@@ -3,6 +3,7 @@ import { computed, onMounted, ref, watch } from "vue";
 import "./messages.js";
 import PrintSheet from "../../components/PrintSheet.vue";
 import { useToolSettings } from "../../composables/useToolSettings.js";
+import SettingsHistory from "../../components/SettingsHistory.vue";
 import { lang, t } from "../../i18n.js";
 import { mm, PAPER, PT_TO_MM, sheetGeometry, usePageSize } from "../../print/paper.js";
 import { pictureById, picturesFor } from "../pictures/pictures.js";
@@ -11,7 +12,7 @@ import { cellsFromPixels, hex, LEVELS, MODES, planReveal } from "./colourreveal.
 // In an event, each station keeps its own settings under its own key.
 const props = defineProps({ settingsKey: { type: String, default: "" } });
 
-const { s, input, reset, flush } = useToolSettings(props.settingsKey || "outdoorescape.colour-reveal.v1", () => ({
+const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.colour-reveal.v1", () => ({
   answer: "tree",
   where: "home",
   level: "medium",
@@ -163,7 +164,7 @@ function print() {
       <div class="buttons">
         <button class="primary" @click="print" :disabled="!ok">{{ t("common.print") }}</button>
         <button v-if="input.mode === 'shapes'" @click="s.seed = (parseInt(s.seed, 10) || 1) + 1">{{ t("common.reshuffle") }}</button>
-        <button @click="reset">{{ t("common.reset") }}</button>
+        <SettingsHistory />
       </div>
 
       <div class="status" :class="ok ? 'ok' : 'err'">

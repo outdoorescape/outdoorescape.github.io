@@ -3,6 +3,7 @@ import { computed } from "vue";
 import "./messages.js";
 import PrintSheet from "../../components/PrintSheet.vue";
 import { useToolSettings } from "../../composables/useToolSettings.js";
+import SettingsHistory from "../../components/SettingsHistory.vue";
 import { lang, t, tIn } from "../../i18n.js";
 import { mm, PAPER, sheetGeometry, usePageSize } from "../../print/paper.js";
 import { convert, EN, GEMATRIA, HE, KEYPAD, METHODS } from "./lockcode.js";
@@ -10,7 +11,7 @@ import { convert, EN, GEMATRIA, HE, KEYPAD, METHODS } from "./lockcode.js";
 // In an event, each station keeps its own settings under its own key.
 const props = defineProps({ settingsKey: { type: String, default: "" } });
 
-const { s, input, reset, flush } = useToolSettings(props.settingsKey || "outdoorescape.lockcode.v1", () => ({
+const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.lockcode.v1", () => ({
   answer: lang.value === "he" ? "מעיין" : "SPRING",
   method: "keypad",
   gematriaBy: "word",
@@ -128,7 +129,7 @@ function print() {
 
       <div class="buttons">
         <button class="primary" @click="print" :disabled="!ok">{{ t("common.print") }}</button>
-        <button @click="reset">{{ t("common.reset") }}</button>
+        <SettingsHistory />
       </div>
 
       <div class="status" :class="!ok ? 'err' : problems.length ? 'warn' : 'ok'">

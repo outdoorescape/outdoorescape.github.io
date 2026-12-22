@@ -4,6 +4,7 @@ import "./messages.js";
 import PrintSheet from "../../components/PrintSheet.vue";
 import WheelDisc from "./WheelDisc.vue";
 import { useToolSettings } from "../../composables/useToolSettings.js";
+import SettingsHistory from "../../components/SettingsHistory.vue";
 import { lang, t, tIn } from "../../i18n.js";
 import { mm, PAPER, sheetGeometry, usePageSize } from "../../print/paper.js";
 import { discSizes, planWheel } from "./wheel.js";
@@ -16,7 +17,7 @@ const DEFAULTS = {
   en: { message: "The key is under the mushroom rock" },
 };
 
-const { s, input, reset, flush } = useToolSettings(props.settingsKey || "outdoorescape.wheel.v1", () => ({
+const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.wheel.v1", () => ({
   ...DEFAULTS[lang.value],
   shift: 0,
   seed: 1,
@@ -98,7 +99,7 @@ function print() {
       <div class="buttons">
         <button class="primary" @click="print" :disabled="!ok">{{ t("common.print") }}</button>
         <button v-if="!s.shift" @click="s.seed = (parseInt(s.seed, 10) || 1) + 1">{{ t("common.reshuffle") }}</button>
-        <button @click="reset">{{ t("common.reset") }}</button>
+        <SettingsHistory />
       </div>
 
       <div class="status" :class="statusKind">

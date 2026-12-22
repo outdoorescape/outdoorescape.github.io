@@ -5,6 +5,7 @@ import PrintSheet from "../../components/PrintSheet.vue";
 import CipherCells from "./CipherCells.vue";
 import KeyTable from "./KeyTable.vue";
 import { useToolSettings } from "../../composables/useToolSettings.js";
+import SettingsHistory from "../../components/SettingsHistory.vue";
 import { lang, t, tIn } from "../../i18n.js";
 import { mm, PAPER, PT_TO_MM, sheetGeometry, usePageSize } from "../../print/paper.js";
 import { ALPHABETS, cellWidth, chunkTable, fitCells, METHODS, planCiphers } from "./ciphers.js";
@@ -17,7 +18,7 @@ const DEFAULTS = {
   en: { message: "The key is under the big stone" },
 };
 
-const { s, input, reset, flush } = useToolSettings(props.settingsKey || "outdoorescape.classic-ciphers.v1", () => ({
+const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.classic-ciphers.v1", () => ({
   ...DEFAULTS[lang.value],
   method: "atbash",
   shift: 3,
@@ -158,7 +159,7 @@ function print() {
 
       <div class="buttons">
         <button class="primary" @click="print" :disabled="!ok">{{ t("common.print") }}</button>
-        <button @click="reset">{{ t("common.reset") }}</button>
+        <SettingsHistory />
       </div>
 
       <div class="status" :class="!ok ? 'err' : warnings.length ? 'warn' : 'ok'">

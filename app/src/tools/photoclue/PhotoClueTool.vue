@@ -5,6 +5,7 @@ import PrintSheet from "../../components/PrintSheet.vue";
 import CropEditor from "./CropEditor.vue";
 import PhotoCrop from "./PhotoCrop.vue";
 import { useToolSettings } from "../../composables/useToolSettings.js";
+import SettingsHistory from "../../components/SettingsHistory.vue";
 import { fitPicture, usePicture } from "../../composables/usePicture.js";
 import { lang, t, tIn } from "../../i18n.js";
 import { mm, PAPER, PT_TO_MM, sheetGeometry, usePageSize } from "../../print/paper.js";
@@ -18,7 +19,7 @@ const DEFAULTS = {
   en: { question: "Where is this?", caption: "Find the place in the picture. Your next clue is waiting there." },
 };
 
-const { s, input, reset, flush } = useToolSettings(props.settingsKey || "outdoorescape.photo-clue.v1", () => ({
+const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.photo-clue.v1", () => ({
   ...DEFAULTS[lang.value],
   location: "",
   hints: 2,
@@ -226,7 +227,7 @@ function print() {
 
       <div class="buttons">
         <button class="primary" @click="print" :disabled="!ok">{{ t("common.print") }}</button>
-        <button @click="reset">{{ t("common.reset") }}</button>
+        <SettingsHistory />
       </div>
 
       <div class="status" :class="!ok ? 'err' : problems.length ? 'warn' : 'ok'">

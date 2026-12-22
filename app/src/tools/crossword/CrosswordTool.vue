@@ -4,6 +4,7 @@ import "./messages.js";
 import PrintSheet from "../../components/PrintSheet.vue";
 import CrosswordGrid from "./CrosswordGrid.vue";
 import { useToolSettings } from "../../composables/useToolSettings.js";
+import SettingsHistory from "../../components/SettingsHistory.vue";
 import { lang, t, tIn } from "../../i18n.js";
 import { mm, PAPER, PT_TO_MM, sheetGeometry, usePageSize } from "../../print/paper.js";
 import { parseEntries, planCrossword } from "./crossword.js";
@@ -37,7 +38,7 @@ LIZARD - Small reptile basking on rocks`,
   },
 };
 
-const { s, input, reset, flush } = useToolSettings(props.settingsKey || "outdoorescape.crossword.v1", () => ({
+const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.crossword.v1", () => ({
   ...DEFAULTS[lang.value],
   title: "",
   letterCounts: true,
@@ -138,7 +139,7 @@ function print() {
       <div class="buttons">
         <button class="primary" @click="print" :disabled="!ok">{{ t("common.print") }}</button>
         <button @click="s.seed = (parseInt(s.seed, 10) || 1) + 1">{{ t("common.reshuffle") }}</button>
-        <button @click="reset">{{ t("common.reset") }}</button>
+        <SettingsHistory />
       </div>
 
       <div class="status" :class="!ok ? 'err' : plan.problems.length ? 'warn' : 'ok'">

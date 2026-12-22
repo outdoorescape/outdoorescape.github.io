@@ -4,6 +4,7 @@ import "./messages.js";
 import PrintSheet from "../../components/PrintSheet.vue";
 import WordGrid from "./WordGrid.vue";
 import { useToolSettings } from "../../composables/useToolSettings.js";
+import SettingsHistory from "../../components/SettingsHistory.vue";
 import { lang, t, tIn } from "../../i18n.js";
 import { mm, PAPER, PT_TO_MM, sheetGeometry, usePageSize } from "../../print/paper.js";
 import { planWordSearch } from "./wordsearch.js";
@@ -22,7 +23,7 @@ const DEFAULTS = {
   },
 };
 
-const { s, input, reset, flush } = useToolSettings(props.settingsKey || "outdoorescape.wordsearch.v1", () => ({
+const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.wordsearch.v1", () => ({
   ...DEFAULTS[lang.value],
   level: "medium",
   rows: "",
@@ -161,7 +162,7 @@ function print() {
       <div class="buttons">
         <button class="primary" @click="print" :disabled="!ok">{{ t("common.print") }}</button>
         <button @click="s.seed = (parseInt(s.seed, 10) || 1) + 1">{{ t("common.reshuffle") }}</button>
-        <button @click="reset">{{ t("common.reset") }}</button>
+        <SettingsHistory />
       </div>
 
       <div class="status" :class="!ok ? 'err' : problems.length ? 'warn' : 'ok'">

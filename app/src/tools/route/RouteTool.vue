@@ -4,6 +4,7 @@ import "./messages.js";
 import PrintSheet from "../../components/PrintSheet.vue";
 import RouteCard from "./RouteCard.vue";
 import { useToolSettings } from "../../composables/useToolSettings.js";
+import SettingsHistory from "../../components/SettingsHistory.vue";
 import { lang, t, tIn } from "../../i18n.js";
 import { mm, PAPER, PT_TO_MM, sheetGeometry, usePageSize } from "../../print/paper.js";
 import { compassPoint, formatLatLon, maskDigits, planRoute, stepsFor } from "./geo.js";
@@ -30,7 +31,7 @@ const DEFAULTS = {
   },
 };
 
-const { s, input, reset, flush } = useToolSettings(props.settingsKey || "outdoorescape.route.v1", () => {
+const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.route.v1", () => {
   const d = DEFAULTS[lang.value];
   return {
     legs: [
@@ -296,7 +297,7 @@ function print() {
 
       <div class="buttons">
         <button class="primary" @click="print" :disabled="!ok">{{ t("common.print") }}</button>
-        <button @click="reset">{{ t("common.reset") }}</button>
+        <SettingsHistory />
       </div>
 
       <div class="status" :class="!ok ? 'err' : plan.problems.length ? 'warn' : 'ok'">

@@ -5,6 +5,7 @@ import PrintSheet from "../../components/PrintSheet.vue";
 import KnightBoard from "./KnightBoard.vue";
 import KnightMoves from "./KnightMoves.vue";
 import { useToolSettings } from "../../composables/useToolSettings.js";
+import SettingsHistory from "../../components/SettingsHistory.vue";
 import { lang, t, tIn } from "../../i18n.js";
 import { mm, PAPER, PT_TO_MM, sheetGeometry, usePageSize } from "../../print/paper.js";
 import { planKnight, SIZES, squareName } from "./knight.js";
@@ -17,7 +18,7 @@ const DEFAULTS = {
   en: { message: "Under the rock" },
 };
 
-const { s, input, reset, flush } = useToolSettings(props.settingsKey || "outdoorescape.knight.v1", () => ({
+const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.knight.v1", () => ({
   ...DEFAULTS[lang.value],
   size: "",
   decoys: "some",
@@ -153,7 +154,7 @@ function print() {
       <div class="buttons">
         <button class="primary" @click="print" :disabled="!ok">{{ t("common.print") }}</button>
         <button @click="s.seed = (parseInt(s.seed, 10) || 1) + 1">{{ t("common.reshuffle") }}</button>
-        <button @click="reset">{{ t("common.reset") }}</button>
+        <SettingsHistory />
       </div>
 
       <div class="status" :class="!ok ? 'err' : problems.length ? 'warn' : 'ok'">

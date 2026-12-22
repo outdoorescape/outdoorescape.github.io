@@ -4,6 +4,7 @@ import "./messages.js";
 import PrintSheet from "../../components/PrintSheet.vue";
 import SudokuGrid from "./SudokuGrid.vue";
 import { useToolSettings } from "../../composables/useToolSettings.js";
+import SettingsHistory from "../../components/SettingsHistory.vue";
 import { lang, t } from "../../i18n.js";
 import { mm, PAPER, PT_TO_MM, sheetGeometry, usePageSize } from "../../print/paper.js";
 import { planNumberPuzzle } from "./sudoku.js";
@@ -11,7 +12,7 @@ import { planNumberPuzzle } from "./sudoku.js";
 // In an event, each station keeps its own settings under its own key.
 const props = defineProps({ settingsKey: { type: String, default: "" } });
 
-const { s, input, reset, flush } = useToolSettings(props.settingsKey || "outdoorescape.number-puzzle.v1", () => ({
+const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.number-puzzle.v1", () => ({
   size: 6,
   level: "medium",
   codeLength: 4,
@@ -130,7 +131,7 @@ function print() {
       <div class="buttons">
         <button class="primary" @click="print" :disabled="!ok">{{ t("common.print") }}</button>
         <button @click="s.seed = (parseInt(s.seed, 10) || 1) + 1">{{ t("common.reshuffle") }}</button>
-        <button @click="reset">{{ t("common.reset") }}</button>
+        <SettingsHistory />
       </div>
 
       <div class="status" :class="!ok ? 'err' : plan.problems.length ? 'warn' : 'ok'">

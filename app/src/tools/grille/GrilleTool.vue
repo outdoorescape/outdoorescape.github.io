@@ -6,6 +6,7 @@ import GrilleLayer from "./GrilleLayer.vue";
 import { gridLayout, MIN_PT, PAPER, placeWindows, prepare } from "./grille.js";
 import { measureFlow } from "./flowMeasure.js";
 import { useToolSettings } from "../../composables/useToolSettings.js";
+import SettingsHistory from "../../components/SettingsHistory.vue";
 import { usePageSize } from "../../print/paper.js";
 import { defaultsFor } from "./defaults.js";
 import { lang, printed, t } from "../../i18n.js";
@@ -13,7 +14,7 @@ import { lang, printed, t } from "../../i18n.js";
 // In an event, each station keeps its own settings under its own key.
 const props = defineProps({ settingsKey: { type: String, default: "" } });
 
-const { s, input, reset: resetDefaults, flush } = useToolSettings(props.settingsKey || "outdoorescape.grille.v1", () =>
+const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.grille.v1", () =>
   defaultsFor(lang.value),
 );
 
@@ -169,7 +170,7 @@ const sheetDir = computed(() => (prep.value.rtl ? "rtl" : "ltr"));
       <div class="buttons">
         <button class="primary" @click="print" :disabled="errors.length > 0">{{ t("grille.print") }}</button>
         <button @click="reshuffle">{{ t("grille.reshuffle") }}</button>
-        <button @click="resetDefaults">{{ t("grille.reset") }}</button>
+        <SettingsHistory />
       </div>
 
       <div class="status" :class="statusKind">

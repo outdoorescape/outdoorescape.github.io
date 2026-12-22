@@ -4,6 +4,7 @@ import "./messages.js";
 import PrintSheet from "../../components/PrintSheet.vue";
 import SunCard from "./SunCard.vue";
 import { useToolSettings } from "../../composables/useToolSettings.js";
+import SettingsHistory from "../../components/SettingsHistory.vue";
 import { lang, t, tIn } from "../../i18n.js";
 import { mm, PAPER, PT_TO_MM, sheetGeometry, usePageSize } from "../../print/paper.js";
 import { compassPoint, parseLatLon } from "../route/geo.js";
@@ -25,7 +26,7 @@ function today() {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
-const { s, input, reset, flush } = useToolSettings(props.settingsKey || "outdoorescape.sun.v1", () => {
+const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.sun.v1", () => {
   const date = today();
   const month = Number(date.slice(5, 7));
   const notes = NOTES[lang.value];
@@ -255,7 +256,7 @@ function print() {
 
       <div class="buttons">
         <button class="primary" @click="print" :disabled="!ok">{{ t("common.print") }}</button>
-        <button @click="reset">{{ t("common.reset") }}</button>
+        <SettingsHistory />
       </div>
 
       <div class="status" :class="!ok ? 'err' : plan.problems.length ? 'warn' : 'ok'">

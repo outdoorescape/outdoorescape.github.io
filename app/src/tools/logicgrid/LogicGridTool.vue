@@ -4,6 +4,7 @@ import "./messages.js";
 import PrintSheet from "../../components/PrintSheet.vue";
 import LogicGrid from "./LogicGrid.vue";
 import { useToolSettings } from "../../composables/useToolSettings.js";
+import SettingsHistory from "../../components/SettingsHistory.vue";
 import { lang, t, tIn } from "../../i18n.js";
 import { mm, PAPER, PT_TO_MM, sheetGeometry, usePageSize } from "../../print/paper.js";
 import { gridSize, parseCategories, planLogicGrid } from "./logicgrid.js";
@@ -26,7 +27,7 @@ Start time: 7:00, 8:00, 9:00, 10:00`,
   },
 };
 
-const { s, input, reset, flush } = useToolSettings(props.settingsKey || "outdoorescape.logic-grid.v1", () => ({
+const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.logic-grid.v1", () => ({
   ...DEFAULTS[lang.value],
   ordered: 3,
   level: "medium",
@@ -206,7 +207,7 @@ function print() {
       <div class="buttons">
         <button class="primary" @click="print" :disabled="!ok">{{ t("common.print") }}</button>
         <button @click="s.seed = (parseInt(s.seed, 10) || 1) + 1">{{ t("common.reshuffle") }}</button>
-        <button @click="reset">{{ t("common.reset") }}</button>
+        <SettingsHistory />
       </div>
 
       <div class="status" :class="!ok ? 'err' : problems.length ? 'warn' : 'ok'">

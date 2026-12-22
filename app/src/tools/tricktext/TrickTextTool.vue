@@ -3,6 +3,7 @@ import { computed } from "vue";
 import "./messages.js";
 import PrintSheet from "../../components/PrintSheet.vue";
 import { useToolSettings } from "../../composables/useToolSettings.js";
+import SettingsHistory from "../../components/SettingsHistory.vue";
 import { lang, t, tIn } from "../../i18n.js";
 import { mm, PAPER, PT_TO_MM, sheetGeometry, usePageSize } from "../../print/paper.js";
 import { LEVELS, MODES, planTrickText, TILT, tiltBands } from "./tricktext.js";
@@ -15,7 +16,7 @@ const DEFAULTS = {
   en: { message: "UNDER\nTHE BENCH" },
 };
 
-const { s, input, reset, flush } = useToolSettings(props.settingsKey || "outdoorescape.trick-text.v1", () => ({
+const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.trick-text.v1", () => ({
   ...DEFAULTS[lang.value],
   mode: "tilt",
   level: "medium",
@@ -132,7 +133,7 @@ function print() {
 
       <div class="buttons">
         <button class="primary" @click="print" :disabled="!ok">{{ t("common.print") }}</button>
-        <button @click="reset">{{ t("common.reset") }}</button>
+        <SettingsHistory />
       </div>
 
       <div class="status" :class="!ok ? 'err' : plan.problems.length ? 'warn' : 'ok'">
