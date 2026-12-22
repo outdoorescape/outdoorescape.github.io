@@ -25,4 +25,11 @@ describe("puzzle pages on the phone", () => {
   it("copies pages without scripts or handlers", () => {
     expect(clean('<div onclick="x()" class="a"><script>y()</script><!-- c --><img onerror=z src="data:,"></div>')).toBe('<div class="a"><img src="data:,"></div>');
   });
+
+  it("lets in a game's photos from our server, and nothing else from outside", () => {
+    const doc = sheetDoc([], "", "rtl", 16, "https://api.example.dev");
+    expect(doc).toContain("img-src data: https://api.example.dev/photos/;");
+    expect(sheetDoc([], "", "rtl", 16, "")).toContain("img-src data:;");
+    expect(sheetDoc([], "", "rtl", 16, "javascript:alert(1)")).toContain("img-src data:;");
+  });
 });

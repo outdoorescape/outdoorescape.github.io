@@ -1,8 +1,10 @@
 import { imposer } from "../print/imposeCore.js";
+import { SERVER } from "../account/config.js";
 
 // The document a station's puzzle pages are shown in, on the phone. It runs
-// in a sandboxed frame; its policy allows inline styles and pictures only,
-// plus one script (by nonce) that prints when the page asks it to.
+// in a sandboxed frame; its policy allows inline styles and pictures only
+// (in the page, or a game's photos on our server: account/photos.js), plus one
+// script (by nonce) that prints when the page asks it to.
 
 const nonce = () => [...globalThis.crypto.getRandomValues(new Uint8Array(12))].map((b) => b.toString(16).padStart(2, "0")).join("");
 
@@ -30,9 +32,12 @@ function fitScript(sheets, gap) {
   return `(function(){function fit(){document.documentElement.style.setProperty("--fit",String(Math.min(1,innerWidth/${w})));}fit();addEventListener("resize",fit);})();`;
 }
 
-export function sheetDoc(sheets, css, dir, gap = 16) {
+/** Where a game's photos may come from: only the photos on our server. */
+export const photoSource = (server = SERVER) => (/^https:\/\/[\w.-]+(:\d+)?$/.test(server) ? ` ${server}/photos/` : "");
+
+export function sheetDoc(sheets, css, dir, gap = 16, server = SERVER) {
   const n = nonce();
-  const policy = `default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:; script-src 'nonce-${n}'`;
+  const policy = `default-src 'none'; style-src 'unsafe-inline'; img-src data:${photoSource(server)}; font-src data:; script-src 'nonce-${n}'`;
   const safeCss = String(css || "").replace(/<\/style/gi, "<\\/style");
   const body = sheets.map((s) => `<div class="one">${s.html}</div>`).join("");
   return `<!DOCTYPE html><html dir="${dir === "ltr" ? "ltr" : "rtl"}"><head><meta charset="utf-8">
