@@ -2,7 +2,7 @@
 // computer before anything is published. It is kept in this browser under
 // its own id, so trying it never mixes with the real game's progress, and
 // it carries what the tester needs: each station's answers and places.
-import { buildPlay, releaseOf } from "../play/gamelink.js";
+import { buildPlay, releaseOf, tryLink } from "../play/gamelink.js";
 import { lockTypeOf } from "./flow.js";
 import { settingsOf } from "./events.js";
 import { tryGameId, tryKey } from "../play/trymode.js";
@@ -21,16 +21,23 @@ export function testNotes(event) {
   }));
 }
 
+// A try-out shows its answers, so its keys needn't be slow to guess: quick
+// keys make it build (and open) at once.
+export const TRY_ITER = 100;
+
 /**
  * Build the try-out and keep it in this browser; returns play.html's address
- * for it. sheets: each station's puzzle pages (as published), css their styles.
+ * for it, which holds the game (without the puzzle pages) for a phone too.
+ * sheets: each station's puzzle pages (as published), css their styles.
  */
 export async function prepareTry(event, { nameOf = () => "", sheets = [], css = "", base = new URL("play.html", location.href).href, storage = localStorage } = {}) {
   const id = event.play?.id;
   if (!id) throw new Error("no game id");
   const copy = { ...event, play: { ...event.play, id: tryGameId(id) } };
-  const built = await buildPlay(copy, { nameOf, sheets, settingsOf: settingsOf(event) });
-  const game = { meta: built.meta, boxes: built.boxes, css, test: testNotes(event) };
+  const opts = { nameOf, settingsOf: settingsOf(event), iter: TRY_ITER };
+  const [built, bare] = await Promise.all([buildPlay(copy, { ...opts, sheets }), sheets.some((s) => s?.length) ? buildPlay(copy, opts) : null]);
+  const test = testNotes(event);
+  const game = { meta: built.meta, boxes: built.boxes, css, test };
   // Start over each time, and drop what earlier try-outs left behind.
   storage.removeItem(`outdoorescape.play.${tryGameId(id)}`);
   for (const key of Object.keys(storage)) if (key.startsWith("outdoorescape.play.try-")) storage.removeItem(key);
@@ -41,5 +48,5 @@ export async function prepareTry(event, { nameOf = () => "", sheets = [], css = 
     if (!sheets.length) throw new Error("no room");
     return prepareTry(event, { nameOf, base, storage });
   }
-  return `${base.split("#")[0].split("?")[0]}?try=${encodeURIComponent(id)}`;
+  return tryLink(base.split("#")[0].split("?")[0], id, bare || built, test);
 }

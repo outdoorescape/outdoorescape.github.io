@@ -140,13 +140,16 @@ export function secretsOf(st) {
 // A box: [n][n × (iv 12 + wrapped key 48)][iv 12][data]. The data is locked
 // with a random key, and that key is wrapped once for each accepted secret.
 
-async function keyFrom(secret, salt) {
+// iter: how slow a key is to make, so guessing takes long. Only a studio
+// try-out (whose answers are on screen anyway) makes them quick.
+async function keyFrom(secret, salt, iter = ITER) {
   const base = await subtle().importKey("raw", enc.encode(secret), "PBKDF2", false, ["deriveKey"]);
-  return subtle().deriveKey({ name: "PBKDF2", salt: enc.encode(salt), iterations: ITER, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+  return subtle().deriveKey({ name: "PBKDF2", salt: enc.encode(salt), iterations: iter || ITER, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
 }
+const lockBoxWith = (...a) => lockBox(...a);
 const rand = (n) => globalThis.crypto.getRandomValues(new Uint8Array(n));
 
-export async function lockBox(obj, secrets, salt) {
+export async function lockBox(obj, secrets, salt, iter = ITER) {
   const raw = rand(32);
   const key = await subtle().importKey("raw", raw, "AES-GCM", false, ["encrypt"]);
   const iv = rand(12);
@@ -156,7 +159,7 @@ export async function lockBox(obj, secrets, salt) {
   const wraps = await Promise.all(
     secrets.map(async (secret) => {
       const wrapIv = rand(12);
-      return [wrapIv, new Uint8Array(await subtle().encrypt({ name: "AES-GCM", iv: wrapIv }, await keyFrom(secret, salt), raw))];
+      return [wrapIv, new Uint8Array(await subtle().encrypt({ name: "AES-GCM", iv: wrapIv }, await keyFrom(secret, salt, iter), raw))];
     }),
   );
   for (const w of wraps) parts.push(...w);
@@ -168,10 +171,10 @@ export async function lockBox(obj, secrets, salt) {
 }
 
 /** Open a box with what the players typed; null when it doesn't fit. */
-export async function openBox(box, secret, salt) {
+export async function openBox(box, secret, salt, iter = ITER) {
   const bytes = fromB64url(box);
   const n = bytes[0];
-  const wrapKey = await keyFrom(secret, salt);
+  const wrapKey = await keyFrom(secret, salt, iter);
   for (let i = 0; i < n; i++) {
     const at = 1 + i * 60;
     try {
@@ -259,7 +262,7 @@ function reusedLock(stations, i, lock, nameOf) {
  * settingsOf(station): its tool's settings, for what the phone can do with
  * them (a Morse station's signals, to flash).
  */
-export async function buildPlay(event, { nameOf = () => "", sheets = [], settingsOf = () => ({}) } = {}) {
+export async function buildPlay(event, { nameOf = () => "", sheets = [], settingsOf = () => ({}), iter = ITER } = {}) {
   const play = event.play || {};
   const page = event.page || {};
   const id = play.id || newGameId();
@@ -276,6 +279,8 @@ export async function buildPlay(event, { nameOf = () => "", sheets = [], setting
   };
   const ha = hintRule(play);
   if (ha) meta.ha = ha;
+  if (iter !== ITER) meta.it = iter; // the phone makes its keys the same way
+  const lockBox = (obj, secrets, salt) => lockBoxWith(obj, secrets, salt, iter);
   const startSecrets = play.startCode?.trim() ? [normAnswer(play.startCode)] : [""];
   // A station whose answer is a picture: pictures to tap, and the right
   // one's name opens what follows too.
@@ -400,6 +405,13 @@ async function unpackLink(text) {
 export async function gameLink(base, built) {
   return `${base}#g=${await packLink(built.meta, built.boxes)}`;
 }
+/**
+ * A studio try-out that opens on any phone: the game and the tester's notes
+ * in the address (?try=<id>#t=...), without the puzzle pages (too big).
+ */
+export async function tryLink(base, id, built, test) {
+  return `${base}?try=${encodeURIComponent(id)}#t=${await packLink({ ...built.meta, tn: test }, built.boxes)}`;
+}
 /** The link for one station's QR code: just that station, plus the game's name. */
 export async function stationLink(base, built, i) {
   const { id, t, l, th, n } = built.meta;
@@ -412,11 +424,11 @@ export async function startLink(base, built) {
 
 /** Read a link's hash: { kind: "game", data: meta + s } or { kind: "station", data: meta + p }. */
 export async function readHash(hash) {
-  const m = /^#?(g|q)=(.+)$/.exec(hash || "");
+  const m = /^#?(g|q|t)=(.+)$/.exec(hash || "");
   if (!m) return null;
   try {
     const { meta, boxes } = await unpackLink(m[2]);
-    return m[1] === "g" ? { kind: "game", data: { ...meta, s: boxes } } : { kind: "station", data: { ...meta, p: boxes[0] } };
+    return m[1] !== "q" ? { kind: "game", data: { ...meta, s: boxes } } : { kind: "station", data: { ...meta, p: boxes[0] } };
   } catch {
     return null;
   }
