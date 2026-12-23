@@ -9,7 +9,7 @@ import "./liveMessages.js";
 import { lang, t } from "../i18n.js";
 import { toast } from "../composables/toast.js";
 import { findEvent } from "./events.js";
-import { changeRun, getRun, standings, stuckStations } from "../account/runs.js";
+import { changeRun, getRun, isRehearsal, standings, stuckStations } from "../account/runs.js";
 import { clockText } from "../play/live.js";
 
 const props = defineProps({ eventId: { type: String, required: true }, runId: { type: String, required: true } });
@@ -67,6 +67,7 @@ const end = () => confirm(t("run.endAsk")) && act({ state: "over" });
 const run = computed(() => data.value?.run);
 const n = computed(() => run.value?.stations || 0);
 const live = computed(() => run.value?.kind === "live");
+const rehearsal = computed(() => isRehearsal(run.value));
 const nameOf = (i) => event.value?.stations[i]?.title || t("run.station") + ` ${i + 1}`;
 const board = computed(() => (data.value ? standings(data.value.teams, n.value, now.value) : []));
 const finished = computed(() => board.value.filter((x) => x.status.done).sort((a, b) => a.status.total - b.status.total));
@@ -99,7 +100,7 @@ const saveEnds = () => endsDay.value && act({ ends: new Date(`${endsDay.value}T2
     <template v-if="run">
       <header class="head">
         <div>
-          <p class="kind">{{ live ? "🏁" : "🌳" }} {{ t(`run.kind.${run.kind}`) }} · <span :class="['state', run.state]">{{ t(`live.state.${run.state}`) }}</span></p>
+          <p class="kind">{{ rehearsal ? "🧪" : live ? "🏁" : "🌳" }} {{ rehearsal ? t("run.kind.rehearsal") : t(`run.kind.${run.kind}`) }} · <span :class="['state', run.state]">{{ t(`live.state.${run.state}`) }}</span></p>
           <h1 dir="auto">{{ run.title || event?.name }}</h1>
           <p class="muted">
             {{ t("run.since", { when: fmt(run.created) }) }}<template v-if="run.ends"> · {{ t("run.until", { when: fmt(run.ends) }) }}</template>
@@ -111,7 +112,7 @@ const saveEnds = () => endsDay.value && act({ ends: new Date(`${endsDay.value}T2
           <button class="danger" :disabled="busy" @click="end">{{ t("run.end") }}</button>
         </div>
       </header>
-      <p v-if="run.state !== 'over'" class="hint">{{ t("run.join") }}</p>
+      <p v-if="run.state !== 'over'" class="hint">{{ t(rehearsal ? "run.joinRehearsal" : "run.join") }}</p>
 
       <!-- The organisers' controls, during a live game. -->
       <section v-if="live && run.state !== 'over'" class="card">

@@ -567,7 +567,7 @@ const teamGames = computed(() =>
         <PublishPanel :event="event" />
         <OrganisersPanel :event="event" />
         <PlayPanel :event="event" />
-        <LivePanel :event="event" />
+        <LivePanel :event="event" @try="tryGame" />
         <PlaytestsPanel :event="event" />
         <div class="web-page">
           <h3>🌐 {{ t("gp.nav") }}</h3>

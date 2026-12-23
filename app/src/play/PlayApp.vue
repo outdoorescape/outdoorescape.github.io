@@ -666,7 +666,8 @@ window.addEventListener("hashchange", async () => {
         <button class="ghost small" @click="showAnswers = !showAnswers">{{ showAnswers ? w.tryHide : w.tryShow }}</button>
       </div>
       <p v-if="offline" class="offline">📵 {{ w.offline }}</p>
-      <LiveBar v-if="!tester" :state="state" :words="w.live" :finale="!!finale" @release="liveRelease" @joined="liveJoined" />
+      <!-- A try-out joins only a rehearsal (a run of the try-out's own id). -->
+      <LiveBar :state="state" :words="w.live" :finale="!!finale" @release="liveRelease" @joined="liveJoined" />
       <AdventureMap
         v-if="state.meta.n"
         :n="state.meta.n"

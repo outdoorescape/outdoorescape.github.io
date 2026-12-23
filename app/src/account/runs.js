@@ -3,6 +3,7 @@
 import { api } from "./api.js";
 import { account } from "./account.js";
 import { releaseOf } from "../play/gamelink.js";
+import { tryGameId } from "../play/trymode.js";
 
 const as = () => ({ token: account.token });
 
@@ -16,15 +17,19 @@ export function releaseCodes(event) {
   return codes;
 }
 
-export const startRun = (event, { kind, title, ends }) =>
+export const startRun = (event, { kind, title, ends, game = event.play.id }) =>
   api("/runs", {
     method: "POST",
     ...as(),
-    body: { event: event.id, game: event.play.id, kind, title, stations: event.stations.length, codes: releaseCodes(event), ends: ends || null },
+    body: { event: event.id, game, kind, title, stations: event.stations.length, codes: releaseCodes(event), ends: ends || null },
   });
 export const listRuns = async (eventId) => (await api(`/runs?event=${encodeURIComponent(eventId)}`, as())).runs;
 export const getRun = (id) => api(`/runs/${id}`, as());
 export const changeRun = (id, change) => api(`/runs/${id}`, { method: "PATCH", ...as(), body: change });
+
+/** A rehearsal: a live run of the studio's try-out of the game, not of the published game. */
+export const isRehearsal = (run) => String(run?.game_id || "").startsWith(tryGameId(""));
+export const REHEARSAL_HOURS = 12;
 
 /** Where a team is: its station (0-based; n when done), since when, how many solved, its time so far. */
 export function teamStatus(team, n, now) {
