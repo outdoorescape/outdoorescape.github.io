@@ -159,9 +159,12 @@ const titleStyle = computed(() => ({
       <span class="team-shape">{{ team.mark }}</span> {{ team.name }}
     </div>
     <!-- A place for a glow-in-the-dark sticker, to find the card in the dark:
-         inside the card's frame, in the band above the content, and named. -->
+         inside the card's frame, in the band above the content, marked with a moon. -->
     <div v-if="night" class="glow-spot" :style="glowStyle">
-      <span class="glow-ring" />{{ dir === "ltr" ? "glow sticker" : "מדבקה זוהרת" }}
+      <span class="glow-ring" :title="dir === 'ltr' ? 'glow sticker' : 'מדבקה זוהרת'">
+        <!-- A crescent moon: the sticker's place, no words needed. -->
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M13.2 3.2a7.4 7.4 0 1 0 3.6 11.6A6 6 0 0 1 13.2 3.2Z" fill="none" stroke="#000" stroke-width="1.5" stroke-linejoin="round" /></svg>
+      </span>
     </div>
     <div v-if="stationTag" class="station-tag" :style="{ bottom: mm(Math.max(2, band - 1.5)) }">{{ night ? "🌙 " : "" }}{{ stationTag }}</div>
   </section>
@@ -467,11 +470,18 @@ const titleStyle = computed(() => ({
   white-space: nowrap;
 }
 .glow-ring {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   height: 100%;
   aspect-ratio: 1;
   border: 0.35mm dashed #000;
   border-radius: 50%;
   box-sizing: border-box;
+}
+.glow-ring svg {
+  width: 62%;
+  height: 62%;
 }
 
 @media print {
