@@ -285,7 +285,7 @@ export function warmUps(stations) {
   return warm.length < stations.length ? warm : [];
 }
 
-/** The station whose answer opens station i: the last one on the route before it, or -1 (the start). */
+/** The last station on the route before i, or -1 (the start): its answer opens a main station i. */
 export function keyStation(warm, i) {
   for (let j = i - 1; j >= 0; j--) if (!warm.includes(j)) return j;
   return -1;
@@ -295,6 +295,43 @@ export function keyStation(warm, i) {
 export function nextOnRoute(n, warm, i) {
   for (let j = i + 1; j < n; j++) if (!warm.includes(j)) return j;
   return -1;
+}
+
+/**
+ * The main station a warm-up goes with: the one above it in the list (the
+ * first, for warm-ups at the top). It opens together with that station, for
+ * the time spent waiting there.
+ */
+export function ownerOf(n, warm, i) {
+  const before = keyStation(warm, i);
+  return before >= 0 ? before : nextOnRoute(n, warm, i);
+}
+
+/** The station whose answer opens station i (a warm-up: its main station's lock), or -1 (the start). */
+export function openerOf(n, warm, i) {
+  return keyStation(warm, warm.includes(i) ? ownerOf(n, warm, i) : i);
+}
+
+const LETTERS = { he: "אבגדהוזחטיכלמנסעפצקרשת", en: "abcdefghijklmnopqrstuvwxyz" };
+
+/**
+ * What each station is called: main stations 1, 2, 3 along the route, and
+ * warm-ups after the station they go with, 2א 2ב (2a 2b in English).
+ * warm: from warmUps(), or a game's meta.wu.
+ */
+export function stationLabels(n, warm = [], lang = "he") {
+  const letters = LETTERS[lang] || LETTERS.en;
+  const labels = new Array(n);
+  let m = 0;
+  for (let i = 0; i < n; i++) if (!warm.includes(i)) labels[i] = String(++m);
+  const count = new Map();
+  for (const i of warm) {
+    const o = ownerOf(n, warm, i);
+    const k = count.get(o) || 0;
+    count.set(o, k + 1);
+    labels[i] = `${labels[o] ?? ""}${letters[k % letters.length]}`;
+  }
+  return labels;
 }
 
 /**
@@ -340,8 +377,8 @@ export async function buildPlay(event, { nameOf = () => "", sheets = [], setting
   // Two transparencies: the message is drawn (in the studio) for the phone.
   if (!raster && typeof document !== "undefined" && stations.some((st) => st.type === "overlay"))
     raster = (await import("../print/rasterize.js")).rasterizeText;
-  // Warm-ups (warmUps): stations beside the route, opened with the next one
-  // on it, that open nothing; the route's chain passes them by.
+  // Warm-ups (warmUps): stations beside the route, opened together with
+  // their main station (ownerOf), that open nothing; the chain passes them by.
   const warm = warmUps(stations);
   if (warm.length) meta.wu = warm;
   // Each station's box stands alone, so they're all made at once.
@@ -406,7 +443,7 @@ export async function buildPlay(event, { nameOf = () => "", sheets = [], setting
     if (lock === "gps" && normAnswer(st.code) && answersOf(st.answer).length)
       content.ah = await Promise.all(answersOf(st.answer).map((a) => answerCheck(a, saltFor(id, i))));
     // Opened by the answer of the last station on the route before it.
-    const by = keyStation(warm, i);
+    const by = openerOf(stations.length, warm, i);
     const secrets = by < 0 ? startSecrets : secretsAt[by];
     // Opens on arrival: the station's box holds only where to go (and, if
     // the organisers let the phone show the way, the place), and the

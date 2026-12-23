@@ -2,7 +2,7 @@
 // The game as a trail: a stop for each station and the treasure at the end.
 // Solved stops are ticked, the one being solved glows, the rest wait locked.
 // Tapping a stop that's open or solved goes to its card. Warm-ups hang on
-// twigs off the trail, below the station that opens them.
+// twigs off the trail, below the main station they go with.
 import { computed } from "vue";
 import { trailLayout } from "./mapLayout.js";
 
@@ -15,6 +15,7 @@ const props = defineProps({
   found: { type: Boolean, default: false }, // the treasure is found
   label: { type: String, default: "" },
   warm: { type: Array, default: () => [] }, // the warm-up stations
+  labels: { type: Array, default: () => [] }, // what each is called: 1, 2, 2א…
 });
 const emit = defineEmits(["go"]);
 
@@ -49,7 +50,7 @@ const stateOf = (i) => (props.solved[i] ? "done" : props.open[i] ? "now" : "wait
       >
         <circle v-if="stateOf(i) === 'now'" :r="isWarm(i) ? 18 : 25" class="halo" />
         <circle :r="isWarm(i) ? 14 : 19" class="disc" />
-        <text class="mark" text-anchor="middle" dominant-baseline="central">{{ stateOf(i) === "done" ? "✓" : stateOf(i) === "now" ? icons[i] || i + 1 : i + 1 }}</text>
+        <text class="mark" text-anchor="middle" dominant-baseline="central">{{ stateOf(i) === "done" ? "✓" : stateOf(i) === "now" ? icons[i] || labels[i] || i + 1 : labels[i] || i + 1 }}</text>
         <text v-if="stateOf(i) === 'now' && !isWarm(i)" class="you" y="-30" text-anchor="middle">👣</text>
       </g>
       <g class="stop chest" :class="{ found }" :transform="`translate(${map.chest.x} ${map.chest.y})`">

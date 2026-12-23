@@ -6,7 +6,7 @@ import { onBeforeUnmount, onMounted, provide, ref, shallowReactive } from "vue";
 import { t } from "../i18n.js";
 
 const props = defineProps({
-  number: { type: Number, required: true },
+  number: { type: [Number, String], required: true }, // 3, or 2א for a warm-up
   component: { type: Object, required: true },
   settingsKey: { type: String, required: true },
   tag: { type: Boolean, default: true },

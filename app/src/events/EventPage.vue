@@ -40,7 +40,7 @@ import { THEMES } from "../theme.js";
 import { captureSheets, sheetStyles } from "./capture.js";
 import "./publishMessages.js";
 import { checkFlow, lockTypeOf } from "./flow.js";
-import { keysIn, newReleaseCode } from "../play/gamelink.js";
+import { keysIn, newReleaseCode, stationLabels, warmUps } from "../play/gamelink.js";
 import { HAS_CODE, LOCK_TYPES, PHONE_LOCKS, sameCode, symbols } from "../locks/locks.js";
 import GpsPlace from "../locks/GpsPlace.vue";
 import LockSim from "../locks/LockSim.vue";
@@ -330,12 +330,19 @@ function settle() {
   lifted.value = null;
   if (li) li.style.transform = "";
 }
-// Or by its number: typing another moves the station there.
+// What each station is called: 1, 2, 3 on the route; 2א 2ב for warm-ups.
+const labels = computed(() => {
+  const list = event.value?.stations || [];
+  return stationLabels(list.length, warmUps(list), (event.value?.page?.lang || lang.value) === "he" ? "he" : "en");
+});
+// Or by its number: typing another station's number (or 2א) moves this one to its place.
 function renumber(i, e) {
-  const n = parseInt(e.target.value, 10);
-  const to = Math.min(event.value.stations.length, n) - 1;
-  if (n >= 1 && to !== i) moveStationTo(event.value, i, to);
-  else e.target.value = String(i + 1); // not a number, or the same: as it was
+  const typed = e.target.value.trim().toLowerCase();
+  let to = labels.value.indexOf(typed);
+  const n = parseInt(typed, 10);
+  if (to < 0 && n >= 1) to = String(n) === typed ? event.value.stations.length - 1 : -1; // past the last: to the end
+  if (to >= 0 && to !== i) moveStationTo(event.value, i, to);
+  else e.target.value = labels.value[i]; // not a station, or the same: as it was
 }
 // Teams on different routes: the other teams' games, in order.
 const teamGames = computed(() =>
@@ -374,7 +381,7 @@ const teamGames = computed(() =>
               @click="goTo(st)"
               :title="flow[i]?.issues.map((x) => t('problem.' + x.code, x)).join('\n')"
             >
-              <span class="no">{{ i + 1 }}</span>
+              <span class="no">{{ labels[i] }}</span>
               <span class="what">
                 <span class="title">{{ st.icon || challengeOf(st)?.icon }} {{ label(st) }}</span>
                 <span v-if="st.code" class="code">{{ st.code }}</span>
@@ -467,8 +474,7 @@ const teamGames = computed(() =>
                   <input
                     class="no"
                     type="text"
-                    inputmode="numeric"
-                    :value="i + 1"
+                    :value="labels[i]"
                     :title="t('ev.numberHint')"
                     :aria-label="t('ev.numberHint')"
                     @focus="$event.target.select()"
@@ -842,9 +848,11 @@ const teamGames = computed(() =>
 }
 .step .no {
   flex: none;
-  width: 22px;
+  min-width: 22px;
+  padding: 0 4px;
+  box-sizing: border-box;
   height: 22px;
-  border-radius: 50%;
+  border-radius: 11px;
   display: grid;
   place-items: center;
   font-size: 12px;

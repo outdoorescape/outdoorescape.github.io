@@ -15,7 +15,7 @@ import DaySheet from "./DaySheet.vue";
 import { lang, t } from "../i18n.js";
 import { mm, PT_TO_MM, sheetGeometry, usePageSize } from "../print/paper.js";
 import { challengeOf, findEvent, gameTheme, stationKey } from "./events.js";
-import { keysIn } from "../play/gamelink.js";
+import { keysIn, stationLabels, warmUps } from "../play/gamelink.js";
 import { onPhone, printsPuzzle } from "./mixed.js";
 import { ruleCardKey } from "./codeRule.js";
 import "./flowMessages.js";
@@ -25,11 +25,14 @@ const props = defineProps({
   kind: { type: String, required: true }, // players | gm | labels | day | all
 });
 const event = computed(() => findEvent(props.eventId));
-const stations = computed(() =>
-  (event.value?.stations || [])
-    .map((st, i) => ({ st, n: i + 1, challenge: challengeOf(st) }))
-    .filter((x) => x.challenge?.component),
-);
+// n: the place in the list (the pack's keys); label: what the station is called (2, 2א).
+const labelsOf = (ev) => stationLabels(ev?.stations?.length || 0, warmUps(ev?.stations || []), ev?.page?.lang === "en" ? "en" : "he");
+const stations = computed(() => {
+  const labels = labelsOf(event.value);
+  return (event.value?.stations || [])
+    .map((st, i) => ({ st, n: i + 1, label: labels[i], challenge: challengeOf(st) }))
+    .filter((x) => x.challenge?.component);
+});
 // The players' pages: not those of a station played on the phone's screen
 // (unless the organisers print them as a spare).
 const puzzles = computed(() => stations.value.filter((x) => printsPuzzle(event.value, x.st)));
@@ -78,8 +81,8 @@ function placesOf(st) {
       <h1 class="title">{{ t(TITLES[kind], { name: event.name }) }}</h1>
       <span class="wait">
         {{ t("ev.printWait") }}
-        <b v-if="phoneLeftOut.length && has('players')" class="phone-out">📱 {{ t("mix.leftOut", { list: phoneLeftOut.map((x) => x.n).join(", "), n: phoneLeftOut.length }) }}</b>
-        <b v-if="colourOnly.length" class="colour">🎨 {{ t("ev.needsColour", { list: colourOnly.map((x) => `${x.n} (${x.challenge.name[lang]})`).join(", ") }) }}</b>
+        <b v-if="phoneLeftOut.length && has('players')" class="phone-out">📱 {{ t("mix.leftOut", { list: phoneLeftOut.map((x) => x.label).join(", "), n: phoneLeftOut.length }) }}</b>
+        <b v-if="colourOnly.length" class="colour">🎨 {{ t("ev.needsColour", { list: colourOnly.map((x) => `${x.label} (${x.challenge.name[lang]})`).join(", ") }) }}</b>
       </span>
       <button class="primary" @click="printNow">🖨 {{ t("ev.printNow") }}</button>
     </div>
@@ -105,7 +108,7 @@ function placesOf(st) {
           </thead>
           <tbody>
             <tr v-for="x in stations" :key="x.st.id">
-              <td class="no">{{ x.n }}</td>
+              <td class="no">{{ x.label }}</td>
               <td>{{ x.challenge.name[lang] }}</td>
               <td>{{ x.st.title }}</td>
               <td>{{ x.st.location }}</td>
@@ -125,7 +128,7 @@ function placesOf(st) {
         <StationFrame
           v-if="printsPuzzle(event, x.st)"
           :data-pack="`p${x.n}`"
-          :number="x.n"
+          :number="x.label"
           :component="x.challenge.component"
           :settings-key="stationKey(event.id, x.st.id)"
           :tag="event.stationTags !== false"
@@ -137,7 +140,7 @@ function placesOf(st) {
         <StationFrame
           v-if="rules[x.st.id]"
           :data-pack="`r${x.n}`"
-          :number="x.n"
+          :number="x.label"
           :component="lockCode.component"
           :settings-key="rules[x.st.id]"
           :tag="event.stationTags !== false"
@@ -151,7 +154,7 @@ function placesOf(st) {
       <template v-for="x in stations" :key="`k-${x.st.id}`">
         <StationFrame
           :data-pack="`k${x.n}`"
-          :number="x.n"
+          :number="x.label"
           :component="x.challenge.component"
           :settings-key="stationKey(event.id, x.st.id)"
           :tag="true"
@@ -162,7 +165,7 @@ function placesOf(st) {
         <StationFrame
           v-if="ruleKeys[x.st.id]"
           :data-pack="`rk${x.n}`"
-          :number="x.n"
+          :number="x.label"
           :component="lockCode.component"
           :settings-key="ruleKeys[x.st.id]"
           :tag="true"

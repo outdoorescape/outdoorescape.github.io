@@ -14,7 +14,7 @@ import ScytaleView from "./ScytaleView.vue";
 import PhoneCard from "./PhoneCard.vue";
 import LiveBar from "./LiveBar.vue";
 import CompassLock from "../locks/CompassLock.vue";
-import { answerCheck, answerTries, arriveSalt, keyStation, normAnswer, normCode, openBox, readHash, readRelease, releaseSalt, saltFor } from "./gamelink.js";
+import { answerCheck, answerTries, arriveSalt, openerOf, ownerOf, stationLabels, normAnswer, normCode, openBox, readHash, readRelease, releaseSalt, saltFor } from "./gamelink.js";
 import { bearing, distance, fixSecrets, parseLatLon } from "../locks/geo.js";
 import { keepTry, readTry } from "./trymode.js";
 import { api, hasServer } from "../account/api.js";
@@ -199,10 +199,13 @@ async function readAddress() {
   if (!tester.value) localStorage.setItem("outdoorescape.play.last", d.id);
 }
 
-// Warm-up stations sit beside the route: each opens with the last main
-// station before it (or the start), and opens nothing itself.
+// Warm-up stations sit beside the route: each opens together with its main
+// station (the one above it in the list), and opens nothing itself.
 const isWarm = (i) => !!state.meta?.wu?.includes(i);
-const keyOf = (i) => keyStation(state.meta?.wu || [], i);
+const keyOf = (i) => openerOf(state.meta?.n || 0, state.meta?.wu || [], i);
+const ownerLabel = (i) => labels.value[ownerOf(state.meta?.n || 0, state.meta?.wu || [], i)];
+// What each station is called: 1, 2, 3 on the route; 2א 2ב for warm-ups.
+const labels = computed(() => stationLabels(state.meta?.n || 0, state.meta?.wu || [], state.meta?.l === "he" ? "he" : "en"));
 
 // Open every station whose lock we hold the key to.
 async function openWhatWeCan() {
@@ -684,6 +687,7 @@ window.addEventListener("hashchange", async () => {
         :open="mapOpen"
         :icons="mapIcons"
         :warm="state.meta.wu || []"
+        :labels="labels"
         :rtl="state.meta.l === 'he'"
         :found="!!finale"
         :label="w.progress(doneCount, state.meta.n)"
@@ -711,7 +715,7 @@ window.addEventListener("hashchange", async () => {
       >
         <!-- Solved: what it opened, and where next. -->
         <template v-if="state.solved[i]?.after">
-          <h2><SpeakButton :id="`after-${i}`" :text="afterText(i)" :lang="state.meta.l" :label="w.readAloud" /><span class="num">✓</span> {{ state.open[i]?.ti || w.station(i + 1) }}</h2>
+          <h2><SpeakButton :id="`after-${i}`" :text="afterText(i)" :lang="state.meta.l" :label="w.readAloud" /><span class="num">✓</span> {{ state.open[i]?.ti || w.station(labels[i]) }}</h2>
           <p v-if="state.solved[i].after.w" class="next">🔸 {{ w.wellDone }} {{ w.warmDone }}</p>
           <p v-if="state.solved[i].after.o" class="opens">🔓 {{ state.solved[i].after.o }}</p>
           <p v-if="state.solved[i].after.k?.length" class="opens">🔑 {{ w.keysFor(state.solved[i].after.k) }}</p>
@@ -722,7 +726,7 @@ window.addEventListener("hashchange", async () => {
 
         <!-- Opens on arrival: where to go, the way there, and "We're here". -->
         <template v-else-if="state.open[i]?.rl">
-          <h2><span class="num">{{ i + 1 }}</span> {{ state.open[i].ic }} {{ state.open[i].ti }}<small v-if="isWarm(i)" class="warm-tag">🔸 {{ w.warmUp }}</small></h2>
+          <h2><span class="num">{{ labels[i] }}</span> {{ state.open[i].ic }} {{ state.open[i].ti }}<small v-if="isWarm(i)" class="warm-tag">🔸 {{ w.warmUp }}</small></h2>
           <p v-if="state.open[i].wh" class="where">📍 {{ state.open[i].wh }}</p>
           <p class="ask">🔒 {{ w.releaseText }}</p>
           <p v-if="tester && showAnswers && tester[i]?.release" class="notes">
@@ -739,7 +743,7 @@ window.addEventListener("hashchange", async () => {
         </template>
 
         <template v-else-if="state.open[i]?.in">
-          <h2><span class="num">{{ i + 1 }}</span> {{ state.open[i].ic }} {{ state.open[i].ti }}<small v-if="isWarm(i)" class="warm-tag">🔸 {{ w.warmUp }}</small></h2>
+          <h2><span class="num">{{ labels[i] }}</span> {{ state.open[i].ic }} {{ state.open[i].ti }}<small v-if="isWarm(i)" class="warm-tag">🔸 {{ w.warmUp }}</small></h2>
           <p v-if="state.open[i].wh" class="where">📍 {{ state.open[i].wh }}</p>
           <p class="ask">🔒 {{ w.arriveText }}</p>
           <div v-if="state.open[i].ar.p" class="way">
@@ -762,7 +766,7 @@ window.addEventListener("hashchange", async () => {
 
         <!-- Open: the challenge, hints and the answer. -->
         <template v-else-if="state.open[i]">
-          <h2><SpeakButton :id="`open-${i}`" :text="openText(i)" :lang="state.meta.l" :label="w.readAloud" /><span class="num">{{ i + 1 }}</span> {{ state.open[i].ic }} {{ state.open[i].ti }}<small v-if="isWarm(i)" class="warm-tag">🔸 {{ w.warmUp }}</small></h2>
+          <h2><SpeakButton :id="`open-${i}`" :text="openText(i)" :lang="state.meta.l" :label="w.readAloud" /><span class="num">{{ labels[i] }}</span> {{ state.open[i].ic }} {{ state.open[i].ti }}<small v-if="isWarm(i)" class="warm-tag">🔸 {{ w.warmUp }}</small></h2>
           <p v-if="state.open[i].wh" class="where">📍 {{ state.open[i].wh }}</p>
           <p v-if="state.open[i].tx" class="text">{{ state.open[i].tx }}</p>
           <p v-if="state.open[i].ky" class="where">🔑 {{ w.keyFrom(state.open[i].ky.n, state.open[i].ky.ti) }}</p>
@@ -875,10 +879,10 @@ window.addEventListener("hashchange", async () => {
 
         <!-- Not yet reachable. -->
         <template v-else>
-          <h2><span class="num">{{ i + 1 }}</span> 🔒 {{ w.station(i + 1) }}<small v-if="isWarm(i)" class="warm-tag">🔸 {{ w.warmUp }}</small></h2>
+          <h2><span class="num">{{ labels[i] }}</span> 🔒 {{ w.station(labels[i]) }}<small v-if="isWarm(i)" class="warm-tag">🔸 {{ w.warmUp }}</small></h2>
           <p v-if="whereNext(i)" class="where">📍 {{ whereNext(i) }}</p>
           <template v-if="state.boxes[i] && keyOf(i) >= 0 && !state.open[keyOf(i)] && !state.solved[keyOf(i)]">
-            <p class="muted">{{ w.needPrevious(keyOf(i) + 1) }}</p>
+            <p class="muted">{{ w.needPrevious(labels[keyOf(i)]) }}</p>
             <form class="answer" @submit.prevent="tryPrevious(i)">
               <input v-model="prevTyped[i]" dir="auto" autocomplete="off" :placeholder="w.answerPlaceholder" />
               <button class="go">{{ w.check }}</button>
@@ -886,7 +890,7 @@ window.addEventListener("hashchange", async () => {
             <p v-if="wrong[`p${i}`]" class="nope">{{ w.wrong }}</p>
           </template>
           <p v-else-if="!state.boxes[i]" class="muted">📷 {{ w.scan }}</p>
-          <p v-else class="muted">{{ isWarm(i) ? w.warmLocked : w.solvePrevious }}</p>
+          <p v-else class="muted">{{ isWarm(i) ? w.warmLocked(ownerLabel(i)) : w.solvePrevious }}</p>
         </template>
       </section>
 
@@ -913,7 +917,7 @@ window.addEventListener("hashchange", async () => {
           </thead>
           <tbody>
             <tr v-for="(r, i) in report.s" :key="i">
-              <td>{{ i + 1 }}</td>
+              <td>{{ labels[i] ?? i + 1 }}</td>
               <td>{{ clock(r[0]) }}</td>
               <td>{{ r[1] || "" }}</td>
               <td>{{ r[2] || "" }}</td>

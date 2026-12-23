@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { fixSecrets } from "../locks/geo.js";
-import { answerTries, arriveSalt, buildPlay, cameraOf, morseOf, wheelOf, gameLink, normAnswer, normCode, openBox, newReleaseCode, readHash, readRelease, releaseLink, releaseSalt, saltFor, secretsOf, stationLink, keyStation, warmUps } from "./gamelink.js";
+import { answerTries, arriveSalt, buildPlay, cameraOf, morseOf, wheelOf, gameLink, normAnswer, normCode, openBox, newReleaseCode, readHash, readRelease, releaseLink, releaseSalt, saltFor, secretsOf, stationLink, keyStation, openerOf, warmUps, stationLabels } from "./gamelink.js";
 
 const event = () => ({
   name: "Desert",
@@ -14,13 +14,14 @@ const event = () => ({
 });
 
 describe("phone game links", () => {
-  it("puts a warm-up on a side branch: it opens with the station before it and leads nowhere", async () => {
+  it("puts a warm-up on a side branch: it opens with its main station and leads nowhere", async () => {
     const ev = event();
     ev.stations.splice(1, 0, { type: "riddle-cards", title: "Warm-up", location: "The queue", answer: "camel", warmup: true });
     const built = await buildPlay(ev);
     expect(built.meta.wu).toEqual([1]);
-    // The warm-up and the next main station both open with the maze's answer.
-    const warm = await openBox(built.boxes[1], "undertheacacia", saltFor("game1", 1));
+    // The warm-up opens together with the maze above it (no start code), not with its answer.
+    expect(await openBox(built.boxes[1], "undertheacacia", saltFor("game1", 1))).toBeNull();
+    const warm = await openBox(built.boxes[1], "", saltFor("game1", 1));
     expect(warm).toMatchObject({ ti: "Warm-up" });
     const next = await openBox(built.boxes[2], "undertheacacia", saltFor("game1", 2));
     expect(next).toMatchObject({ ti: "Lock" });
@@ -31,10 +32,18 @@ describe("phone game links", () => {
     expect((await openBox(first.a, "undertheacacia", saltFor("game1", 1))).nx).toMatchObject({ ti: "Lock" });
   }, 60000);
 
+  it("calls warm-ups after the main station they go with: 2א 2ב", () => {
+    // Station 1 with two warm-ups under it, station 2 with one; one at the top goes with station 1.
+    expect(stationLabels(5, [1, 2, 4], "he")).toEqual(["1", "1א", "1ב", "2", "2א"]);
+    expect(stationLabels(4, [0, 2], "en")).toEqual(["1a", "1", "1b", "2"]);
+    expect(stationLabels(3, [])).toEqual(["1", "2", "3"]);
+  });
+
   it("finds the station whose answer opens each one, skipping warm-ups", () => {
     const warm = warmUps([{}, { warmup: true }, { warmup: true }, {}]);
     expect(warm).toEqual([1, 2]);
     expect([0, 1, 2, 3].map((i) => keyStation(warm, i))).toEqual([-1, 0, 0, 0]);
+    expect([0, 1, 2, 3].map((i) => openerOf(4, warm, i))).toEqual([-1, -1, -1, 0]);
     expect(keyStation(warmUps([{ warmup: true }, {}]), 1)).toBe(-1);
     // A game of warm-ups only has no route to branch from: they count as main.
     expect(warmUps([{ warmup: true }])).toEqual([]);

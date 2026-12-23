@@ -32,8 +32,8 @@ describe("mapLayout", () => {
 });
 
 describe("trailLayout", () => {
-  it("hangs warm-ups on twigs below the station that opens them", () => {
-    // 0, [1 and 2 warm-ups after 0], 3, 4; and a warm-up before any main one.
+  it("hangs warm-ups on twigs below the main station they go with", () => {
+    // 0, [1 and 2: warm-ups that go with 0], 3, 4; and a warm-up at the top.
     const m = trailLayout(5, [1, 2]);
     expect(m.mains).toEqual([0, 3, 4]);
     expect(m.twigs.map((t) => t.i)).toEqual([1, 2]);

@@ -46,8 +46,8 @@ export function mapLayout(n, { perRow = 4, width = 340, rowH = 78, pad = 34, rtl
 
 /**
  * The trail with warm-ups as side branches: the main stations make the
- * trail; each warm-up hangs on a twig below the station whose answer opens
- * it (warm-ups before any main station hang from the first one). Returns
+ * trail; each warm-up hangs on a twig below the main station it goes with
+ * and opens together with (the one before it; at the top: the first). Returns
  * mapLayout's fields, with stops for all n stations in their own order,
  * chest: the treasure's place, and twigs: [{ i, d }] an SVG path per warm-up.
  */
@@ -60,9 +60,10 @@ export function trailLayout(n, warm = [], { rowH = 78, perRow, ...opts } = {}) {
   mains.forEach((i, k) => (stops[i] = base.stops[k]));
   const groups = new Map();
   for (const i of warm) {
+    // Under the main station it goes with: the one before it, else the first.
     let from = -1;
-    for (let j = i - 1; j >= 0; j--) if (!warm.includes(j)) { from = j; break; }
-    if (from < 0) from = mains[0];
+    for (let j = i - 1; j >= 0 && from < 0; j--) if (!warm.includes(j)) from = j;
+    for (let j = i + 1; j < n && from < 0; j++) if (!warm.includes(j)) from = j;
     groups.set(from, [...(groups.get(from) || []), i]);
   }
   const twigs = [];
