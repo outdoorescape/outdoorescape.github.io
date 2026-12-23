@@ -107,6 +107,15 @@ select {
 @page A5-landscape { size: A5 landscape; margin: 0; }
 @page A6-portrait { size: A6 portrait; margin: 0; }
 @page A6-landscape { size: A6 landscape; margin: 0; }
+/* An A4 page of the print kept clear of the paper's edge (print/impose.js,
+   SAFE_* in imposeCore.js): a home printer's own margins don't push it over. */
+@page A4-safe { size: A4 portrait; margin: 6mm 0; }
+@media print {
+  .print-safe {
+    zoom: 0.94;
+    margin-inline: auto !important;
+  }
+}
 
 /* Small sheets gathered onto A4 paper for printing (see print/impose.js). */
 .imposed-page {

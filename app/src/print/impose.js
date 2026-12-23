@@ -11,7 +11,7 @@ const store = typeof localStorage === "undefined" ? null : localStorage;
 export const imposeOn = ref(store?.getItem(KEY) !== "off");
 watch(imposeOn, (on) => store?.setItem(KEY, on ? "on" : "off"));
 
-export const { planImposition, PAGE, FORMATS } = imposer();
+export const { planImposition, PAGE, FORMATS, SAFE_PAGE } = imposer();
 
 // --- Building A4 pages from the document's sheets ---------------------------
 
@@ -154,7 +154,17 @@ function arrange() {
   const last = placed.reduce((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? b : a));
   const lastBreak = last.style.breakAfter;
   last.style.breakAfter = "auto";
+  // Every A4 page keeps clear of the paper's edge (see .print-safe in style.css).
+  const alone = sheets.filter((s, i) => pageOf[i] === -1 && s.style.page === PAGE.page);
+  for (const el of [...added, ...alone]) {
+    el.classList.add("print-safe");
+    el.style.page = SAFE_PAGE;
+  }
   undo = () => {
+    for (const el of alone) {
+      el.classList.remove("print-safe");
+      el.style.page = PAGE.page;
+    }
     last.style.breakAfter = lastBreak;
     for (const [el, display] of hidden) el.style.display = display;
     for (const { sheet, mark } of moved) mark.replaceWith(sheet);

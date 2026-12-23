@@ -10,6 +10,14 @@
 
 export function imposer() {
   const PAGE = { page: "A4-portrait", w: 210, h: 297 };
+  // Home printers can't print to the paper's edge: they keep a margin of a
+  // few millimetres, and a page laid out to the full 297mm then spills a strip
+  // onto the next sheet. So each A4 page prints a little smaller (SAFE_ZOOM),
+  // centred, with SAFE_MARGIN above and below: about 6mm clear all round,
+  // which fits a printer's own margins and still prints right to PDF.
+  const SAFE_PAGE = "A4-safe";
+  const SAFE_ZOOM = 0.94;
+  const SAFE_MARGIN = 6;
   const HALF = PAGE.h / 2;
   const QUARTER = PAGE.w / 2;
   // Each sheet format (named page): how much of an A4 page it takes, and
@@ -110,9 +118,10 @@ export function imposer() {
   }
 
   const CSS =
-    "@page{size:A4 portrait;margin:0}" +
+    `@page{size:A4 portrait;margin:${SAFE_MARGIN}mm 0}` +
     ".ip,.one{break-after:page}.ip:last-child,.one:last-child{break-after:auto}" +
-    ".ip{position:relative;width:210mm;height:296mm;overflow:hidden;background:#fff}" +
+    `.ip,.one{zoom:${SAFE_ZOOM};width:210mm;margin:0 auto}` +
+    ".ip{position:relative;height:296mm;overflow:hidden;background:#fff}" +
     ".ic{position:absolute;overflow:hidden;direction:ltr}.it{transform-origin:0 0;width:max-content}" +
     // contain:size: a card's own size, not its contents', counts when the
     // browser measures the page. Without it Chrome measured a card's cut mark
@@ -152,5 +161,5 @@ export function imposer() {
     return { html, css: CSS };
   }
 
-  return { planImposition, formatOf, imposedBody, PAGE, FORMATS };
+  return { planImposition, formatOf, imposedBody, PAGE, FORMATS, SAFE_PAGE, SAFE_ZOOM, SAFE_MARGIN };
 }
