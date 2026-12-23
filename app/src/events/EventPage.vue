@@ -1,8 +1,8 @@
 <script setup>
 // One event: the game's flow at a glance, then tabs for its stations,
 // printing, its web pages and sharing.
-import { computed, reactive, ref } from "vue";
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Award, BookOpen, Check, ClipboardList, Copy, Download, ListTodo, PartyPopper, Pencil, Printer, Tag, Trash2 } from "lucide-vue-next";
+import { computed, nextTick, reactive, ref } from "vue";
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Award, GripVertical, BookOpen, Check, ClipboardList, Copy, Download, ListTodo, PartyPopper, Pencil, Printer, Tag, Trash2 } from "lucide-vue-next";
 import "./messages.js";
 import "./pageMessages.js";
 import "./flowMessages.js";
@@ -277,11 +277,65 @@ const reusable = (i) => {
 const opened = (st) => st.id in trying && !!st.code && sameCode(trying[st.id], st.code, lockTypeOf(st));
 
 // Dragging stations into a new order.
-const dragFrom = ref(-1);
-const dragOver = ref(-1);
-function drop(i) {
-  if (dragFrom.value >= 0) moveStationTo(event.value, dragFrom.value, i);
-  dragFrom.value = dragOver.value = -1;
+// Moving stations by hand: a card is picked up by its handle and follows the
+// pointer (mouse or finger); the others make way as it passes their middle,
+// sliding (TransitionGroup). Places come from the layout (offsetTop), not
+// from the sliding boxes, so a card mid-slide never counts twice.
+const listEl = ref(null);
+const lifted = ref(null); // { id, index, grab: the pointer's distance from the card's top }
+let pointerY = 0; // in the list's own coordinates
+const listTop = () => listEl.value.$el.getBoundingClientRect().top;
+const liftedEl = () => (lifted.value ? document.getElementById(`st-${lifted.value.id}`) : null);
+function place() {
+  const li = liftedEl();
+  if (li) li.style.transform = `translateY(${pointerY - lifted.value.grab - li.offsetTop}px)`;
+}
+function lift(i, e) {
+  if (e.button > 0) return;
+  const li = document.getElementById(`st-${event.value.stations[i].id}`);
+  if (!li) return;
+  e.preventDefault();
+  pointerY = e.clientY - listTop();
+  lifted.value = { id: event.value.stations[i].id, index: i, grab: pointerY - li.offsetTop };
+  // On the window: moving the card in the page would end a pointer capture on its handle.
+  window.addEventListener("pointermove", follow);
+  window.addEventListener("pointerup", settle);
+  window.addEventListener("pointercancel", settle);
+}
+async function follow(e) {
+  if (!lifted.value) return;
+  pointerY = e.clientY - listTop();
+  const lis = [...listEl.value.$el.children];
+  const me = liftedEl();
+  const mid = pointerY - lifted.value.grab + me.offsetHeight / 2;
+  let to = 0;
+  lis.forEach((li) => {
+    if (li !== me && li.offsetTop + li.offsetHeight / 2 < mid) to++;
+  });
+  if (to !== lifted.value.index) {
+    moveStationTo(event.value, lifted.value.index, to);
+    lifted.value.index = to;
+    await nextTick();
+  }
+  place();
+  // Near the window's edge, the page scrolls along.
+  if (e.clientY < 70) window.scrollBy(0, -14);
+  else if (e.clientY > window.innerHeight - 70) window.scrollBy(0, 14);
+}
+function settle() {
+  window.removeEventListener("pointermove", follow);
+  window.removeEventListener("pointerup", settle);
+  window.removeEventListener("pointercancel", settle);
+  const li = liftedEl();
+  lifted.value = null;
+  if (li) li.style.transform = "";
+}
+// Or by its number: typing another moves the station there.
+function renumber(i, e) {
+  const n = parseInt(e.target.value, 10);
+  const to = Math.min(event.value.stations.length, n) - 1;
+  if (n >= 1 && to !== i) moveStationTo(event.value, i, to);
+  else e.target.value = String(i + 1); // not a number, or the same: as it was
 }
 // Teams on different routes: the other teams' games, in order.
 const teamGames = computed(() =>
@@ -385,24 +439,20 @@ const teamGames = computed(() =>
           <span>📱 {{ t("mix.phone", { n: mix.phone }) }}</span>
           <span class="hint">{{ t(mix.phone ? "mix.hint" : "mix.could", { n: mix.could }) }}</span>
         </p>
-        <ol class="stations">
+        <TransitionGroup ref="listEl" tag="ol" name="st" class="stations" :class="{ moving: !!lifted }">
           <li
             v-for="(st, i) in event.stations"
             :id="`st-${st.id}`"
             :key="st.id"
             class="station"
-            :class="[flow[i]?.status, { 'drag-over': dragOver === i && dragFrom !== i }]"
-            @dragover.prevent="dragOver = i"
-            @drop.prevent="drop(i)"
+            :class="[flow[i]?.status, { lifted: lifted?.id === st.id }]"
           >
             <div class="card">
               <span
                 class="handle"
-                draggable="true"
                 :title="t('flow.drag')"
-                @dragstart="dragFrom = i"
-                @dragend="dragFrom = dragOver = -1"
-              >⋮⋮</span>
+                @pointerdown="lift(i, $event)"
+              ><GripVertical :size="18" /></span>
               <a :href="`#/event/${event.id}/station/${st.id}`" class="thumb-link" :title="t('ev.edit')">
                 <StationThumb
                   v-if="challengeOf(st)?.component"
@@ -414,7 +464,17 @@ const teamGames = computed(() =>
               </a>
               <div class="main">
                 <div class="head">
-                  <span class="no">{{ i + 1 }}</span>
+                  <input
+                    class="no"
+                    type="text"
+                    inputmode="numeric"
+                    :value="i + 1"
+                    :title="t('ev.numberHint')"
+                    :aria-label="t('ev.numberHint')"
+                    @focus="$event.target.select()"
+                    @keydown.enter="$event.target.blur()"
+                    @change="renumber(i, $event)"
+                  />
                   <input class="icon-in" type="text" v-model="st.icon" :placeholder="challengeOf(st)?.icon" :aria-label="t('gp.stIcon')" />
                   <input class="title-in" type="text" dir="auto" v-model="st.title" :placeholder="challengeOf(st)?.name[lang]" :aria-label="t('ev.title')" />
                   <span class="tools">
@@ -546,7 +606,7 @@ const teamGames = computed(() =>
               </div>
             </div>
           </li>
-        </ol>
+        </TransitionGroup>
 
         <div class="add">
           <label for="ev-type" class="add-label">{{ t("ev.add") }}</label>
@@ -991,6 +1051,7 @@ label .use-message {
 
 /* Station cards */
 .stations {
+  position: relative;
   list-style: none;
   padding: 0;
   margin: 0 0 16px;
@@ -1012,8 +1073,18 @@ label .use-message {
 .station.error {
   border-inline-start-color: var(--err);
 }
-.station.drag-over {
-  box-shadow: 0 0 0 2px var(--copper);
+/* A station picked up: above the others, following the pointer. */
+.station.lifted {
+  position: relative;
+  z-index: 3;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.22), 0 0 0 2px var(--copper);
+  transition: none !important;
+}
+.st-move {
+  transition: transform 0.2s ease;
+}
+.stations.moving {
+  user-select: none;
 }
 .card {
   display: flex;
@@ -1024,8 +1095,16 @@ label .use-message {
   cursor: grab;
   color: var(--muted);
   user-select: none;
-  padding-top: 4px;
-  letter-spacing: -2px;
+  touch-action: none;
+  padding: 4px 2px;
+  border-radius: 6px;
+}
+.handle:hover {
+  color: var(--ink);
+  background: var(--tint);
+}
+.lifted .handle {
+  cursor: grabbing;
 }
 .thumb-link {
   flex: none;
@@ -1045,15 +1124,23 @@ label .use-message {
 }
 .head .no {
   flex: none;
-  width: 26px;
+  width: 30px;
   height: 26px;
-  border-radius: 50%;
+  padding: 0;
+  border: none;
+  border-radius: 13px;
   background: var(--bg-inverse);
   color: var(--ink-inverse);
-  display: grid;
-  place-items: center;
+  text-align: center;
+  font: inherit;
   font-weight: 700;
   font-size: 13px;
+  cursor: text;
+}
+.head .no:focus {
+  outline: 2px solid var(--copper);
+  background: var(--panel);
+  color: var(--ink);
 }
 .icon-in {
   width: 46px;
