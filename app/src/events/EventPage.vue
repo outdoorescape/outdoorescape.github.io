@@ -356,9 +356,11 @@ const groups = computed(() => {
 const dragId = ref(null);
 const dropAt = ref("");
 function dragStart(st, e) {
-  dragId.value = st.id;
   e.dataTransfer.effectAllowed = "move";
   e.dataTransfer.setData("text/plain", st.id);
+  // The drop places show a moment later: changing the page as a drag
+  // starts can make the browser drop the drag.
+  setTimeout(() => (dragId.value = st.id));
 }
 function dragEnd() {
   dragId.value = null;
@@ -384,6 +386,23 @@ function dropInBranch(main) {
   // Right after the main station and the warm-ups already below it.
   let to = list.indexOf(main) + 1;
   while (to < list.length && list[to].warmup && list[to] !== st) to++;
+  if (from < to) to--;
+  moveStationTo(event.value, from, to);
+}
+// Onto an arrow of the route (or the flag at its end): a main station
+// there, after the station before the arrow and its warm-ups.
+function dropOnRoute(after) {
+  const list = event.value.stations;
+  const st = list.find((x) => x.id === dragId.value);
+  dragEnd();
+  if (!st) return;
+  st.warmup = false;
+  const from = list.indexOf(st);
+  let to = list.length;
+  if (after) {
+    to = list.indexOf(after) + 1;
+    while (to < list.length && list[to].warmup && list[to] !== st) to++;
+  }
   if (from < to) to--;
   moveStationTo(event.value, from, to);
 }
@@ -476,12 +495,18 @@ const teamGames = computed(() =>
                 <span v-if="dragId && dragId !== event.stations[g.main].id" class="branch-drop">⏳ {{ t("flow.dropBranch") }}</span>
               </div>
             </div>
-            <span class="link">
+            <span
+              class="link"
+              :class="{ on: dropAt === `l${event.stations[g.main].id}` }"
+              @dragover.prevent="dropAt = `l${event.stations[g.main].id}`"
+              @drop.prevent="dropOnRoute(event.stations[g.main])"
+            >
               <span class="arrow">{{ lang === "he" ? "←" : "→" }}</span>
-              <span v-if="event.stations[g.main].opens" class="opens">{{ event.stations[g.main].opens }}</span>
+              <span v-if="dragId" class="route-drop">{{ t("flow.dropRoute") }}</span>
+              <span v-else-if="event.stations[g.main].opens" class="opens">{{ event.stations[g.main].opens }}</span>
             </span>
           </template>
-          <span class="step end">🏁</span>
+          <span class="step end" :class="{ over: dropAt === 'end' }" @dragover.prevent="dropAt = 'end'" @drop.prevent="dropOnRoute(null)">🏁</span>
         </div>
         <p class="hint drag-hint">{{ t("flow.dragHint") }}</p>
         <ul v-if="problems.length" class="problems">
@@ -969,6 +994,18 @@ const teamGames = computed(() =>
   white-space: nowrap;
 }
 .branch.on .branch-drop {
+  border-color: var(--copper);
+  color: var(--copper);
+  background: var(--tint);
+}
+/* While dragging, each arrow takes a station onto the route there. */
+.route-drop {
+  padding: 3px 6px;
+  border: 1.5px dashed var(--border);
+  border-radius: 8px;
+  white-space: nowrap;
+}
+.link.on .route-drop {
   border-color: var(--copper);
   color: var(--copper);
   background: var(--tint);
