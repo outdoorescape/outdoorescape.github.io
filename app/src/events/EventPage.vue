@@ -40,7 +40,7 @@ import { THEMES } from "../theme.js";
 import { captureSheets, sheetStyles } from "./capture.js";
 import "./publishMessages.js";
 import { checkFlow, lockTypeOf } from "./flow.js";
-import { keysIn, newReleaseCode, stationLabels, warmUps } from "../play/gamelink.js";
+import { keysIn, newReleaseCode, ownerOf, stationLabels, warmUps } from "../play/gamelink.js";
 import { HAS_CODE, LOCK_TYPES, PHONE_LOCKS, sameCode, symbols } from "../locks/locks.js";
 import GpsPlace from "../locks/GpsPlace.vue";
 import LockSim from "../locks/LockSim.vue";
@@ -335,6 +335,58 @@ const labels = computed(() => {
   const list = event.value?.stations || [];
   return stationLabels(list.length, warmUps(list), (event.value?.page?.lang || lang.value) === "he" ? "he" : "en");
 });
+// The overview map: the route's main stations, each with its warm-ups
+// hanging below it. [{ main: index, warm: [indexes] }]
+const groups = computed(() => {
+  const list = event.value?.stations || [];
+  const warm = warmUps(list);
+  const out = [];
+  const byMain = new Map();
+  list.forEach((_, i) => {
+    if (warm.includes(i)) return;
+    const g = { main: i, warm: [] };
+    out.push(g);
+    byMain.set(i, g);
+  });
+  for (const i of warm) byMain.get(ownerOf(list.length, warm, i))?.warm.push(i);
+  return out;
+});
+// Dragging on the map (with a mouse): onto a station takes its place; onto
+// a station's branch makes the dragged one a warm-up there.
+const dragId = ref(null);
+const dropAt = ref("");
+function dragStart(st, e) {
+  dragId.value = st.id;
+  e.dataTransfer.effectAllowed = "move";
+  e.dataTransfer.setData("text/plain", st.id);
+}
+function dragEnd() {
+  dragId.value = null;
+  dropAt.value = "";
+}
+function dropOnStation(target) {
+  const list = event.value.stations;
+  const from = list.findIndex((x) => x.id === dragId.value);
+  const to = list.indexOf(target);
+  dragEnd();
+  if (from < 0 || to < 0 || from === to) return;
+  // On the route, or in a branch: as the station whose place it takes.
+  list[from].warmup = !!target.warmup;
+  moveStationTo(event.value, from, to);
+}
+function dropInBranch(main) {
+  const list = event.value.stations;
+  const st = list.find((x) => x.id === dragId.value);
+  dragEnd();
+  if (!st || st === main) return;
+  st.warmup = true;
+  const from = list.indexOf(st);
+  // Right after the main station and the warm-ups already below it.
+  let to = list.indexOf(main) + 1;
+  while (to < list.length && list[to].warmup && list[to] !== st) to++;
+  if (from < to) to--;
+  moveStationTo(event.value, from, to);
+}
 // Or by its number: typing another station's number (or 2א) moves this one to its place.
 function renumber(i, e) {
   const typed = e.target.value.trim().toLowerCase();
@@ -373,28 +425,65 @@ const teamGames = computed(() =>
 
       <!-- The game at a glance: each station, its code and what it opens. -->
       <section v-if="event.stations.length" class="flow" :aria-label="t('flow.heading')">
-        <div class="chain">
-          <template v-for="(st, i) in event.stations" :key="st.id">
-            <button
+        <!-- An overview map: the route, warm-ups hanging below their station. Drag to move. -->
+        <div class="chain" :class="{ dragging: !!dragId }">
+          <template v-for="g in groups" :key="event.stations[g.main].id">
+            <div class="node">
+              <button
               class="step"
-              :class="flow[i]?.status"
-              @click="goTo(st)"
+              :class="[flow[g.main]?.status, { over: dropAt === event.stations[g.main].id, dragged: dragId === event.stations[g.main].id }]"
+              draggable="true"
+              @dragstart="dragStart(event.stations[g.main], $event)"
+              @dragend="dragEnd"
+              @dragover.prevent="dropAt = event.stations[g.main].id"
+              @drop.prevent="dropOnStation(event.stations[g.main])"
+              @click="goTo(event.stations[g.main])"
+              :title="flow[g.main]?.issues.map((x) => t('problem.' + x.code, x)).join('\n')"
+            >
+              <span class="no">{{ labels[g.main] }}</span>
+              <span class="what">
+                <span class="title">{{ event.stations[g.main].icon || challengeOf(event.stations[g.main])?.icon }} {{ label(event.stations[g.main]) }}</span>
+                <span v-if="event.stations[g.main].code" class="code">{{ event.stations[g.main].code }}</span>
+                <span v-else-if="event.stations[g.main].answer" class="answer">{{ event.stations[g.main].answer }}</span>
+              </span>
+            </button>
+              <div
+                class="branch"
+                :class="{ on: dropAt === `b${event.stations[g.main].id}` }"
+                @dragover.prevent="dropAt = `b${event.stations[g.main].id}`"
+                @drop.prevent="dropInBranch(event.stations[g.main])"
+              >
+                <template v-for="i in g.warm" :key="event.stations[i].id">
+                  <button
+              class="step warm"
+              :class="[flow[i]?.status, { over: dropAt === event.stations[i].id, dragged: dragId === event.stations[i].id }]"
+              draggable="true"
+              @dragstart="dragStart(event.stations[i], $event)"
+              @dragend="dragEnd"
+              @dragover.prevent="dropAt = event.stations[i].id"
+              @drop.prevent="dropOnStation(event.stations[i])"
+              @click="goTo(event.stations[i])"
               :title="flow[i]?.issues.map((x) => t('problem.' + x.code, x)).join('\n')"
             >
               <span class="no">{{ labels[i] }}</span>
               <span class="what">
-                <span class="title">{{ st.icon || challengeOf(st)?.icon }} {{ label(st) }}</span>
-                <span v-if="st.code" class="code">{{ st.code }}</span>
-                <span v-else-if="st.answer" class="answer">{{ st.answer }}</span>
+                <span class="title">{{ event.stations[i].icon || challengeOf(event.stations[i])?.icon }} {{ label(event.stations[i]) }}</span>
+                <span v-if="event.stations[i].code" class="code">{{ event.stations[i].code }}</span>
+                <span v-else-if="event.stations[i].answer" class="answer">{{ event.stations[i].answer }}</span>
               </span>
             </button>
+                </template>
+                <span v-if="dragId && dragId !== event.stations[g.main].id" class="branch-drop">⏳ {{ t("flow.dropBranch") }}</span>
+              </div>
+            </div>
             <span class="link">
               <span class="arrow">{{ lang === "he" ? "←" : "→" }}</span>
-              <span v-if="st.opens" class="opens">{{ st.opens }}</span>
+              <span v-if="event.stations[g.main].opens" class="opens">{{ event.stations[g.main].opens }}</span>
             </span>
           </template>
           <span class="step end">🏁</span>
         </div>
+        <p class="hint drag-hint">{{ t("flow.dragHint") }}</p>
         <ul v-if="problems.length" class="problems">
           <li v-for="(p, j) in problems" :key="j" :class="p.level">
             <b>{{ t("ev.station", { n: p.n }) }}:</b> {{ t("problem." + p.code, p) }}
@@ -830,10 +919,62 @@ const teamGames = computed(() =>
 }
 .chain {
   display: flex;
-  align-items: center;
+  flex-wrap: wrap;
+  align-items: flex-start;
   gap: 6px;
-  overflow-x: auto;
+  row-gap: 14px;
   padding-bottom: 4px;
+}
+/* A main station and the warm-ups hanging below it. */
+.node {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.branch {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-inline-start: 12px;
+  padding-inline-start: 10px;
+  border-inline-start: 2px dashed var(--copper);
+}
+.branch:empty {
+  display: none;
+}
+.step.warm {
+  border-style: dashed;
+  max-width: 170px;
+  padding-block: 4px;
+}
+.step.warm .no {
+  background: var(--copper);
+}
+.step[draggable="true"] {
+  cursor: grab;
+}
+.step.dragged {
+  opacity: 0.4;
+}
+.step.over {
+  outline: 2px solid var(--copper);
+  outline-offset: 2px;
+}
+.branch-drop {
+  padding: 4px 8px;
+  border: 1.5px dashed var(--border);
+  border-radius: 8px;
+  color: var(--muted);
+  font-size: 11px;
+  white-space: nowrap;
+}
+.branch.on .branch-drop {
+  border-color: var(--copper);
+  color: var(--copper);
+  background: var(--tint);
+}
+.drag-hint {
+  margin: 6px 0 0;
 }
 .step {
   flex: none;
@@ -909,6 +1050,7 @@ const teamGames = computed(() =>
 }
 .link {
   flex: none;
+  margin-top: 6px;
   display: flex;
   flex-direction: column;
   align-items: center;
