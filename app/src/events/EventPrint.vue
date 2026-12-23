@@ -1,6 +1,7 @@
 <script setup>
 // An event's print packet. players: every station's puzzle pages in order.
-// gm: the station list, then every station's answer key. labels: a label for
+// gm: the game day's sheet (the whole game on one page), the station list,
+// then every station's answer key. labels: a label for
 // each locked box. day: the whole game on one sheet for the game day.
 // all: everything in the order it's used — the game day's sheet, the box
 // labels, the station list, the players' cards, then the answers.
@@ -43,7 +44,8 @@ const colourOnly = computed(() => (["players", "gm", "all"].includes(props.kind)
 const listGeo = sheetGeometry("A4");
 usePageSize(() => "A4", () => props.kind === "day");
 const TITLES = { players: "ev.playersTitle", gm: "ev.gmTitle", labels: "ev.labelsTitle", day: "ev.dayTitle", all: "ev.allTitle" };
-const has = (part) => props.kind === part || props.kind === "all";
+// The organisers' pack opens with the game day's sheet too.
+const has = (part) => props.kind === part || props.kind === "all" || (part === "day" && props.kind === "gm");
 const dir = computed(() => (lang.value === "he" ? "rtl" : "ltr"));
 const titleMm = listGeo.titlePt * PT_TO_MM * 1.9;
 const printNow = () => window.print();
