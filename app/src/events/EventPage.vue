@@ -10,6 +10,7 @@ import { phoneChoice } from "../tools/phoneCards.js";
 import { CHALLENGES } from "../challenges.js";
 import { lang, t } from "../i18n.js";
 import { convert, METHODS } from "../tools/lockcode/lockcode.js";
+import { ruleHolds } from "./codeRule.js";
 import "../tools/lockcode/messages.js";
 import {
   addStation,
@@ -249,8 +250,12 @@ function goTo(st) {
 // The answer as a lock code, by a chosen method.
 const method = reactive({});
 function codeFromAnswer(st) {
-  const r = convert(st.answer, { method: method[st.id] || "keypad" });
-  if (r.code) st.code = r.code;
+  const how = method[st.id] || st.codeRule || "keypad";
+  const r = convert(st.answer.split("|")[0], { method: how });
+  if (!r.code) return;
+  st.code = r.code;
+  // Kept, so the players' pages carry the rule (see codeRule.js).
+  st.codeRule = how;
 }
 
 // Trying a station's lock: dial it and see whether it opens.
@@ -523,11 +528,19 @@ const teamGames = computed(() =>
                   </p>
                   <div v-if="!PHONE_LOCKS.has(lockTypeOf(st)) && lockTypeOf(st) !== 'key'" class="from-answer">
                     <span>{{ t("flow.fromAnswer") }}</span>
-                    <select :value="method[st.id] || 'keypad'" @change="method[st.id] = $event.target.value" :aria-label="t('lc.method')">
+                    <select :value="method[st.id] || st.codeRule || 'keypad'" @change="method[st.id] = $event.target.value" :aria-label="t('lc.method')">
                       <option v-for="m in METHODS" :key="m" :value="m">{{ t(`lc.m.${m}`) }}</option>
                     </select>
                     <button @click="codeFromAnswer(st)" :disabled="!st.answer">⚿ {{ t("flow.makeCode") }}</button>
                   </div>
+                  <div v-if="st.codeRule && ruleHolds(st)" class="rule-note">
+                    <label class="check">
+                      <input type="checkbox" :checked="st.ruleCard !== false" @change="st.ruleCard = $event.target.checked" />
+                      🧩 {{ t("rule.card", { how: t(`lc.m.${st.codeRule}`) }) }}
+                    </label>
+                    <p class="hint">{{ t(st.ruleCard !== false ? "rule.cardHint" : "rule.noCardHint") }}</p>
+                  </div>
+                  <p v-else-if="st.codeRule && st.code" class="rule-note warn">⚠️ {{ t("rule.stale", { how: t(`lc.m.${st.codeRule}`) }) }}</p>
                   <label><span>{{ t("gp.stHints") }}</span><textarea dir="auto" rows="2" v-model="st.hints" /></label>
                 </details>
               </div>
@@ -672,6 +685,16 @@ const teamGames = computed(() =>
   font: 700 17px ui-monospace, Menlo, monospace;
   letter-spacing: 0.12em;
   color: var(--rock);
+}
+.rule-note {
+  margin: 6px 0;
+  font-size: 14px;
+}
+.rule-note .hint {
+  margin: 2px 0 0;
+}
+.rule-note.warn {
+  color: var(--warn, #92400e);
 }
 .mix {
   display: flex;

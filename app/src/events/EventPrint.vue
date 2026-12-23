@@ -16,6 +16,7 @@ import { mm, PT_TO_MM, sheetGeometry, usePageSize } from "../print/paper.js";
 import { challengeOf, findEvent, gameTheme, stationKey } from "./events.js";
 import { keysIn } from "../play/gamelink.js";
 import { onPhone, printsPuzzle } from "./mixed.js";
+import { ruleCardKey } from "./codeRule.js";
 import "./flowMessages.js";
 
 const props = defineProps({
@@ -31,6 +32,9 @@ const stations = computed(() =>
 // The players' pages: not those of a station played on the phone's screen
 // (unless the organisers print them as a spare).
 const puzzles = computed(() => stations.value.filter((x) => printsPuzzle(event.value, x.st)));
+// Each station's rule card's settings, where the lock-code challenge reads them.
+const lockCode = challengeOf({ type: "lock-code" });
+const rules = computed(() => Object.fromEntries(stations.value.map((x) => [x.st.id, ruleCardKey(event.value, x.st)]).filter(([, k]) => k)));
 const phoneLeftOut = computed(() => stations.value.filter((x) => !printsPuzzle(event.value, x.st)));
 // Stations whose puzzle is in its colours: they need a colour printer.
 const colourOnly = computed(() => (["players", "gm", "all"].includes(props.kind) ? (props.kind === "gm" ? stations : puzzles).value.filter((x) => x.challenge.colour) : []));
@@ -113,18 +117,31 @@ function placesOf(st) {
     </div>
 
     <template v-if="has('players')">
-      <StationFrame
-        v-for="x in puzzles"
-        :key="`p-${x.st.id}`"
-        :data-pack="`p${x.n}`"
-        :number="x.n"
-        :component="x.challenge.component"
-        :settings-key="stationKey(event.id, x.st.id)"
-        :tag="event.stationTags !== false"
-        role="puzzle"
-        :places="placesOf(x.st)"
-        :night="!!x.st.night"
-      />
+      <template v-for="x in stations" :key="`p-${x.st.id}`">
+        <StationFrame
+          v-if="printsPuzzle(event, x.st)"
+          :data-pack="`p${x.n}`"
+          :number="x.n"
+          :component="x.challenge.component"
+          :settings-key="stationKey(event.id, x.st.id)"
+          :tag="event.stationTags !== false"
+          role="puzzle"
+          :places="placesOf(x.st)"
+          :night="!!x.st.night"
+        />
+        <!-- The rule from its answer to its lock's code (codeRule.js). -->
+        <StationFrame
+          v-if="rules[x.st.id]"
+          :data-pack="`r${x.n}`"
+          :number="x.n"
+          :component="lockCode.component"
+          :settings-key="rules[x.st.id]"
+          :tag="event.stationTags !== false"
+          role="puzzle"
+          :places="placesOf(x.st)"
+          :night="!!x.st.night"
+        />
+      </template>
     </template>
     <template v-if="has('gm')">
       <StationFrame

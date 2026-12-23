@@ -5,6 +5,7 @@ import { lang as studioLang, t } from "../i18n.js";
 import { challengeOf, gameTheme, settingsOf, stationKey } from "./events.js";
 import { captureSheets, sheetStyles } from "./capture.js";
 import { printsPuzzle } from "./mixed.js";
+import { ruleCardKey } from "./codeRule.js";
 import { hasPhotos, linkPhotos } from "../account/photos.js";
 import { buildOrganiserPage, buildPublicPage, challengeLookup, locksNeeded, pageDefaults } from "./gamepage.js";
 import BoxLabels from "./BoxLabels.vue";
@@ -52,10 +53,15 @@ export async function publishGame(ev, who, progress = () => {}) {
       progress(t("pub.copying", { n: i + 1, of: ev.stations.length }));
       const component = challengeOf(st)?.component;
       const got = component ? await captureSheets(component, stationKey(ev.id, st.id), roles, {}, { teamMark: ev.team || null, cardTheme: gameTheme(ev) }) : [];
+      // The rule from its answer to its lock's code, with its pages (codeRule.js):
+      // printed even when the station is on the phone (its lock isn't).
+      const rule = ruleCardKey(ev, st);
+      const ruleCard = rule ? (await captureSheets(challengeOf({ type: "lock-code" }).component, rule, ["puzzle"], {}, { teamMark: ev.team || null, cardTheme: gameTheme(ev) })).map((x) => (roles.length > 1 ? { ...x, role: "puzzle" } : x)) : [];
       // The drawings are for the phone only; a phone station's players' pages
       // aren't printed (unless as a spare), its answers are.
-      const printed = printsPuzzle(ev, st) ? got : got.filter((x) => x.role === "key");
+      const printed = [...(printsPuzzle(ev, st) ? got : got.filter((x) => x.role === "key")), ...ruleCard];
       pack.push(printed.map(({ figs, ...sheet }) => sheet));
+      got.push(...ruleCard);
       if (ev.play.sheets !== false) sheets.push(got.filter((x) => !x.role || x.role === "puzzle").map(({ html, w, h, figs }) => ({ html, w, h, ...(figs ? { figs } : {}) })));
     }
     if (pack.some((s) => s.length)) css = await sheetStyles();
