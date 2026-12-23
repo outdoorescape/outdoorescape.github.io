@@ -14,6 +14,8 @@ import { challengeOf, settingsOf } from "./events.js";
 import { shoppingList, shoppingText } from "./shopping.js";
 import { codeOf, locksNeeded } from "./gamepage.js";
 import { lockTypeOf } from "./flow.js";
+import { onPhone, printsPuzzle } from "./mixed.js";
+import { printsRule } from "./codeRule.js";
 
 const props = defineProps({
   event: { type: Object, required: true },
@@ -45,9 +47,19 @@ const rows = computed(() =>
       code: codeOf(st),
       answer: st.answer && st.answer !== codeOf(st) ? st.answer : "",
       hints: split(st.hints),
+      // A mixed game: on the phone's screen, or pages to hang (and a spare).
+      phone: onPhone(props.event, st),
+      spare: onPhone(props.event, st) && printsPuzzle(props.event, st),
+      rule: printsRule(st),
     };
   }),
 );
+// Which stations are on paper and which on the phone, when the game mixes them.
+const mixed = computed(() => {
+  const phone = rows.value.filter((r) => r.phone).map((r) => r.n);
+  if (!phone.length) return null;
+  return { paper: rows.value.filter((r) => !r.phone).map((r) => r.n), phone };
+});
 const kinds = computed(() => needed.value.kinds.map((k) => `${k.count} × ${t(`ev.lockKind.${k.type}`, { n: k.size })}`));
 const bring = computed(() => shoppingList(props.event, settingsOf(props.event)).map((x) => shoppingText(x, gameLang.value)));
 const timeline = computed(() => split(props.event.page?.timeline).map((l) => l.split("|").map((x) => x.trim())));
@@ -66,6 +78,11 @@ const bodyStyle = {
   <div class="pages" ref="root">
     <PrintSheet :geo="geo" :dir="dir" :title="t('ev.day.title', { name: event.page?.title?.trim() || event.name })" role="key">
       <div class="body fit" :style="bodyStyle">
+        <p v-if="mixed" class="kinds">
+          <b>{{ t("ev.day.mixed") }}</b>
+          <span v-if="mixed.paper.length">🖨 {{ t("ev.day.onPaper", { list: mixed.paper.join(", ") }) }}</span>
+          <span>📱 {{ t("ev.day.onPhone", { list: mixed.phone.join(", ") }) }}</span>
+        </p>
         <p v-if="kinds.length" class="kinds">
           <b>{{ t("ev.day.locks") }}</b> <span v-for="k in kinds" :key="k" class="kind">{{ k }}</span>
         </p>
@@ -93,7 +110,9 @@ const bodyStyle = {
               </td>
               <td>
                 <div v-if="r.location">{{ r.location }}</div>
+                <div v-if="r.phone">📱 {{ t(r.spare ? "ev.day.phoneSpare" : "ev.day.phone") }}</div>
                 <div v-for="(p, j) in r.places" :key="j" class="muted">🃏 {{ p }}</div>
+                <div v-if="r.rule" class="muted">🧩 {{ t("ev.day.rule") }}</div>
               </td>
               <td>
                 <div v-if="r.lock">{{ r.lock }}</div>
