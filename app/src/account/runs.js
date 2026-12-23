@@ -25,6 +25,8 @@ export const startRun = (event, { kind, title, ends, game = event.play.id }) =>
   });
 export const listRuns = async (eventId) => (await api(`/runs?event=${encodeURIComponent(eventId)}`, as())).runs;
 export const getRun = (id) => api(`/runs/${id}`, as());
+/** A run's funnel and days, in this computer's time zone (see the server's runs.js). */
+export const getActivity = (id) => api(`/runs/${id}/activity?tz=${-new Date().getTimezoneOffset()}`, as());
 export const changeRun = (id, change) => api(`/runs/${id}`, { method: "PATCH", ...as(), body: change });
 
 /** A rehearsal: a live run of the studio's try-out of the game, not of the published game. */

@@ -11,6 +11,7 @@ import { toast } from "../composables/toast.js";
 import { findEvent } from "./events.js";
 import { changeRun, getRun, isRehearsal, standings, stuckStations } from "../account/runs.js";
 import { clockText } from "../play/live.js";
+import RunActivity from "./RunActivity.vue";
 
 const props = defineProps({ eventId: { type: String, required: true }, runId: { type: String, required: true } });
 
@@ -67,6 +68,9 @@ const end = () => confirm(t("run.endAsk")) && act({ state: "over" });
 const run = computed(() => data.value?.run);
 const n = computed(() => run.value?.stations || 0);
 const live = computed(() => run.value?.kind === "live");
+// An admin looking at someone else's game (not on this computer): only looks.
+const canAct = computed(() => !!event.value);
+const minute = computed(() => Math.floor(now.value / 60_000));
 const rehearsal = computed(() => isRehearsal(run.value));
 const nameOf = (i) => event.value?.stations[i]?.title || t("run.station") + ` ${i + 1}`;
 const board = computed(() => (data.value ? standings(data.value.teams, n.value, now.value) : []));
@@ -94,7 +98,8 @@ const saveEnds = () => endsDay.value && act({ ends: new Date(`${endsDay.value}T2
 
 <template>
   <main class="run-page">
-    <a class="back" :href="`#/event/${eventId}`">← {{ t("run.back") }}</a>
+    <a v-if="event" class="back" :href="`#/event/${eventId}`">← {{ t("run.back") }}</a>
+    <a v-else class="back" href="#/admin">← {{ t("act.backAdmin") }}</a>
     <p v-if="error" class="bad" role="alert">{{ error }}</p>
 
     <template v-if="run">
@@ -106,7 +111,7 @@ const saveEnds = () => endsDay.value && act({ ends: new Date(`${endsDay.value}T2
             {{ t("run.since", { when: fmt(run.created) }) }}<template v-if="run.ends"> · {{ t("run.until", { when: fmt(run.ends) }) }}</template>
           </p>
         </div>
-        <div v-if="run.state !== 'over'" class="controls">
+        <div v-if="run.state !== 'over' && canAct" class="controls">
           <button v-if="run.state === 'on'" :disabled="busy" @click="act({ state: 'paused' })">{{ t("run.pause") }}</button>
           <button v-else :disabled="busy" @click="act({ state: 'on' })">{{ t("run.resume") }}</button>
           <button class="danger" :disabled="busy" @click="end">{{ t("run.end") }}</button>
@@ -115,7 +120,7 @@ const saveEnds = () => endsDay.value && act({ ends: new Date(`${endsDay.value}T2
       <p v-if="run.state !== 'over'" class="hint">{{ t(rehearsal ? "run.joinRehearsal" : "run.join") }}</p>
 
       <!-- The organisers' controls, during a live game. -->
-      <section v-if="live && run.state !== 'over'" class="card">
+      <section v-if="live && run.state !== 'over' && canAct" class="card">
         <h2>{{ t("run.message") }}</h2>
         <form class="row" @submit.prevent="send">
           <input v-model="message" type="text" dir="auto" maxlength="280" :placeholder="t('run.messagePh')" />
@@ -156,6 +161,9 @@ const saveEnds = () => endsDay.value && act({ ends: new Date(`${endsDay.value}T2
         </table>
       </section>
 
+      <!-- A long-lived game: who played, and how far (first, it's what's asked). -->
+      <RunActivity v-if="!live" :run-id="runId" :name-of="nameOf" :stamp="minute" />
+
       <!-- Results: who finished, fastest first, with each station's time. -->
       <section v-if="finished.length" class="card">
         <h2>{{ live ? t("run.results") : t("run.fastest") }}</h2>
@@ -178,10 +186,8 @@ const saveEnds = () => endsDay.value && act({ ends: new Date(`${endsDay.value}T2
 
       <!-- A long-lived game: how it's doing, and whether a station broke. -->
       <template v-if="!live">
-        <section class="stats">
-          <div><span>{{ t("run.started") }}</span><strong>{{ data.teams.length }}</strong></div>
-          <div><span>{{ t("run.finished") }}</span><strong>{{ finished.length }}</strong></div>
-          <div v-if="run.state !== 'over'">
+        <section v-if="run.state !== 'over' && canAct" class="stats">
+          <div>
             <span>{{ t("run.endsOn") }}</span>
             <form class="row" @submit.prevent="saveEnds">
               <input v-model="endsDay" type="date" :placeholder="showEnds" :min="new Date().toISOString().slice(0, 10)" />
@@ -214,7 +220,7 @@ const saveEnds = () => endsDay.value && act({ ends: new Date(`${endsDay.value}T2
             <li v-for="r in data.reports" :key="r.id" :class="{ handled: r.handled }">
               <p><strong>{{ t("run.station") }} {{ r.station + 1 }}</strong> · <span dir="auto">{{ r.team || "" }}</span> · <span class="muted">{{ ago(r.created) }}</span></p>
               <p dir="auto">{{ r.text }}</p>
-              <button v-if="!r.handled" class="small" :disabled="busy" @click="act({ handled: r.id })">{{ t("run.markHandled") }}</button>
+              <button v-if="!r.handled && canAct" class="small" :disabled="busy" @click="act({ handled: r.id })">{{ t("run.markHandled") }}</button>
               <span v-else class="muted">{{ t("run.handled") }}</span>
             </li>
           </ul>
