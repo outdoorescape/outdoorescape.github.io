@@ -6,6 +6,7 @@ import "./messages.js";
 import "./flowMessages.js";
 import { lang, t } from "../i18n.js";
 import { challengeOf, findEvent, gameTheme, stationKey, touch } from "./events.js";
+import PagesBar from "../components/PagesBar.vue";
 
 const props = defineProps({
   eventId: { type: String, required: true },
@@ -52,6 +53,8 @@ onBeforeUnmount(() => {
     </div>
     <!-- The key makes a fresh tool for each station, so settings never mix. -->
     <component :is="challenge.component" :key="station.id" :settings-key="stationKey(event.id, station.id)" />
+    <!-- The pages' zoom, as on a challenge's own page: on a phone they fit its width. -->
+    <PagesBar />
   </template>
 </template>
 
