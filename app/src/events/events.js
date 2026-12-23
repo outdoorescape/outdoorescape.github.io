@@ -199,7 +199,7 @@ export function duplicateEvent(id, name) {
  * game's own words (the phone game's opening and ending, the game page).
  * Places are left for the organisers: every home and every trail is different.
  */
-export const TEMPLATES = ["park", "example", "birthday", "desert", "city", "phonecity"];
+export const TEMPLATES = ["park", "example", "birthday", "desert", "city", "phonecity", "branches"];
 
 function template(id, he) {
   if (id === "park") return parkTemplate(he);
@@ -207,6 +207,7 @@ function template(id, he) {
   if (id === "desert") return desertTemplate(he);
   if (id === "city") return cityTemplate(he);
   if (id === "phonecity") return phoneCityTemplate(he);
+  if (id === "branches") return branchesTemplate(he);
   return {
     name: he ? "דוגמה: סוד השיטה" : "Example: the acacia's secret",
     stations: [
@@ -437,6 +438,81 @@ function phoneCityTemplate(he) {
         fields: he
           ? { icon: "🔴", title: "הכרזה בגינה", location: "הגינה הציבורית", teaser: "כרזה מלאה בשרבוטים אדומים. רק מסנן אדום מגלה מה מסתתר בה", answer: "קיוסק | ההפתעה בקיוסק | בקיוסק", opens: "סוף הדרך: הקיוסק", hints: "לחצו על הכפתור של המסנן האדום וכוונו אל הכרזה\nאם עדיין יש רעש, הזיזו את פס החדות", gmNotes: mark + poster, ...ARRIVE }
           : { icon: "🔴", title: "The garden poster", location: "The public garden", teaser: "A poster full of red scribbles. Only a red filter shows what hides in it", answer: "kiosk | the surprise is at the kiosk | at the kiosk", opens: "The end of the way: the kiosk", hints: "Tap the red filter button and point it at the poster\nIf noise is still there, move the contrast slider", gmNotes: mark + poster, ...ARRIVE },
+      },
+    ],
+  };
+}
+
+// A day in the park with side branches: warm-up stations for the waits, at
+// the meeting point while everyone arrives (1א 1ב) and at the picnic table
+// while the food cooks (3א). They open with their main station, end with
+// "well done", and the route carries on without them.
+function branchesTemplate(he) {
+  const warm = he
+    ? "תחנת חימום: נפתחת יחד עם התחנה הראשית שמעליה, לזמן ההמתנה שם, ולא פותחת דבר. מי שמדלג עליה לא נתקע."
+    : "A warm-up station: it opens with the main station above it, for the wait there, and opens nothing. Skipping it blocks no one.";
+  return {
+    name: he ? "יום כיף בפארק: עם תחנות חימום" : "A day in the park: with warm-up stations",
+    theme: "north",
+    play: he
+      ? { intro: "יום כיף בפארק! בדרך אל ההפתעה מחכות חידות. חלק מהן הן תחנות חימום, לזמן שבו מחכים: פותרים בשביל הכיף, ומקבלים כל הכבוד.", finale: "פתחתם את הסל! 🧺 ההפתעה שלכם." }
+      : { intro: "A fun day in the park! Puzzles wait on the way to the surprise. Some are warm-ups, for the times you wait: solve them for fun, and get a well done.", finale: "You opened the basket! 🧺 The surprise is yours." },
+    page: he
+      ? { where: "outdoor", title: "יום כיף בפארק", badge: "משפחות · עם תחנות חימום", lead: "משחק בריחה ליום בפארק: ארבע תחנות במסלול, ותחנות חימום למקומות שבהם מחכים: בזמן שכולם מגיעים, ובזמן שהאוכל על האש.", facts: "גילאים: 6 ומעלה, עם מבוגר\nזמן: כשעה וחצי, עם הפסקת אוכל\nקבוצות של 3–6", bring: "טלפון טעון (פתחו את המשחק פעם אחת כשיש קליטה)\nעפרונות ומספריים\nסל או קופסה עם מנעול מספרים של 3 ספרות", prep: "הדפיסו את הדפים וגזרו את חלקי הפאזל.\nתחנות החימום (1א, 1ב, 3א) נשארות עם המנחה בנקודת המפגש ובשולחן הפיקניק, ומחולקות כשמחכים.\nהחביאו את דפי המסלול במקומות שהחידות מתארות.\nכוונו את המנעול לקוד שבדף המארגנים.", cards: "🗺️ | מסלול | ארבע תחנות שכל אחת מובילה לבאה.\n⏳ | תחנות חימום | חידות לזמן ההמתנה, שלא עוצרות את המסלול.\n🧺 | סל נעול | הקוד מהתחנה האחרונה פותח את ההפתעה.", timeline: "15 דקות: מתאספים, ובינתיים חידות חימום\n30 דקות: המסלול עד שולחן הפיקניק\n30 דקות: אוכל, ובינתיים חידת חימום\n15 דקות: סוף המסלול וההפתעה", safety: "מבוגר נשאר עם כל קבוצה.\nלא מתקרבים לאש בלי מבוגר.\nשותים מים." }
+      : { where: "outdoor", title: "A day in the park", badge: "Families · with warm-ups", lead: "An escape game for a day in the park: four stations on the route, and warm-up stations for the places where you wait: while everyone arrives, and while the food cooks.", facts: "Ages: 6 and up, with a grown-up\nTime: about an hour and a half, with a food break\nTeams of 3–6", bring: "A charged phone (open the game once while there is signal)\nPencils and scissors\nA basket or box with a 3-digit number lock", prep: "Print the pages and cut out the jigsaw pieces.\nThe warm-ups (1a, 1b, 3a) stay with the host at the meeting point and the picnic table, handed out while people wait.\nHide the route's pages at the places the puzzles describe.\nSet the lock to the code on the organisers' page.", cards: "🗺️ | A route | Four stations, each leading to the next.\n⏳ | Warm-ups | Puzzles for the waits, which never hold up the route.\n🧺 | A locked basket | The code from the last station opens the surprise.", timeline: "15 minutes: gathering, with warm-up puzzles meanwhile\n30 minutes: the route to the picnic table\n30 minutes: food, with a warm-up meanwhile\n15 minutes: the end of the route and the surprise", safety: "A grown-up stays with every team.\nNo one goes near the fire without a grown-up.\nDrink water." },
+    stations: [
+      {
+        type: "symbols",
+        settings: { message: he ? "ליד הספסל הכחול" : "By the blue bench", set: "pigpen" },
+        fields: he
+          ? { icon: "🔣", title: "המכתב בסימנים", location: "נקודת המפגש", teaser: "מכתב בסימנים מוזרים, ודף מפתח", answer: "ליד הספסל הכחול | הספסל הכחול", opens: "המבוך מחכה ליד הספסל הכחול", hints: "כל סימן הוא אות אחת\nמצאו את הסימן בדף המפתח" }
+          : { icon: "🔣", title: "The letter in signs", location: "The meeting point", teaser: "A letter in strange signs, and a key page", answer: "by the blue bench | the blue bench", opens: "The maze waits by the blue bench", hints: "Each sign is one letter\nFind the sign on the key page" },
+      },
+      {
+        type: "word-search",
+        settings: he
+          ? { words: "עץ\nפרח\nציפור\nאבן\nענן\nשמש\nנמלה\nעלה\nדבורה", message: "טיול נעים", level: "easy" }
+          : { words: "TREE\nFLOWER\nBIRD\nSTONE\nCLOUD\nSUN\nANT\nLEAF\nBEE", message: "Enjoy the walk", level: "easy" },
+        fields: he
+          ? { icon: "🔎", title: "תפזורת הטבע", location: "נקודת המפגש, בזמן שמחכים לכולם", teaser: "מילים מהפארק, ומסר שנשאר", answer: "טיול נעים", warmup: true, gmNotes: warm, hints: "סמנו כל מילה שמצאתם\nקראו את האותיות שנשארו" }
+          : { icon: "🔎", title: "Nature word search", location: "The meeting point, while waiting for everyone", teaser: "Words from the park, and a message left over", answer: "enjoy the walk", warmup: true, gmNotes: warm, hints: "Cross out every word you find\nRead the letters that are left" },
+      },
+      {
+        type: "jigsaw",
+        settings: { message: he ? "כמעט יוצאים" : "Almost off", rows: 3, cols: 3 },
+        fields: he
+          ? { icon: "🧩", title: "הפאזל", location: "נקודת המפגש, בזמן שמחכים לכולם", teaser: "פאזל של תשעה חלקים", answer: "כמעט יוצאים", warmup: true, gmNotes: warm, hints: "התחילו מהפינות" }
+          : { icon: "🧩", title: "The jigsaw", location: "The meeting point, while waiting for everyone", teaser: "A nine-piece jigsaw", answer: "almost off", warmup: true, gmNotes: warm, hints: "Start with the corners" },
+      },
+      {
+        type: "letter-maze",
+        settings: { message: he ? "בשולחן הפיקניק" : "At the picnic table", level: "easy" },
+        fields: he
+          ? { icon: "🌀", title: "המבוך", location: "הספסל הכחול", teaser: "מבוך שהדרך הנכונה בו מספרת לאן ללכת", answer: "בשולחן הפיקניק | שולחן הפיקניק", opens: "המכתב מחכה בשולחן הפיקניק", hints: "רק האותיות שעל הדרך הנכונה נחשבות" }
+          : { icon: "🌀", title: "The maze", location: "The blue bench", teaser: "A maze whose right path says where to go", answer: "at the picnic table | the picnic table", opens: "The letter waits at the picnic table", hints: "Only the letters on the right path count" },
+      },
+      {
+        type: "acrostic",
+        settings: he
+          ? { message: "גשר", heading: "הפתק בשולחן", text: "גם מי שרעב יכול לחכות עוד רגע.\nשימו לב לפרטים הקטנים בדרך.\nרק ביחד מגיעים עד הסוף." }
+          : { message: "GATE", heading: "The note on the table", text: "Go slowly and look around you.\nAll the clues are closer than you think.\nTake a moment to listen to the birds.\nEvery path ends somewhere new." },
+        fields: he
+          ? { icon: "✉️", title: "שולחן הפיקניק", location: "שולחן הפיקניק", teaser: "פתק שמסתיר מילה אחת", answer: "גשר | הגשר", opens: "התחנה האחרונה מחכה ליד הגשר", hints: "קראו רק את האות הראשונה בכל שורה" }
+          : { icon: "✉️", title: "The picnic table", location: "The picnic table", teaser: "A note that hides one word", answer: "gate | the gate", opens: "The last station waits by the gate", hints: "Read only the first letter of each line" },
+      },
+      {
+        type: "codes",
+        settings: { message: he ? "בתאבון" : "Enjoy your meal", code: "morse" },
+        fields: he
+          ? { icon: "📡", title: "האיתות", location: "שולחן הפיקניק, בזמן שהאוכל על האש", teaser: "נקודות וקווים, ומילה אחת טובה", answer: "בתאבון", warmup: true, gmNotes: warm, hints: "נקודה היא צליל קצר וקו הוא צליל ארוך\nדף המפתח מראה כל אות" }
+          : { icon: "📡", title: "The signal", location: "The picnic table, while the food cooks", teaser: "Dots and dashes, and a few kind words", answer: "enjoy your meal", warmup: true, gmNotes: warm, hints: "A dot is a short beep and a dash a long one\nThe key page shows every letter" },
+      },
+      {
+        type: "matchstick",
+        settings: { code: "385", kind: "add", ops: "plus" },
+        fields: he
+          ? { icon: "🔥", title: "הגשר", location: "ליד הגשר", teaser: "תרגילים שגויים: מוסיפים גפרור אחד ומתקנים", answer: "385", code: "385", lockType: "digits", lockDigits: "3", opens: "הסל עם ההפתעה!", hints: "בכל תרגיל מוסיפים גפרור אחד בלבד\nהתוצאה של כל תרגיל היא ספרה אחת בקוד" }
+          : { icon: "🔥", title: "The gate", location: "By the gate", teaser: "Wrong sums: add one match to fix each", answer: "385", code: "385", lockType: "digits", lockDigits: "3", opens: "The basket with the surprise!", hints: "Add only one match to each sum\nEach sum's result is one digit of the code" },
       },
     ],
   };
