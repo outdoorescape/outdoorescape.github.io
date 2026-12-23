@@ -59,7 +59,10 @@ export async function publishGame(ev, who, progress = () => {}) {
       const ruleCard = rule ? (await captureSheets(challengeOf({ type: "lock-code" }).component, rule, ["puzzle"], {}, { teamMark: ev.team || null, cardTheme: gameTheme(ev) })).map((x) => (roles.length > 1 ? { ...x, role: "puzzle" } : x)) : [];
       // The drawings are for the phone only; a phone station's players' pages
       // aren't printed (unless as a spare), its answers are.
-      const printed = [...(printsPuzzle(ev, st) ? got : got.filter((x) => x.role === "key")), ...ruleCard];
+      // The organisers' answer page for the rule: how the answer becomes the code.
+      const ruleKey = withOrganisers && ruleCardKey(ev, st, localStorage, { key: true });
+      const ruleAnswer = ruleKey ? (await captureSheets(challengeOf({ type: "lock-code" }).component, ruleKey, ["key"], {}, { cardTheme: gameTheme(ev) })).map((x) => ({ ...x, role: "key" })) : [];
+      const printed = [...(printsPuzzle(ev, st) ? got : got.filter((x) => x.role === "key")), ...ruleCard, ...ruleAnswer];
       pack.push(printed.map(({ figs, ...sheet }) => sheet));
       got.push(...ruleCard);
       if (ev.play.sheets !== false) sheets.push(got.filter((x) => !x.role || x.role === "puzzle").map(({ html, w, h, figs }) => ({ html, w, h, ...(figs ? { figs } : {}) })));

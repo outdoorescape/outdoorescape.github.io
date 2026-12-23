@@ -35,6 +35,8 @@ const puzzles = computed(() => stations.value.filter((x) => printsPuzzle(event.v
 // Each station's rule card's settings, where the lock-code challenge reads them.
 const lockCode = challengeOf({ type: "lock-code" });
 const rules = computed(() => Object.fromEntries(stations.value.map((x) => [x.st.id, ruleCardKey(event.value, x.st)]).filter(([, k]) => k)));
+// And for the organisers: how the answer becomes the code (card or not).
+const ruleKeys = computed(() => Object.fromEntries(stations.value.map((x) => [x.st.id, ruleCardKey(event.value, x.st, localStorage, { key: true })]).filter(([, k]) => k)));
 const phoneLeftOut = computed(() => stations.value.filter((x) => !printsPuzzle(event.value, x.st)));
 // Stations whose puzzle is in its colours: they need a colour printer.
 const colourOnly = computed(() => (["players", "gm", "all"].includes(props.kind) ? (props.kind === "gm" ? stations : puzzles).value.filter((x) => x.challenge.colour) : []));
@@ -144,17 +146,28 @@ function placesOf(st) {
       </template>
     </template>
     <template v-if="has('gm')">
-      <StationFrame
-        v-for="x in stations"
-        :key="`k-${x.st.id}`"
-        :data-pack="`k${x.n}`"
-        :number="x.n"
-        :component="x.challenge.component"
-        :settings-key="stationKey(event.id, x.st.id)"
-        :tag="true"
-        role="key"
-        :places="placesOf(x.st)"
-      />
+      <template v-for="x in stations" :key="`k-${x.st.id}`">
+        <StationFrame
+          :data-pack="`k${x.n}`"
+          :number="x.n"
+          :component="x.challenge.component"
+          :settings-key="stationKey(event.id, x.st.id)"
+          :tag="true"
+          role="key"
+          :places="placesOf(x.st)"
+        />
+        <!-- How its answer becomes its lock's code (codeRule.js). -->
+        <StationFrame
+          v-if="ruleKeys[x.st.id]"
+          :data-pack="`rk${x.n}`"
+          :number="x.n"
+          :component="lockCode.component"
+          :settings-key="ruleKeys[x.st.id]"
+          :tag="true"
+          role="key"
+          :places="placesOf(x.st)"
+        />
+      </template>
     </template>
   </main>
 </template>
