@@ -6,6 +6,7 @@ import "./messages.js";
 import "./flowMessages.js";
 import PrintSheet from "../components/PrintSheet.vue";
 import { lang, tIn } from "../i18n.js";
+import { eventLabels } from "../play/route.js";
 import { mm, PT_TO_MM, sheetGeometry } from "../print/paper.js";
 import { locksNeeded } from "./gamepage.js";
 
@@ -21,13 +22,15 @@ const titleMm = geo.titlePt * PT_TO_MM * 1.9;
 const COLS = 2;
 const ROWS = 4;
 
+// What each station is called: 1, 2, 2א.
+const names = computed(() => eventLabels(props.event, lang.value));
 const labels = computed(() =>
   locksNeeded(props.event).locks.map((l) => ({
     n: l.n,
     icon: l.station.icon || "",
-    box: l.station.opens?.trim() || t("ev.label.box", { n: l.n }),
-    kind: [t(`ev.lockKind.${l.type}`, { n: l.size }), l.reuse >= 0 ? t("ev.label.reuse", { n: l.reuse + 1 }) : ""].filter(Boolean).join(" · "),
-    station: [t("ev.station", { n: l.n }), l.station.title].filter(Boolean).join(" · "),
+    box: l.station.opens?.trim() || t("ev.label.box", { n: names.value[l.n - 1] }),
+    kind: [t(`ev.lockKind.${l.type}`, { n: l.size }), l.reuse >= 0 ? t("ev.label.reuse", { n: names.value[l.reuse] }) : ""].filter(Boolean).join(" · "),
+    station: [t("ev.station", { n: names.value[l.n - 1] }), l.station.title].filter(Boolean).join(" · "),
   })),
 );
 const pages = computed(() => {

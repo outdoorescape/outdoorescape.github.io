@@ -9,6 +9,7 @@ import "./liveMessages.js";
 import { lang, t } from "../i18n.js";
 import { toast } from "../composables/toast.js";
 import { findEvent } from "./events.js";
+import { eventLabels } from "../play/route.js";
 import { changeRun, getRun, isRehearsal, standings, stuckStations } from "../account/runs.js";
 import { clockText } from "../play/live.js";
 import RunActivity from "./RunActivity.vue";
@@ -72,7 +73,9 @@ const live = computed(() => run.value?.kind === "live");
 const canAct = computed(() => !!event.value);
 const minute = computed(() => Math.floor(now.value / 60_000));
 const rehearsal = computed(() => isRehearsal(run.value));
-const nameOf = (i) => event.value?.stations[i]?.title || t("run.station") + ` ${i + 1}`;
+const names = computed(() => eventLabels(event.value, lang.value));
+const labelOf = (i) => names.value[i] ?? i + 1;
+const nameOf = (i) => event.value?.stations[i]?.title || t("run.station") + ` ${labelOf(i)}`;
 const board = computed(() => (data.value ? standings(data.value.teams, n.value, now.value) : []));
 const finished = computed(() => board.value.filter((x) => x.status.done).sort((a, b) => a.status.total - b.status.total));
 const stuck = computed(() => (data.value ? stuckStations(data.value.stations) : []));
@@ -131,7 +134,7 @@ const saveEnds = () => endsDay.value && act({ ends: new Date(`${endsDay.value}T2
         <h2>{{ t("run.openFor") }}</h2>
         <div v-if="run.codes.length" class="row wrap">
           <button v-for="i in run.codes" :key="i" :disabled="busy || run.opened.includes(i)" @click="act({ open: i })">
-            {{ run.opened.includes(i) ? t("run.opened", { n: i + 1 }) : t("run.openStation", { n: i + 1 }) }} · <span dir="auto">{{ nameOf(i) }}</span>
+            {{ run.opened.includes(i) ? t("run.opened", { n: labelOf(i) }) : t("run.openStation", { n: labelOf(i) }) }} · <span dir="auto">{{ nameOf(i) }}</span>
           </button>
         </div>
         <p v-else class="muted">{{ t("run.noCodes") }}</p>
@@ -162,7 +165,7 @@ const saveEnds = () => endsDay.value && act({ ends: new Date(`${endsDay.value}T2
       </section>
 
       <!-- A long-lived game: who played, and how far (first, it's what's asked). -->
-      <RunActivity v-if="!live" :run-id="runId" :name-of="nameOf" :stamp="minute" />
+      <RunActivity v-if="!live" :run-id="runId" :name-of="nameOf" :label-of="labelOf" :stamp="minute" />
 
       <!-- Results: who finished, fastest first, with each station's time. -->
       <section v-if="finished.length" class="card">
@@ -204,7 +207,7 @@ const saveEnds = () => endsDay.value && act({ ends: new Date(`${endsDay.value}T2
             </thead>
             <tbody>
               <tr v-for="(s, i) in data.stations" :key="i" :class="{ stuck: stuck[i] }">
-                <td>{{ i + 1 }}</td>
+                <td>{{ labelOf(i) }}</td>
                 <td dir="auto">{{ nameOf(i) }}<p v-if="stuck[i]" class="warn">{{ t("run.stuck") }}</p></td>
                 <td>{{ s.opened }}</td>
                 <td>{{ s.solved }}</td>

@@ -9,7 +9,7 @@ import "./publishMessages.js";
 import PrintSheet from "../components/PrintSheet.vue";
 import { lang, t, tIn } from "../i18n.js";
 import { sheetGeometry, mm, usePageSize } from "../print/paper.js";
-import { buildPlay, playBase, releaseLink, releaseOf, startLink, stationLink } from "../play/gamelink.js";
+import { buildPlay, eventLabels, playBase, releaseLink, releaseOf, startLink, stationLink } from "../play/gamelink.js";
 import { qrPath } from "../play/qr.js";
 import { gameUrls, PLAY } from "../publish/github.js";
 import { challengeOf, findEvent, settingsOf } from "./events.js";
@@ -38,15 +38,16 @@ onMounted(async () => {
   const startUrl = urls ? urls.play : await startLink(base, built);
   const stationUrl = (i) => (urls ? urls.station(i) : stationLink(base, built, i));
   const list = [{ kind: "start", qr: qrPath(startUrl) }];
+  const names = eventLabels(ev, lang.value);
   for (let i = 0; i < ev.stations.length; i++) {
     const st = ev.stations[i];
     const title = st.title || nameOf(st.type);
     const icon = st.icon || challengeOf(st)?.icon;
-    list.push({ kind: "station", n: i + 1, title, icon, qr: qrPath(await stationUrl(i)) });
+    list.push({ kind: "station", n: names[i], title, icon, qr: qrPath(await stationUrl(i)) });
     // A station the organisers open: a card to hang at its place (or keep
     // in a pocket), whose code opens its challenge on the phone.
     const code = releaseOf(st);
-    if (code) list.push({ kind: "release", n: i + 1, title, icon, code, qr: qrPath(releaseLink(base, ev.play.id, i, code)) });
+    if (code) list.push({ kind: "release", n: names[i], title, icon, code, qr: qrPath(releaseLink(base, ev.play.id, i, code)) });
   }
   short.value = !!urls;
   cards.value = list;

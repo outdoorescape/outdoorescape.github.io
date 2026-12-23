@@ -9,6 +9,7 @@ import "./events/publishMessages.js";
 import "./events/pageMessages.js";
 import "./events/playMessages.js";
 import { challengeOf, findEvent } from "./events/events.js";
+import { eventLabels } from "./play/route.js";
 import { accountsOn } from "./account/config.js";
 import { imposeOn } from "./print/impose.js";
 import { brandOn } from "./print/brand.js";
@@ -115,7 +116,7 @@ const crumbs = computed(() => {
   if (event) list.push({ label: event.name, href: r.view === "event" ? null : `#/event/${event.id}` });
   if (event && r.view === "station") {
     const i = event.stations.findIndex((s) => s.id === r.stationId);
-    if (i >= 0) list.push({ label: `${t("ev.station", { n: i + 1 })} · ${challengeOf(event.stations[i])?.name[lang.value] || ""}` });
+    if (i >= 0) list.push({ label: `${t("ev.station", { n: eventLabels(event, lang.value)[i] })} · ${challengeOf(event.stations[i])?.name[lang.value] || ""}` });
   }
   if (r.view === "teams") list.push({ label: t(r.kind === "hide" ? "ev.teamsHide" : "ev.teamsCards") });
   if (r.view === "publishing") list.push({ label: t("pub.setupHeading") });

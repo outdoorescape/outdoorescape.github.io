@@ -9,6 +9,7 @@ import { CHALLENGES } from "../challenges.js";
 import { lang, t, LANGS } from "../i18n.js";
 import { THEMES } from "../theme.js";
 import { findEvent, settingsOf } from "./events.js";
+import { eventLabels } from "../play/route.js";
 import { buildOrganiserPage, buildPublicPage, challengeLookup, fileNames, pageDefaults, pageProblems } from "./gamepage.js";
 import { SITE } from "../publish/github.js";
 import { sealedPage } from "./seal.js";
@@ -17,6 +18,7 @@ import PublishPanel from "./PublishPanel.vue";
 
 const props = defineProps({ eventId: { type: String, required: true } });
 const event = computed(() => findEvent(props.eventId));
+const stLabels = computed(() => eventLabels(event.value, lang.value));
 
 // The page's fields live on the event, so they travel with its sharing file.
 watchEffect(() => {
@@ -122,7 +124,7 @@ async function downloadOrganisers() {
           <p v-if="!event.stations.length" class="hint">{{ t("gp.noStations") }}</p>
           <div v-for="(st, i) in event.stations" :key="st.id" class="station">
             <div class="head">
-              <span class="no">{{ i + 1 }}</span>
+              <span class="no">{{ stLabels[i] }}</span>
               <input class="icon-in" type="text" v-model="st.icon" placeholder="🔒" :aria-label="t('gp.stIcon')" />
               <input class="title-in" type="text" dir="auto" v-model="st.title" :placeholder="nameOf(st.type)" :aria-label="t('ev.title')" />
               <a class="edit" :href="`#/event/${event.id}/station/${st.id}`" :title="t('gp.stFromTool')">✎</a>

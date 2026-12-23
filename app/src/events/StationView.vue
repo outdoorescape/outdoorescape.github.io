@@ -6,6 +6,7 @@ import "./messages.js";
 import "./flowMessages.js";
 import { lang, t } from "../i18n.js";
 import { challengeOf, findEvent, gameTheme, stationKey, touch } from "./events.js";
+import { eventLabels } from "../play/route.js";
 import PagesBar from "../components/PagesBar.vue";
 
 const props = defineProps({
@@ -42,7 +43,7 @@ onBeforeUnmount(() => {
     <div class="station-bar">
       <a :href="`#/event/${event.id}`">{{ lang === "he" ? "→" : "←" }} {{ t("ev.back", { name: event.name }) }}</a>
       <span class="what">
-        <b>{{ t("ev.station", { n: index + 1 }) }}</b>
+        <b>{{ t("ev.station", { n: eventLabels(event, lang)[index] }) }}</b>
         <template v-if="station.title"> · {{ station.title }}</template>
         · {{ challenge.icon }} {{ challenge.name[lang] }}
       </span>

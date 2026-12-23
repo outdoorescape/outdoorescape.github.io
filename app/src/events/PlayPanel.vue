@@ -7,7 +7,7 @@ import "./flowMessages.js";
 import "./playMessages.js";
 import { lang, t } from "../i18n.js";
 import { challengeOf, settingsOf } from "./events.js";
-import { buildPlay, gameLink, playBase, startLink } from "../play/gamelink.js";
+import { buildPlay, eventLabels, gameLink, playBase, startLink } from "../play/gamelink.js";
 
 const props = defineProps({ event: { type: Object, required: true } });
 
@@ -27,6 +27,7 @@ watch(
   { immediate: true },
 );
 
+const names = computed(() => eventLabels(props.event, lang.value));
 const nameOf = (type) => challengeOf({ type })?.name[props.event.page?.lang || lang.value] || "";
 
 const link = ref("");
@@ -71,7 +72,7 @@ const size = computed(() => (link.value.length / 1000).toFixed(1));
 
     <div class="stations">
       <div v-for="(st, i) in event.stations" :key="st.id" class="st">
-        <span class="no">{{ i + 1 }}</span>
+        <span class="no">{{ names[i] }}</span>
         <label>
           <span>{{ st.title || challengeOf(st)?.name[lang] }} · {{ t("play.stationText") }}</span>
           <textarea dir="auto" rows="2" v-model="st.playText" :placeholder="st.teaser || t('play.stationTextPh')" />

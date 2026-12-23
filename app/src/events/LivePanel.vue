@@ -10,7 +10,7 @@ import { accountsOn } from "../account/config.js";
 import { isRehearsal, listRuns, REHEARSAL_HOURS, startRun } from "../account/runs.js";
 import { tryGameId } from "../play/trymode.js";
 import { saveEvent } from "../account/sync.js";
-import { releaseOf } from "../play/gamelink.js";
+import { eventLabels, releaseOf } from "../play/gamelink.js";
 
 const props = defineProps({ event: { type: Object, required: true } });
 const emit = defineEmits(["try"]);
@@ -53,7 +53,7 @@ async function keep() {
 
 // Stations the organisers open (by a code or a QR card): in a game left up
 // with nobody there, players would wait at them for ever.
-const opensByHand = computed(() => props.event.stations.map((st, i) => (releaseOf(st) ? i + 1 : 0)).filter(Boolean));
+const opensByHand = computed(() => props.event.stations.map((st, i) => (releaseOf(st) ? eventLabels(props.event, lang.value)[i] : "")).filter(Boolean));
 
 // A new run ends the one before of the same game: a rehearsal (of the
 // try-out) and a real run (of the published game) leave each other alone.

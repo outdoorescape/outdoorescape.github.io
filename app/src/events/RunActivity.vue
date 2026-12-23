@@ -11,6 +11,7 @@ import { getActivity } from "../account/runs.js";
 const props = defineProps({
   runId: { type: String, required: true },
   nameOf: { type: Function, required: true }, // station index → its name
+  labelOf: { type: Function, default: (i) => i + 1 }, // station index → what it's called (2, 2א)
   stamp: { type: Number, default: 0 }, // changes when the page reloads its run
 });
 
@@ -34,7 +35,7 @@ const steps = computed(() => {
   if (!f) return [];
   return [
     { label: t("act.opened"), n: f.opened },
-    ...f.solved.map((n, i) => ({ label: t("act.solved", { n: i + 1, name: props.nameOf(i) }), n, reached: f.reached[i] })),
+    ...f.solved.map((n, i) => ({ label: t("act.solved", { n: props.labelOf(i), name: props.nameOf(i) }), n, reached: f.reached[i] })),
     { label: t("act.finished"), n: f.finished },
   ];
 });

@@ -228,7 +228,7 @@ function releaseOn(st) {
   st.releaseCode ||= newReleaseCode();
 }
 function remove(st, i) {
-  if (confirm(t("ev.confirmRemove", { n: i + 1 }))) removeStation(event.value, st.id);
+  if (confirm(t("ev.confirmRemove", { n: labels.value[i] }))) removeStation(event.value, st.id);
 }
 function share() {
   downloadJson(exportEvents([event.value.id]), exportFileName(event.value));
@@ -272,7 +272,7 @@ const reusable = (i) => {
   if (type === "none" || PHONE_LOCKS.has(type)) return [];
   return event.value.stations
     .slice(0, i)
-    .map((x, k) => ({ id: x.id, n: k + 1, type: lockTypeOf(x) }))
+    .map((x, k) => ({ id: x.id, n: labels.value[k], type: lockTypeOf(x) }))
     .filter((x) => x.type === type);
 };
 const opened = (st) => st.id in trying && !!st.code && sameCode(trying[st.id], st.code, lockTypeOf(st));
@@ -725,7 +725,7 @@ const teamGames = computed(() =>
                           <select v-model="st.keyAt">
                             <option value="">{{ t("lock.keyAtNone") }}</option>
                             <option v-for="(x, k) in event.stations.slice(0, i)" :key="x.id" :value="x.id">
-                              {{ t("lock.keyAtStation", { n: k + 1, title: x.title }) }}
+                              {{ t("lock.keyAtStation", { n: labels[k], title: x.title }) }}
                             </option>
                           </select>
                         </label>

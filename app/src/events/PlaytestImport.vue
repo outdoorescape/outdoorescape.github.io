@@ -5,6 +5,7 @@ import { computed, ref } from "vue";
 import "./playtestMessages.js";
 import { lang, t } from "../i18n.js";
 import { events } from "./events.js";
+import { eventLabels } from "../play/route.js";
 import { clock, decodeReport } from "../play/report.js";
 
 const props = defineProps({ data: { type: String, required: true } });
@@ -20,7 +21,9 @@ const kept = computed(() => !!event.value?.playtests?.some((p) => p.at === repor
 const when = computed(() =>
   report.value?.at ? new Date(report.value.at).toLocaleString(lang.value === "he" ? "he-IL" : "en-GB", { dateStyle: "medium", timeStyle: "short" }) : "",
 );
-const nameOf = (i) => event.value?.stations[i]?.title || t("pt.station") + ` ${i + 1}`;
+const names = computed(() => eventLabels(event.value, lang.value));
+const labelOf = (i) => names.value[i] ?? i + 1;
+const nameOf = (i) => event.value?.stations[i]?.title || t("pt.station") + ` ${labelOf(i)}`;
 
 function keep() {
   const ev = event.value;
@@ -51,7 +54,7 @@ function keep() {
         </thead>
         <tbody>
           <tr v-for="(r, i) in report.s" :key="i">
-            <td>{{ i + 1 }}</td>
+            <td>{{ labelOf(i) }}</td>
             <td>{{ nameOf(i) }}</td>
             <td class="num">{{ clock(r[0]) }}</td>
             <td class="num">{{ r[1] || "" }}</td>

@@ -4,9 +4,11 @@
 import { computed } from "vue";
 import "./playtestMessages.js";
 import { lang, t } from "../i18n.js";
+import { eventLabels } from "../play/route.js";
 import { clock, duration, summarize } from "../play/report.js";
 
 const props = defineProps({ event: { type: Object, required: true } });
+const names = computed(() => eventLabels(props.event, lang.value));
 const list = computed(() => props.event.playtests || []);
 const sum = computed(() => summarize(list.value, props.event.stations.length));
 const when = (ms) => new Date(ms).toLocaleString(lang.value === "he" ? "he-IL" : "en-GB", { dateStyle: "medium", timeStyle: "short" });
@@ -37,9 +39,9 @@ function remove(p) {
         </thead>
         <tbody>
           <tr v-for="(s, i) in sum.stations" :key="i" :class="{ slow: i === sum.slowest }">
-            <td>{{ i + 1 }}</td>
+            <td>{{ names[i] ?? i + 1 }}</td>
             <td>
-              {{ event.stations[i]?.icon }} {{ event.stations[i]?.title || t("pt.station") + ` ${i + 1}` }}
+              {{ event.stations[i]?.icon }} {{ event.stations[i]?.title || t("pt.station") + ` ${names[i] ?? i + 1}` }}
               <span v-if="i === sum.slowest" class="tag">🐢 {{ t("pt.slowest") }}</span>
               <div v-if="sum.tooSlow.includes(i)" class="too-slow">💡 {{ t("pt.tooSlow") }}</div>
             </td>
