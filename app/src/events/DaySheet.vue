@@ -45,6 +45,7 @@ const rows = computed(() =>
       lock: type === "none" ? "" : lock ? t(`ev.lockKind.${type}`, { n: lock.size }) : t(`lock.type.${type}`),
       keyFrom: keyFrom >= 0 ? t("ev.day.keyFrom", { n: keyFrom + 1 }) : lock?.reuse >= 0 ? t("ev.day.reuse", { n: lock.reuse + 1 }) : "",
       opens: st.opens?.trim() || "",
+      warmup: !!st.warmup,
       code: codeOf(st),
       answer: st.answer && st.answer !== codeOf(st) ? st.answer : "",
       hints: split(st.hints),
@@ -110,6 +111,7 @@ const bodyStyle = {
               <td>
                 <b>{{ r.icon }} {{ r.title }}</b>
                 <div v-if="r.challenge" class="muted">{{ r.challenge }}</div>
+                <div v-if="r.warmup" class="muted">🔸 {{ t("ev.day.warmup") }}</div>
               </td>
               <td>
                 <div v-if="r.location">{{ r.location }}</div>

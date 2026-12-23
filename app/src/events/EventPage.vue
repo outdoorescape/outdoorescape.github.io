@@ -445,7 +445,7 @@ const teamGames = computed(() =>
             :id="`st-${st.id}`"
             :key="st.id"
             class="station"
-            :class="[flow[i]?.status, { lifted: lifted?.id === st.id }]"
+            :class="[flow[i]?.status, { lifted: lifted?.id === st.id, warmup: st.warmup }]"
           >
             <div class="card">
               <span
@@ -494,6 +494,9 @@ const teamGames = computed(() =>
                 <label v-if="phoneOf(st) !== 'none'" class="night-toggle" :title="t('mix.toggleHint')">
                   <input type="checkbox" :checked="phoneOf(st) !== 'paper'" @change="setPhone(st, $event.target.checked)" /> 📱 {{ t("mix.toggle") }}
                   <span v-if="phoneOf(st) === 'stays'" class="stays">{{ t("mix.stays") }}</span>
+                </label>
+                <label class="night-toggle" :title="t('ev.warmupHint')">
+                  <input type="checkbox" v-model="st.warmup" /> 🔸 {{ t("ev.warmup") }}
                 </label>
                 <label class="night-toggle" :title="t('ev.nightHint')">
                   <input type="checkbox" v-model="st.night" /> 🌙 {{ t("ev.night") }}
@@ -1072,6 +1075,29 @@ label .use-message {
 }
 .station.error {
   border-inline-start-color: var(--err);
+}
+/* A warm-up: a side branch off the route, opening with the station before it. */
+.station.warmup {
+  position: relative;
+  margin-inline-start: 34px;
+  border-style: dashed;
+  border-inline-start: 4px solid var(--copper);
+}
+.station.warmup::before {
+  content: "🔸";
+  position: absolute;
+  inset-inline-start: -30px;
+  top: 14px;
+  font-size: 14px;
+}
+.station.warmup::after {
+  content: "";
+  position: absolute;
+  inset-inline-start: -22px;
+  top: -10px;
+  width: 2px;
+  height: 22px;
+  border-inline-start: 2px dashed var(--copper);
 }
 /* A station picked up: above the others, following the pointer. */
 .station.lifted {
