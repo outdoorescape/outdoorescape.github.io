@@ -3,7 +3,7 @@
 // players' pages get the rule card, the lock-code challenge's card for this
 // answer, so players can work the code out too. The card shows the rule and
 // boxes, never the answer. Its settings come from the station each time.
-import { convert } from "../tools/lockcode/lockcode.js";
+import { convert, GEMATRIA, lettersOf } from "../tools/lockcode/lockcode.js";
 import { stationKey } from "./events.js";
 
 /** Does the station's code still follow from its answer by its rule? */
@@ -36,3 +36,22 @@ export function ruleCardKey(event, st, storage = localStorage, { key: forKey = f
   }
   return key;
 }
+
+/**
+ * How the answer becomes the code, for the organisers' sheets: the method and
+ * its working, a list of parts, each [letters, value]. Gematria: a part a
+ * word, its letters' values summed ("מ40 + ג3 + … = 156"); otherwise a part a
+ * letter ("מ6 ג4 …"). null when the rule doesn't hold.
+ */
+export function ruleWorking(st) {
+  if (!keepsRule(st)) return null;
+  const { steps, code } = convert(st.answer.split("|")[0], { method: st.codeRule });
+  const parts =
+    st.codeRule === "gematria"
+      ? steps.map((x) => ({ terms: lettersOf(x.part).flat().map((c) => [c, String(GEMATRIA[c] || 0)]), total: x.value }))
+      : [{ terms: steps.map((x) => [x.part, x.part === x.value ? "" : x.value]), total: "" }];
+  return { method: st.codeRule, parts, code };
+}
+
+/** The working as one line of text (the terms joined), e.g. for a test or a note. */
+export const workingText = (w) => w.parts.map((p) => p.terms.map(([c, v]) => c + v).join(w.method === "gematria" ? " + " : " ") + (p.total ? ` = ${p.total}` : "")).join(" · ");

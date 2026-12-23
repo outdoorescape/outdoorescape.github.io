@@ -15,7 +15,8 @@ import { shoppingList, shoppingText } from "./shopping.js";
 import { codeOf, locksNeeded } from "./gamepage.js";
 import { lockTypeOf } from "./flow.js";
 import { onPhone, printsPuzzle } from "./mixed.js";
-import { printsRule } from "./codeRule.js";
+import { printsRule, ruleWorking } from "./codeRule.js";
+import "../tools/lockcode/messages.js";
 
 const props = defineProps({
   event: { type: Object, required: true },
@@ -51,6 +52,8 @@ const rows = computed(() =>
       phone: onPhone(props.event, st),
       spare: onPhone(props.event, st) && printsPuzzle(props.event, st),
       rule: printsRule(st),
+      // A code from the answer: how one becomes the other.
+      working: ruleWorking(st),
     };
   }),
 );
@@ -122,6 +125,15 @@ const bodyStyle = {
               <td>
                 <div v-if="r.code" class="code" dir="ltr">{{ r.code }}</div>
                 <div v-if="r.answer">{{ r.answer }}</div>
+                <div v-if="r.working" class="muted working">
+                  {{ t(`lc.m.${r.working.method}`) }}:
+                  <span v-for="(p, i) in r.working.parts" :key="i" class="sum">
+                    <template v-for="([c, v], j) in p.terms" :key="j">
+                      <span v-if="j && r.working.method === 'gematria'"> + </span><span v-else-if="j"> </span><bdi>{{ c }}{{ v }}</bdi>
+                    </template>
+                    <template v-if="p.total"> = <bdi>{{ p.total }}</bdi></template>
+                  </span>
+                </div>
               </td>
               <td>
                 <div v-for="(h, j) in r.hints" :key="j">{{ j + 1 }}. {{ h }}</div>
@@ -193,5 +205,11 @@ th {
   font-weight: 800;
   font-size: 1.25em;
   letter-spacing: 0.06em;
+}
+.working {
+  font-size: 0.85em;
+}
+.working .sum + .sum::before {
+  content: " · ";
 }
 </style>

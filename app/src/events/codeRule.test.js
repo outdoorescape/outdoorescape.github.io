@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { keepsRule, printsRule, ruleCardKey, ruleHolds } from "./codeRule.js";
+import { keepsRule, printsRule, ruleCardKey, ruleHolds, ruleWorking, workingText } from "./codeRule.js";
 import { convert } from "../tools/lockcode/lockcode.js";
 
 describe("a lock code worked out from the answer", () => {
@@ -29,5 +29,12 @@ describe("a lock code worked out from the answer", () => {
     expect(ruleCardKey({ id: "e1" }, noCard, storage, { key: true })).toMatch(/\.rule$/);
     expect(ruleCardKey({ id: "e1" }, { ...noCard, code: "1" }, storage, { key: true })).toBe(null);
     expect(keepsRule({ ...st, type: "lock-code" })).toBe(false);
+  });
+  it("shows the organisers how the answer becomes the code", () => {
+    const gift = { id: "g", type: "symbols", answer: "מגנזיום", code: "156", codeRule: "gematria" };
+    expect(workingText(ruleWorking(gift))).toBe("מ40 + ג3 + נ50 + ז7 + י10 + ו6 + מ40 = 156");
+    expect(ruleWorking(gift).parts[0].terms[0]).toEqual(["מ", "40"]);
+    expect(workingText(ruleWorking(st))).toMatch(/^מ\d ג\d ד\d ל\d$/);
+    expect(ruleWorking({ ...gift, code: "1" })).toBe(null);
   });
 });
