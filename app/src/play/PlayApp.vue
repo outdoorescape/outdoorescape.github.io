@@ -881,7 +881,7 @@ window.addEventListener("hashchange", async () => {
         <template v-else>
           <h2><span class="num">{{ labels[i] }}</span> 🔒 {{ w.station(labels[i]) }}<small v-if="isWarm(i)" class="warm-tag">🔸 {{ w.warmUp }}</small></h2>
           <p v-if="whereNext(i)" class="where">📍 {{ whereNext(i) }}</p>
-          <template v-if="state.boxes[i] && keyOf(i) >= 0 && !state.open[keyOf(i)] && !state.solved[keyOf(i)]">
+          <template v-if="state.boxes[i] && !isWarm(i) && keyOf(i) >= 0 && !state.open[keyOf(i)] && !state.solved[keyOf(i)]">
             <p class="muted">{{ w.needPrevious(labels[keyOf(i)]) }}</p>
             <form class="answer" @submit.prevent="tryPrevious(i)">
               <input v-model="prevTyped[i]" dir="auto" autocomplete="off" :placeholder="w.answerPlaceholder" />
