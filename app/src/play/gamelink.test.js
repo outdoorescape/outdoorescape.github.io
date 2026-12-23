@@ -262,6 +262,14 @@ describe("phone game links", () => {
     expect(link.length).toBeLessThan(900);
   }, 30000);
 
+  it("tells a scanned station which stations are warm-ups", async () => {
+    const ev = event();
+    ev.stations[1].warmup = true;
+    const built = await buildPlay(ev);
+    const read = await readHash(new URL(await stationLink("https://x/play.html", built, 2)).hash);
+    expect(read.data.wu).toEqual([1]);
+  }, 30000);
+
   it("asks for a start code when there is one", async () => {
     const ev = event();
     ev.play.startCode = "Shalom";

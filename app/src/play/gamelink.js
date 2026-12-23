@@ -465,8 +465,9 @@ export async function tryLink(base, id, built, test) {
 }
 /** The link for one station's QR code: just that station, plus the game's name. */
 export async function stationLink(base, built, i) {
-  const { id, t, l, th, n } = built.meta;
-  return `${base}#q=${await packLink({ id, t, l, th, n, i }, [built.boxes[i]])}`;
+  const { id, t, l, th, n, wu } = built.meta;
+  // The warm-ups too, so a phone that only scans stations names and opens them right.
+  return `${base}#q=${await packLink({ id, t, l, th, n, i, ...(wu ? { wu } : {}) }, [built.boxes[i]])}`;
 }
 /** The start link for QR mode: the game with only its first station. */
 export async function startLink(base, built) {

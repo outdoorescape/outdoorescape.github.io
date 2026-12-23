@@ -193,7 +193,11 @@ async function readAddress() {
     s.forEach((box, i) => box && (state.boxes[i] = box));
   } else {
     if (!state.meta) state.meta = { v: 1, id: d.id, t: d.t, l: d.l, th: d.th, n: d.n, in: "" };
+    if (d.wu && !state.meta.wu) state.meta.wu = d.wu;
     state.boxes[d.i] = d.p;
+    // Scanned here: if the station before it was solved on another phone,
+    // this one asks for that answer.
+    state.scanned = { ...state.scanned, [d.i]: 1 };
     scrollTo.value = d.i;
   }
   if (!tester.value) localStorage.setItem("outdoorescape.play.last", d.id);
@@ -881,7 +885,7 @@ window.addEventListener("hashchange", async () => {
         <template v-else>
           <h2><span class="num">{{ labels[i] }}</span> 🔒 {{ w.station(labels[i]) }}<small v-if="isWarm(i)" class="warm-tag">🔸 {{ w.warmUp }}</small></h2>
           <p v-if="whereNext(i)" class="where">📍 {{ whereNext(i) }}</p>
-          <template v-if="state.boxes[i] && !isWarm(i) && keyOf(i) >= 0 && !state.open[keyOf(i)] && !state.solved[keyOf(i)]">
+          <template v-if="state.boxes[i] && state.scanned?.[i] && !isWarm(i) && keyOf(i) >= 0 && !state.open[keyOf(i)] && !state.solved[keyOf(i)]">
             <p class="muted">{{ w.needPrevious(labels[keyOf(i)]) }}</p>
             <form class="answer" @submit.prevent="tryPrevious(i)">
               <input v-model="prevTyped[i]" dir="auto" autocomplete="off" :placeholder="w.answerPlaceholder" />
