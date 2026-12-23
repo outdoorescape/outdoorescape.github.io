@@ -171,10 +171,10 @@ const messageForAnswer = (i) => flow.value[i]?.issues.find((x) => x.code === "fl
 function useMessage(i) {
   event.value.stations[i].answer = messageForAnswer(i);
 }
-const flow = computed(() => (event.value ? (settingsSeen.value, checkFlow(event.value.stations, { empty, messageOf })) : []));
+const flow = computed(() => (event.value ? (settingsSeen.value, checkFlow(event.value.stations, { empty, messageOf, labels: labels.value })) : []));
 const problems = computed(() =>
   flow.value
-    .flatMap((f, i) => f.issues.map((x) => ({ ...x, n: i + 1 })))
+    .flatMap((f, i) => f.issues.map((x) => ({ ...x, i, n: labels.value[i] })))
     .sort((a, b) => (a.level === b.level ? 0 : a.level === "error" ? -1 : 1)),
 );
 const label = (st) => st.title || challengeOf(st)?.name[lang.value] || "";
@@ -540,7 +540,7 @@ const teamGames = computed(() =>
         <ul v-if="problems.length" class="problems">
           <li v-for="(p, j) in problems" :key="j" :class="p.level">
             <b>{{ t("ev.station", { n: p.n }) }}:</b> {{ t("problem." + p.code, p) }}
-            <button v-if="p.code === 'flow-no-answer' && p.message" class="use-message" @click="useMessage(p.n - 1)">{{ t("flow.useMessage") }}</button>
+            <button v-if="p.code === 'flow-no-answer' && p.message" class="use-message" @click="useMessage(p.i)">{{ t("flow.useMessage") }}</button>
           </li>
         </ul>
         <p v-else class="all-good">✓ {{ t("flow.allGood") }}</p>

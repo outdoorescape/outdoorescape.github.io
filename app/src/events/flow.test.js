@@ -25,6 +25,11 @@ describe("game flow", () => {
     expect(r.map((x) => x.status)).toEqual(["ok", "ok", "ok", "ok"]);
   });
 
+  it("names stations by their labels when given", () => {
+    const r = checkFlow([st("1", { opens: "Pouch" }), st("2", { opens: "pouch", warmup: true }), st("3")], { labels: ["1", "1a", "2"] });
+    expect(r[0].issues[0]).toMatchObject({ code: "flow-same-opens", list: "1, 1a" });
+  });
+
   it("finds two stations that open the same thing", () => {
     const r = checkFlow([st("1", { opens: "Pouch 1" }), st("2", { opens: " pouch  1 " }), st("3")]);
     expect(r[0].issues[0]).toMatchObject({ code: "flow-same-opens", list: "1, 2" });

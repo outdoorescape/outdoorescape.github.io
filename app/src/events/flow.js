@@ -14,14 +14,15 @@ const norm = (s) => String(s ?? "").trim().toLowerCase().replace(/\s+/g, " ");
 /**
  * stations: the event's stations. empty: ids of stations whose tool has
  * nothing to print (a problem in the tool). messageOf(station): the message
- * its puzzle gives the players, when its tool has one.
+ * its puzzle gives the players, when its tool has one. labels: what each
+ * station is called in the messages (1, 2, 2א), by place in the list unless given.
  * Returns one { status: ok|warn|error, issues: [{ level, code, ... }] } per station.
  */
-export function checkFlow(stations, { empty = new Set(), messageOf = () => "" } = {}) {
+export function checkFlow(stations, { empty = new Set(), messageOf = () => "", labels = stations.map((_, i) => i + 1) } = {}) {
   const opens = new Map();
   stations.forEach((st, i) => {
     const key = norm(st.opens);
-    if (key) opens.set(key, [...(opens.get(key) || []), i + 1]);
+    if (key) opens.set(key, [...(opens.get(key) || []), labels[i]]);
   });
   // Warm-ups open nothing, and the route ends at its last main station.
   const warm = warmUps(stations);
@@ -45,7 +46,7 @@ export function checkFlow(stations, { empty = new Set(), messageOf = () => "" } 
     if (lock === "key") {
       const j = keyHolder(stations, st);
       if (j < 0) issues.push({ level: "warn", code: "flow-key-where" });
-      else if (j >= i) issues.push({ level: "error", code: "flow-key-later", n: j + 1 });
+      else if (j >= i) issues.push({ level: "error", code: "flow-key-later", n: labels[j] });
     }
     if (message && !answerReached(message, st.answer)) issues.push({ level: "warn", code: "flow-answer-not-in-message", message, answer: st.answer });
     if (!norm(st.opens) && i < last && !warm.includes(i)) issues.push({ level: "warn", code: "flow-no-opens" });
