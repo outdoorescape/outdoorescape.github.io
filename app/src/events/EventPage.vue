@@ -2,7 +2,7 @@
 // One event: the game's flow at a glance, then tabs for its stations,
 // printing, its web pages and sharing.
 import { computed, nextTick, reactive, ref } from "vue";
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Award, GripVertical, BookOpen, Check, ClipboardList, Copy, Download, ListTodo, PartyPopper, Pencil, Printer, Tag, Trash2 } from "lucide-vue-next";
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Award, GripVertical, BookOpen, Check, ClipboardList, Copy, Download, Hourglass, KeyRound, ListTodo, MapPin, Moon, PartyPopper, Pencil, Printer, Smartphone, Tag, Trash2 } from "lucide-vue-next";
 import "./messages.js";
 import "./pageMessages.js";
 import "./flowMessages.js";
@@ -497,23 +497,31 @@ const teamGames = computed(() =>
                   <label><span>{{ t("ev.location") }}</span><input type="text" dir="auto" v-model="st.location" :placeholder="t('ev.locationPlaceholder')" /></label>
                   <label><span>{{ t("ev.opens") }}</span><input type="text" dir="auto" v-model="st.opens" :placeholder="t('ev.opensPlaceholder')" /></label>
                 </div>
-                <label v-if="phoneOf(st) !== 'none'" class="night-toggle" :title="t('mix.toggleHint')">
-                  <input type="checkbox" :checked="phoneOf(st) !== 'paper'" @change="setPhone(st, $event.target.checked)" /> 📱 {{ t("mix.toggle") }}
-                  <span v-if="phoneOf(st) === 'stays'" class="stays">{{ t("mix.stays") }}</span>
-                </label>
-                <label class="night-toggle" :title="t('ev.warmupHint')">
-                  <input type="checkbox" v-model="st.warmup" /> 🔸 {{ t("ev.warmup") }}
-                </label>
-                <label class="night-toggle" :title="t('ev.nightHint')">
-                  <input type="checkbox" v-model="st.night" /> 🌙 {{ t("ev.night") }}
-                </label>
-                <label class="night-toggle" :title="t('arrive.hint')">
-                  <input type="checkbox" v-model="st.arrive" @change="st.arrive && (st.release = false)" /> 📍 {{ t("arrive.toggle") }}
-                </label>
+                <!-- How the station plays: one row of chips, the full story in each one's tooltip. -->
+                <div class="opt-chips">
+                  <label v-if="phoneOf(st) !== 'none'" class="opt-chip" :data-tip="`${t('mix.toggle')}: ${t('mix.toggleHint')}`" :aria-label="t('mix.toggle')">
+                    <input type="checkbox" :checked="phoneOf(st) !== 'paper'" @change="setPhone(st, $event.target.checked)" />
+                    <Smartphone :size="15" /> {{ t("ev.chip.phone") }}
+                  </label>
+                  <label class="opt-chip" :data-tip="`${t('ev.warmup')}: ${t('ev.warmupHint')}`" :aria-label="t('ev.warmup')">
+                    <input type="checkbox" v-model="st.warmup" />
+                    <Hourglass :size="15" /> {{ t("ev.chip.warmup") }}
+                  </label>
+                  <label class="opt-chip" :data-tip="`${t('ev.night')}: ${t('ev.nightHint')}`" :aria-label="t('ev.night')">
+                    <input type="checkbox" v-model="st.night" />
+                    <Moon :size="15" /> {{ t("ev.chip.night") }}
+                  </label>
+                  <label class="opt-chip" :data-tip="`${t('arrive.toggle')}: ${t('arrive.hint')}`" :aria-label="t('arrive.toggle')">
+                    <input type="checkbox" v-model="st.arrive" @change="st.arrive && (st.release = false)" />
+                    <MapPin :size="15" /> {{ t("ev.chip.arrive") }}
+                  </label>
+                  <label class="opt-chip" :data-tip="`${t('release.toggle')}: ${t('release.hint')}`" :aria-label="t('release.toggle')">
+                    <input type="checkbox" v-model="st.release" @change="releaseOn(st)" />
+                    <KeyRound :size="15" /> {{ t("ev.chip.release") }}
+                  </label>
+                </div>
+                <p v-if="phoneOf(st) === 'stays'" class="stays">📱 {{ t("mix.stays") }}</p>
                 <GpsPlace v-if="st.arrive" :station="st" mode="arrive" />
-                <label class="night-toggle" :title="t('release.hint')">
-                  <input type="checkbox" v-model="st.release" @change="releaseOn(st)" /> 🔓 {{ t("release.toggle") }}
-                </label>
                 <div v-if="st.release" class="release">
                   <span>{{ t("release.code") }}: <b class="release-code" dir="ltr">{{ st.releaseCode }}</b></span>
                   <button class="ghost small" @click="st.releaseCode = newReleaseCode()">{{ t("release.new") }}</button>
@@ -781,14 +789,8 @@ const teamGames = computed(() =>
   color: var(--muted);
   font-size: 12px;
 }
-.night-toggle {
-  display: inline-flex;
-  flex-direction: row;
-  color: inherit;
-  align-items: center;
-  gap: 6px;
-  font-size: 14px;
-  margin: 4px 0;
+.opt-chips + .stays {
+  margin: 0 0 4px;
 }
 .event-page {
   max-width: 940px;

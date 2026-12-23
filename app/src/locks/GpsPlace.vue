@@ -46,36 +46,32 @@ function useHere() {
 
 <template>
   <div class="gps">
-    <div class="fields">
-      <label class="where">
-        <span>{{ t("gps.place") }}</span>
-        <input type="text" dir="ltr" class="mono" v-model="st[placeKey]" :placeholder="t('gps.placeHint')" />
+    <!-- One row: the place, how close, ways to set it, and the options. -->
+    <div class="line">
+      <input
+        type="text" dir="ltr" class="mono where" v-model="st[placeKey]"
+        :placeholder="t('gps.placeHint')" :aria-label="t('gps.place')" :title="t('gps.place')"
+      />
+      <select v-model.number="st[radiusKey]" :aria-label="t('gps.radius')" :title="t('gps.radius')">
+        <option v-for="r in RADII" :key="r" :value="r">{{ t("gps.metres", { r }) }}</option>
+      </select>
+      <button type="button" class="small" :class="{ primary: !point && !mapOpen }" :aria-expanded="mapOpen" @click="mapOpen = !mapOpen">🗺 {{ t(mapOpen ? "map.close" : "map.open") }}</button>
+      <button type="button" class="small" @click="useHere" :disabled="locating === 'looking'">📍 {{ t("gps.here") }}</button>
+      <a v-if="mapUrl" :href="mapUrl" target="_blank" rel="noopener" :title="t('gps.map')">↗</a>
+      <label v-if="mode === 'arrive'" class="opt-chip" :data-tip="t('arrive.show')">
+        <input type="checkbox" v-model="showWay" /> 🧭 {{ t("arrive.showShort") }}
       </label>
-      <label>
-        <span>{{ t("gps.radius") }}</span>
-        <select v-model.number="st[radiusKey]">
-          <option v-for="r in RADII" :key="r" :value="r">{{ t("gps.metres", { r }) }}</option>
-        </select>
+      <label v-else class="opt-chip" :data-tip="t('gps.hotCold')">
+        <input type="checkbox" v-model="st.hotCold" /> 🔥 {{ t("gps.hotColdShort") }}
       </label>
+      <span class="tip-i" tabindex="0" role="note" :data-tip="t(mode === 'arrive' ? 'arrive.how' : 'gps.how')" :aria-label="t(mode === 'arrive' ? 'arrive.how' : 'gps.how')">i</span>
     </div>
-    <div class="row">
-      <button type="button" :class="{ primary: !point && !mapOpen }" :aria-expanded="mapOpen" @click="mapOpen = !mapOpen">🗺 {{ t(mapOpen ? "map.close" : "map.open") }}</button>
-      <button type="button" @click="useHere" :disabled="locating === 'looking'">📍 {{ t("gps.here") }}</button>
-      <a v-if="mapUrl" :href="mapUrl" target="_blank" rel="noopener">↗ {{ t("gps.map") }}</a>
+    <p v-if="(st[placeKey] && !point) || locating" class="status">
       <span v-if="st[placeKey] && !point" class="bad">{{ t("gps.unreadable") }}</span>
       <span v-if="locating" class="note">{{ t(`gps.locating.${locating.split(":")[0]}`, { acc: locating.split(":")[1] }) }}</span>
-    </div>
+    </p>
     <MapPick v-if="mapOpen" :point="point" :radius="st[radiusKey]" @pick="picked" />
     <p v-if="st[radiusKey] < 15" class="warn">{{ t("gps.tight") }}</p>
-    <label v-if="mode === 'arrive'" class="check">
-      <input type="checkbox" v-model="showWay" />
-      <span>{{ t("arrive.show") }}</span>
-    </label>
-    <label v-else class="check">
-      <input type="checkbox" v-model="st.hotCold" />
-      <span>{{ t("gps.hotCold") }}</span>
-    </label>
-    <p class="note">{{ t(mode === "arrive" ? "arrive.how" : "gps.how") }}</p>
   </div>
 </template>
 
@@ -83,36 +79,34 @@ function useHere() {
 .gps {
   display: flex;
   flex-direction: column;
+  gap: 6px;
+  margin: 4px 0;
+}
+.line {
+  display: flex;
   gap: 8px;
-}
-.fields {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-.fields label {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  font-size: 12px;
-  color: var(--muted);
-}
-.where {
-  flex: 1;
-  min-width: 220px;
-}
-.mono {
-  font-family: ui-monospace, Menlo, monospace;
-}
-.row {
-  display: flex;
-  gap: 12px;
   align-items: center;
   flex-wrap: wrap;
   font-size: 13px;
 }
-.note {
+.line .where {
+  flex: 1 1 190px;
+  width: auto;
+  min-width: 150px;
+}
+.line select {
+  width: auto;
+  flex: none;
+}
+.mono {
+  font-family: ui-monospace, Menlo, monospace;
+}
+.status {
+  display: flex;
+  gap: 12px;
   margin: 0;
+}
+.note {
   font-size: 12px;
   color: var(--muted);
   line-height: 1.5;
@@ -125,11 +119,5 @@ function useHere() {
 .bad {
   color: var(--err);
   font-size: 12px;
-}
-.check {
-  display: flex;
-  gap: 8px;
-  align-items: flex-start;
-  font-size: 14px;
 }
 </style>

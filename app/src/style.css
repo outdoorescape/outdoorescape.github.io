@@ -176,3 +176,102 @@ select {
 .imposed-cut.h .a { left: 7mm; }
 .imposed-cut.h .m { left: 50%; }
 .imposed-cut.h .b { right: 7mm; }
+
+/* Options as small chips in a row, lit when on (a checkbox inside), each
+   with a quick explanation in data-tip: on hover or keyboard focus. */
+.opt-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0 4px;
+}
+/* (in a row too, over a component's own label rules) */
+.opt-chip,
+.opt-chips > .opt-chip {
+  position: relative;
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 13px;
+  color: var(--muted);
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+.opt-chip:hover {
+  border-color: var(--copper);
+}
+.opt-chip input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+.opt-chip:has(input:checked) {
+  background: color-mix(in srgb, var(--copper) 14%, transparent);
+  border-color: var(--copper);
+  color: inherit;
+  font-weight: 600;
+}
+/* Its quick explanation: on hover or keyboard focus, below the chip. */
+.opt-chip[data-tip]::after,
+.tip-i[data-tip]::after {
+  content: attr(data-tip);
+  position: absolute;
+  inset-inline-start: 0;
+  top: calc(100% + 6px);
+  z-index: 5;
+  width: max-content;
+  max-width: min(320px, 70vw);
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: var(--bg-inverse);
+  color: var(--ink-inverse);
+  font-size: 12.5px;
+  font-weight: 400;
+  line-height: 1.45;
+  white-space: normal;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+  display: none;
+  pointer-events: none;
+}
+.opt-chip:hover::after,
+.opt-chip:has(input:focus-visible)::after,
+.tip-i:hover::after,
+.tip-i:focus-visible::after {
+  display: block;
+  animation: tip-in 0.12s 0.2s both;
+}
+@keyframes tip-in {
+  from {
+    opacity: 0;
+  }
+}
+.opt-chip:has(input:focus-visible) {
+  outline: 2px solid var(--copper);
+  outline-offset: 2px;
+}
+/* ⓘ: a quick explanation in its data-tip, instead of a paragraph. */
+.tip-i {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  font: 700 12px/1 system-ui, sans-serif;
+  cursor: help;
+  outline: none;
+}
+.tip-i:hover,
+.tip-i:focus-visible {
+  border-color: var(--copper);
+  color: var(--copper);
+}
