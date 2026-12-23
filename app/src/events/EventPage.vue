@@ -1,8 +1,8 @@
 <script setup>
 // One event: the game's flow at a glance, then tabs for its stations,
 // printing, its web pages and sharing.
-import { computed, nextTick, reactive, ref } from "vue";
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Award, GripVertical, BookOpen, Check, ClipboardList, Copy, Download, Hourglass, KeyRound, ListTodo, MapPin, Moon, PartyPopper, Pencil, Printer, Smartphone, Tag, Trash2 } from "lucide-vue-next";
+import { computed, nextTick, reactive, ref, watch } from "vue";
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Award, GripVertical, BookOpen, Check, ClipboardList, Copy, ChevronDown, ChevronsDownUp, ChevronsUpDown, Download, Hourglass, KeyRound, ListTodo, MapPin, Moon, PartyPopper, Pencil, Printer, Smartphone, Tag, Trash2 } from "lucide-vue-next";
 import "./messages.js";
 import "./pageMessages.js";
 import "./flowMessages.js";
@@ -244,6 +244,7 @@ function removeEvent() {
 const leave = () => (location.hash = "#/events");
 function goTo(st) {
   tab.value = "stations";
+  if (folded.value.has(st.id)) toggleFold(st);
   requestAnimationFrame(() => document.getElementById(`st-${st.id}`)?.scrollIntoView({ behavior: "smooth", block: "center" }));
 }
 
@@ -335,6 +336,33 @@ const labels = computed(() => {
   const list = event.value?.stations || [];
   return stationLabels(list.length, warmUps(list), (event.value?.page?.lang || lang.value) === "he" ? "he" : "en");
 });
+// Folded station cards: one line each. Remembered per event on this computer.
+const foldKey = (id) => `outdoorescape.fold.${id}`;
+const folded = ref(new Set());
+watch(
+  () => event.value?.id,
+  (id) => {
+    try {
+      folded.value = new Set(id ? JSON.parse(localStorage.getItem(foldKey(id)) || "[]") : []);
+    } catch {
+      folded.value = new Set();
+    }
+  },
+  { immediate: true },
+);
+function keepFolds(set) {
+  folded.value = set;
+  localStorage.setItem(foldKey(event.value.id), JSON.stringify([...set]));
+}
+const isFolded = (st) => folded.value.has(st.id);
+function toggleFold(st) {
+  const set = new Set(folded.value);
+  if (!set.delete(st.id)) set.add(st.id);
+  keepFolds(set);
+}
+const allFolded = computed(() => !!event.value?.stations.length && event.value.stations.every((x) => folded.value.has(x.id)));
+const foldAll = (on) => keepFolds(new Set(on ? event.value.stations.map((x) => x.id) : []));
+
 // The overview map: the route's main stations, each with its warm-ups
 // hanging below it. [{ main: index, warm: [indexes] }]
 const groups = computed(() => {
@@ -560,13 +588,18 @@ const teamGames = computed(() =>
           <span>📱 {{ t("mix.phone", { n: mix.phone }) }}</span>
           <span class="hint">{{ t(mix.phone ? "mix.hint" : "mix.could", { n: mix.could }) }}</span>
         </p>
+        <div v-if="event.stations.length > 1" class="fold-bar">
+          <button class="ghost small" @click="foldAll(!allFolded)">
+            <component :is="allFolded ? ChevronsUpDown : ChevronsDownUp" :size="15" /> {{ t(allFolded ? "ev.unfoldAll" : "ev.foldAll") }}
+          </button>
+        </div>
         <TransitionGroup ref="listEl" tag="ol" name="st" class="stations" :class="{ moving: !!lifted }">
           <li
             v-for="(st, i) in event.stations"
             :id="`st-${st.id}`"
             :key="st.id"
             class="station"
-            :class="[flow[i]?.status, { lifted: lifted?.id === st.id, warmup: st.warmup }]"
+            :class="[flow[i]?.status, { lifted: lifted?.id === st.id, warmup: st.warmup, folded: isFolded(st) }]"
           >
             <div class="card">
               <span
@@ -574,7 +607,7 @@ const teamGames = computed(() =>
                 :title="t('flow.drag')"
                 @pointerdown="lift(i, $event)"
               ><GripVertical :size="18" /></span>
-              <a :href="`#/event/${event.id}/station/${st.id}`" class="thumb-link" :title="t('ev.edit')">
+              <a v-show="!isFolded(st)" :href="`#/event/${event.id}/station/${st.id}`" class="thumb-link" :title="t('ev.edit')">
                 <StationThumb
                   v-if="challengeOf(st)?.component"
                   :component="challengeOf(st).component"
@@ -585,6 +618,13 @@ const teamGames = computed(() =>
               </a>
               <div class="main">
                 <div class="head">
+                  <button
+                    class="ghost small icon-only fold"
+                    :aria-expanded="!isFolded(st)"
+                    :title="t(isFolded(st) ? 'ev.unfold' : 'ev.fold')"
+                    :aria-label="t(isFolded(st) ? 'ev.unfold' : 'ev.fold')"
+                    @click="toggleFold(st)"
+                  ><ChevronDown :size="16" /></button>
                   <input
                     class="no"
                     type="text"
@@ -605,6 +645,20 @@ const teamGames = computed(() =>
                     <button class="ghost small icon-only danger" @click="remove(st, i)" :title="t('ev.remove')" :aria-label="t('ev.remove')"><Trash2 :size="15" /></button>
                   </span>
                 </div>
+                <!-- Folded: one line, and a click opens it. -->
+                <button v-if="isFolded(st)" type="button" class="sum" @click="toggleFold(st)">
+                  <span class="sum-kind">{{ challengeOf(st)?.name[lang] }}</span>
+                  <span v-if="st.location">📍 {{ st.location }}</span>
+                  <span v-if="st.opens">{{ lang === "he" ? "←" : "→" }} {{ st.opens }}</span>
+                  <span class="sum-icons">
+                    <Smartphone v-if="phoneOf(st) !== 'paper' && phoneOf(st) !== 'none'" :size="14" />
+                    <Hourglass v-if="st.warmup" :size="14" />
+                    <Moon v-if="st.night" :size="14" />
+                    <MapPin v-if="st.arrive" :size="14" />
+                    <KeyRound v-if="st.release" :size="14" />
+                  </span>
+                </button>
+                <div v-show="!isFolded(st)" class="body">
                 <div class="kind">{{ challengeOf(st)?.icon }} {{ challengeOf(st)?.name[lang] }}</div>
                 <p v-if="keysIn(event.stations, st).length" class="keys-here">{{ t("lock.keysHere", { list: keysIn(event.stations, st).join(", ") }) }}</p>
                 <div class="fields">
@@ -734,6 +788,7 @@ const teamGames = computed(() =>
                   <p v-else-if="st.codeRule && st.code" class="rule-note warn">⚠️ {{ t("rule.stale", { how: t(`lc.m.${st.codeRule}`) }) }}</p>
                   <label><span>{{ t("gp.stHints") }}</span><textarea dir="auto" rows="2" v-model="st.hints" /></label>
                 </details>
+                </div>
               </div>
             </div>
           </li>
@@ -1336,6 +1391,59 @@ label .use-message {
   display: flex;
   align-items: center;
   gap: 8px;
+}
+/* Folding: the arrow turns, and a folded card is one line. */
+.head .fold {
+  flex: none;
+  padding: 2px;
+  color: var(--muted);
+}
+.head .fold .lucide {
+  transition: transform 0.15s;
+}
+.station.folded .head .fold .lucide {
+  transform: rotate(-90deg); /* points on, the way the page reads */
+}
+[dir="rtl"] .station.folded .head .fold .lucide {
+  transform: rotate(90deg);
+}
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.station.folded {
+  padding-block: 8px;
+}
+.sum {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  text-align: start;
+  cursor: pointer;
+}
+.sum:hover {
+  color: var(--rock);
+}
+.sum-kind {
+  font-weight: 600;
+}
+.sum-icons {
+  display: inline-flex;
+  gap: 6px;
+  color: var(--copper);
+}
+.fold-bar {
+  display: flex;
+  justify-content: flex-end;
+  margin: 0 0 6px;
 }
 .head .no {
   flex: none;
