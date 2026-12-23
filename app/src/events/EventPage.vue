@@ -362,6 +362,13 @@ function toggleFold(st) {
 }
 const allFolded = computed(() => !!event.value?.stations.length && event.value.stations.every((x) => folded.value.has(x.id)));
 const foldAll = (on) => keepFolds(new Set(on ? event.value.stations.map((x) => x.id) : []));
+// Folded stations that have something to fix: counted on the bar, and opened together.
+const foldedIssues = computed(() => (event.value?.stations || []).filter((x, i) => folded.value.has(x.id) && flow.value[i]?.status !== "ok"));
+function openIssues() {
+  const set = new Set(folded.value);
+  for (const x of foldedIssues.value) set.delete(x.id);
+  keepFolds(set);
+}
 
 // The overview map: the route's main stations, each with its warm-ups
 // hanging below it. [{ main: index, warm: [indexes] }]
@@ -592,6 +599,9 @@ const teamGames = computed(() =>
           <span class="hint">{{ t(mix.phone ? "mix.hint" : "mix.could", { n: mix.could }) }}</span>
         </p>
         <div v-if="event.stations.length > 1" class="fold-bar">
+          <button v-if="foldedIssues.length" class="ghost small fold-issues" @click="openIssues">
+            ⚠️ {{ t("ev.foldedIssues", { n: foldedIssues.length }) }}
+          </button>
           <button class="ghost small" @click="foldAll(!allFolded)">
             <component :is="allFolded ? ChevronsUpDown : ChevronsDownUp" :size="15" /> {{ t(allFolded ? "ev.unfoldAll" : "ev.foldAll") }}
           </button>
@@ -653,6 +663,7 @@ const teamGames = computed(() =>
                   <span class="sum-kind">{{ challengeOf(st)?.name[lang] }}</span>
                   <span v-if="st.location">📍 {{ st.location }}</span>
                   <span v-if="st.opens">{{ lang === "he" ? "←" : "→" }} {{ st.opens }}</span>
+                  <span v-if="flow[i]?.issues.length" class="sum-warn" :class="flow[i].status">⚠️ {{ t("problem." + flow[i].issues[0].code, flow[i].issues[0]) }}</span>
                   <span class="sum-icons">
                     <Smartphone v-if="phoneOf(st) !== 'paper' && phoneOf(st) !== 'none'" :size="14" />
                     <Hourglass v-if="st.warmup" :size="14" />
@@ -1446,6 +1457,16 @@ label .use-message {
   display: inline-flex;
   gap: 6px;
   color: var(--copper);
+}
+.fold-issues {
+  color: var(--warn);
+  margin-inline-end: auto;
+}
+.sum-warn {
+  color: var(--warn);
+}
+.sum-warn.error {
+  color: var(--err);
 }
 .fold-bar {
   display: flex;
