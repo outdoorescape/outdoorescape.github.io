@@ -13,8 +13,9 @@ const props = defineProps({
   role: { type: String, required: true }, // the sheets wanted here: puzzle | key
   places: { type: Array, default: () => [] }, // where each page goes: line k for page k, or one for all
   night: { type: Boolean, default: false }, // an evening station: cards read by torchlight
+  warmup: { type: Boolean, default: false }, // a warm-up: its pages say so, for whoever hands them out
 });
-provide("stationTag", props.tag ? t("ev.tag", { n: props.number }) : "");
+provide("stationTag", props.tag ? [t("ev.tag", { n: props.number }), props.warmup ? t("ev.tagWarm") : ""].filter(Boolean).join(" · ") : "");
 // The station's pages (each PrintSheet signs in here), to number them and
 // to give each its place.
 provide("stationCards", {
