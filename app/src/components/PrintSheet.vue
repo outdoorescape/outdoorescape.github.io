@@ -99,6 +99,13 @@ const brandStyle = computed(() => {
   return { bottom: mm(Math.max(1.5, band.value - h / 2)), height: mm(h), fontSize: mm(h * 0.62) };
 });
 
+// A night card's glow-sticker spot: inside the frame (1.2 mm thick, at the
+// cut line), at the top, on the side away from the place.
+const glowStyle = computed(() => {
+  const h = Math.max(3.5, Math.min(6, props.geo.marginY - cutAt.value - 2.2));
+  return { top: mm(cutAt.value + 1.8), insetInlineEnd: mm(cutAt.value + 3), height: mm(h), fontSize: mm(Math.min(2.6, h * 0.5)) };
+});
+
 // Where the page goes, in the top margin, the way the Timna cards show it.
 const placeStyle = computed(() => {
   const h = Math.min(5, props.geo.marginY * 0.55);
@@ -151,7 +158,11 @@ const titleStyle = computed(() => ({
     <div v-if="team" class="team-mark" :style="{ top: mm(cutAt + 1.6), '--team': team.colour }">
       <span class="team-shape">{{ team.mark }}</span> {{ team.name }}
     </div>
-    <div v-if="night" class="glow-spot" :style="{ top: mm(Math.max(2, band - 7)) }" aria-hidden="true">✦</div>
+    <!-- A place for a glow-in-the-dark sticker, to find the card in the dark:
+         inside the card's frame, in the band above the content, and named. -->
+    <div v-if="night" class="glow-spot" :style="glowStyle">
+      <span class="glow-ring" />{{ dir === "ltr" ? "glow sticker" : "מדבקה זוהרת" }}
+    </div>
     <div v-if="stationTag" class="station-tag" :style="{ bottom: mm(Math.max(2, band - 1.5)) }">{{ night ? "🌙 " : "" }}{{ stationTag }}</div>
   </section>
 </template>
@@ -448,15 +459,19 @@ const titleStyle = computed(() => ({
 }
 .glow-spot {
   position: absolute;
-  inset-inline-end: 9mm;
-  width: 7mm;
-  height: 7mm;
-  border: 0.4mm dashed #000;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  font-size: 9pt;
+  display: flex;
+  align-items: center;
+  gap: 1.2mm;
+  color: #000;
   line-height: 1;
+  white-space: nowrap;
+}
+.glow-ring {
+  height: 100%;
+  aspect-ratio: 1;
+  border: 0.35mm dashed #000;
+  border-radius: 50%;
+  box-sizing: border-box;
 }
 
 @media print {
