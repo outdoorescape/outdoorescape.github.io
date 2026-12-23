@@ -6,6 +6,7 @@ import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Award, BookOpen, Check, Clip
 import "./messages.js";
 import "./pageMessages.js";
 import "./flowMessages.js";
+import { phoneChoice } from "../tools/phoneCards.js";
 import { CHALLENGES } from "../challenges.js";
 import { lang, t } from "../i18n.js";
 import { convert, METHODS } from "../tools/lockcode/lockcode.js";
@@ -26,6 +27,7 @@ import {
   publishState,
   removeStation,
   stationKey,
+  touch,
 } from "./events.js";
 import { prepareTry, shortTry } from "./tryout.js";
 import { account } from "../account/account.js";
@@ -71,6 +73,31 @@ function onEmpty(st, isEmpty) {
 // read again when its thumbnail redraws or the window comes back.
 const settingsSeen = ref(0);
 window.addEventListener("focus", () => settingsSeen.value++);
+
+// A mixed game: each station on paper or on the phone's screen, chosen in its
+// challenge (settings.phone) or here.
+const stationSettings = (st) => {
+  try {
+    return JSON.parse(localStorage.getItem(stationKey(event.value.id, st.id))) || {};
+  } catch {
+    return {};
+  }
+};
+const phoneOf = (st) => (settingsSeen.value, phoneChoice(st, stationSettings(st), event.value.page?.lang || lang.value));
+function setPhone(st, on) {
+  const s = stationSettings(st);
+  s.phone = on;
+  localStorage.setItem(stationKey(event.value.id, st.id), JSON.stringify(s));
+  touch(event.value);
+  settingsSeen.value++;
+}
+const mix = computed(() => {
+  if (!event.value) return null;
+  const at = event.value.stations.map(phoneOf);
+  const phone = at.filter((x) => x === "phone").length;
+  const could = at.filter((x) => x === "paper").length;
+  return { phone, paper: at.length - phone, could };
+});
 function messageOf(st) {
   try {
     return JSON.parse(localStorage.getItem(stationKey(event.value.id, st.id)) || "{}").message || "";
@@ -348,6 +375,11 @@ const teamGames = computed(() =>
 
       <section v-show="tab === 'stations'">
         <p v-if="!event.stations.length" class="none">{{ t("ev.noStations") }}</p>
+        <p v-else-if="mix.phone || mix.could" class="mix">
+          <span>🖨 {{ t("mix.paper", { n: mix.paper }) }}</span>
+          <span>📱 {{ t("mix.phone", { n: mix.phone }) }}</span>
+          <span class="hint">{{ t(mix.phone ? "mix.hint" : "mix.could", { n: mix.could }) }}</span>
+        </p>
         <ol class="stations">
           <li
             v-for="(st, i) in event.stations"
@@ -394,6 +426,10 @@ const teamGames = computed(() =>
                   <label><span>{{ t("ev.location") }}</span><input type="text" dir="auto" v-model="st.location" :placeholder="t('ev.locationPlaceholder')" /></label>
                   <label><span>{{ t("ev.opens") }}</span><input type="text" dir="auto" v-model="st.opens" :placeholder="t('ev.opensPlaceholder')" /></label>
                 </div>
+                <label v-if="phoneOf(st) !== 'none'" class="night-toggle" :title="t('mix.toggleHint')">
+                  <input type="checkbox" :checked="phoneOf(st) !== 'paper'" @change="setPhone(st, $event.target.checked)" /> 📱 {{ t("mix.toggle") }}
+                  <span v-if="phoneOf(st) === 'stays'" class="stays">{{ t("mix.stays") }}</span>
+                </label>
                 <label class="night-toggle" :title="t('ev.nightHint')">
                   <input type="checkbox" v-model="st.night" /> 🌙 {{ t("ev.night") }}
                 </label>
@@ -635,6 +671,22 @@ const teamGames = computed(() =>
   font: 700 17px ui-monospace, Menlo, monospace;
   letter-spacing: 0.12em;
   color: var(--rock);
+}
+.mix {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  align-items: baseline;
+  margin: 0 0 12px;
+  font-weight: 600;
+}
+.mix .hint {
+  flex-basis: 100%;
+  font-weight: 400;
+}
+.stays {
+  color: var(--muted);
+  font-size: 12px;
 }
 .night-toggle {
   display: inline-flex;

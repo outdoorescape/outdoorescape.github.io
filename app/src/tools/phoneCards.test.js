@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { phoneCardOf } from "./phoneCards.js";
+import { hasPhoneVersion, phoneCardOf, phoneChoice } from "./phoneCards.js";
 
 const football = { message: "2130", teams: 3, names: ["Lions", "Owls", "Foxes"], columns: "auto", seed: 1 };
 const guidebook = {
@@ -36,5 +36,16 @@ describe("phone cards", () => {
     expect(qs.q[0].pg).toContain("2");
     expect(JSON.stringify(card)).not.toMatch(/Owl"|Amber|Kestrel|OAK/);
     expect(card.b.at(-1).f).toEqual([2]); // the code's boxes
+  });
+});
+
+describe("where a station plays, in a mixed game", () => {
+  it("paper only, could be on the phone, on the phone, or chosen but needing its page", () => {
+    expect(hasPhoneVersion("wheel")).toBe(true);
+    expect(phoneChoice({ type: "grille" }, { phone: true }, "he")).toBe("none");
+    expect(phoneChoice({ type: "clocks" }, {}, "he")).toBe("paper");
+    expect(phoneChoice({ type: "clocks" }, { phone: true }, "he")).toBe("phone"); // only chosen: its defaults work
+    expect(phoneChoice({ type: "scytale" }, { phone: true, message: "x" }, "he")).toBe("phone");
+    expect(phoneChoice({ type: "route-map" }, { phone: true, apart: true }, "he")).toBe("stays");
   });
 });

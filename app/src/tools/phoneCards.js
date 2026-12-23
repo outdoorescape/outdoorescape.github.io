@@ -84,3 +84,24 @@ export function phoneCardOf(st, settings, lang) {
     return null;
   }
 }
+
+// Challenges the phone plays its own way (a turning wheel, sliding sheets, a
+// strip on a rod): see play/gamelink.js and play/phonePuzzles.js.
+const PHONE_VIEWS = new Set(["wheel", "overlay", "scytale"]);
+
+/** Can this challenge be played on the phone's screen instead of paper? */
+export const hasPhoneVersion = (type) => !!PHONE_CARDS[type] || PHONE_VIEWS.has(type);
+
+/**
+ * Where a station plays, for a mixed game's overview: "none" (paper only),
+ * "paper" (it could be on the phone), "phone", or "stays" (chosen, but its
+ * settings need the paper, as a route printed apart: the phone shows its
+ * pages then).
+ */
+export function phoneChoice(st, settings, lang) {
+  if (!hasPhoneVersion(st.type)) return "none";
+  if (!settings?.phone) return "paper";
+  // Only the phone choice saved (the challenge never opened): its defaults work.
+  if (!PHONE_CARDS[st.type] || Object.keys(settings).length < 2) return "phone";
+  return phoneCardOf(st, settings, lang) ? "phone" : "stays";
+}
