@@ -7,7 +7,7 @@ import { useToolSettings } from "../../composables/useToolSettings.js";
 import SettingsHistory from "../../components/SettingsHistory.vue";
 import { lang, t, tIn } from "../../i18n.js";
 import { mm, PAPER, sheetGeometry, usePageSize } from "../../print/paper.js";
-import { convert, EN, GEMATRIA, HE, KEYPAD, METHODS } from "./lockcode.js";
+import { convert, EN, GEMATRIA, HE, KEYPAD, lettersOf, METHODS } from "./lockcode.js";
 
 // In an event, each station keeps its own settings under its own key.
 const props = defineProps({ settingsKey: { type: String, default: "" } });
@@ -41,6 +41,14 @@ const howKey = computed(() => {
   return `lc.sheet.${input.method}`;
 });
 const how = computed(() => input.instructions.trim() || sheetT(howKey.value));
+
+// Gematria on the answer page: each letter's value and the sum, so the
+// organisers can check the players' working, not only the code.
+const sums = computed(() => {
+  if (input.method !== "gematria" || !result.value.code) return [];
+  const parts = result.value.steps.map((st) => ({ letters: lettersOf(st.part).flat().map((c) => [c, GEMATRIA[c] || 0]), total: st.value }));
+  return parts.filter((p) => p.letters.length);
+});
 
 // What the decoder card shows.
 const alphabet = computed(() => [...(sheetLang.value === "he" ? HE : EN)]);
@@ -192,6 +200,14 @@ function print() {
               <span class="val">{{ st.value }}</span>
             </div>
           </div>
+          <div v-for="(sum, i) in sums" :key="`g${i}`" class="sum">
+            <template v-for="([c, v], j) in sum.letters" :key="j">
+              <span v-if="j" class="op">+</span>
+              <span class="step"><span class="ch">{{ c }}</span><span class="val">{{ v }}</span></span>
+            </template>
+            <span class="op">=</span>
+            <strong class="total">{{ sum.total }}</strong>
+          </div>
           <p class="code-big"><strong>{{ sheetT("lc.sheet.code") }}:</strong> <bdi dir="ltr">{{ result.code }}</bdi></p>
         </div>
       </PrintSheet>
@@ -263,6 +279,17 @@ function print() {
 }
 .step {
   padding: 0.6mm 1.5mm;
+}
+.sum {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 1mm;
+}
+.sum .op,
+.sum .total {
+  font-family: "Heebo", Arial, sans-serif;
 }
 .ch {
   font-weight: 700;
