@@ -569,6 +569,7 @@ const teamGames = computed(() =>
         <p class="hint">{{ t("ev.printHint") }}</p>
         <label class="check"><input type="checkbox" v-model="event.stationTags" /> {{ t("ev.stationTags") }}</label>
         <label class="check"><input type="checkbox" v-model="event.placeNotes" /> {{ t("ev.placeNotes") }}</label>
+        <label v-if="mix?.phone" class="check"><input type="checkbox" v-model="event.phonePages" /> 📱 {{ t("mix.printSpare", { n: mix.phone }) }}</label>
         <div class="row">
           <a class="button primary" :class="{ disabled: !event.stations.length }" :href="`#/event/${event.id}/print/players`"><Printer :size="16" />{{ t("ev.printPlayers") }}</a>
           <a class="button" :class="{ disabled: !event.stations.length }" :href="`#/event/${event.id}/print/gm`"><Printer :size="16" />{{ t("ev.printGm") }}</a>

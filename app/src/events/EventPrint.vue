@@ -15,6 +15,7 @@ import { lang, t } from "../i18n.js";
 import { mm, PT_TO_MM, sheetGeometry, usePageSize } from "../print/paper.js";
 import { challengeOf, findEvent, gameTheme, stationKey } from "./events.js";
 import { keysIn } from "../play/gamelink.js";
+import { onPhone, printsPuzzle } from "./mixed.js";
 import "./flowMessages.js";
 
 const props = defineProps({
@@ -27,8 +28,12 @@ const stations = computed(() =>
     .map((st, i) => ({ st, n: i + 1, challenge: challengeOf(st) }))
     .filter((x) => x.challenge?.component),
 );
+// The players' pages: not those of a station played on the phone's screen
+// (unless the organisers print them as a spare).
+const puzzles = computed(() => stations.value.filter((x) => printsPuzzle(event.value, x.st)));
+const phoneLeftOut = computed(() => stations.value.filter((x) => !printsPuzzle(event.value, x.st)));
 // Stations whose puzzle is in its colours: they need a colour printer.
-const colourOnly = computed(() => (["players", "gm", "all"].includes(props.kind) ? stations.value.filter((x) => x.challenge.colour) : []));
+const colourOnly = computed(() => (["players", "gm", "all"].includes(props.kind) ? (props.kind === "gm" ? stations : puzzles).value.filter((x) => x.challenge.colour) : []));
 const listGeo = sheetGeometry("A4");
 usePageSize(() => "A4", () => props.kind === "day");
 const TITLES = { players: "ev.playersTitle", gm: "ev.gmTitle", labels: "ev.labelsTitle", day: "ev.dayTitle", all: "ev.allTitle" };
@@ -65,6 +70,7 @@ function placesOf(st) {
       <h1 class="title">{{ t(TITLES[kind], { name: event.name }) }}</h1>
       <span class="wait">
         {{ t("ev.printWait") }}
+        <b v-if="phoneLeftOut.length && has('players')" class="phone-out">📱 {{ t("mix.leftOut", { list: phoneLeftOut.map((x) => x.n).join(", "), n: phoneLeftOut.length }) }}</b>
         <b v-if="colourOnly.length" class="colour">🎨 {{ t("ev.needsColour", { list: colourOnly.map((x) => `${x.n} (${x.challenge.name[lang]})`).join(", ") }) }}</b>
       </span>
       <button class="primary" @click="printNow">🖨 {{ t("ev.printNow") }}</button>
@@ -99,7 +105,7 @@ function placesOf(st) {
                 {{ x.st.opens }}
                 <div v-if="keysIn(event.stations, x.st).length">{{ t("lock.keysHere", { list: keysIn(event.stations, x.st).join(", ") }) }}</div>
               </td>
-              <td class="box">☐</td>
+              <td class="box">{{ onPhone(event, x.st) ? "📱" : "☐" }}</td>
             </tr>
           </tbody>
         </table>
@@ -108,7 +114,7 @@ function placesOf(st) {
 
     <template v-if="has('players')">
       <StationFrame
-        v-for="x in stations"
+        v-for="x in puzzles"
         :key="`p-${x.st.id}`"
         :data-pack="`p${x.n}`"
         :number="x.n"
@@ -161,6 +167,10 @@ function placesOf(st) {
 .wait {
   color: var(--muted);
   flex: 1;
+}
+.wait .phone-out {
+  display: block;
+  color: var(--ink, #222);
 }
 .wait .colour {
   display: block;

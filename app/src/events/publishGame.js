@@ -4,6 +4,7 @@
 import { lang as studioLang, t } from "../i18n.js";
 import { challengeOf, gameTheme, settingsOf, stationKey } from "./events.js";
 import { captureSheets, sheetStyles } from "./capture.js";
+import { printsPuzzle } from "./mixed.js";
 import { hasPhotos, linkPhotos } from "../account/photos.js";
 import { buildOrganiserPage, buildPublicPage, challengeLookup, locksNeeded, pageDefaults } from "./gamepage.js";
 import BoxLabels from "./BoxLabels.vue";
@@ -51,7 +52,10 @@ export async function publishGame(ev, who, progress = () => {}) {
       progress(t("pub.copying", { n: i + 1, of: ev.stations.length }));
       const component = challengeOf(st)?.component;
       const got = component ? await captureSheets(component, stationKey(ev.id, st.id), roles, {}, { teamMark: ev.team || null, cardTheme: gameTheme(ev) }) : [];
-      pack.push(got.map(({ figs, ...sheet }) => sheet)); // the drawings are for the phone only
+      // The drawings are for the phone only; a phone station's players' pages
+      // aren't printed (unless as a spare), its answers are.
+      const printed = printsPuzzle(ev, st) ? got : got.filter((x) => x.role === "key");
+      pack.push(printed.map(({ figs, ...sheet }) => sheet));
       if (ev.play.sheets !== false) sheets.push(got.filter((x) => !x.role || x.role === "puzzle").map(({ html, w, h, figs }) => ({ html, w, h, ...(figs ? { figs } : {}) })));
     }
     if (pack.some((s) => s.length)) css = await sheetStyles();
