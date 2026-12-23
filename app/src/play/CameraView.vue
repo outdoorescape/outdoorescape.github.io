@@ -154,9 +154,12 @@ function choose(e) {
 onBeforeUnmount(close);
 
 // The mask, in a 300 × 400 view: the grid square in the middle, its windows
-// and corner frames cut out of a dark cover.
+// and corner frames cut out of a dark cover. By hand; and in automatic mode
+// too, lighter, until the poster is found (a guide to line it up, and a mask
+// to see at all when the poster can't be found, as on a screen).
+const guide = computed(() => auto.value && !seen.value);
 const mask = computed(() => {
-  if (red.value || auto.value) return null;
+  if (red.value || (auto.value && seen.value)) return null;
   const { n, w } = props.cam;
   const side = (size.value / 100) * 300;
   const u = side / (n + 2 * MARGIN);
@@ -183,7 +186,7 @@ const mask = computed(() => {
       <div class="view">
         <video ref="video" class="feed" muted playsinline autoplay />
         <canvas ref="canvas" :width="W" :height="H" />
-        <svg v-if="mask" class="mask" viewBox="0 0 300 400" preserveAspectRatio="none" aria-hidden="true">
+        <svg v-if="mask" class="mask" :class="{ guide }" viewBox="0 0 300 400" preserveAspectRatio="none" aria-hidden="true">
           <path :d="mask.path" fill-rule="evenodd" class="cover" />
           <rect :x="mask.grid.x" :y="mask.grid.y" :width="mask.grid.a" :height="mask.grid.a" class="edge" />
           <rect v-for="(r, i) in mask.windows" :key="'w' + i" :x="r.x" :y="r.y" :width="r.a" :height="r.a" class="win" />
@@ -267,6 +270,9 @@ const mask = computed(() => {
 }
 .cover {
   fill: rgba(8, 8, 8, 0.9);
+}
+.guide .cover {
+  fill: rgba(8, 8, 8, 0.6);
 }
 .edge {
   fill: none;

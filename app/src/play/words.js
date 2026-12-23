@@ -157,7 +157,7 @@ export const WORDS = {
       noCamera: "אי אפשר לפתוח את המצלמה (אולי לא ניתנה הרשאה). אפשר לצלם או לבחור תמונה במקום.",
       auto: "🎯 אוטומטי",
       byHand: "✋ ביד",
-      seeking: "כוונו אל הכרזה, כך שארבע הפינות השחורות בתמונה",
+      seeking: "כוונו אל הכרזה כך שארבע הפינות השחורות בתוך המסגרות: הטלפון יתפוס אותה לבד",
       found: "🎯 הכרזה נמצאה: קראו את החלונות",
     },
     morse: {
@@ -335,7 +335,7 @@ export const WORDS = {
       noCamera: "The camera can't open (perhaps it wasn't allowed). You can take or choose a photo instead.",
       auto: "🎯 Automatic",
       byHand: "✋ By hand",
-      seeking: "Point at the poster, with its four black corners in view",
+      seeking: "Point at the poster with its four black corners in the frames: the phone will lock on by itself",
       found: "🎯 Found the poster: read the windows",
     },
     morse: {
