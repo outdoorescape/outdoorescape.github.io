@@ -43,8 +43,8 @@ export function morseFlasher() {
   }
 
   /**
-   * Start flashing. words: as for timeline(). text: { title, stop, torch,
-   * sound, speed, slow, medium, fast, noTorch, round }. dir: "rtl" | "ltr".
+   * Start flashing. words: as for timeline(). text: { title, stop, pause,
+   * resume, paused, torch, sound, speed, slow, medium, fast, noTorch, round }. dir: "rtl" | "ltr".
    */
   function start(words, text, dir) {
     stop();
@@ -53,13 +53,15 @@ export function morseFlasher() {
     box.setAttribute("dir", dir || "rtl");
     box.style.cssText =
       "position:fixed;inset:0;z-index:2147483000;background:#000;color:#bbb;display:flex;flex-direction:column;justify-content:space-between;align-items:center;font:16px system-ui,sans-serif;touch-action:manipulation";
+    // The strip of buttons stays at the bottom, on the white too.
     box.innerHTML =
       '<div data-top style="padding:16px;text-align:center;opacity:.8"></div>' +
       '<div data-round style="font-size:14px;opacity:.6"></div>' +
-      '<div data-bar style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding:16px 16px calc(16px + env(safe-area-inset-bottom));background:rgba(20,20,20,.85);border-radius:16px 16px 0 0;width:100%;box-sizing:border-box">' +
-      '<select data-speed style="font:inherit;padding:8px;border-radius:8px"></select>' +
+      '<div data-bar style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding:16px 16px calc(16px + env(safe-area-inset-bottom));background:#141414;color:#ddd;border-radius:16px 16px 0 0;width:100%;box-sizing:border-box;box-shadow:0 -2px 12px rgba(0,0,0,.35)">' +
+      '<select data-speed style="font:inherit;padding:8px;border-radius:8px;width:auto;flex:none"></select>' +
       '<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-sound> <span data-l-sound></span></label>' +
       '<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-torch> <span data-l-torch></span></label>' +
+      '<button data-pause style="font:inherit;font-weight:700;padding:10px 22px;border-radius:999px;border:0;background:#555;color:#fff"></button>' +
       '<button data-stop style="font:inherit;font-weight:700;padding:10px 22px;border-radius:999px;border:0;background:#c0392b;color:#fff"></button>' +
       "</div>";
     const $ = (k) => box.querySelector(`[data-${k}]`);
@@ -67,6 +69,7 @@ export function morseFlasher() {
     $("l-sound").textContent = t.sound || "🔊";
     $("l-torch").textContent = t.torch || "🔦";
     $("stop").textContent = t.stop || "■";
+    $("pause").textContent = t.pause || "⏸";
     for (const k of ["slow", "medium", "fast"]) {
       const o = document.createElement("option");
       o.value = k;
@@ -80,7 +83,6 @@ export function morseFlasher() {
     const steps = timeline(words);
     r.light = (on) => {
       box.style.background = on ? "#fff" : "#000";
-      $("bar").style.visibility = on ? "hidden" : "visible";
       $("top").style.visibility = on ? "hidden" : "visible";
       $("round").style.visibility = on ? "hidden" : "visible";
       if (r.gain) r.gain.gain.setTargetAtTime(on && $("sound").checked ? 0.25 : 0, r.audio.currentTime, 0.005);
@@ -89,6 +91,20 @@ export function morseFlasher() {
     r.onKey = (e) => e.key === "Escape" && stop();
     document.addEventListener("keydown", r.onKey);
     $("stop").addEventListener("click", stop);
+    // Pause: dark, waiting; it carries on from the start of the message.
+    $("pause").addEventListener("click", () => {
+      if (run !== r) return;
+      r.paused = !r.paused;
+      $("pause").textContent = r.paused ? t.resume || "▶" : t.pause || "⏸";
+      clearTimeout(r.timer);
+      if (r.paused) {
+        r.light(false);
+        $("round").textContent = t.paused || "";
+      } else {
+        r.step = 0;
+        r.timer = setTimeout(tick, 800);
+      }
+    });
     $("sound").addEventListener("change", () => {
       if (!$("sound").checked || r.audio) return;
       const A = window.AudioContext || window.webkitAudioContext;
@@ -122,7 +138,7 @@ export function morseFlasher() {
     run = r;
 
     const tick = () => {
-      if (run !== r) return;
+      if (run !== r || r.paused) return;
       const [on, units] = steps[r.step];
       r.light(on);
       if (r.step === 0 && t.round) $("round").textContent = typeof t.round === "function" ? t.round(r.round) : String(t.round).replace("{n}", r.round);
