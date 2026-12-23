@@ -4,7 +4,7 @@
 
 import { checkCode, HAS_CODE } from "../locks/locks.js";
 import { parseLatLon } from "../locks/geo.js";
-import { answersOf, answerTries, keyHolder } from "../play/gamelink.js";
+import { answersOf, answerTries, keyHolder, warmUps } from "../play/gamelink.js";
 
 /** A station's lock type (older stations only had a digit count). */
 export const lockTypeOf = (st) => st.lockType || (parseInt(st.lockDigits, 10) ? "digits" : "none");
@@ -23,6 +23,10 @@ export function checkFlow(stations, { empty = new Set(), messageOf = () => "" } 
     const key = norm(st.opens);
     if (key) opens.set(key, [...(opens.get(key) || []), i + 1]);
   });
+  // Warm-ups open nothing, and the route ends at its last main station.
+  const warm = warmUps(stations);
+  let last = stations.length - 1;
+  while (last > 0 && warm.includes(last)) last--;
   return stations.map((st, i) => {
     const issues = [];
     if (empty.has(st.id)) issues.push({ level: "error", code: "flow-no-print" });
@@ -44,7 +48,7 @@ export function checkFlow(stations, { empty = new Set(), messageOf = () => "" } 
       else if (j >= i) issues.push({ level: "error", code: "flow-key-later", n: j + 1 });
     }
     if (message && !answerReached(message, st.answer)) issues.push({ level: "warn", code: "flow-answer-not-in-message", message, answer: st.answer });
-    if (!norm(st.opens) && i < stations.length - 1) issues.push({ level: "warn", code: "flow-no-opens" });
+    if (!norm(st.opens) && i < last && !warm.includes(i)) issues.push({ level: "warn", code: "flow-no-opens" });
     const same = opens.get(norm(st.opens));
     if (same && same.length > 1) issues.push({ level: "warn", code: "flow-same-opens", list: same.join(", ") });
     const status = issues.some((x) => x.level === "error") ? "error" : issues.length ? "warn" : "ok";

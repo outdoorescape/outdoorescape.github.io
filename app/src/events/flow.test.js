@@ -20,6 +20,11 @@ describe("game flow", () => {
     expect(r[1].status).toBe("error");
   });
 
+  it("lets warm-ups and the last main station open nothing", () => {
+    const r = checkFlow([st("1"), st("2", { opens: "", warmup: true }), st("3", { opens: "" }), st("4", { opens: "", warmup: true })]);
+    expect(r.map((x) => x.status)).toEqual(["ok", "ok", "ok", "ok"]);
+  });
+
   it("finds two stations that open the same thing", () => {
     const r = checkFlow([st("1", { opens: "Pouch 1" }), st("2", { opens: " pouch  1 " }), st("3")]);
     expect(r[0].issues[0]).toMatchObject({ code: "flow-same-opens", list: "1, 2" });
