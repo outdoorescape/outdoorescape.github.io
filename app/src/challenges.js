@@ -30,6 +30,22 @@ export const CHALLENGES = [
     component: defineAsyncComponent(() => import("./tools/grille/GrilleTool.vue")),
   },
   {
+    id: "pagegrille",
+    kind: ["cipher", "hands"],
+    level: 2,
+    gives: ["word", "sentence"],
+    prep: "cut",
+    storageKey: "outdoorescape.pagegrille.v1",
+    imageKey: "outdoorescape.pagegrille.image",
+    icon: "📰",
+    name: { he: "סורג על עיתון אמיתי", en: "Grille over a real newspaper" },
+    desc: {
+      he: "מצלמים עמוד מעיתון או מספר, ומדפיסים כרטיס עם חלונות בגודל אמיתי. מניחים אותו על העמוד האמיתי והמסר נחשף.",
+      en: "Photograph a page of a newspaper or a book and print a true-size card with windows. Lay it on the real page to reveal the message.",
+    },
+    component: defineAsyncComponent(() => import("./tools/pagegrille/PageGrilleTool.vue")),
+  },
+  {
     id: "scytale",
     kind: ["cipher", "hands"],
     level: 2,
