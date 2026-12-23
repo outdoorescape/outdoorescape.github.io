@@ -475,6 +475,8 @@ const teamGames = computed(() =>
         <!-- An overview map: the route, warm-ups hanging below their station. Drag to move. -->
         <div class="chain" :class="{ dragging: !!dragId }">
           <template v-for="g in groups" :key="event.stations[g.main].id">
+            <!-- A station with the arrow after it, so a wrap never leaves an arrow alone. -->
+            <div class="hop">
             <div class="node">
               <button
               class="step"
@@ -533,6 +535,7 @@ const teamGames = computed(() =>
               <span v-if="dragId" class="route-drop">{{ t("flow.dropRoute") }}</span>
               <span v-else-if="event.stations[g.main].opens" class="opens">{{ event.stations[g.main].opens }}</span>
             </span>
+            </div>
           </template>
           <span class="step end" :class="{ over: dropAt === 'end' }" @dragover.prevent="dropAt = 'end'" @drop.prevent="dropOnRoute(null)">🏁</span>
         </div>
@@ -661,9 +664,10 @@ const teamGames = computed(() =>
                 <div v-show="!isFolded(st)" class="body">
                 <div class="kind">{{ challengeOf(st)?.icon }} {{ challengeOf(st)?.name[lang] }}</div>
                 <p v-if="keysIn(event.stations, st).length" class="keys-here">{{ t("lock.keysHere", { list: keysIn(event.stations, st).join(", ") }) }}</p>
-                <div class="fields">
-                  <label><span>{{ t("ev.location") }}</span><input type="text" dir="auto" v-model="st.location" :placeholder="t('ev.locationPlaceholder')" /></label>
-                  <label><span>{{ t("ev.opens") }}</span><input type="text" dir="auto" v-model="st.opens" :placeholder="t('ev.opensPlaceholder')" /></label>
+                <!-- Where it is and what it opens: one row, each named by its icon (and its tooltip). -->
+                <div class="fields place-row">
+                  <label :title="t('ev.location')"><span aria-hidden="true">📍</span><input type="text" dir="auto" v-model="st.location" :placeholder="t('ev.locationPlaceholder')" :aria-label="t('ev.location')" /></label>
+                  <label :title="t('ev.opens')"><span aria-hidden="true">🔓</span><input type="text" dir="auto" v-model="st.opens" :placeholder="t('ev.opensPlaceholder')" :aria-label="t('ev.opens')" /></label>
                 </div>
                 <!-- How the station plays: one row of chips, the full story in each one's tooltip. -->
                 <div class="opt-chips">
@@ -695,6 +699,8 @@ const teamGames = computed(() =>
                   <button class="ghost small" @click="st.releaseCode = newReleaseCode()">{{ t("release.new") }}</button>
                   <p class="hint">{{ t("release.how") }}</p>
                 </div>
+                <!-- The drawers side by side on one line; an open one takes the row below. -->
+                <div class="drawers">
                 <details class="card-places" :open="!!st.cardPlaces">
                   <summary>📍 {{ t("ev.cardPlaces") }}</summary>
                   <textarea dir="auto" rows="3" v-model="st.cardPlaces" :placeholder="t('ev.cardPlacesPh')" />
@@ -788,6 +794,7 @@ const teamGames = computed(() =>
                   <p v-else-if="st.codeRule && st.code" class="rule-note warn">⚠️ {{ t("rule.stale", { how: t(`lc.m.${st.codeRule}`) }) }}</p>
                   <label><span>{{ t("gp.stHints") }}</span><textarea dir="auto" rows="2" v-model="st.hints" /></label>
                 </details>
+                </div>
                 </div>
               </div>
             </div>
@@ -1517,9 +1524,17 @@ label {
   color: var(--muted);
   margin: 0;
 }
-.gm {
+.drawers {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 22px;
   border-top: 1px dashed var(--border);
   padding-top: 8px;
+}
+.drawers > details[open] {
+  flex-basis: 100%;
+  order: 1;
 }
 .gm summary {
   cursor: pointer;
@@ -1662,7 +1677,6 @@ label {
   margin-top: 20px;
 }
 .card-places {
-  margin-top: 6px;
   font-size: 13px;
 }
 .card-places summary {
@@ -1755,5 +1769,21 @@ label {
     max-width: 100%;
     min-width: 0;
   }
+}
+/* The place and what it opens: icon and field side by side. */
+.place-row label {
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  font-size: 15px;
+}
+.place-row input {
+  min-width: 0;
+}
+/* A station and the arrow after it wrap together. */
+.hop {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
 }
 </style>
