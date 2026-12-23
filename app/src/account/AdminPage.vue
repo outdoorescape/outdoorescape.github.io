@@ -9,7 +9,7 @@ import { lang, t } from "../i18n.js";
 import { toast } from "../composables/toast.js";
 import { account } from "./account.js";
 import { accountsOn } from "./config.js";
-import { approve, getRequest, listRequests, listUsers, reject, setUser } from "./admin.js";
+import { approve, getRequest, listOpenRuns, listRequests, listUsers, reject, setUser } from "./admin.js";
 import { SITE } from "../publish/github.js";
 
 const isAdmin = computed(() => account.user?.role === "admin");
@@ -24,6 +24,14 @@ function fail(e) {
 
 const when = (ms) => (ms ? new Date(ms).toLocaleString(lang.value === "he" ? "he-IL" : "en-GB", { dateStyle: "medium", timeStyle: "short" }) : "—");
 const kb = (n) => (n >= 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
+
+// The games left up for anyone passing by, across all accounts.
+const games = ref([]);
+const ago = (ms) => {
+  if (!ms) return t("adm.never");
+  const d = Math.floor((Date.now() - ms) / 86400_000);
+  return d < 1 ? t("adm.today") : t("adm.daysAgo", { n: d });
+};
 
 // Requests
 const waiting = ref([]);
@@ -92,6 +100,7 @@ async function load() {
   try {
     if (tab.value === "waiting") await loadWaiting();
     else if (tab.value === "done") done.value = await listRequests("done");
+    else if (tab.value === "games") games.value = await listOpenRuns();
     else people.value = await listUsers();
   } catch (e) {
     fail(e);
@@ -108,7 +117,7 @@ watch([tab, isAdmin], load);
 
     <template v-else>
       <div class="tabs" role="tablist">
-        <button v-for="k in ['waiting', 'done', 'people']" :key="k" role="tab" :aria-selected="tab === k" :class="{ on: tab === k }" @click="tab = k">
+        <button v-for="k in ['waiting', 'done', 'games', 'people']" :key="k" role="tab" :aria-selected="tab === k" :class="{ on: tab === k }" @click="tab = k">
           {{ t(`adm.tab.${k}`) }}<span v-if="k === 'waiting' && waiting.length" class="count">{{ waiting.length }}</span>
         </button>
         <button class="ghost small refresh" @click="load"><RefreshCw :size="14" aria-hidden="true" /> {{ t("adm.refresh") }}</button>
@@ -179,6 +188,35 @@ watch([tab, isAdmin], load);
               </td>
               <td class="small">{{ when(r.decided) }}</td>
               <td class="small" dir="auto">{{ r.note }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- Games left up for anyone: how each is doing -->
+      <section v-else-if="tab === 'games'" class="card">
+        <p class="muted">{{ t("adm.gamesNote") }}</p>
+        <p v-if="!games.length" class="muted">{{ t("adm.noGames") }}</p>
+        <table v-else>
+          <thead>
+            <tr>
+              <th>{{ t("adm.game") }}</th>
+              <th class="wide">{{ t("adm.owner") }}</th>
+              <th>{{ t("adm.played") }}</th>
+              <th class="wide">{{ t("adm.lastPlayer") }}</th>
+              <th />
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="g in games" :key="g.id" :class="{ blocked: g.state === 'over' }">
+              <td>
+                <strong dir="auto">{{ g.title || g.event_name }}</strong>
+                <div class="small">{{ t(`adm.state.${g.state}`) }} · {{ when(g.created) }}<template v-if="g.ends"> → {{ when(g.ends) }}</template></div>
+              </td>
+              <td class="small wide" dir="auto">{{ g.owner_name || g.owner_email }}</td>
+              <td>{{ t("adm.playedCount", { n: g.teams, f: g.finished }) }}</td>
+              <td class="small wide">{{ ago(g.last_seen) }}</td>
+              <td><a class="button small" :href="`#/event/${g.event_id}/live/${g.id}`">{{ t("adm.openGame") }}</a></td>
             </tr>
           </tbody>
         </table>
