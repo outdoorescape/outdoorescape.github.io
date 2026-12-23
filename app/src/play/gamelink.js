@@ -277,6 +277,27 @@ export function withFigures(card, sheets) {
 }
 
 /**
+ * The warm-ups' places: stations marked warm-up (st.warmup), beside the
+ * route, for a wait. None when every station is one (a route needs one).
+ */
+export function warmUps(stations) {
+  const warm = stations.map((st, i) => (st.warmup ? i : -1)).filter((i) => i >= 0);
+  return warm.length < stations.length ? warm : [];
+}
+
+/** The station whose answer opens station i: the last one on the route before it, or -1 (the start). */
+export function keyStation(warm, i) {
+  for (let j = i - 1; j >= 0; j--) if (!warm.includes(j)) return j;
+  return -1;
+}
+
+/** The next station on the route after i, or -1 (the end). */
+export function nextOnRoute(n, warm, i) {
+  for (let j = i + 1; j < n; j++) if (!warm.includes(j)) return j;
+  return -1;
+}
+
+/**
  * The phone game of an event: { id, meta, boxes } where boxes[i] is station
  * i's locked content. event.play holds { id, intro, finale, startCode }.
  * sheets[i], when given, are station i's puzzle pages ([{ html, w, h }]),
@@ -319,15 +340,23 @@ export async function buildPlay(event, { nameOf = () => "", sheets = [], setting
   // Two transparencies: the message is drawn (in the studio) for the phone.
   if (!raster && typeof document !== "undefined" && stations.some((st) => st.type === "overlay"))
     raster = (await import("../print/rasterize.js")).rasterizeText;
+  // Warm-ups (warmUps): stations beside the route, opened with the next one
+  // on it, that open nothing; the route's chain passes them by.
+  const warm = warmUps(stations);
+  if (warm.length) meta.wu = warm;
   // Each station's box stands alone, so they're all made at once.
   const boxes = await Promise.all(stations.map(async (st, i) => {
-    const next = stations[i + 1];
+    const isWarm = warm.includes(i);
+    const nextAt = isWarm ? -1 : nextOnRoute(stations.length, warm, i);
+    const next = nextAt >= 0 ? stations[nextAt] : null;
     const lock = lockTypeOf(st);
-    const after = {
-      o: st.opens || "",
-      nx: next ? { ti: next.title || nameOf(next.type), wh: next.location || "" } : null,
-      f: next ? null : play.finale || "",
-    };
+    const after = isWarm
+      ? { o: st.opens || "", nx: null, f: "", w: 1 }
+      : {
+          o: st.opens || "",
+          nx: next ? { ti: next.title || nameOf(next.type), wh: next.location || "" } : null,
+          f: next ? null : play.finale || "",
+        };
     // Keys for later stations' locks that wait in this station's box.
     const keys = keysIn(stations, st);
     if (keys.length) after.k = keys;
@@ -376,7 +405,9 @@ export async function buildPlay(event, { nameOf = () => "", sheets = [], setting
     // A GPS station with a backup code: its answer is checked, not used as a key.
     if (lock === "gps" && normAnswer(st.code) && answersOf(st.answer).length)
       content.ah = await Promise.all(answersOf(st.answer).map((a) => answerCheck(a, saltFor(id, i))));
-    const secrets = i === 0 ? startSecrets : secretsAt[i - 1];
+    // Opened by the answer of the last station on the route before it.
+    const by = keyStation(warm, i);
+    const secrets = by < 0 ? startSecrets : secretsAt[by];
     // Opens on arrival: the station's box holds only where to go (and, if
     // the organisers let the phone show the way, the place), and the
     // challenge in a box of its own that only being there opens.

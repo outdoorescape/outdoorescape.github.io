@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { fixSecrets } from "../locks/geo.js";
-import { answerTries, arriveSalt, buildPlay, cameraOf, morseOf, wheelOf, gameLink, normAnswer, normCode, openBox, newReleaseCode, readHash, readRelease, releaseLink, releaseSalt, saltFor, secretsOf, stationLink } from "./gamelink.js";
+import { answerTries, arriveSalt, buildPlay, cameraOf, morseOf, wheelOf, gameLink, normAnswer, normCode, openBox, newReleaseCode, readHash, readRelease, releaseLink, releaseSalt, saltFor, secretsOf, stationLink, keyStation, warmUps } from "./gamelink.js";
 
 const event = () => ({
   name: "Desert",
@@ -14,6 +14,32 @@ const event = () => ({
 });
 
 describe("phone game links", () => {
+  it("puts a warm-up on a side branch: it opens with the station before it and leads nowhere", async () => {
+    const ev = event();
+    ev.stations.splice(1, 0, { type: "riddle-cards", title: "Warm-up", location: "The queue", answer: "camel", warmup: true });
+    const built = await buildPlay(ev);
+    expect(built.meta.wu).toEqual([1]);
+    // The warm-up and the next main station both open with the maze's answer.
+    const warm = await openBox(built.boxes[1], "undertheacacia", saltFor("game1", 1));
+    expect(warm).toMatchObject({ ti: "Warm-up" });
+    const next = await openBox(built.boxes[2], "undertheacacia", saltFor("game1", 2));
+    expect(next).toMatchObject({ ti: "Lock" });
+    // Solving the warm-up says well done and opens nothing.
+    expect(await openBox(warm.a, "camel", saltFor("game1", 2))).toEqual({ o: "", nx: null, f: "", w: 1 });
+    // The maze points on to the lock, past the warm-up.
+    const first = await openBox(built.boxes[0], "", saltFor("game1", 0));
+    expect((await openBox(first.a, "undertheacacia", saltFor("game1", 1))).nx).toMatchObject({ ti: "Lock" });
+  }, 60000);
+
+  it("finds the station whose answer opens each one, skipping warm-ups", () => {
+    const warm = warmUps([{}, { warmup: true }, { warmup: true }, {}]);
+    expect(warm).toEqual([1, 2]);
+    expect([0, 1, 2, 3].map((i) => keyStation(warm, i))).toEqual([-1, 0, 0, 0]);
+    expect(keyStation(warmUps([{ warmup: true }, {}]), 1)).toBe(-1);
+    // A game of warm-ups only has no route to branch from: they count as main.
+    expect(warmUps([{ warmup: true }])).toEqual([]);
+  });
+
   it("keeps the place in a GPS station only for hot and cold", async () => {
     const ev = event();
     ev.stations[1] = { type: "lock-code", title: "Spring", lockType: "gps", place: "29.786912, 34.988437", radius: 40, opens: "Pouch 2" };

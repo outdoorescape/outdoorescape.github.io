@@ -14,7 +14,7 @@ import ScytaleView from "./ScytaleView.vue";
 import PhoneCard from "./PhoneCard.vue";
 import LiveBar from "./LiveBar.vue";
 import CompassLock from "../locks/CompassLock.vue";
-import { answerCheck, answerTries, arriveSalt, normAnswer, normCode, openBox, readHash, readRelease, releaseSalt, saltFor } from "./gamelink.js";
+import { answerCheck, answerTries, arriveSalt, keyStation, normAnswer, normCode, openBox, readHash, readRelease, releaseSalt, saltFor } from "./gamelink.js";
 import { bearing, distance, fixSecrets, parseLatLon } from "../locks/geo.js";
 import { keepTry, readTry } from "./trymode.js";
 import { api, hasServer } from "../account/api.js";
@@ -32,7 +32,7 @@ import { clock, encodeReport, makeReport } from "./report.js";
 
 // went: GPS stations whose place the players have worked out (now walking there).
 // times: when each station opened and was solved, tries: wrong answers (for the playtest report).
-const fresh = () => ({ meta: null, boxes: {}, open: {}, solved: {}, hints: {}, went: {}, times: {}, tries: {}, needsStart: false, rel: {} });
+const fresh = () => ({ meta: null, boxes: {}, open: {}, solved: {}, hints: {}, went: {}, times: {}, tries: {}, needsStart: false, rel: {}, start: "" });
 const state = reactive(fresh());
 function mark(i, what) {
   const t = (state.times[i] ||= {});
@@ -199,18 +199,24 @@ async function readAddress() {
   if (!tester.value) localStorage.setItem("outdoorescape.play.last", d.id);
 }
 
+// Warm-up stations sit beside the route: each opens with the last main
+// station before it (or the start), and opens nothing itself.
+const isWarm = (i) => !!state.meta?.wu?.includes(i);
+const keyOf = (i) => keyStation(state.meta?.wu || [], i);
+
 // Open every station whose lock we hold the key to.
 async function openWhatWeCan() {
   const n = state.meta?.n || 0;
   for (let i = 0; i < n; i++) {
     if (state.open[i] || !state.boxes[i]) continue;
-    const secret = i === 0 ? "" : state.solved[i - 1]?.secret;
+    const k = keyOf(i);
+    const secret = k < 0 ? state.start || "" : state.solved[k]?.secret;
     if (secret == null) continue;
     const content = await openBox(state.boxes[i], secret, saltFor(state.meta.id, i), state.meta.it);
     if (content) {
       state.open[i] = content;
       mark(i, "o");
-    } else if (i === 0) state.needsStart = true;
+    } else if (k < 0 && !state.start) state.needsStart = true;
   }
   // Codes from the organisers' QR codes, for stations now reached.
   for (const [k, code] of Object.entries(state.rel || {})) if (state.open[k]?.rl && (await tryRelease(+k, code))) delete state.rel[k];
@@ -277,14 +283,15 @@ const burstAt = ref(0);
 const bigBurst = ref(false);
 async function solved(i, secret, after) {
   wrong[i] = 0;
-  bigBurst.value = !after.nx;
+  const warm = !!after.w;
+  bigBurst.value = !after.nx && !warm;
   burstAt.value = Date.now();
   state.solved[i] = { secret, after };
   mark(i, "s");
-  if (after.nx) feedback.right();
+  if (after.nx || warm) feedback.right();
   else feedback.treasure();
   await openWhatWeCan();
-  setTimeout(() => document.getElementById(`st-${i + 1}`)?.scrollIntoView({ behavior: "smooth", block: "start" }), 700);
+  if (!warm) setTimeout(() => document.getElementById(`st-${i + 1}`)?.scrollIntoView({ behavior: "smooth", block: "start" }), 700);
 }
 
 // A GPS station: watch the position for a while and try the squares of the
@@ -482,8 +489,9 @@ async function tryStart() {
     return;
   }
   state.open[0] = content;
+  state.start = normAnswer(start.value);
   state.needsStart = false;
-  save();
+  await openWhatWeCan();
 }
 
 // A station from a QR code, on a phone that didn't solve the one before.
@@ -497,8 +505,8 @@ async function tryPrevious(i) {
   }
   state.open[i] = content;
   mark(i, "o");
-  state.solved[i - 1] ||= { secret: input, after: null };
-  save();
+  state.solved[keyOf(i)] ||= { secret: input, after: null };
+  await openWhatWeCan();
 }
 
 // What the 🔊 buttons read: a station as it opens, and where to go once solved.
@@ -550,7 +558,7 @@ watch(now, () => {
 });
 function restart() {
   if (!confirm(w.value.restartAsk)) return;
-  Object.assign(state, { open: {}, solved: {}, hints: {}, times: {}, tries: {}, needsStart: false });
+  Object.assign(state, { open: {}, solved: {}, hints: {}, times: {}, tries: {}, needsStart: false, start: "" });
   // What was typed in the stations' boxes goes too.
   for (const key of Object.keys(localStorage)) if (key.startsWith(`outdoorescape.card.${state.meta.id}.`)) localStorage.removeItem(key);
   save();
@@ -565,7 +573,8 @@ const mapIcons = computed(() => stations.value.map((i) => state.open[i]?.ic || "
 const goTo = (i) => document.getElementById(`st-${i}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
 const doneCount = computed(() => Object.keys(state.solved).filter((k) => state.solved[k]?.after).length);
 const finale = computed(() => {
-  const last = (state.meta?.n || 0) - 1;
+  let last = (state.meta?.n || 0) - 1;
+  while (last > 0 && isWarm(last)) last--;
   return state.solved[last]?.after ? state.solved[last].after.f || w.value.wellDone : null;
 });
 // The playtest report at the end: each station's time, hints and wrong
@@ -592,7 +601,7 @@ async function sendReport() {
 }
 
 // Where the next station is, as the solved one before it told us.
-const whereNext = (i) => state.solved[i - 1]?.after?.nx?.wh || "";
+const whereNext = (i) => (isWarm(i) ? "" : state.solved[keyOf(i)]?.after?.nx?.wh || "");
 const scrollTo = ref(null);
 
 watch(
@@ -702,6 +711,7 @@ window.addEventListener("hashchange", async () => {
         <!-- Solved: what it opened, and where next. -->
         <template v-if="state.solved[i]?.after">
           <h2><SpeakButton :id="`after-${i}`" :text="afterText(i)" :lang="state.meta.l" :label="w.readAloud" /><span class="num">✓</span> {{ state.open[i]?.ti || w.station(i + 1) }}</h2>
+          <p v-if="state.solved[i].after.w" class="next">🔸 {{ w.wellDone }} {{ w.warmDone }}</p>
           <p v-if="state.solved[i].after.o" class="opens">🔓 {{ state.solved[i].after.o }}</p>
           <p v-if="state.solved[i].after.k?.length" class="opens">🔑 {{ w.keysFor(state.solved[i].after.k) }}</p>
           <p v-if="state.solved[i].after.nx" class="next">
@@ -711,7 +721,7 @@ window.addEventListener("hashchange", async () => {
 
         <!-- Opens on arrival: where to go, the way there, and "We're here". -->
         <template v-else-if="state.open[i]?.rl">
-          <h2><span class="num">{{ i + 1 }}</span> {{ state.open[i].ic }} {{ state.open[i].ti }}</h2>
+          <h2><span class="num">{{ i + 1 }}</span> {{ state.open[i].ic }} {{ state.open[i].ti }}<small v-if="isWarm(i)" class="warm-tag">🔸 {{ w.warmUp }}</small></h2>
           <p v-if="state.open[i].wh" class="where">📍 {{ state.open[i].wh }}</p>
           <p class="ask">🔒 {{ w.releaseText }}</p>
           <p v-if="tester && showAnswers && tester[i]?.release" class="notes">
@@ -728,7 +738,7 @@ window.addEventListener("hashchange", async () => {
         </template>
 
         <template v-else-if="state.open[i]?.in">
-          <h2><span class="num">{{ i + 1 }}</span> {{ state.open[i].ic }} {{ state.open[i].ti }}</h2>
+          <h2><span class="num">{{ i + 1 }}</span> {{ state.open[i].ic }} {{ state.open[i].ti }}<small v-if="isWarm(i)" class="warm-tag">🔸 {{ w.warmUp }}</small></h2>
           <p v-if="state.open[i].wh" class="where">📍 {{ state.open[i].wh }}</p>
           <p class="ask">🔒 {{ w.arriveText }}</p>
           <div v-if="state.open[i].ar.p" class="way">
@@ -751,7 +761,7 @@ window.addEventListener("hashchange", async () => {
 
         <!-- Open: the challenge, hints and the answer. -->
         <template v-else-if="state.open[i]">
-          <h2><SpeakButton :id="`open-${i}`" :text="openText(i)" :lang="state.meta.l" :label="w.readAloud" /><span class="num">{{ i + 1 }}</span> {{ state.open[i].ic }} {{ state.open[i].ti }}</h2>
+          <h2><SpeakButton :id="`open-${i}`" :text="openText(i)" :lang="state.meta.l" :label="w.readAloud" /><span class="num">{{ i + 1 }}</span> {{ state.open[i].ic }} {{ state.open[i].ti }}<small v-if="isWarm(i)" class="warm-tag">🔸 {{ w.warmUp }}</small></h2>
           <p v-if="state.open[i].wh" class="where">📍 {{ state.open[i].wh }}</p>
           <p v-if="state.open[i].tx" class="text">{{ state.open[i].tx }}</p>
           <p v-if="state.open[i].ky" class="where">🔑 {{ w.keyFrom(state.open[i].ky.n, state.open[i].ky.ti) }}</p>
@@ -864,10 +874,10 @@ window.addEventListener("hashchange", async () => {
 
         <!-- Not yet reachable. -->
         <template v-else>
-          <h2><span class="num">{{ i + 1 }}</span> 🔒 {{ w.station(i + 1) }}</h2>
+          <h2><span class="num">{{ i + 1 }}</span> 🔒 {{ w.station(i + 1) }}<small v-if="isWarm(i)" class="warm-tag">🔸 {{ w.warmUp }}</small></h2>
           <p v-if="whereNext(i)" class="where">📍 {{ whereNext(i) }}</p>
-          <template v-if="state.boxes[i] && i > 0 && !state.open[i - 1] && !state.solved[i - 1]">
-            <p class="muted">{{ w.needPrevious(i) }}</p>
+          <template v-if="state.boxes[i] && keyOf(i) >= 0 && !state.open[keyOf(i)] && !state.solved[keyOf(i)]">
+            <p class="muted">{{ w.needPrevious(keyOf(i) + 1) }}</p>
             <form class="answer" @submit.prevent="tryPrevious(i)">
               <input v-model="prevTyped[i]" dir="auto" autocomplete="off" :placeholder="w.answerPlaceholder" />
               <button class="go">{{ w.check }}</button>
@@ -875,7 +885,7 @@ window.addEventListener("hashchange", async () => {
             <p v-if="wrong[`p${i}`]" class="nope">{{ w.wrong }}</p>
           </template>
           <p v-else-if="!state.boxes[i]" class="muted">📷 {{ w.scan }}</p>
-          <p v-else class="muted">{{ w.solvePrevious }}</p>
+          <p v-else class="muted">{{ isWarm(i) ? w.warmLocked : w.solvePrevious }}</p>
         </template>
       </section>
 
@@ -1229,6 +1239,13 @@ button {
 .pick.miss {
   border-color: #c0392b;
   opacity: 0.45;
+}
+.warm-tag {
+  margin-inline-start: 0.5em;
+  font-size: 0.7em;
+  font-weight: 600;
+  color: var(--muted, #777);
+  white-space: nowrap;
 }
 .nope {
   color: #c62828;
