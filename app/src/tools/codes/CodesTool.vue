@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onUnmounted } from "vue";
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from "vue";
 import "./messages.js";
 import PrintSheet from "../../components/PrintSheet.vue";
 import CodeSymbol from "./CodeSymbol.vue";
@@ -98,7 +98,8 @@ const u = computed(() => fitU.value);
 const titleMm = computed(() => frame.value.titlePt * PT_TO_MM * 1.9);
 const textPt = computed(() => frame.value.maxPt);
 // Key: long signs (five Morse dashes, eight bits, a digit in semaphore) get three columns.
-const keyCols = computed(() => (["morse", "binary", "semaphore"].includes(input.code) ? 3 : 4));
+// A landscape page is wide and short: two more columns.
+const keyCols = computed(() => (["morse", "binary", "semaphore"].includes(input.code) ? 3 : 4) + (input.landscape ? 2 : 0));
 const KEY_WIDEST = { morse: 19, binary: 9.75, semaphore: 9, flags: 3.6, pigpen: 2.4 };
 const KEY_CAP = { flags: 1.5, pigpen: 1.8, semaphore: 1.3, binary: 1.4 };
 const keyU = computed(() => {
@@ -108,6 +109,30 @@ const keyU = computed(() => {
 });
 
 const keyRows = computed(() => keyTable(input.code, enc.value.script));
+
+// The key shrinks to fit its page when it's too tall (a short page: A6
+// landscape). Measured once drawn, against the sheet itself, so a preview's
+// scaling doesn't matter: the key's natural height is its height now over
+// its zoom now.
+const keyBox = ref(null);
+const keyFit = ref(1);
+function fitKey() {
+  const box = keyBox.value;
+  const sheet = box?.closest("section.sheet");
+  const sheetPx = sheet?.getBoundingClientRect().height;
+  if (!sheetPx) return;
+  const pxPerMm = sheetPx / (frame.value.h - 0.5);
+  const natural = box.getBoundingClientRect().height / pxPerMm / keyFit.value;
+  const room = frame.value.frameH - (titleMm.value + frame.value.mark + 4) - frame.value.mark - 2;
+  const fit = natural > room ? Math.max(0.4, Math.floor((room / natural) * 100) / 100) : 1;
+  if (Math.abs(fit - keyFit.value) > 0.005) keyFit.value = fit;
+}
+const refit = () => nextTick(fitKey);
+watch(() => [keyRows.value, keyU.value, keyCols.value, frame.value, textPt.value, input.code, input.keySheet], refit, { flush: "post" });
+onMounted(() => {
+  refit();
+  document.fonts?.ready.then(refit);
+});
 const tapSquare = computed(() => TAP[enc.value.script].map((row) => [...row]));
 const decoded = computed(() => joinRows(enc.value.words, (w) => w.map((l) => l.char).join("")));
 
@@ -234,6 +259,7 @@ function print() {
         :geo="frame" :dir="sheetDir" :title="sheetT('codes.sheet.keyTitle.' + input.code)" :label="t('codes.pageKey')"
       >
         <div class="key" :style="{ top: mm(titleMm + frame.mark + 4), left: mm(frame.mark), right: mm(frame.mark), fontSize: `${textPt}pt` }">
+          <div ref="keyBox" class="key-fit" :style="{ zoom: keyFit }">
           <table v-if="input.code === 'tap'" class="tap-square" :style="{ fontSize: `${textPt * 1.6}pt` }">
             <tr>
               <th></th>
@@ -255,6 +281,7 @@ function print() {
           <p v-if="input.code === 'semaphore'" class="key-note">{{ sheetT("codes.sheet.semaphoreHow") }}</p>
           <p v-if="input.code === 'binary'" class="key-note">{{ sheetT("codes.sheet.binaryHow." + enc.script) }}</p>
           <p v-if="enc.script === 'he' && ['semaphore', 'flags', 'pigpen'].includes(input.code)" class="key-note">{{ sheetT("codes.sheet.hebrewOrder") }}</p>
+          </div>
         </div>
       </PrintSheet>
 
@@ -324,7 +351,8 @@ function print() {
   color: #555;
   font-family: "Heebo", Arial, sans-serif;
 }
-.key {
+.key,
+.key-fit {
   display: flex;
   flex-direction: column;
   gap: 4mm;
