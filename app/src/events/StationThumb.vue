@@ -54,13 +54,14 @@ async function render(attempt = 1) {
     await nextTick();
     return render(attempt + 1);
   }
-  if (sheet) cache.set(key, result);
+  // Drawn while hidden, a page measures 0 wide: not worth keeping.
+  if (sheet && result.w > 0) cache.set(key, result);
   show(result);
 }
 
 function show(result) {
   html.value = result.html;
-  sheetW.value = result.w || 1;
+  sheetW.value = result.w || 794; // unmeasured: an A4 page's width in px
   state.value = result.html ? "done" : "empty";
   emit("empty", !result.html);
 }

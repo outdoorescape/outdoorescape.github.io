@@ -607,7 +607,7 @@ const teamGames = computed(() =>
                 :title="t('flow.drag')"
                 @pointerdown="lift(i, $event)"
               ><GripVertical :size="18" /></span>
-              <a v-show="!isFolded(st)" :href="`#/event/${event.id}/station/${st.id}`" class="thumb-link" :title="t('ev.edit')">
+              <a v-if="!isFolded(st)" :href="`#/event/${event.id}/station/${st.id}`" class="thumb-link" :title="t('ev.edit')">
                 <StationThumb
                   v-if="challengeOf(st)?.component"
                   :component="challengeOf(st).component"
