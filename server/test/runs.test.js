@@ -156,6 +156,46 @@ describe("a long-lived game", () => {
   });
 });
 
+describe("a long-lived game's activity", () => {
+  it("counts how far people got and the days they came, for its organisers and admins only", async () => {
+    const dana = await person("dana");
+    const sam = await person("sam");
+    const admin = await person("ada");
+    await env.DB.prepare("UPDATE users SET role = 'admin' WHERE google_sub = 'ada'").run();
+    await eventOf(dana);
+    const id = (await call("POST", "/runs", { token: dana, body: { event: "ev1", game: "game1", kind: "open", title: "Park trail", stations: 3, ends: NOW + 30 * 86400_000 } })).body.run.id;
+    const join = async () => (await call("POST", `/play/runs/${id}/join`, { body: {} })).body;
+    const tell = (p, events) => call("POST", `/play/runs/${id}/teams/${p.team}`, { body: { key: p.key, events } });
+    const a = await join(); // only looked
+    const b = await join();
+    later(10 * MIN);
+    await tell(b, [{ i: 0, w: "o", at: NOW }, { i: 0, w: "s", at: NOW + 5 * MIN }, { i: 1, w: "o", at: NOW + 5 * MIN }]);
+    later(86400_000); // the next day
+    const c = await join();
+    later(10 * MIN);
+    await tell(c, [0, 1, 2].flatMap((i) => [{ i, w: "o", at: clock - 9 * MIN + i * MIN }, { i, w: "s", at: clock - 8 * MIN + i * MIN }]));
+
+    const got = (await call("GET", `/runs/${id}/activity`, { token: dana })).body;
+    expect(got.funnel).toEqual({ opened: 3, reached: [2, 2, 1], solved: [2, 1, 1], finished: 1 });
+    expect(got.days).toHaveLength(60);
+    expect(got.days.slice(-2).map((d) => [d.started, d.finished])).toEqual([
+      [2, 0],
+      [1, 1],
+    ]);
+    expect(got.lastSeen).toBe(clock);
+    expect(a.name).toBe("#1");
+
+    expect((await call("GET", `/runs/${id}/activity`, { token: sam })).status).toBe(403);
+    expect((await call("GET", `/runs/${id}/activity`, { token: admin })).status).toBe(200);
+    // An admin may look at the game, not act on it.
+    expect((await call("GET", `/runs/${id}`, { token: admin })).status).toBe(200);
+    expect((await call("PATCH", `/runs/${id}`, { token: admin, body: { state: "paused" } })).status).toBe(403);
+    const listed = (await call("GET", "/admin/runs", { token: admin })).body.runs;
+    expect(listed).toEqual([expect.objectContaining({ id, event_name: "City walk", teams: 3, finished: 1, last_seen: clock })]);
+    expect((await call("GET", "/admin/runs", { token: dana })).status).toBe(403);
+  });
+});
+
 describe("merging a phone's reports", () => {
   it("keeps the earliest time of each, never before joining or after now, and knows when it's done", () => {
     const opts = { joined: 1000, now: 5000, stations: 2 };

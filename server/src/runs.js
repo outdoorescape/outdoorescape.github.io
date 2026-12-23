@@ -16,6 +16,9 @@
 //   GET   /runs?event=…                  → { runs }
 //   GET   /runs/:id                      → { run, teams, stations, reports }
 //   PATCH /runs/:id { state?, open?, message?, ends?, handled? } → as GET
+//   GET   /runs/:id/activity?tz=…      → { funnel, days, lastSeen, total }   (also for admins)
+//        funnel: { opened, reached: [per station], solved: [per station], finished }
+//        days: [{ day: "YYYY-MM-DD", started, finished }] the last 60 days, in the asker's time zone
 //
 // The server's clock is the one that counts: a reported time is kept only
 // between the team's joining and now (a phone that was offline reports late,
@@ -204,8 +207,48 @@ async function full(env, run) {
   return { run: { ...rest, opened: json(opened, []), codes: Object.keys(json(codes, {})).map(Number) }, teams, stations, reports };
 }
 
-async function mayRun(env, user, eventId) {
+async function mayRun(env, user, eventId, { admins = false } = {}) {
+  if (admins && user.role === "admin") return;
   if (!(await eventRole(env, user.id, eventId))) throw new Fail(403, "not-yours");
+}
+
+const DAY = 86400_000;
+const ACTIVITY_DAYS = 60;
+
+/**
+ * How far people got in a run, and when they came: from every team, not
+ * only the ones the organisers' page lists. tz: the asker's offset from UTC
+ * in minutes (as Date's getTimezoneOffset, negated), for their days.
+ */
+export async function activity(env, run, now, tz = 0) {
+  const { results } = await env.DB.prepare("SELECT joined, seen, progress, done FROM run_teams WHERE run_id = ?").bind(run.id).all();
+  const reached = Array(run.stations).fill(0);
+  const solved = Array(run.stations).fill(0);
+  const shift = Math.max(-14 * 60, Math.min(14 * 60, Number(tz) || 0)) * 60_000;
+  const dayOf = (ms) => new Date(ms + shift).toISOString().slice(0, 10);
+  const days = new Map();
+  for (let k = ACTIVITY_DAYS - 1; k >= 0; k--) days.set(dayOf(now - k * DAY), { started: 0, finished: 0 });
+  let lastSeen = null;
+  for (const t of results) {
+    const p = json(t.progress, {});
+    for (let i = 0; i < run.stations; i++) {
+      if (p[i]?.o || p[i]?.s) reached[i]++;
+      if (p[i]?.s) solved[i]++;
+    }
+    const d = days.get(dayOf(t.joined));
+    if (d) d.started++;
+    if (t.done) {
+      const f = days.get(dayOf(t.done));
+      if (f) f.finished++;
+    }
+    lastSeen = Math.max(lastSeen || 0, t.seen || t.joined) || null;
+  }
+  return {
+    total: results.length,
+    funnel: { opened: results.length, reached, solved, finished: results.filter((t) => t.done).length },
+    days: [...days].map(([day, v]) => ({ day, ...v })),
+    lastSeen,
+  };
 }
 
 /** The organisers' requests (signed in). Returns a body, or null when the path isn't one of these. */
@@ -245,11 +288,19 @@ export async function runs(req, env, user, path, now, readJson) {
     // A long-lived run whose end date passed shows as over.
     return { runs: results.map((r) => (r.state !== "over" && r.ends && r.ends <= now ? { ...r, state: "over" } : r)) };
   }
+  const a = /^\/runs\/([\w-]{1,32})\/activity$/.exec(path);
+  if (a && req.method === "GET") {
+    const run = await runRow(env, a[1], now);
+    if (!run) throw new Fail(404, "no-run");
+    await mayRun(env, user, run.event_id, { admins: true });
+    return activity(env, run, now, new URL(req.url).searchParams.get("tz"));
+  }
   const m = /^\/runs\/([\w-]{1,32})$/.exec(path);
   if (!m) return null;
   const run = await runRow(env, m[1], now);
   if (!run) throw new Fail(404, "no-run");
-  await mayRun(env, user, run.event_id);
+  // Admins may look (not act): a long-lived game anyone can play.
+  await mayRun(env, user, run.event_id, { admins: req.method === "GET" });
   if (req.method === "GET") return full(env, run);
   if (req.method === "PATCH") {
     const b = await readJson(req, 8 * 1024);

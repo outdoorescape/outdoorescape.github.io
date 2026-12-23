@@ -7,6 +7,7 @@
 //   GET   /admin/requests/:id         → { request, files }   files: to look at before deciding
 //   POST  /admin/requests/:id/approve → { changed }           publishes it, for its sender
 //   POST  /admin/requests/:id/reject  { note } → { ok }
+//   GET   /admin/runs                 → { runs: [...] }   the games left up for anyone, newest first
 
 import { addressForRequest, closeRequest, Fail, github, requestKey, writeGame } from "./publish.js";
 
@@ -87,6 +88,19 @@ export async function admin(req, env, me, path, now, deps, readJson) {
     return { user: row(await env.DB.prepare(`${USERS} WHERE u.id = ?`).bind(target.id).first()) };
   }
 
+  if (path === "/admin/runs" && req.method === "GET") {
+    const { results } = await env.DB.prepare(
+      `SELECT r.id, r.event_id, r.title, r.state, r.created, r.ends, r.ended, r.stations,
+              e.name AS event_name, u.name AS owner_name, u.email AS owner_email,
+              (SELECT COUNT(*) FROM run_teams t WHERE t.run_id = r.id) AS teams,
+              (SELECT COUNT(done) FROM run_teams t WHERE t.run_id = r.id) AS finished,
+              (SELECT MAX(seen) FROM run_teams t WHERE t.run_id = r.id) AS last_seen
+       FROM runs r LEFT JOIN events e ON e.id = r.event_id LEFT JOIN users u ON u.id = e.owner_id
+       WHERE r.kind = 'open' ORDER BY r.created DESC LIMIT 200`,
+    ).all();
+    // One whose end date passed shows as over.
+    return { runs: results.map((x) => (x.state !== "over" && x.ends && x.ends <= now ? { ...x, state: "over" } : x)) };
+  }
   if (path === "/admin/requests" && req.method === "GET") {
     const done = url.searchParams.get("state") === "done";
     const sql = done
