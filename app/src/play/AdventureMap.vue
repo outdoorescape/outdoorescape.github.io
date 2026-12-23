@@ -1,9 +1,10 @@
 <script setup>
 // The game as a trail: a stop for each station and the treasure at the end.
 // Solved stops are ticked, the one being solved glows, the rest wait locked.
-// Tapping a stop that's open or solved goes to its card.
+// Tapping a stop that's open or solved goes to its card. Warm-ups hang on
+// twigs off the trail, below the station that opens them.
 import { computed } from "vue";
-import { mapLayout } from "./mapLayout.js";
+import { trailLayout } from "./mapLayout.js";
 
 const props = defineProps({
   n: { type: Number, required: true },
@@ -13,17 +14,20 @@ const props = defineProps({
   rtl: { type: Boolean, default: false },
   found: { type: Boolean, default: false }, // the treasure is found
   label: { type: String, default: "" },
+  warm: { type: Array, default: () => [] }, // the warm-up stations
 });
 const emit = defineEmits(["go"]);
 
-const map = computed(() => mapLayout(props.n, { rtl: props.rtl, perRow: props.n + 1 <= 5 ? props.n + 1 : 4 }));
-// The trail walked so far: up to the last solved stop.
+const map = computed(() => trailLayout(props.n, props.warm, { rtl: props.rtl }));
+const isWarm = (i) => props.warm.includes(i);
+// The trail walked so far: up to the last solved main stop.
 const reached = computed(() => {
+  const mains = map.value.mains;
   let k = 0;
-  while (k < props.n && props.solved[k]) k++;
+  while (k < mains.length && props.solved[mains[k]]) k++;
   return k;
 });
-const walked = computed(() => (props.found ? 1 : reached.value / props.n));
+const walked = computed(() => (props.found ? 1 : reached.value / map.value.mains.length));
 const stateOf = (i) => (props.solved[i] ? "done" : props.open[i] ? "now" : "wait");
 </script>
 
@@ -32,22 +36,23 @@ const stateOf = (i) => (props.solved[i] ? "done" : props.open[i] ? "now" : "wait
     <svg :viewBox="`0 0 ${map.width} ${map.height}`" role="img" :aria-label="label">
       <path :d="map.path" class="road" pathLength="1" />
       <path :d="map.path" class="walked" pathLength="1" :style="{ strokeDasharray: `${walked} 1` }" />
+      <path v-for="t in map.twigs" :key="`t${t.i}`" :d="t.d" class="twig" :class="{ done: solved[t.i] }" />
       <g
-        v-for="(p, i) in map.stops.slice(0, n)"
+        v-for="(p, i) in map.stops"
         :key="i"
         class="stop"
-        :class="stateOf(i)"
+        :class="[stateOf(i), { warm: isWarm(i) }]"
         :transform="`translate(${p.x} ${p.y})`"
         :tabindex="stateOf(i) === 'wait' ? -1 : 0"
         @click="stateOf(i) !== 'wait' && emit('go', i)"
         @keydown.enter="stateOf(i) !== 'wait' && emit('go', i)"
       >
-        <circle v-if="stateOf(i) === 'now'" r="25" class="halo" />
-        <circle r="19" class="disc" />
+        <circle v-if="stateOf(i) === 'now'" :r="isWarm(i) ? 18 : 25" class="halo" />
+        <circle :r="isWarm(i) ? 14 : 19" class="disc" />
         <text class="mark" text-anchor="middle" dominant-baseline="central">{{ stateOf(i) === "done" ? "✓" : stateOf(i) === "now" ? icons[i] || i + 1 : i + 1 }}</text>
-        <text v-if="stateOf(i) === 'now'" class="you" y="-30" text-anchor="middle">👣</text>
+        <text v-if="stateOf(i) === 'now' && !isWarm(i)" class="you" y="-30" text-anchor="middle">👣</text>
       </g>
-      <g class="stop chest" :class="{ found }" :transform="`translate(${map.stops[n].x} ${map.stops[n].y})`">
+      <g class="stop chest" :class="{ found }" :transform="`translate(${map.chest.x} ${map.chest.y})`">
         <circle v-if="found" r="27" class="halo gold" />
         <text class="big" text-anchor="middle" dominant-baseline="central">{{ found ? "🏆" : "🧰" }}</text>
       </g>
@@ -84,6 +89,30 @@ svg {
   stroke: var(--accent-secondary);
   stroke-width: 6;
   transition: stroke-dasharray 1.2s ease;
+}
+/* A warm-up's twig: dashed off the trail, inked once it's solved. */
+.twig {
+  fill: none;
+  stroke: color-mix(in srgb, var(--ink-muted) 45%, transparent);
+  stroke-width: 2.5;
+  stroke-dasharray: 4 5;
+  stroke-linecap: round;
+}
+.twig.done {
+  stroke: var(--accent-secondary);
+}
+.warm .disc {
+  stroke-dasharray: 3 3;
+}
+.warm.done .disc {
+  stroke-dasharray: none;
+}
+.warm .mark {
+  font-size: 12px;
+}
+.warm.done .mark,
+.warm.now .mark {
+  font-size: 14px;
 }
 .stop {
   cursor: pointer;

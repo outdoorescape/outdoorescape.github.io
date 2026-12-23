@@ -683,6 +683,7 @@ window.addEventListener("hashchange", async () => {
         :solved="mapSolved"
         :open="mapOpen"
         :icons="mapIcons"
+        :warm="state.meta.wu || []"
         :rtl="state.meta.l === 'he'"
         :found="!!finale"
         :label="w.progress(doneCount, state.meta.n)"

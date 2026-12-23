@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { mapLayout } from "./mapLayout.js";
+import { mapLayout, trailLayout } from "./mapLayout.js";
 
 describe("mapLayout", () => {
   it("puts every station and the treasure on the map, inside it", () => {
@@ -28,5 +28,27 @@ describe("mapLayout", () => {
     expect(he.stops[0].x).toBeGreaterThan(he.stops[1].x);
     expect(en.stops[0].x).toBeLessThan(en.stops[1].x);
     expect(he.stops[0].x).toBeCloseTo(en.width - en.stops[0].x);
+  });
+});
+
+describe("trailLayout", () => {
+  it("hangs warm-ups on twigs below the station that opens them", () => {
+    // 0, [1 and 2 warm-ups after 0], 3, 4; and a warm-up before any main one.
+    const m = trailLayout(5, [1, 2]);
+    expect(m.mains).toEqual([0, 3, 4]);
+    expect(m.twigs.map((t) => t.i)).toEqual([1, 2]);
+    expect(m.stops[1].y).toBe(m.stops[0].y + 62);
+    expect(m.stops[2].y).toBe(m.stops[0].y + 62);
+    expect(m.stops[1].x).not.toBe(m.stops[2].x);
+    // The trail itself has only the main stations and the treasure.
+    expect(m.chest).toEqual(mapLayout(3, { perRow: 4, rowH: 140 }).stops[3]);
+    const first = trailLayout(3, [0]);
+    expect(first.stops[0].y).toBe(first.stops[1].y + 62);
+  });
+
+  it("is the plain trail without warm-ups", () => {
+    const m = trailLayout(3, []);
+    expect(m.stops).toEqual(mapLayout(3, { perRow: 4 }).stops.slice(0, 3));
+    expect(m.twigs).toEqual([]);
   });
 });
