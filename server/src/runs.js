@@ -235,7 +235,7 @@ export async function runs(req, env, user, path, now, readJson) {
     const event = clean(new URL(req.url).searchParams.get("event"), 64);
     await mayRun(env, user, event);
     const { results } = await env.DB.prepare(
-      `SELECT r.id, r.kind, r.title, r.state, r.created, r.ends, r.ended, r.stations,
+      `SELECT r.id, r.game_id, r.kind, r.title, r.state, r.created, r.ends, r.ended, r.stations,
               (SELECT COUNT(*) FROM run_teams t WHERE t.run_id = r.id) AS teams,
               (SELECT COUNT(done) FROM run_teams t WHERE t.run_id = r.id) AS finished
        FROM runs r WHERE r.event_id = ? ORDER BY r.created DESC LIMIT 50`,

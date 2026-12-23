@@ -107,6 +107,22 @@ describe("a live run", () => {
   });
 });
 
+describe("a rehearsal", () => {
+  it("is a live run of the try-out's id: it leaves the real game's run alone, and the list says which game", async () => {
+    const dana = await person("dana");
+    await eventOf(dana);
+    const real = (await call("POST", "/runs", { token: dana, body: { event: "ev1", game: "game1", kind: "live", stations: 3 } })).body.run.id;
+    const rehearsal = (await call("POST", "/runs", { token: dana, body: { event: "ev1", game: "try-game1", kind: "live", stations: 3, ends: NOW + 12 * 60 * MIN } })).body.run.id;
+    expect((await call("GET", "/play/game1")).body.run.id).toBe(real);
+    expect((await call("GET", "/play/try-game1")).body.run.id).toBe(rehearsal);
+    const list = (await call("GET", "/runs?event=ev1", { token: dana })).body.runs;
+    expect(list.map((r) => [r.game_id, r.state])).toEqual([
+      ["try-game1", "on"],
+      ["game1", "on"],
+    ]);
+  });
+});
+
 describe("a long-lived game", () => {
   it("anyone joins without a name, it counts them, takes problem reports, and closes on its end date", async () => {
     const dana = await person("dana");
