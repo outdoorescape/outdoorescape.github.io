@@ -35,6 +35,7 @@ import { shadowsCard } from "./shadows/phone.js";
 import { sunCard } from "./sun/phone.js";
 import { symbolsCard } from "./symbols/phone.js";
 import { wordsearchCard } from "./wordsearch/phone.js";
+import { withDefaults } from "./toolDefaults.js";
 
 // By challenge id. A builder returns null when its card can't stand in for
 // the paper (bad settings, or a page that only works printed), and then the
@@ -101,7 +102,7 @@ export const hasPhoneVersion = (type) => !!PHONE_CARDS[type] || PHONE_VIEWS.has(
 export function phoneChoice(st, settings, lang) {
   if (!hasPhoneVersion(st.type)) return "none";
   if (!settings?.phone) return "paper";
-  // Only the phone choice saved (the challenge never opened): its defaults work.
-  if (!PHONE_CARDS[st.type] || Object.keys(settings).length < 2) return "phone";
-  return phoneCardOf(st, settings, lang) ? "phone" : "stays";
+  if (!PHONE_CARDS[st.type]) return "phone";
+  // A challenge never opened has only the phone choice saved: what it starts with fills in the rest.
+  return phoneCardOf(st, withDefaults(st.type, settings, lang), lang) ? "phone" : "stays";
 }

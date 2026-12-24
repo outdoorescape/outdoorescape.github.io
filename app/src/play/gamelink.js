@@ -311,6 +311,11 @@ export async function buildPlay(event, { nameOf = () => "", sheets = [], setting
   if (iter !== ITER) meta.it = iter; // the phone makes its keys the same way
   // The photos the pages link to, so the phone can keep them for playing offline.
   if (photos.length) meta.ph = photos;
+  // A station whose editor was never opened has at most its phone choice
+  // saved: what it starts with fills in the rest, as on its printed pages.
+  const { withDefaults } = await import("../tools/toolDefaults.js");
+  const saved = settingsOf;
+  settingsOf = (st) => withDefaults(st.type, saved(st), meta.l);
   const lockBox = (obj, secrets, salt) => lockBoxWith(obj, secrets, salt, iter);
   const startSecrets = play.startCode?.trim() ? [normAnswer(play.startCode)] : [""];
   // A station whose answer is a picture: pictures to tap, and the right
