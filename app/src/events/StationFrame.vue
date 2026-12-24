@@ -22,6 +22,7 @@ provide("stationCards", {
   role: props.role,
   places: props.places,
   night: props.night,
+  warmup: props.warmup,
   sheets: shallowReactive([]),
   pageWord: (k, n) => t("ev.tagPage", { k, n }),
 });

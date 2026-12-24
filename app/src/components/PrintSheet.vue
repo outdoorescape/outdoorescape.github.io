@@ -31,7 +31,9 @@ const cardTheme = inject("cardTheme", null);
 const team = computed(() => (props.role === "puzzle" && teamMark ? teamMark : null));
 const sheetEl = ref(null);
 const mine = () => cards && props.role === cards.role;
-const inGame = () => game && props.role === game.role;
+// A warm-up's cards stay out of the game's count: skipping one leaves no gap.
+const warmCard = () => !!(game && props.role === game.role && cards?.warmup);
+const inGame = () => game && props.role === game.role && !cards?.warmup;
 onMounted(() => {
   if (!sheetEl.value) return;
   if (mine()) cards.sheets.push(sheetEl.value);
@@ -66,7 +68,8 @@ const stationTag = computed(() => {
     const g = list.indexOf(sheetEl.value);
     if (g >= 0) return [game.name, game.cardWord(g + 1, list.length), stationTagBase].filter(Boolean).join(" · ");
   }
-  return n > 1 && k >= 0 ? `${stationTagBase} · ${cards.pageWord(k + 1, n)}` : stationTagBase;
+  const own = n > 1 && k >= 0 ? `${stationTagBase} · ${cards.pageWord(k + 1, n)}` : stationTagBase;
+  return warmCard() ? [game.name, own].filter(Boolean).join(" · ") : own;
 });
 
 // The sheet's named page (see style.css), so mixed sizes print correctly.
