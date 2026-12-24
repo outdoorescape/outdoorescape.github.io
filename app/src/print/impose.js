@@ -106,8 +106,11 @@ export function buildPage(p, sheets, put) {
   }
   for (const c of p.cuts) {
     const line = document.createElement("div");
-    line.className = `imposed-cut ${c.x1 === c.x2 ? "v" : "h"}`;
-    Object.assign(line.style, { left: `${c.x1}mm`, top: `${c.y1}mm` });
+    const v = c.x1 === c.x2;
+    line.className = `imposed-cut ${v ? "v" : "h"}`;
+    // Only as long as the plan says: down the middle of a half with A6s in
+    // it, not on through an A5 in the other half.
+    Object.assign(line.style, { left: `${c.x1}mm`, top: `${c.y1}mm`, [v ? "height" : "width"]: `${v ? c.y2 - c.y1 : c.x2 - c.x1}mm` });
     line.innerHTML = '<span class="a">✂</span><span class="m">✂</span><span class="b">✂</span>';
     page.append(line);
   }

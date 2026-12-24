@@ -146,12 +146,11 @@ select {
   -webkit-print-color-adjust: exact;
   print-color-adjust: exact;
 }
+/* Their length is set on each line (from the plan). */
 .imposed-cut.v {
-  height: 100%;
   border-left: 0.4mm dashed #444;
 }
 .imposed-cut.h {
-  width: 100%;
   border-top: 0.4mm dashed #444;
 }
 .imposed-cut span {
