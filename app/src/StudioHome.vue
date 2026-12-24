@@ -57,7 +57,7 @@ onBeforeUnmount(() => {
 
 // A picture of each challenge's printed page (scripts/thumbs.mjs); the icon
 // stands in where there is none.
-const noThumb = reactive({});
+const noThumb = reactive(Object.fromEntries(CHALLENGES.filter((c) => c.thumb === false).map((c) => [c.id, true])));
 const thumbOf = (id) => `./thumbs/${lang.value}/${id}.webp`;
 
 const STARTS = [

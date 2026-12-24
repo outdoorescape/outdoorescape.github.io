@@ -113,8 +113,11 @@ function renderTools() {
           "group flex flex-col rounded-2xl overflow-hidden bg-white/5 border border-white/12 hover:border-brass/60 hover:-translate-y-0.5 transition-all";
         a.innerHTML = `<span class="thumb relative grid place-items-center aspect-[16/10] overflow-hidden border-b border-white/10"><img alt="" loading="lazy" /><span class="absolute top-2 start-2 w-8 h-8 rounded-lg bg-slatedeep/90 grid place-items-center text-base" aria-hidden="true"></span></span><span class="p-3 sm:p-4"><span class="block font-bold text-white text-sm sm:text-base heading-font"></span><span class="hidden sm:block text-xs text-oninverse/70 leading-relaxed mt-1 line-clamp-2"></span></span>`;
         const img = a.querySelector("img");
-        img.src = `thumbs/${lang}/${c.id}.webp`;
-        img.onerror = () => img.remove();
+        if (c.thumb === false) img.remove();
+        else {
+          img.src = `thumbs/${lang}/${c.id}.webp`;
+          img.onerror = () => img.remove();
+        }
         a.children[0].children[1].textContent = c.icon;
         a.children[1].children[0].textContent = c.name[lang];
         a.children[1].children[1].textContent = c.desc[lang];
