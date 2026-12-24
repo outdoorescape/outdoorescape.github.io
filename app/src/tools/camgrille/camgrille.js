@@ -8,6 +8,9 @@
 export const MIN_SIZE = 5;
 export const MAX_SIZE = 9;
 export const MAX_LETTERS = 30;
+// The example message a new station starts with (the editor shows it, the
+// poster prints it, and the phone's mask uses it until it's changed).
+export const DEFAULT_MESSAGE = { he: "מתחת לספסל", en: "Under the bench" };
 // In cells: the white margin around the grid, and the corner squares in it.
 export const MARGIN = 0.7;
 export const MARK = 0.55;

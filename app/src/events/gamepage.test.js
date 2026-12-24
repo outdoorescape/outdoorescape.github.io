@@ -262,7 +262,8 @@ describe("game pages", () => {
     expect(org).toContain('class="btn ghost small morse-flash"');
     expect(org).toContain("[[&quot;...&quot;,&quot;---&quot;,&quot;...&quot;]]");
     expect(org).toContain("function morseFlasher");
-    expect(buildOrganiserPage(ev)).not.toContain('class="btn ghost small morse-flash"');
+    // Another code than Morse: nothing to flash.
+    expect(buildOrganiserPage(ev, { settingsOf: () => ({ code: "braille", message: "SOS" }) })).not.toContain('class="btn ghost small morse-flash"');
     expect(buildPublicPage(ev)).not.toContain("morse-flash");
   });
 

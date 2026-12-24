@@ -6,6 +6,10 @@
 // 5 × 5 square in order, printed on the key sheet.
 import { markRow, messageWords } from "../../print/rows.js";
 
+// The example message a new station starts with (the editor shows it, the
+// sheet prints it, and the phone flashes it until it's changed).
+export const DEFAULT_MESSAGE = { he: "חפשו מתחת לסלע", en: "Look under the rock" };
+
 export const MORSE = {
   A: ".-", B: "-...", C: "-.-.", D: "-..", E: ".", F: "..-.", G: "--.", H: "....", I: "..", J: ".---",
   K: "-.-", L: ".-..", M: "--", N: "-.", O: "---", P: ".--.", Q: "--.-", R: ".-.", S: "...", T: "-",

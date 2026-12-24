@@ -9,14 +9,14 @@ import { lang, t, tIn } from "../../i18n.js";
 import { mm, PAPER, PT_TO_MM, sheetGeometry, usePageSize } from "../../print/paper.js";
 import { joinRows, rowBreaks } from "../../print/rows.js";
 import { morseFlasher } from "../../play/morse.js";
-import { countLines, encode, keyTable, LAYOUT, lineHeight, ROW_GAP, TAP, WORD_GAP, WRITE_H } from "./codes.js";
+import { countLines, DEFAULT_MESSAGE, encode, keyTable, LAYOUT, lineHeight, ROW_GAP, TAP, WORD_GAP, WRITE_H } from "./codes.js";
 
 // In an event, each station keeps its own settings under its own key.
 const props = defineProps({ settingsKey: { type: String, default: "" } });
 
 const DEFAULTS = {
-  he: { message: "חפשו מתחת לסלע" },
-  en: { message: "Look under the rock" },
+  he: { message: DEFAULT_MESSAGE.he },
+  en: { message: DEFAULT_MESSAGE.en },
 };
 
 const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.codes.v1", () => ({

@@ -800,7 +800,7 @@ ${event.stations
     const places = lines(st.cardPlaces);
     const holder = lock === "key" ? keyHolder(event.stations, st) : -1;
     const keys = keysIn(event.stations, st);
-    const morse = morseOf(st, settingsOf);
+    const morse = morseOf(st, settingsOf, page.lang || "he");
     const tested = testCode(st);
     // A station the organisers open: its code, and the QR code that carries it.
     const rc = releaseOf(st);

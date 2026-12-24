@@ -135,6 +135,12 @@ describe("phone game links", () => {
     expect(cameraOf(ev.stations[2], settingsOf)).toEqual({ k: "r" });
     expect(cameraOf(ev.stations[2], () => ({ phone: false }))).toBeNull();
     expect(cameraOf({ type: "symbols" }, settingsOf)).toBeNull();
+    // Never edited, so nothing saved: the example the poster prints.
+    const fresh = { type: "camera-grille" };
+    expect(cameraOf(fresh, () => ({}), "he")).toEqual(cameraOf(fresh, () => ({ message: "מתחת לספסל" })));
+    expect(cameraOf(fresh, () => ({}), "en")).toEqual(cameraOf(fresh, () => ({ message: "Under the bench" })));
+    expect(cameraOf(fresh, () => ({ message: "" }))).toBeNull();
+    expect(morseOf({ type: "codes" }, () => ({}), "en")).toEqual(morseOf({ type: "codes" }, () => ({ message: "Look under the rock" })));
     const sheets = [[], [{ html: "<p>poster</p>", w: 210, h: 297 }]];
     const built = await buildPlay(ev, { settingsOf, sheets });
     const st = await openBox(built.boxes[1], "undertheacacia", saltFor("game1", 1));

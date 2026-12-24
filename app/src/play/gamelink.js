@@ -14,8 +14,8 @@ import { HAS_CODE, symbols } from "../locks/locks.js";
 import { hintRule } from "./hinttime.js";
 import { pictureChoices } from "./pickpics.js";
 import { storyText } from "../events/stories.js";
-import { encode } from "../tools/codes/codes.js";
-import { phoneMask, planCamGrille } from "../tools/camgrille/camgrille.js";
+import { DEFAULT_MESSAGE as MORSE_EXAMPLE, encode } from "../tools/codes/codes.js";
+import { DEFAULT_MESSAGE as GRID_EXAMPLE, phoneMask, planCamGrille } from "../tools/camgrille/camgrille.js";
 import { planWheel } from "../tools/wheel/wheel.js";
 import { overlayOf, scytaleOf } from "./phonePuzzles.js";
 import { DEFAULT_RADIUS, gridFor, parseLatLon, placeSecrets } from "../locks/geo.js";
@@ -201,9 +201,13 @@ export const saltFor = (gameId, k) => `${gameId}/${k}`;
 const newGameId = () => toB64url(rand(6));
 
 /** A Morse station's message as signals per word ([[".-", ...], ...]), or null. */
-export function morseOf(st, settingsOf) {
+// A station whose editor was never changed has nothing saved: it prints its
+// example message, so the phone uses that too.
+const example = (msgs, lang) => ({ message: msgs[lang] || msgs.he });
+
+export function morseOf(st, settingsOf, lang = "he") {
   if (st.type !== "codes") return null;
-  const s = settingsOf(st) || {};
+  const s = { ...example(MORSE_EXAMPLE, lang), ...(settingsOf(st) || {}) };
   if ((s.code || "morse") !== "morse" || !String(s.message || "").trim()) return null;
   const words = encode(s.message, "morse").words.map((w) => w.map((l) => l.sym));
   return words.length ? words : null;
@@ -214,10 +218,10 @@ export function morseOf(st, settingsOf) {
  * camera through a red filter (the red filter message); { k: "g", n, w } a
  * mask with windows over a letter grid poster (the camera grille).
  */
-export function cameraOf(st, settingsOf) {
+export function cameraOf(st, settingsOf, lang = "he") {
   if (st.type === "red-filter") return (settingsOf(st) || {}).phone ? { k: "r" } : null;
   if (st.type !== "camera-grille") return null;
-  const plan = planCamGrille(settingsOf(st) || {});
+  const plan = planCamGrille({ ...example(GRID_EXAMPLE, lang), ...(settingsOf(st) || {}) });
   return plan.problems.length ? null : phoneMask(plan);
 }
 
@@ -359,7 +363,7 @@ export async function buildPlay(event, { nameOf = () => "", sheets = [], setting
     };
     // Something to look at through the camera: the filter, or the mask. Its
     // page is on a wall out there, so the phone doesn't show it too.
-    const cm = cameraOf(st, settingsOf);
+    const cm = cameraOf(st, settingsOf, page.lang || "he");
     // A cipher wheel: the rings turn on the phone, so no discs to cut out.
     const cw = wheelOf(st, settingsOf);
     // Two transparencies to slide, and a strip to wind on a rod: handled on
@@ -375,7 +379,7 @@ export async function buildPlay(event, { nameOf = () => "", sheets = [], setting
     else if (sheets[i]?.length) content.sh = sheets[i].map(({ figs, ...sheet }) => sheet);
     if (picks[i]) content.pk = picks[i].choices;
     // A Morse station: its signals (not the letters), so the phone can flash them.
-    const mo = morseOf(st, settingsOf);
+    const mo = morseOf(st, settingsOf, page.lang || "he");
     if (mo) content.mo = mo;
     // A key lock: which station's box held its key.
     const holder = lock === "key" ? keyHolder(stations, st) : -1;
