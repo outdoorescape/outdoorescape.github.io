@@ -3,7 +3,7 @@ import { computed, nextTick, reactive, ref, shallowRef, watch } from "vue";
 import PrintSheet from "../../components/PrintSheet.vue";
 import FlowText from "./FlowText.vue";
 import GrilleLayer from "./GrilleLayer.vue";
-import { creditOf, gridLayout, MIN_PT, PAPER, placeWindows, prepare } from "./grille.js";
+import { creditOf, gridLayout, MIN_PT, PAPER, placeWindows, prepare, touchingIds } from "./grille.js";
 import { cleanSeed, findPassages } from "./wikiText.js";
 import { measureFlow } from "./flowMeasure.js";
 import { useToolSettings } from "../../composables/useToolSettings.js";
@@ -60,6 +60,14 @@ const result = computed(() => {
 });
 
 usePageSize(() => s.paper);
+
+// Windows that touch another one, ringed in red on page 1 (on screen), so
+// it's clear where to reword the text.
+const trouble = computed(() => {
+  const { solution, layout, spacingUsed } = result.value;
+  if (!solution.length || (spacingUsed !== "loose" && spacingUsed !== "none")) return [];
+  return [...touchingIds(solution, layout, spacingUsed === "loose")];
+});
 
 const errors = computed(() => result.value.problems.filter((p) => p.level === "error"));
 const warnings = computed(() => result.value.problems.filter((p) => p.level === "warning"));
@@ -270,7 +278,7 @@ const sheetDir = computed(() => (prep.value.rtl ? "rtl" : "ltr"));
         <PrintSheet marks :geo="geo" :title="title" :dir="sheetDir" :label="t('grille.page1', { paper: input.paper })">
           <GrilleLayer
             :geo="geo" :layout="result.layout" :paragraphs="prep.paragraphs" :rtl="result.rtl"
-            :solution="result.solution" show-text :highlight="input.highlight" :bold="prep.bold"
+            :solution="result.solution" show-text :highlight="input.highlight" :bold="prep.bold" :trouble="trouble"
           />
           <div v-if="credit" class="credit" :style="{ bottom: `${geo.mark + 0.5}mm`, left: `${geo.mark}mm`, right: `${geo.mark}mm` }">
             {{ sheetLang.fromWiki }} {{ credit }}

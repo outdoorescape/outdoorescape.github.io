@@ -187,12 +187,12 @@ const messages = {
       `הטקסט לא מתאים למסר: כל האותיות קיימות, אבל לא בסדר הנכון. התו "${char}" (מספר ${at + 1} במסר) לא מופיע מוקדם מספיק בטקסט. צריך טקסט ארוך יותר או מסר קצר יותר.`,
     "problem.no-arrangement": "לא נמצא סידור חלונות. אפשר לנסות סידור אחר, טקסט ארוך יותר או מסר קצר יותר.",
     "problem.diagonal-touch": ({ count, need, have }) =>
-      `${count} חלונות נוגעים זה בזה באלכסון, כי לא היה מקום לרווח מלא. ` +
+      `${count} חלונות נוגעים זה בזה באלכסון, כי לא היה מקום לרווח מלא (הם מסומנים באדום בעמוד 1). ` +
       (have < need
         ? `כדי שיהיה, כדאי טקסט של בערך ${need} אותיות (עכשיו ${have}).`
         : "הטקסט ארוך מספיק, אבל במקומות מסוימים אותיות המסר מופיעות רק צמודות. אפשר לנסות סידור אחר, או לנסח מחדש את המקום שבו החלונות נוגעים."),
     "problem.adjacent": ({ count, need, have }) =>
-      `${count} חלונות צמודים זה לזה. ` +
+      `${count} חלונות צמודים זה לזה (הם מסומנים באדום בעמוד 1). ` +
       (have < need
         ? `כדי להרחיק אותם צריך טקסט של בערך ${need} אותיות (עכשיו ${have}), או מסר קצר יותר.`
         : "הטקסט ארוך מספיק, אבל במקומות מסוימים אותיות המסר מופיעות רק צמודות. אפשר לנסות סידור אחר, או לנסח מחדש את המקום שבו החלונות צמודים."),
@@ -371,12 +371,12 @@ const messages = {
       `The text doesn't suit the message: all the letters are there, but not in the right order. "${char}" (character ${at + 1} of the message) doesn't appear early enough in the text. Use a longer text or a shorter message.`,
     "problem.no-arrangement": "No window arrangement found. Try another arrangement, a longer text or a shorter message.",
     "problem.diagonal-touch": ({ count, need, have }) =>
-      `${count} windows touch diagonally, as there wasn't room to space them fully. ` +
+      `${count} windows touch diagonally, as there wasn't room to space them fully (they're marked in red on page 1). ` +
       (have < need
         ? `For room, use a text of about ${need} letters (now ${have}).`
         : "The text is long enough, but in places the message's letters only come right next to each other. Try another arrangement, or reword the text where the windows touch."),
     "problem.adjacent": ({ count, need, have }) =>
-      `${count} windows are right next to each other. ` +
+      `${count} windows are right next to each other (marked in red on page 1). ` +
       (have < need
         ? `To space them out, use a text of about ${need} letters (now ${have}), or a shorter message.`
         : "The text is long enough, but in places the message's letters only come right next to each other. Try another arrangement, or reword the text where the windows touch."),

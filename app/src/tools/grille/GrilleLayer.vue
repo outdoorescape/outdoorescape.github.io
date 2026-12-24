@@ -16,10 +16,17 @@ const props = defineProps({
   highlight: { type: Boolean, default: false },
   windowStyle: { type: String, default: "dashed" },
   bold: { type: Boolean, default: false },
+  // Ids of windows that touch another one: ringed in red, on screen only.
+  trouble: { type: Array, default: () => [] },
 });
 
 const mm = (v) => `${v.toFixed(2)}mm`;
 const rect = (r) => ({ left: mm(r.x), top: mm(r.y), width: mm(r.w), height: mm(r.h) });
+
+const troubleCells = computed(() => {
+  const ids = new Set(props.trouble);
+  return props.solution.filter((c) => ids.has(c.id));
+});
 
 const layerStyle = computed(() => ({
   top: mm(props.geo.gridTop),
@@ -49,6 +56,8 @@ const gridLetters = computed(() =>
     <template v-if="highlight">
       <div v-for="c in solution" :key="'h' + c.id" class="hl-mark" :style="rect(c.win)" />
     </template>
+
+    <div v-for="c in troubleCells" :key="'t' + c.id" class="hl-mark trouble" :style="rect(c.win)" />
 
     <template v-if="showText">
       <FlowText
@@ -85,6 +94,12 @@ const gridLetters = computed(() =>
 .hl-mark {
   background: #fef08a;
   border-radius: 1px;
+}
+/* A .hl-mark too, so it never prints (style.css). */
+.hl-mark.trouble {
+  background: rgba(220, 38, 38, 0.18);
+  outline: 0.5mm solid #dc2626;
+  outline-offset: 0.3mm;
 }
 .cut-window.dashed {
   border: 1pt dashed #111;

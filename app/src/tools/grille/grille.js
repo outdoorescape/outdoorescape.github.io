@@ -407,6 +407,11 @@ export const LETTERS_PER_WINDOW = 10;
 
 /** How many of the chosen windows touch another one: side by side or above (or diagonally too, when strict). */
 export function touchingWindows(solution, layout, strict = false) {
+  return touchingIds(solution, layout, strict).size;
+}
+
+/** The ids of the windows that touch another one (as touchingWindows counts them), to mark on screen. */
+export function touchingIds(solution, layout, strict = false) {
   const minDx = layout.charW * 0.5;
   const minDy = layout.lineH * 0.5;
   const touching = new Set();
@@ -414,10 +419,10 @@ export function touchingWindows(solution, layout, strict = false) {
     for (let j = i + 1; j < solution.length && solution[j].row - solution[i].row <= 1; j++) {
       const { dx, dy } = gaps(solution[i].win, solution[j].win);
       const close = strict ? dx < minDx && dy < minDy : (dy === 0 && dx < minDx) || (dx === 0 && dy < minDy);
-      if (close) touching.add(i).add(j);
+      if (close) touching.add(solution[i].id).add(solution[j].id);
     }
   }
-  return touching.size;
+  return touching;
 }
 
 /** Whether the cover text holds the message as it is (spaces and final letters aside). */

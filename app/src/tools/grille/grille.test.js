@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildGrille, makeNormalizer, revealOrder, visualColumns, wrapParagraph, PAPER } from "./grille.js";
+import { buildGrille, makeNormalizer, touchingIds, revealOrder, visualColumns, wrapParagraph, PAPER } from "./grille.js";
 import { DEFAULTS } from "./defaults.js";
 
 function revealed(result) {
@@ -145,6 +145,16 @@ describe("windows that can't be kept apart", () => {
     expect(p.count).toBeLessThanOrEqual(r.solution.length);
     expect(p.need).toBe(r.solution.length * 10);
     expect(p.have).toBe(r.layout.cells.length);
+  });
+
+  it("names the windows that touch, to ring them on screen", () => {
+    const r = buildGrille({ ...base, cover: Array(4).fill(secret).join(" ") });
+    const ids = touchingIds(r.solution, r.layout);
+    expect(ids.size).toBe(r.problems.find((x) => x.code === "adjacent").count);
+    const known = new Set(r.solution.map((c) => c.id));
+    for (const id of ids) expect(known.has(id)).toBe(true);
+    const fine = buildGrille(DEFAULTS);
+    expect(touchingIds(fine.solution, fine.layout).size).toBe(0);
   });
 
   it("warns when the text holds the message itself, and not otherwise", () => {
