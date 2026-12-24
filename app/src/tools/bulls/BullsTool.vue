@@ -9,24 +9,12 @@ import { lang, t, tIn } from "../../i18n.js";
 import { useFillCard } from "../../print/fillCard.js";
 import { mm, PAPER, PT_TO_MM, sheetGeometry, usePageSize } from "../../print/paper.js";
 import { planBulls, splitClues } from "./bulls.js";
+import { bullsDefaults } from "./defaults.js";
 
 // In an event, each station keeps its own settings under its own key.
 const props = defineProps({ settingsKey: { type: String, default: "" } });
 
-const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.bulls.v1", () => ({
-  message: "3704", // the code
-  source: "made", // made: the studio picks the tries | own: the organiser's
-  own: "",
-  level: "medium",
-  style: "words", // words | pegs
-  cards: 1,
-  heading: "",
-  answerKey: true,
-  phone: false,
-  paper: "A6",
-  landscape: true, // a short card, like the Timna ones
-  seed: 1,
-}));
+const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.bulls.v1", () => bullsDefaults(lang.value));
 usePageSize(() => s.paper, () => !!s.landscape);
 
 const plan = computed(() =>

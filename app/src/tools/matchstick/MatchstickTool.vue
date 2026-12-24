@@ -9,20 +9,12 @@ import SettingsHistory from "../../components/SettingsHistory.vue";
 import { lang, t } from "../../i18n.js";
 import { mm, PAPER, PT_TO_MM, sheetGeometry, usePageSize } from "../../print/paper.js";
 import { planMatchsticks } from "./matchstick.js";
+import { matchstickDefaults } from "./defaults.js";
 
 // In an event, each station keeps its own settings under its own key.
 const props = defineProps({ settingsKey: { type: String, default: "" } });
 
-const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.matchstick.v1", () => ({
-  code: "472",
-  kind: "move", // move | remove | add | mix
-  ops: "both", // both | plus | minus
-  title: "",
-  answerKey: true,
-  phone: false,
-  paper: "A4",
-  seed: 1,
-}));
+const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.matchstick.v1", () => matchstickDefaults(lang.value));
 
 usePageSize(() => s.paper);
 

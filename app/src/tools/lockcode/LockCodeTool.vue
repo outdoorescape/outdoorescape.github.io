@@ -8,22 +8,12 @@ import SettingsHistory from "../../components/SettingsHistory.vue";
 import { lang, t, tIn } from "../../i18n.js";
 import { mm, PAPER, sheetGeometry, usePageSize } from "../../print/paper.js";
 import { convert, EN, GEMATRIA, HE, KEYPAD, lettersOf, METHODS } from "./lockcode.js";
+import { lockCodeDefaults } from "./defaults.js";
 
 // In an event, each station keeps its own settings under its own key.
 const props = defineProps({ settingsKey: { type: String, default: "" } });
 
-const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.lockcode.v1", () => ({
-  answer: lang.value === "he" ? "מעיין" : "SPRING",
-  method: "keypad",
-  gematriaBy: "word",
-  digits: "",
-  instructions: "",
-  paper: "A6",
-  blanks: true,
-  card: true,
-  answerKey: true,
-  phone: false,
-}));
+const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.lockcode.v1", () => lockCodeDefaults(lang.value));
 
 usePageSize(() => s.paper);
 

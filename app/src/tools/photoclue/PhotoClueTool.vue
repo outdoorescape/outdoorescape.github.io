@@ -12,30 +12,12 @@ import { mm, PAPER, PT_TO_MM, sheetGeometry, usePageSize } from "../../print/pap
 import { cropDpi, normalizeCrop, planCrops } from "./photoclue.js";
 import PhotoNotice from "../../components/PhotoNotice.vue";
 import PhoneOption from "../../components/PhoneOption.vue";
+import { photoClueDefaults } from "./defaults.js";
 
 // In an event, each station keeps its own settings under its own key.
 const props = defineProps({ settingsKey: { type: String, default: "" } });
 
-const DEFAULTS = {
-  he: { question: "איפה זה?", caption: "מצאו את המקום שבתמונה. שם מחכה לכם הרמז הבא." },
-  en: { question: "Where is this?", caption: "Find the place in the picture. Your next clue is waiting there." },
-};
-
-const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.photo-clue.v1", () => ({
-  ...DEFAULTS[lang.value],
-  location: "",
-  hints: 2,
-  shape: "rect",
-  gray: false,
-  paper: "A5",
-  landscape: false,
-  answerKey: true,
-  phone: false,
-  cropX: 0.4,
-  cropY: 0.4,
-  cropW: 0.15,
-  cropH: 0.15,
-}));
+const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.photo-clue.v1", () => photoClueDefaults(lang.value));
 
 usePageSize(() => s.paper, () => s.landscape);
 

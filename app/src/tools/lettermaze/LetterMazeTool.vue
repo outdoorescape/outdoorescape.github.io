@@ -9,27 +9,12 @@ import PhoneOption from "../../components/PhoneOption.vue";
 import { lang, t, tIn } from "../../i18n.js";
 import { mm, PAPER, PT_TO_MM, sheetGeometry, usePageSize } from "../../print/paper.js";
 import { planLetterMaze } from "./maze.js";
+import { letterMazeDefaults } from "./defaults.js";
 
 // In an event, each station keeps its own settings under its own key.
 const props = defineProps({ settingsKey: { type: String, default: "" } });
 
-const DEFAULTS = {
-  he: { message: "חפשו מתחת לשיטה" },
-  en: { message: "Look under the acacia" },
-};
-
-const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.letter-maze.v1", () => ({
-  ...DEFAULTS[lang.value],
-  level: "medium",
-  rows: "",
-  cols: "",
-  decoys: "everywhere",
-  paper: "A4",
-  instructions: true,
-  answerKey: true,
-  seed: 1,
-  phone: false,
-}));
+const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.letter-maze.v1", () => letterMazeDefaults(lang.value));
 
 usePageSize(() => s.paper);
 

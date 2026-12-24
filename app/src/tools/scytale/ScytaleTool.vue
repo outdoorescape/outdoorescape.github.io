@@ -7,32 +7,12 @@ import SettingsHistory from "../../components/SettingsHistory.vue";
 import { lang, t, tIn } from "../../i18n.js";
 import { mm, PAPER, sheetGeometry, usePageSize } from "../../print/paper.js";
 import { layoutStrip, planScytale, rodTemplate } from "./scytale.js";
-import { EXAMPLE_MESSAGE } from "../exampleMessage.js";
+import { scytaleDefaults } from "./defaults.js";
 
 // In an event, each station keeps its own settings under its own key.
 const props = defineProps({ settingsKey: { type: String, default: "" } });
 
-const DEFAULTS = {
-  he: { message: EXAMPLE_MESSAGE.he },
-  en: { message: EXAMPLE_MESSAGE.en },
-};
-
-const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.scytale.v1", () => ({
-  ...DEFAULTS[lang.value],
-  rodD: 30,
-  stripW: 12,
-  fontPt: 14,
-  perTurnAuto: true,
-  lettersPerTurn: 10,
-  filler: "random",
-  keepSpaces: false,
-  markStart: true,
-  rodTemplate: true,
-  answerKey: true,
-  phone: false,
-  paper: "A4",
-  seed: 1,
-}));
+const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.scytale.v1", () => scytaleDefaults(lang.value));
 
 usePageSize(() => s.paper);
 

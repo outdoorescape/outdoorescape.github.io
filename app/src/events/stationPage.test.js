@@ -20,10 +20,12 @@ describe("a station's printed page", () => {
         continue;
       }
       const fixed = /^\(\) => "([A-Z0-9]+)"/.exec(use);
-      const defaults = /defaultsFor/.test(src) ? fs.readFileSync(path.join(SRC, path.dirname(files.get(c.id)), "defaults.js"), "utf8") : src;
+      // What the editor starts with, in its own file or in the tool's defaults.js.
+      const own = path.join(SRC, path.dirname(files.get(c.id)), "defaults.js");
+      const defaults = /from "\.\/defaults\.js"/.test(src) ? fs.readFileSync(own, "utf8") : src;
       const paper = fixed ? fixed[1] : /paper: "([A-Z0-9]+)"/.exec(defaults)[1];
       const turns = use.includes("s.landscape");
-      const landscape = use.includes(", () => true") || (turns && /landscape: true/.test(src));
+      const landscape = use.includes(", () => true") || (turns && /landscape: true/.test(defaults));
       expect(c.page, c.id).toEqual({ paper, ...(landscape ? { landscape } : {}), ...(turns ? { turns } : {}), ...(fixed ? { fixed: true } : {}) });
     }
   });

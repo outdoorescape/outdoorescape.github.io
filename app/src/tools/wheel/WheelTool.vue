@@ -8,26 +8,12 @@ import SettingsHistory from "../../components/SettingsHistory.vue";
 import { lang, t, tIn } from "../../i18n.js";
 import { mm, PAPER, sheetGeometry, usePageSize } from "../../print/paper.js";
 import { discSizes, planWheel } from "./wheel.js";
-import { EXAMPLE_MESSAGE } from "../exampleMessage.js";
+import { wheelDefaults } from "./defaults.js";
 
 // In an event, each station keeps its own settings under its own key.
 const props = defineProps({ settingsKey: { type: String, default: "" } });
 
-const DEFAULTS = {
-  he: { message: EXAMPLE_MESSAGE.he },
-  en: { message: EXAMPLE_MESSAGE.en },
-};
-
-const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.wheel.v1", () => ({
-  ...DEFAULTS[lang.value],
-  shift: 0,
-  seed: 1,
-  clue: "pair",
-  clueText: "",
-  paper: "A4",
-  answerKey: true,
-  phone: false,
-}));
+const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.wheel.v1", () => wheelDefaults(lang.value));
 
 usePageSize(() => s.paper);
 

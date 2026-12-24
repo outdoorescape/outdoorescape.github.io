@@ -10,26 +10,12 @@ import SettingsHistory from "../../components/SettingsHistory.vue";
 import { lang, t, tIn } from "../../i18n.js";
 import { mm, PAPER, PT_TO_MM, sheetGeometry, usePageSize } from "../../print/paper.js";
 import { planKnight, SIZES, squareName } from "./knight.js";
+import { knightDefaults } from "./defaults.js";
 
 // In an event, each station keeps its own settings under its own key.
 const props = defineProps({ settingsKey: { type: String, default: "" } });
 
-const DEFAULTS = {
-  he: { message: "מתחת לסלע" },
-  en: { message: "Under the rock" },
-};
-
-const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.knight.v1", () => ({
-  ...DEFAULTS[lang.value],
-  size: "",
-  decoys: "some",
-  start: "star",
-  how: "words", // words | picture | none: how the moves are explained
-  answerKey: true,
-  paper: "A5",
-  seed: 1,
-  phone: false,
-}));
+const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.knight.v1", () => knightDefaults(lang.value));
 
 usePageSize(() => s.paper);
 // Settings saved before "how": the instructions were a checkbox.

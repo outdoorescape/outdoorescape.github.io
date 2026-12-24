@@ -8,26 +8,12 @@ import { lang, t, tIn } from "../../i18n.js";
 import { mm, PAPER, sheetGeometry, usePageSize } from "../../print/paper.js";
 import { rasterizeText } from "../../print/rasterize.js";
 import { makeShares, mirror, sheetPath, stack } from "./overlay.js";
-import { EXAMPLE_MESSAGE } from "../exampleMessage.js";
+import { overlayDefaults } from "./defaults.js";
 
 // In an event, each station keeps its own settings under its own key.
 const props = defineProps({ settingsKey: { type: String, default: "" } });
 
-const DEFAULTS = {
-  he: { message: EXAMPLE_MESSAGE.he },
-  en: { message: EXAMPLE_MESSAGE.en },
-};
-
-const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.overlay.v1", () => ({
-  ...DEFAULTS[lang.value],
-  pixel: 2.5,
-  paper: "A4",
-  mirror: false,
-  preview: false,
-  answerKey: true,
-  phone: false,
-  seed: 1,
-}));
+const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.overlay.v1", () => overlayDefaults(lang.value));
 
 usePageSize(() => s.paper);
 

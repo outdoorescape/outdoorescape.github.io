@@ -17,38 +17,14 @@ import { cleanPoints, routeLength } from "./routemap.js";
 import PhotoNotice from "../../components/PhotoNotice.vue";
 import PhoneOption from "../../components/PhoneOption.vue";
 import { routeOnPaperOnly } from "./phone.js";
+import { routeMapDefaults } from "./defaults.js";
 
 // In an event, each station keeps its own settings under its own key.
 const props = defineProps({ settingsKey: { type: String, default: "" } });
 
-const DEFAULTS = {
-  he: { title: "המסלול", note: "צאו מהעיגול, עברו בנקודות לפי הסדר, ובמקום של ה־✗ מחכה לכם התיבה." },
-  en: { title: "The route", note: "Start at the ring, pass the points in order, and the box waits for you at the ✗." },
-};
-
 const COLORS = { red: "#d1121b", black: "#111111", blue: "#1747c4", orange: "#e8590c" };
 
-const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.route-map.v1", () => ({
-  ...DEFAULTS[lang.value],
-  points: [],
-  lineStyle: "dashed",
-  color: "red",
-  smooth: false,
-  numbers: true,
-  startLabel: true,
-  north: true,
-  northAngle: 0,
-  rows: 1,
-  cols: 1,
-  tabs: true,
-  labels: "back",
-  paper: "A4",
-  landscape: false,
-  answerKey: true,
-  apart: false,
-  phone: false,
-  seed: 1,
-}));
+const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.route-map.v1", () => routeMapDefaults(lang.value));
 
 usePageSize(() => s.paper, () => s.landscape);
 

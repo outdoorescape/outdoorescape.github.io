@@ -10,24 +10,14 @@ import { lang, t, tIn } from "../../i18n.js";
 import { useFillCard } from "../../print/fillCard.js";
 import { mm, PAPER, PT_TO_MM, sheetGeometry, usePageSize } from "../../print/paper.js";
 import { analyse, answersOf, codeChars, generateMate, LEVEL_NAMES, parseFen } from "./chess.js";
+import { chessDefaults } from "./defaults.js";
 
 // In an event, each station keeps its own settings under its own key.
 const props = defineProps({ settingsKey: { type: String, default: "" } });
 
 const MAX_BOARDS = 8;
 
-const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.chess.v1", () => ({
-  message: "435", // the code: one board per digit (or letter)
-  by: "rank", // rank: the digit 1–8 | file: the letter a–h
-  level: "medium",
-  layout: "pages", // pages: a board per page, to hang in different places | one: all on one page
-  custom: {}, // board index → the organiser's own position (FEN)
-  answerKey: true,
-  paper: "A6",
-  landscape: true, // a board per card: the board beside its words, like the Timna cards
-  seed: 1,
-  phone: false,
-}));
+const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.chess.v1", () => chessDefaults(lang.value));
 usePageSize(() => s.paper, () => !!s.landscape);
 s.custom ||= {};
 

@@ -7,23 +7,15 @@ import { useToolSettings } from "../../composables/useToolSettings.js";
 import SettingsHistory from "../../components/SettingsHistory.vue";
 import { lang, t, tIn } from "../../i18n.js";
 import { mm, PAPER, PT_TO_MM, sheetGeometry, usePageSize } from "../../print/paper.js";
-import { CROSSWORD_DEFAULTS as DEFAULTS, parseEntries, planCrossword } from "./crossword.js";
+import { parseEntries, planCrossword } from "./crossword.js";
 import PhoneOption from "../../components/PhoneOption.vue";
+import { crosswordDefaults } from "./defaults.js";
 
 // In an event, each station keeps its own settings under its own key.
 const props = defineProps({ settingsKey: { type: String, default: "" } });
 
 
-const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.crossword.v1", () => ({
-  ...DEFAULTS[lang.value],
-  title: "",
-  letterCounts: true,
-  secretBoxes: true,
-  paper: "A4",
-  answerKey: true,
-  phone: false,
-  seed: 1,
-}));
+const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.crossword.v1", () => crosswordDefaults(lang.value));
 
 usePageSize(() => s.paper);
 

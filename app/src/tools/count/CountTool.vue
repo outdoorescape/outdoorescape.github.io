@@ -8,21 +8,12 @@ import PhoneOption from "../../components/PhoneOption.vue";
 import { lang, t } from "../../i18n.js";
 import { mm, PAPER, PT_TO_MM, sheetGeometry, usePageSize } from "../../print/paper.js";
 import { LEVELS, planCount, SETS } from "./count.js";
+import { countDefaults } from "./defaults.js";
 
 // In an event, each station keeps its own settings under its own key.
 const props = defineProps({ settingsKey: { type: String, default: "" } });
 
-const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.count.v1", () => ({
-  code: "352",
-  level: "easy",
-  set: "fruit",
-  title: "",
-  paper: "A4",
-  landscape: false,
-  answerKey: true,
-  phone: false,
-  seed: 1,
-}));
+const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.count.v1", () => countDefaults(lang.value));
 
 usePageSize(() => s.paper, () => s.landscape);
 

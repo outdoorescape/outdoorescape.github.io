@@ -9,25 +9,13 @@ import PhoneOption from "../../components/PhoneOption.vue";
 import { lang, t, tIn } from "../../i18n.js";
 import { mm, PAPER, PT_TO_MM, sheetGeometry, usePageSize } from "../../print/paper.js";
 import { planNonogram, pictureToText, textToPicture } from "./nonogram.js";
+import { nonogramDefaults } from "./defaults.js";
 import { rasterize } from "./raster.js";
 
 // In an event, each station keeps its own settings under its own key.
 const props = defineProps({ settingsKey: { type: String, default: "" } });
 
-const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.nonogram.v1", () => ({
-  source: "text",
-  text: "472",
-  weight: "normal",
-  rows: 14,
-  cols: 26,
-  drawing: "",
-  showGiven: true,
-  instructions: true,
-  answerKey: true,
-  paper: "A4",
-  seed: 1,
-  phone: false,
-}));
+const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.nonogram.v1", () => nonogramDefaults(lang.value));
 
 usePageSize(() => s.paper);
 

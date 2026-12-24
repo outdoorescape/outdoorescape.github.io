@@ -9,39 +9,12 @@ import SettingsHistory from "../../components/SettingsHistory.vue";
 import { lang, t, tIn } from "../../i18n.js";
 import { mm, PAPER, PT_TO_MM, sheetGeometry, usePageSize } from "../../print/paper.js";
 import { gridSize, parseCategories, planLogicGrid } from "./logicgrid.js";
+import { logicGridDefaults } from "./defaults.js";
 
 // In an event, each station keeps its own settings under its own key.
 const props = defineProps({ settingsKey: { type: String, default: "" } });
 
-const DEFAULTS = {
-  he: {
-    categories: `מטפסים: נועה, איתי, מאיה, עומר
-מסלול: רכס הגמל, קיר השקיעה, סדק הנשר, גשר הסלע
-צבע חבל: אדום, כחול, ירוק, צהוב
-שעת יציאה: 7:00, 8:00, 9:00, 10:00`,
-  },
-  en: {
-    categories: `Climber: Noa, Itai, Maya, Omer
-Route: Camel Ridge, Sunset Wall, Eagle Crack, Rock Bridge
-Rope colour: Red, Blue, Green, Yellow
-Start time: 7:00, 8:00, 9:00, 10:00`,
-  },
-};
-
-const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.logic-grid.v1", () => ({
-  ...DEFAULTS[lang.value],
-  ordered: 3,
-  level: "medium",
-  answer: "code",
-  askItem: 0,
-  askCat: 1,
-  codeCat: 1,
-  paper: "A4",
-  instructions: true,
-  answerKey: true,
-  phone: false,
-  seed: 1,
-}));
+const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.logic-grid.v1", () => logicGridDefaults(lang.value));
 
 usePageSize(() => s.paper);
 

@@ -9,22 +9,12 @@ import SettingsHistory from "../../components/SettingsHistory.vue";
 import { lang, t } from "../../i18n.js";
 import { mm, PAPER, PT_TO_MM, sheetGeometry, usePageSize } from "../../print/paper.js";
 import { planNumberPuzzle } from "./sudoku.js";
+import { numberPuzzleDefaults } from "./defaults.js";
 
 // In an event, each station keeps its own settings under its own key.
 const props = defineProps({ settingsKey: { type: String, default: "" } });
 
-const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.number-puzzle.v1", () => ({
-  size: 6,
-  level: "medium",
-  codeLength: 4,
-  code: "",
-  markStyle: "square",
-  paper: "A4",
-  instructions: true,
-  answerKey: true,
-  phone: false,
-  seed: 1,
-}));
+const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.number-puzzle.v1", () => numberPuzzleDefaults(lang.value));
 
 usePageSize(() => s.paper);
 

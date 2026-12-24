@@ -10,21 +10,12 @@ import { mm, PAPER, PT_TO_MM, sheetGeometry, usePageSize } from "../../print/pap
 import { picturesFor } from "../pictures/pictures.js";
 import { shadowOf } from "../pictures/draw.js";
 import { LEVELS, planShadows } from "./shadows.js";
+import { shadowsDefaults } from "./defaults.js";
 
 // In an event, each station keeps its own settings under its own key.
 const props = defineProps({ settingsKey: { type: String, default: "" } });
 
-const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.shadows.v1", () => ({
-  answer: "shoe",
-  where: "home",
-  level: "easy",
-  title: "",
-  paper: "A4",
-  landscape: false,
-  answerKey: true,
-  phone: false,
-  seed: 1,
-}));
+const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.shadows.v1", () => shadowsDefaults(lang.value));
 
 usePageSize(() => s.paper, () => s.landscape);
 

@@ -9,26 +9,12 @@ import { mm, PAPER, PT_TO_MM, sheetGeometry, usePageSize } from "../../print/pap
 import { bookPages, layoutText, planBookCipher, tokenize } from "./book.js";
 import BookPagesInput from "./BookPagesInput.vue";
 import PhoneOption from "../../components/PhoneOption.vue";
-import { SAMPLES } from "./defaults.js";
+import { bookDefaults } from "./defaults.js";
 
 // In an event, each station keeps its own settings under its own key.
 const props = defineProps({ settingsKey: { type: String, default: "" } });
 
-const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.book.v1", () => ({
-  ...SAMPLES[lang.value],
-  source: "print",
-  bookEntries: [{ number: "", text: "" }],
-  unit: "words",
-  refBy: "line",
-  lineNumbers: "five",
-  bookTitle: "",
-  fontPt: "",
-  writeLines: true,
-  paper: "A5",
-  answerKey: true,
-  phone: false,
-  seed: 1,
-}));
+const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.book.v1", () => bookDefaults(lang.value));
 
 usePageSize(() => s.paper);
 

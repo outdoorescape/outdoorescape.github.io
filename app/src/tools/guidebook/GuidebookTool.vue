@@ -9,38 +9,12 @@ import { lang, t, tIn } from "../../i18n.js";
 import { useFillCard } from "../../print/fillCard.js";
 import { mm, PAPER, PT_TO_MM, sheetGeometry, usePageSize } from "../../print/paper.js";
 import { blanks, checkGuide } from "./guidebook.js";
+import { guidebookDefaults } from "./defaults.js";
 
 // In an event, each station keeps its own settings under its own key.
 const props = defineProps({ settingsKey: { type: String, default: "" } });
 
-const DEFAULTS = {
-  he: {
-    book: "מפת הפארק",
-    questions: "2 | החיה שבסמל הפארק | עז\n3 | הצבע של השביל הקצר | ירוק\n5 | מה זורם ליד החניון | נחל",
-    word: "עין",
-    final: "מצאו במפה את המילה שגיליתם. כמה דקות הליכה ממנה לחניון?",
-    message: "35",
-  },
-  en: {
-    book: "the park map",
-    questions: "2 | The bird on the park's emblem | Owl\n3 | The colour of the short trail | Amber\n5 | The animal on the trail markers | Kestrel",
-    word: "OAK",
-    final: "Find the word you got on the map. How many minutes' walk is it from the car park?",
-    message: "35",
-  },
-};
-
-const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.guidebook.v1", () => ({
-  ...DEFAULTS[lang.value],
-  heading: "",
-  mode: "first", // first: first letters spell a word | answers: the answers are the code
-  outro: "",
-  showBlanks: true,
-  answerKey: true,
-  phone: false,
-  paper: "A5",
-  landscape: true,
-}));
+const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.guidebook.v1", () => guidebookDefaults(lang.value));
 usePageSize(() => s.paper, () => !!s.landscape);
 
 const check = computed(() =>

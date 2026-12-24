@@ -8,24 +8,13 @@ import SettingsHistory from "../../components/SettingsHistory.vue";
 import { lang, t, tIn } from "../../i18n.js";
 import { mm, PAPER, PT_TO_MM, sheetGeometry, usePageSize } from "../../print/paper.js";
 import { planWordSearch, WORDSEARCH_DEFAULTS as DEFAULTS } from "./wordsearch.js";
+import { wordSearchDefaults } from "./defaults.js";
 import PhoneOption from "../../components/PhoneOption.vue";
 
 // In an event, each station keeps its own settings under its own key.
 const props = defineProps({ settingsKey: { type: String, default: "" } });
 
-
-const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.wordsearch.v1", () => ({
-  ...DEFAULTS[lang.value],
-  level: "medium",
-  rows: "",
-  cols: "",
-  paper: "A4",
-  gridLines: true,
-  instructions: true,
-  answerKey: true,
-  phone: false,
-  seed: 1,
-}));
+const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.wordsearch.v1", () => wordSearchDefaults(lang.value));
 
 usePageSize(() => s.paper);
 

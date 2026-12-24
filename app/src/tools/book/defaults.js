@@ -23,3 +23,21 @@ They made camp under the acacia tree. The camels rested, the fire crackled, and 
 In the morning the wind had changed. The tracks were gone, the dunes had moved, and only the well stood where it had always been.`,
   },
 };
+
+// What a new book cipher starts with. The editor and the phone game both
+// start from here.
+export const bookDefaults = (lang) => ({
+  ...(SAMPLES[lang] || SAMPLES.he),
+  source: "print",
+  bookEntries: [{ number: "", text: "" }],
+  unit: "words",
+  refBy: "line",
+  lineNumbers: "five",
+  bookTitle: "",
+  fontPt: "",
+  writeLines: true,
+  paper: "A5",
+  answerKey: true,
+  phone: false,
+  seed: 1,
+});

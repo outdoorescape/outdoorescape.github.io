@@ -8,25 +8,12 @@ import SettingsHistory from "../../components/SettingsHistory.vue";
 import { lang, t, tIn } from "../../i18n.js";
 import { mm, PAPER, PT_TO_MM, sheetGeometry, usePageSize } from "../../print/paper.js";
 import { planJumble, written } from "./jumble.js";
+import { jumbleDefaults } from "./defaults.js";
 
 // In an event, each station keeps its own settings under its own key.
 const props = defineProps({ settingsKey: { type: String, default: "" } });
 
-const EXAMPLES = {
-  he: { answer: "חול", words: "נחש = זוחל בין הסלעים\nואדי = נחל שמתמלא רק בחורף\nגמל = הולך במדבר שבוע בלי לשתות" },
-  en: { answer: "WELL", words: "WIND = it moves the dunes\nTENT = where you sleep at camp\nCAMEL = it crosses the desert\nPALM = a tree at the oasis" },
-};
-const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.jumble.v1", () => ({
-  ...EXAMPLES[lang.value],
-  mixOrder: false,
-  title: "",
-  instructions: "",
-  paper: "A5",
-  landscape: false,
-  answerKey: true,
-  phone: false,
-  seed: 1,
-}));
+const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.jumble.v1", () => jumbleDefaults(lang.value));
 
 usePageSize(() => s.paper, () => s.landscape);
 

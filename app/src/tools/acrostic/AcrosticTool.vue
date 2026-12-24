@@ -8,32 +8,12 @@ import SettingsHistory from "../../components/SettingsHistory.vue";
 import { lang, t, tIn } from "../../i18n.js";
 import { mm, PAPER, PT_TO_MM, sheetGeometry, usePageSize } from "../../print/paper.js";
 import { checkAcrostic, runs, skeleton } from "./acrostic.js";
+import { acrosticDefaults } from "./defaults.js";
 
 // In an event, each station keeps its own settings under its own key.
 const props = defineProps({ settingsKey: { type: String, default: "" } });
 
-const DEFAULTS = {
-  he: {
-    message: "מעיין",
-    heading: "מכתב מהשומר",
-    text: "מי שמגיע עד לכאן כבר עבר דרך ארוכה.\nעוד מעט תגלו למה כדאי היה.\nיש כאן סוד ששמור כבר שנים,\nילדים ומבוגרים חיפשו אותו.\nנסו לקרוא שוב, הפעם מההתחלה.",
-  },
-  en: {
-    message: "SPRING",
-    heading: "A letter from the ranger",
-    text: "Someone who reached this far has walked a long way.\nPlease rest a moment in the shade.\nRemember what you saw on the trail,\nIt may matter more than you think.\nNot every secret hides in the sand;\nGo back to the start and read again.",
-  },
-};
-
-const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.acrostic.v1", () => ({
-  ...DEFAULTS[lang.value],
-  mode: "lines",
-  n: 3,
-  hint: "gentle",
-  paper: "A5",
-  answerKey: true,
-  phone: false,
-}));
+const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.acrostic.v1", () => acrosticDefaults(lang.value));
 
 usePageSize(() => s.paper);
 

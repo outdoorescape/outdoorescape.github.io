@@ -8,19 +8,12 @@ import SettingsHistory from "../../components/SettingsHistory.vue";
 import { lang, t } from "../../i18n.js";
 import { useFillCard } from "../../print/fillCard.js";
 import { mm, PAPER, PT_TO_MM, sheetGeometry, usePageSize } from "../../print/paper.js";
+import { noteDefaults } from "./defaults.js";
 
 // In an event, each station keeps its own settings under its own key.
 const props = defineProps({ settingsKey: { type: String, default: "" } });
 
-const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.note.v1", () => ({
-  icon: "🏆",
-  heading: t("nt.defaultHeading"),
-  text: t("nt.defaultText"),
-  message: "",
-  paper: "A5",
-  landscape: true,
-  phone: false,
-}));
+const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.note.v1", () => noteDefaults(lang.value));
 usePageSize(() => s.paper, () => !!s.landscape);
 
 const rtl = computed(() => /[\u0590-\u05FF]/.test(input.heading + input.text) || (!input.text && lang.value === "he"));

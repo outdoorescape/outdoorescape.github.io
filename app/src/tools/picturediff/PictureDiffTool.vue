@@ -9,22 +9,12 @@ import { lang, t } from "../../i18n.js";
 import { mm, PAPER, PT_TO_MM, sheetGeometry, usePageSize } from "../../print/paper.js";
 import { picturesFor } from "../pictures/pictures.js";
 import { LEVELS, MODES, planPictureDiff } from "./picturediff.js";
+import { pictureDiffDefaults } from "./defaults.js";
 
 // In an event, each station keeps its own settings under its own key.
 const props = defineProps({ settingsKey: { type: String, default: "" } });
 
-const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.picture-diff.v1", () => ({
-  answer: "bed",
-  where: "home",
-  level: "easy",
-  mode: "missing",
-  title: "",
-  paper: "A4",
-  landscape: true,
-  answerKey: true,
-  phone: false,
-  seed: 1,
-}));
+const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.picture-diff.v1", () => pictureDiffDefaults(lang.value));
 
 usePageSize(() => s.paper, () => s.landscape);
 

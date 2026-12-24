@@ -8,24 +8,12 @@ import SettingsHistory from "../../components/SettingsHistory.vue";
 import { lang, t } from "../../i18n.js";
 import { mm, PAPER, PT_TO_MM, sheetGeometry, usePageSize } from "../../print/paper.js";
 import { handAngles, LEVELS, planClocks, READS, timeText } from "./clocks.js";
+import { clocksDefaults } from "./defaults.js";
 
 // In an event, each station keeps its own settings under its own key.
 const props = defineProps({ settingsKey: { type: String, default: "" } });
 
-const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.clocks.v1", () => ({
-  code: "4709",
-  read: "hour",
-  lock: 4,
-  level: "medium",
-  numbers: true,
-  title: "",
-  instructions: "",
-  paper: "A5",
-  landscape: true,
-  answerKey: true,
-  phone: false,
-  seed: 1,
-}));
+const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.clocks.v1", () => clocksDefaults(lang.value));
 
 usePageSize(() => s.paper, () => s.landscape);
 

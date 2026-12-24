@@ -10,27 +10,12 @@ import SettingsHistory from "../../components/SettingsHistory.vue";
 import { lang, t, tIn } from "../../i18n.js";
 import { mm, PAPER, PT_TO_MM, sheetGeometry, usePageSize } from "../../print/paper.js";
 import { ALPHABETS, cellWidth, chunkTable, fitCells, METHODS, planCiphers } from "./ciphers.js";
+import { classicCiphersDefaults } from "./defaults.js";
 
 // In an event, each station keeps its own settings under its own key.
 const props = defineProps({ settingsKey: { type: String, default: "" } });
 
-const DEFAULTS = {
-  he: { message: "המפתח מתחת לאבן הגדולה" },
-  en: { message: "The key is under the big stone" },
-};
-
-const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.classic-ciphers.v1", () => ({
-  ...DEFAULTS[lang.value],
-  method: "atbash",
-  shift: 3,
-  help: "table",
-  sums: false,
-  title: "",
-  paper: "A4",
-  landscape: false,
-  answerKey: true,
-  phone: false,
-}));
+const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.classic-ciphers.v1", () => classicCiphersDefaults(lang.value));
 
 usePageSize(() => s.paper, () => !!s.landscape);
 

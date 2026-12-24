@@ -10,26 +10,12 @@ import SettingsHistory from "../../components/SettingsHistory.vue";
 import { lang, t, tIn } from "../../i18n.js";
 import { mm, PAPER, sheetGeometry, usePageSize } from "../../print/paper.js";
 import { fitSizes, planSymbols } from "./symbols.js";
+import { symbolsDefaults } from "./defaults.js";
 
 // In an event, each station keeps its own settings under its own key.
 const props = defineProps({ settingsKey: { type: String, default: "" } });
 
-const DEFAULTS = {
-  he: { message: "המפתח מתחת לסלע הפטרייה", title: "" },
-  en: { message: "The key is under the mushroom rock", title: "" },
-};
-
-const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.symbols.v1", () => ({
-  ...DEFAULTS[lang.value],
-  set: "pigpen",
-  shuffle: false,
-  size: 12,
-  paper: "A4",
-  landscape: false,
-  answerKey: true,
-  phone: false,
-  seed: 1,
-}));
+const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.symbols.v1", () => symbolsDefaults(lang.value));
 
 usePageSize(() => s.paper, () => !!s.landscape);
 

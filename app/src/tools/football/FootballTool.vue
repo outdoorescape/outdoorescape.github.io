@@ -9,22 +9,12 @@ import { lang, t, tIn } from "../../i18n.js";
 import { useFillCard } from "../../print/fillCard.js";
 import { mm, PAPER, PT_TO_MM, sheetGeometry, usePageSize } from "../../print/paper.js";
 import { planLeague, sortedTable, TEAM_NAMES as NAMES } from "./football.js";
+import { footballDefaults } from "./defaults.js";
 
 // In an event, each station keeps its own settings under its own key.
 const props = defineProps({ settingsKey: { type: String, default: "" } });
 
-const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.football.v1", () => ({
-  message: "2130", // the code: two digits per asked match
-  teams: 3,
-  names: [...NAMES[lang.value]],
-  columns: "auto", // auto | points | full
-  layout: "one", // one: the whole table on one page | rows: each team's row on its own card
-  answerKey: true,
-  phone: false,
-  paper: "A6",
-  landscape: true, // a short card, like the Timna ones
-  seed: 1,
-}));
+const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.football.v1", () => footballDefaults(lang.value));
 usePageSize(() => s.paper, () => !!s.landscape);
 
 const n = computed(() => (Number(input.teams) === 4 ? 4 : 3));

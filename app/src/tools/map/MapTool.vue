@@ -9,34 +9,14 @@ import { fitPicture, usePicture } from "../../composables/usePicture.js";
 import { lang, t, tIn } from "../../i18n.js";
 import { mm, PAPER, PT_TO_MM, sheetGeometry, usePageSize } from "../../print/paper.js";
 import { planMap } from "./map.js";
+import { mapDefaults } from "./defaults.js";
 import PhotoNotice from "../../components/PhotoNotice.vue";
 import PhoneOption from "../../components/PhoneOption.vue";
 
 // In an event, each station keeps its own settings under its own key.
 const props = defineProps({ settingsKey: { type: String, default: "" } });
 
-const DEFAULTS = {
-  he: { message: "חפשו ליד הבאר" },
-  en: { message: "Look by the well" },
-};
-
-const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.map.v1", () => ({
-  ...DEFAULTS[lang.value],
-  rows: 8,
-  cols: 8,
-  labels: "auto",
-  fill: "full",
-  reuse: false,
-  picture: false,
-  title: "",
-  gridLines: true,
-  writeLines: true,
-  paper: "A4",
-  landscape: false,
-  answerKey: true,
-  phone: false,
-  seed: 1,
-}));
+const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.map.v1", () => mapDefaults(lang.value));
 
 usePageSize(() => s.paper, () => s.landscape);
 

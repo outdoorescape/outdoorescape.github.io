@@ -9,54 +9,12 @@ import SettingsHistory from "../../components/SettingsHistory.vue";
 import { lang, t, tIn } from "../../i18n.js";
 import { mm, PAPER, PT_TO_MM, sheetGeometry, usePageSize } from "../../print/paper.js";
 import { compassPoint, formatLatLon, maskDigits, planRoute, stepsFor } from "./geo.js";
+import { blankLeg, routeDefaults } from "./defaults.js";
 
 // In an event, each station keeps its own settings under its own key.
 const props = defineProps({ settingsKey: { type: String, default: "" } });
 
-const blankLeg = () => ({
-  from: "", to: "", mode: "coords", fromCoord: "", toCoord: "", bearing: "", distance: "", notes: "", hidden: [], clues: {},
-});
-
-const DEFAULTS = {
-  he: {
-    names: ["החניון", "סלע הצב", "עץ השיטה", "המטמון"],
-    notes: ["הולכים לאורך השביל המסומן בכחול.", "עוברים בין שני סלעים גדולים.", "מחפשים ערימת אבנים."],
-    clue: "הספרה הראשונה בקוד המנעול בתחנה 2",
-    clue2: "מספר העצים ליד התחנה",
-  },
-  en: {
-    names: ["Car park", "Turtle rock", "Acacia tree", "The cache"],
-    notes: ["Follow the blue-marked trail.", "Pass between two big boulders.", "Look for a cairn."],
-    clue: "first digit of station 2's lock code",
-    clue2: "number of trees by the station",
-  },
-};
-
-const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.route.v1", () => {
-  const d = DEFAULTS[lang.value];
-  return {
-    legs: [
-      { ...blankLeg(), from: d.names[0], to: d.names[1], fromCoord: "29.78700, 34.99020", toCoord: "29.78812, 34.98935", notes: d.notes[0] },
-      { ...blankLeg(), to: d.names[2], toCoord: "29.78890, 34.99110", notes: d.notes[1], hidden: [4, 11], clues: { 4: d.clue, 11: d.clue2 } },
-      { ...blankLeg(), to: d.names[3], mode: "manual", bearing: "200", distance: "60", notes: d.notes[2] },
-    ],
-    title: "",
-    coordFormat: "dd",
-    stepCm: 70,
-    declination: 4.5,
-    bearingKind: "magnetic",
-    showRose: true,
-    showBearing: true,
-    showDistance: true,
-    showSteps: true,
-    showCoords: true,
-    chain: true,
-    showPacing: true,
-    paper: "A6",
-    answerKey: true,
-    phone: false,
-  };
-});
+const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.route.v1", () => routeDefaults(lang.value));
 
 usePageSize(() => s.paper);
 
