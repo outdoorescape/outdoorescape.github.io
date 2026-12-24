@@ -296,12 +296,17 @@ const printNow = () => {
   flex: 1;
   color: var(--muted);
 }
+/* Every paper, in rows that scroll down (a single row scrolled only
+   sideways, so most papers seemed missing). */
 .strip {
   flex: 1;
+  min-height: 0;
   display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-content: flex-start;
   gap: 28px;
-  overflow-x: auto;
-  align-items: center;
+  overflow-y: auto;
   padding: 24px 28px;
 }
 figure {
