@@ -38,9 +38,11 @@ export async function prepareTry(event, { nameOf = () => "", sheets = [], css = 
   const [built, bare] = await Promise.all([buildPlay(copy, { ...opts, sheets }), sheets.some((s) => s?.length) ? buildPlay(copy, opts) : null]);
   const test = testNotes(event);
   const game = { meta: built.meta, boxes: built.boxes, css, test };
-  // Start over each time, and drop what earlier try-outs left behind.
+  // Start over each time, and drop what earlier try-outs left behind: their
+  // progress, and other games' try-outs (each a few hundred KB, which would
+  // fill the browser's storage as more games are tried).
   storage.removeItem(`outdoorescape.play.${tryGameId(id)}`);
-  for (const key of Object.keys(storage)) if (key.startsWith("outdoorescape.play.try-")) storage.removeItem(key);
+  for (const key of Object.keys(storage)) if (key.startsWith("outdoorescape.play.try-") || key.startsWith("outdoorescape.try.")) storage.removeItem(key);
   try {
     storage.setItem(tryKey(id), JSON.stringify(game));
   } catch {

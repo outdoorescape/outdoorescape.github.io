@@ -18,6 +18,23 @@ const event = () => ({
 });
 
 describe("trying a game in the studio", () => {
+  it("drops other games' try-outs, so they don't fill the browser's storage", async () => {
+    // Like localStorage: its keys are its own properties.
+    const studio = Object.defineProperties({}, {
+      getItem: { value(k) { return Object.hasOwn(this, k) ? this[k] : null; } },
+      setItem: { value(k, v) { this[k] = String(v); } },
+      removeItem: { value(k) { delete this[k]; } },
+    });
+    studio.setItem("outdoorescape.try.other1", "{}");
+    studio.setItem("outdoorescape.play.try-other1", "{}");
+    studio.setItem("outdoorescape.event.e1", "{}");
+    await prepareTry(event(), { base: "https://x.org/play.html", storage: studio });
+    expect(studio.getItem("outdoorescape.try.other1")).toBeNull();
+    expect(studio.getItem("outdoorescape.play.try-other1")).toBeNull();
+    expect(studio.getItem("outdoorescape.event.e1")).toBe("{}");
+    expect(readTry("?try=abc123", studio)).not.toBeNull();
+  });
+
   it("keeps a playable copy under its own id, with the tester's notes", async () => {
     const storage = memory();
     storage.setItem("outdoorescape.play.try-abc123", "old progress");
