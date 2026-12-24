@@ -2,14 +2,16 @@
 // The game day's sheet: the whole game on one landscape A4, to hold in hand
 // outdoors. Station by station: where it is, where its cards hang, its lock,
 // what it opens, the code, the answer and the hints; then the locks to bring
-// and the timeline. The text shrinks until it all fits on the page.
-import { computed, ref } from "vue";
+// and the timeline. The text shrinks to fit the page, but not below a size
+// that reads in hand: a big game goes on over more pages (the table's
+// headings again on each), the timeline last.
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import "./messages.js";
 import "./flowMessages.js";
 import PrintSheet from "../components/PrintSheet.vue";
 import { lang, tIn } from "../i18n.js";
 import { mm, PT_TO_MM, sheetGeometry } from "../print/paper.js";
-import { useFillCard } from "../print/fillCard.js";
+import { bestSize } from "../print/fillCard.js";
 import { challengeOf, settingsOf } from "./events.js";
 import { shoppingList, shoppingText } from "./shopping.js";
 import { codeOf, locksNeeded } from "./gamepage.js";
@@ -71,8 +73,65 @@ const kinds = computed(() => needed.value.kinds.map((k) => `${k.count} × ${t(`e
 const bring = computed(() => shoppingList(props.event, settingsOf(props.event)).map((x) => shoppingText(x, gameLang.value)));
 const timeline = computed(() => split(props.event.page?.timeline).map((l) => l.split("|").map((x) => x.trim())));
 
+// Readable in hand outdoors, printed a little smaller to keep clear of the
+// paper's edge: never below MIN.
+const MIN = 10;
+const MAX = 12;
 const root = ref(null);
-useFillCard(root, () => ({ min: 6, max: 11 }), () => [rows.value, kinds.value, bring.value, timeline.value]);
+// The pages: which stations' rows each holds; head: the locks and what to
+// bring above the table; tail: the timeline after it.
+const pages = ref([{ from: 0, to: Infinity, head: true, tail: true }]);
+let alive = true;
+let busy = 0;
+const fontAll = (els, pt) => els.forEach((el) => (el.style.fontSize = `${pt}pt`));
+async function layout() {
+  const run = ++busy;
+  pages.value = [{ from: 0, to: Infinity, head: true, tail: true }];
+  await nextTick();
+  const el = root.value?.querySelector(".body");
+  if (!alive || run !== busy || !el) return;
+  el.style.fontSize = `${MIN}pt`;
+  const room = el.clientHeight - 2;
+  if (el.scrollHeight > room + 2) {
+    // Too much for one page: the rows as they come, a page at a time.
+    const table = el.querySelector("table");
+    const headH = table.offsetTop;
+    const theadH = table.tHead.offsetHeight;
+    const heights = [...table.tBodies[0].rows].map((r) => r.offsetHeight);
+    const tl = el.querySelector(".timeline");
+    const tailH = tl ? tl.offsetHeight + parseFloat(getComputedStyle(tl).marginTop) : 0;
+    const out = [];
+    let from = 0;
+    let used = headH + theadH;
+    heights.forEach((h, i) => {
+      if (used + h > room && i > from) {
+        out.push({ from, to: i, head: !out.length, tail: false });
+        from = i;
+        used = theadH;
+      }
+      used += h;
+    });
+    if (used + tailH <= room || !tl) out.push({ from, to: heights.length, head: !out.length, tail: true });
+    else out.push({ from, to: heights.length, head: !out.length, tail: false }, { from: heights.length, to: heights.length, head: false, tail: true });
+    pages.value = out;
+    await nextTick();
+    if (!alive || run !== busy) return;
+  }
+  // As large as fits, the same on every page; a little air at the edges.
+  const bodies = [...root.value.querySelectorAll(".body")];
+  const size = Math.min(...bodies.map((b) => bestSize(b, MIN, MAX)));
+  fontAll(bodies, Math.max(MIN, Math.floor(size * 0.94 * 4) / 4));
+}
+watch(() => [rows.value, kinds.value, bring.value, timeline.value], layout, { deep: true, flush: "post" });
+onMounted(() => {
+  layout();
+  document.fonts?.ready.then(layout);
+});
+onBeforeUnmount(() => (alive = false));
+const titleOf = (k) => {
+  const name = t("ev.day.title", { name: props.event.page?.title?.trim() || props.event.name });
+  return pages.value.length > 1 ? `${name} (${k + 1}/${pages.value.length})` : name;
+};
 const bodyStyle = {
   top: mm(titleMm + geo.mark + 2),
   bottom: mm(geo.mark),
@@ -83,8 +142,9 @@ const bodyStyle = {
 
 <template>
   <div class="pages" ref="root">
-    <PrintSheet :geo="geo" :dir="dir" :title="t('ev.day.title', { name: event.page?.title?.trim() || event.name })" role="key">
+    <PrintSheet v-for="(pg, k) in pages" :key="k" :geo="geo" :dir="dir" :title="titleOf(k)" role="key">
       <div class="body fit" :style="bodyStyle">
+        <template v-if="pg.head">
         <p v-if="mixed" class="kinds">
           <b>{{ t("ev.day.mixed") }}</b>
           <span v-if="mixed.paper.length">🖨 {{ t("ev.day.onPaper", { list: mixed.paper.join(", ") }) }}</span>
@@ -96,7 +156,8 @@ const bodyStyle = {
         <p v-if="bring.length" class="kinds">
           <b>{{ t("ev.day.bring") }}</b> <span v-for="b in bring" :key="b">☐ {{ b }}</span>
         </p>
-        <table>
+        </template>
+        <table v-if="pg.to > pg.from">
           <thead>
             <tr>
               <th class="no">#</th>
@@ -109,7 +170,7 @@ const bodyStyle = {
             </tr>
           </thead>
           <tbody>
-            <tr v-for="r in rows" :key="r.n">
+            <tr v-for="r in rows.slice(pg.from, pg.to)" :key="r.n">
               <td class="no">{{ r.n }}</td>
               <td>
                 <b>{{ r.icon }} {{ r.title }}</b>
@@ -147,7 +208,7 @@ const bodyStyle = {
             </tr>
           </tbody>
         </table>
-        <p v-if="timeline.length" class="timeline">
+        <p v-if="pg.tail && timeline.length" class="timeline">
           <b>{{ t("ev.day.timeline") }}</b>
           <span v-for="(x, j) in timeline" :key="j"><b v-if="x[1]">{{ x[0] }}</b> {{ x[1] || x[0] }}</span>
         </p>
