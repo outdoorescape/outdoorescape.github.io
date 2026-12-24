@@ -11,7 +11,9 @@ import "./styles/tool.css";
 import "./theme.js";
 import { installImposition } from "./print/impose.js";
 import { installStaleReload } from "./staleReload.js";
+import { installStorageFull } from "./storageFull.js";
 
 installStaleReload();
+installStorageFull();
 installImposition();
 createApp(App).mount("#app");
