@@ -577,6 +577,7 @@ const stations = computed(() => Array.from({ length: state.meta?.n || 0 }, (_, i
 const mapSolved = computed(() => stations.value.map((i) => !!state.solved[i]?.after));
 const mapOpen = computed(() => stations.value.map((i) => !!state.open[i]));
 const mapIcons = computed(() => stations.value.map((i) => state.open[i]?.ic || ""));
+const mapTitles = computed(() => stations.value.map((i) => state.open[i]?.ti || ""));
 const goTo = (i) => document.getElementById(`st-${i}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
 const doneCount = computed(() => Object.keys(state.solved).filter((k) => state.solved[k]?.after).length);
 const finale = computed(() => {
@@ -690,6 +691,9 @@ window.addEventListener("hashchange", async () => {
         :solved="mapSolved"
         :open="mapOpen"
         :icons="mapIcons"
+        :titles="mapTitles"
+        :theme="state.meta.th || ''"
+        :seed="String(state.meta.id || '')"
         :warm="state.meta.wu || []"
         :labels="labels"
         :rtl="state.meta.l === 'he'"
