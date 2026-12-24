@@ -5,6 +5,13 @@ const st = (id, f = {}) => ({ id, type: "x", answer: "a", code: "", opens: `box 
 const codes = (r) => r.issues.map((x) => x.code);
 
 describe("game flow", () => {
+  it("warns about a challenge still on its example content, unless it can't print at all", () => {
+    const r = checkFlow([st("1"), st("2"), st("3", { opens: "" })], { untouched: new Set(["2", "3"]), empty: new Set(["3"]) });
+    expect(codes(r[0])).toEqual([]);
+    expect(r[1].issues).toEqual([{ level: "warn", code: "flow-example" }]);
+    expect(codes(r[2])).toEqual(["flow-no-print"]);
+  });
+
   it("passes a chain that holds together", () => {
     const r = checkFlow([st("1"), st("2", { code: "1234", lockDigits: "4" }), st("3", { opens: "" })]);
     expect(r.map((x) => x.status)).toEqual(["ok", "ok", "ok"]);

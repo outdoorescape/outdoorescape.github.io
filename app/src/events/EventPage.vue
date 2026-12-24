@@ -180,7 +180,12 @@ const messageForAnswer = (i) => flow.value[i]?.issues.find((x) => x.code === "fl
 function useMessage(i) {
   event.value.stations[i].answer = messageForAnswer(i);
 }
-const flow = computed(() => (event.value ? (settingsSeen.value, checkFlow(event.value.stations, { empty, messageOf, labels: labels.value })) : []));
+// Stations whose challenge was never changed: nothing saved but, perhaps, the phone choice.
+const untouchedIds = () =>
+  new Set(event.value.stations.filter((st) => challengeOf(st)?.component && !Object.keys(stationSettings(st)).some((k) => k !== "phone")).map((st) => st.id));
+const flow = computed(() =>
+  event.value ? (settingsSeen.value, checkFlow(event.value.stations, { empty, untouched: untouchedIds(), messageOf, labels: labels.value })) : [],
+);
 const problems = computed(() =>
   flow.value
     .flatMap((f, i) => f.issues.map((x) => ({ ...x, i, n: labels.value[i] })))

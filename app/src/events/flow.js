@@ -16,9 +16,11 @@ const norm = (s) => String(s ?? "").trim().toLowerCase().replace(/\s+/g, " ");
  * nothing to print (a problem in the tool). messageOf(station): the message
  * its puzzle gives the players, when its tool has one. labels: what each
  * station is called in the messages (1, 2, 2א), by place in the list unless given.
+ * untouched: ids of stations whose challenge was never changed, so it still
+ * has its example content (on paper and on the phone).
  * Returns one { status: ok|warn|error, issues: [{ level, code, ... }] } per station.
  */
-export function checkFlow(stations, { empty = new Set(), messageOf = () => "", labels = stations.map((_, i) => i + 1) } = {}) {
+export function checkFlow(stations, { empty = new Set(), untouched = new Set(), messageOf = () => "", labels = stations.map((_, i) => i + 1) } = {}) {
   const opens = new Map();
   stations.forEach((st, i) => {
     const key = norm(st.opens);
@@ -31,6 +33,7 @@ export function checkFlow(stations, { empty = new Set(), messageOf = () => "", l
   return stations.map((st, i) => {
     const issues = [];
     if (empty.has(st.id)) issues.push({ level: "error", code: "flow-no-print" });
+    else if (untouched.has(st.id)) issues.push({ level: "warn", code: "flow-example" });
     const code = String(st.code ?? "").replace(/\s+/g, "");
     const lock = lockTypeOf(st);
     const gps = lock === "gps";
