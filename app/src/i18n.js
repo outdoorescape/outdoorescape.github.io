@@ -149,6 +149,20 @@ const messages = {
     "grille.highlight": "לסמן את האותיות הנבחרות על המסך",
     "grille.print": "הדפסה",
     "grille.reshuffle": "סידור אחר",
+    "grille.wiki": "טקסט מוויקיפדיה",
+    "grille.wikiHint": "נושא, והכלי ימצא קטע שמתאים למסר. רק הנושא נשלח לוויקיפדיה, המסר נשאר כאן.",
+    "grille.wikiPlaceholder": "למשל: מכתש רמון",
+    "grille.wikiFind": "למצוא טקסט",
+    "grille.wikiSearching": ({ done, total }) => (total ? `בודקים ערכים (${done} מתוך ${total})…` : "מחפשים בוויקיפדיה…"),
+    "grille.wikiNone": ({ n }) =>
+      n ? `לא נמצא קטע מתאים ב-${n} הערכים שנבדקו. אפשר לנסות נושא אחר, או מסר קצר יותר.` : "לא נמצאו ערכים בנושא הזה. אפשר לנסות מילה אחרת.",
+    "grille.wikiFailed": "לא הצלחנו להגיע לוויקיפדיה. צריך חיבור לאינטרנט.",
+    "grille.wikiUse": "להשתמש בטקסט",
+    "grille.wikiOption": ({ title, letters }) => `${title}: ${letters} אותיות`,
+    "grille.wikiReplace": "הטקסט הנוכחי יוחלף. להמשיך?",
+    "grille.credit": ({ title }) => `הטקסט מתוך ויקיפדיה, הערך "${title}"`,
+    "grille.creditPrint": "להדפיס את המקור מתחת לטקסט",
+    "grille.sourceRemove": "להסיר את המקור",
     "grille.reset": "ברירת מחדל",
     "grille.computing": "מחשב…",
     "grille.printTip":
@@ -319,6 +333,20 @@ const messages = {
     "grille.highlight": "Highlight the chosen letters on screen",
     "grille.print": "Print",
     "grille.reshuffle": "Another arrangement",
+    "grille.wiki": "Text from Wikipedia",
+    "grille.wikiHint": "A topic, and the tool finds a passage that suits the message. Only the topic is sent to Wikipedia; the message stays here.",
+    "grille.wikiPlaceholder": "e.g. Ramon Crater",
+    "grille.wikiFind": "Find a text",
+    "grille.wikiSearching": ({ done, total }) => (total ? `Checking articles (${done} of ${total})…` : "Searching Wikipedia…"),
+    "grille.wikiNone": ({ n }) =>
+      n ? `No suitable passage in the ${n} articles checked. Try another topic, or a shorter message.` : "No articles on this topic. Try another word.",
+    "grille.wikiFailed": "Couldn't reach Wikipedia. This needs an internet connection.",
+    "grille.wikiUse": "Use this text",
+    "grille.wikiOption": ({ title, letters }) => `${title}: ${letters} letters`,
+    "grille.wikiReplace": "The current text will be replaced. Go on?",
+    "grille.credit": ({ title }) => `Text from the Wikipedia article "${title}"`,
+    "grille.creditPrint": "Print the source under the text",
+    "grille.sourceRemove": "Remove the source",
     "grille.reset": "Defaults",
     "grille.computing": "Working…",
     "grille.printTip":
@@ -363,8 +391,8 @@ const messages = {
 
 // Labels printed on the pages follow the language of the cover text.
 export const printed = {
-  he: { answerKey: "פתרון", message: "המסר:" },
-  en: { answerKey: "Answer key", message: "Message:" },
+  he: { answerKey: "פתרון", message: "המסר:", fromWiki: "מתוך ויקיפדיה:" },
+  en: { answerKey: "Answer key", message: "Message:", fromWiki: "From Wikipedia:" },
 };
 
 /** Let a tool bring its own strings: addMessages({ he: {...}, en: {...} }). */

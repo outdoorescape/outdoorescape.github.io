@@ -18,6 +18,8 @@ export const DEFAULTS = {
   answerKey: true,
   highlight: false,
   bold: false,
+  source: null, // { title, lang }: the Wikipedia article the text is from
+  credit: true, // print the source under the text
 };
 
 const ENGLISH_SAMPLE = {

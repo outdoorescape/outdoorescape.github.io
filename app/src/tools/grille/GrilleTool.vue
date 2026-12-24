@@ -1,9 +1,10 @@
 <script setup>
-import { computed, nextTick, ref, shallowRef, watch } from "vue";
+import { computed, nextTick, reactive, ref, shallowRef, watch } from "vue";
 import PrintSheet from "../../components/PrintSheet.vue";
 import FlowText from "./FlowText.vue";
 import GrilleLayer from "./GrilleLayer.vue";
-import { gridLayout, MIN_PT, PAPER, placeWindows, prepare } from "./grille.js";
+import { creditOf, gridLayout, MIN_PT, PAPER, placeWindows, prepare } from "./grille.js";
+import { cleanSeed, findPassages } from "./wikiText.js";
 import { measureFlow } from "./flowMeasure.js";
 import { useToolSettings } from "../../composables/useToolSettings.js";
 import SettingsHistory from "../../components/SettingsHistory.vue";
@@ -93,6 +94,51 @@ function print() {
   setTimeout(() => window.print(), 50);
 }
 
+// A cover text from Wikipedia: the passages found for a topic, to pick from.
+const topic = ref("");
+const wiki = reactive({ busy: false, done: 0, total: 0, passages: null, checked: 0, failed: false });
+async function findText() {
+  const q = topic.value.trim();
+  if (!q || wiki.busy) return;
+  Object.assign(wiki, { busy: true, done: 0, total: 0, passages: null, failed: false });
+  try {
+    // As it will print: with room for the source line under the text.
+    const settings = { ...s, source: { title: q }, credit: s.credit !== false };
+    const { titles, passages } = await findPassages(q, settings, {
+      onProgress: (done, total) => Object.assign(wiki, { done, total }),
+      check: s.mode === "flow" ? (cover) => flowCheck(settings, cover) : undefined,
+    });
+    Object.assign(wiki, { passages, checked: titles.length });
+  } catch {
+    wiki.failed = true;
+  } finally {
+    wiki.busy = false;
+    probe.value = null;
+  }
+}
+// A found text checked as it will print: flowing, measured in a hidden copy.
+const probe = shallowRef(null);
+const prober = ref(null);
+async function flowCheck(settings, cover) {
+  const prep = prepare({ ...settings, cover });
+  if (prep.problems.length) return 0;
+  probe.value = prep;
+  await nextTick();
+  if (!prober.value) return 0;
+  return cleanSeed(prep, measureFlow(prober.value.$el, prep), settings);
+}
+
+function useText(p) {
+  const sample = defaultsFor(lang.value).cover;
+  if (s.cover.trim() && s.cover !== sample && !window.confirm(t("grille.wikiReplace"))) return;
+  s.cover = p.text;
+  s.source = { title: p.title, lang: p.lang };
+  s.credit = true;
+  s.seed = p.seed || 1;
+  wiki.passages = null;
+}
+const credit = computed(() => creditOf(input));
+
 // Labels printed on the sheets follow the cover text's language, not the interface's.
 const sheetLang = computed(() => (prep.value.rtl ? printed.he : printed.en));
 const sheetDir = computed(() => (prep.value.rtl ? "rtl" : "ltr"));
@@ -115,6 +161,31 @@ const sheetDir = computed(() => (prep.value.rtl ? "rtl" : "ltr"));
       <div>
         <label for="g-cover">{{ t("grille.cover") }} <span class="hint">{{ t("grille.coverHint") }}</span></label>
         <textarea id="g-cover" v-model="s.cover" dir="auto" />
+        <p v-if="s.source?.title" class="source">
+          <span>{{ t("grille.credit", s.source) }}</span>
+          <button type="button" class="link" :aria-label="t('grille.sourceRemove')" @click="s.source = null">×</button>
+        </p>
+        <label v-if="s.source?.title" class="inline"><input type="checkbox" v-model="s.credit" /> {{ t("grille.creditPrint") }}</label>
+      </div>
+
+      <div class="wiki">
+        <label for="g-wiki">{{ t("grille.wiki") }} <span class="hint">{{ t("grille.wikiHint") }}</span></label>
+        <form class="wiki-row" @submit.prevent="findText">
+          <input id="g-wiki" type="search" v-model="topic" dir="auto" :placeholder="t('grille.wikiPlaceholder')" />
+          <button type="submit" :disabled="wiki.busy || !topic.trim() || !s.secret.trim()">{{ t("grille.wikiFind") }}</button>
+        </form>
+        <p v-if="wiki.busy" class="hint" aria-live="polite">{{ t("grille.wikiSearching", wiki) }}</p>
+        <p v-else-if="wiki.failed" class="hint">{{ t("grille.wikiFailed") }}</p>
+        <p v-else-if="wiki.passages && !wiki.passages.length" class="hint">{{ t("grille.wikiNone", { n: wiki.checked }) }}</p>
+        <ul v-else-if="wiki.passages" class="found">
+          <li v-for="p in wiki.passages" :key="p.title">
+            <div class="found-head">
+              <b dir="auto">{{ t("grille.wikiOption", p) }}</b>
+              <button type="button" class="small" @click="useText(p)">{{ t("grille.wikiUse") }}</button>
+            </div>
+            <p class="peek" dir="auto">{{ p.text.slice(0, 140) }}…</p>
+          </li>
+        </ul>
       </div>
 
       <div>
@@ -201,6 +272,9 @@ const sheetDir = computed(() => (prep.value.rtl ? "rtl" : "ltr"));
             :geo="geo" :layout="result.layout" :paragraphs="prep.paragraphs" :rtl="result.rtl"
             :solution="result.solution" show-text :highlight="input.highlight" :bold="prep.bold"
           />
+          <div v-if="credit" class="credit" :style="{ bottom: `${geo.mark + 0.5}mm`, left: `${geo.mark}mm`, right: `${geo.mark}mm` }">
+            {{ sheetLang.fromWiki }} {{ credit }}
+          </div>
         </PrintSheet>
       </div>
 
@@ -234,6 +308,10 @@ const sheetDir = computed(() => (prep.value.rtl ? "rtl" : "ltr"));
       <FlowText
         v-if="s.mode === 'flow' && prep.paragraphs.length"
         ref="measurer" :paragraphs="prep.paragraphs" :rtl="prep.rtl" :width-mm="geo.gridW" :bold="prep.bold"
+      />
+      <FlowText
+        v-if="probe"
+        ref="prober" :paragraphs="probe.paragraphs" :rtl="probe.rtl" :width-mm="probe.geo.gridW" :bold="probe.bold"
       />
     </div>
   </div>
@@ -274,6 +352,65 @@ const sheetDir = computed(() => (prep.value.rtl ? "rtl" : "ltr"));
 }
 #g-cover {
   min-height: 200px;
+}
+.credit {
+  position: absolute;
+  font-size: 7pt;
+  color: #555;
+}
+.source {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 4px 0 0;
+  font-size: 13px;
+  opacity: 0.85;
+}
+.source .link {
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  color: inherit;
+  padding: 0 4px;
+}
+label.inline {
+  font-weight: 400;
+  font-size: 13px;
+}
+.wiki-row {
+  display: flex;
+  gap: 6px;
+}
+.wiki-row input {
+  flex: 1;
+  min-width: 0;
+}
+.found {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.found li {
+  border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+  border-radius: 8px;
+  padding: 6px 8px;
+}
+.found-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+}
+.peek {
+  margin: 4px 0 0;
+  font-size: 12px;
+  opacity: 0.75;
 }
 
 @media print {

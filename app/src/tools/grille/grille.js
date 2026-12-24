@@ -112,12 +112,15 @@ export function visualColumns(chars, rtl) {
 
 // ------------------------------------------------------------ geometry
 
-export function frameGeometry(paper, hasTitle) {
+// Room at the foot of the text page for a line saying where the text is from.
+export const CREDIT_MM = 5;
+
+export function frameGeometry(paper, hasTitle, hasCredit = false) {
   const p = sheetGeometry(paper);
   const { frameW, frameH } = p;
   const titleMm = hasTitle ? p.titlePt * PT_TO_MM * 1.9 : 0;
   const gridTop = p.mark + 1 + titleMm;
-  const gridH = frameH - gridTop - p.mark - 1;
+  const gridH = frameH - gridTop - p.mark - 1 - (hasCredit ? CREDIT_MM : 0);
   const gridW = frameW - p.mark; // half a mark of padding on each side
   return { ...p, titleMm, gridTop, gridH, gridW };
 }
@@ -148,6 +151,11 @@ export function sortReadingOrder(cells, rtl) {
   return cells;
 }
 
+/** Where the cover text is from, to print under it, or "" (a Wikipedia article's title). */
+export function creditOf(settings) {
+  return settings.credit !== false && settings.source?.title ? settings.source.title : "";
+}
+
 /** Everything both layouts need from the settings. */
 export function prepare(settings) {
   const paragraphs = splitParagraphs(settings.cover || "");
@@ -163,7 +171,7 @@ export function prepare(settings) {
     target,
     problems,
     rtl,
-    geo: frameGeometry(settings.paper, !!(settings.title || "").trim()),
+    geo: frameGeometry(settings.paper, !!(settings.title || "").trim(), !!creditOf(settings)),
     fixedPt: parseFloat(settings.fontPt) || null,
     bold: !!settings.bold, // bold letters are wider, so flowing text must be re-measured
   };
