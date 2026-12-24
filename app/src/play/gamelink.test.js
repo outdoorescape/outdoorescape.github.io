@@ -151,6 +151,19 @@ describe("phone game links", () => {
     expect(JSON.stringify(st)).not.toContain("BENCH");
   });
 
+  it("gives a station put on the phone from the overview what its editor starts with", async () => {
+    const ev = event();
+    ev.stations[1] = { id: "j", type: "jumble", title: "Words", answer: "x", opens: "Pouch 2" };
+    ev.stations[2] = { id: "w", type: "wheel", title: "Wheel", answer: "x" };
+    // Never opened: only the overview's phone choice is saved.
+    const settingsOf = (st) => (st.id === "j" || st.id === "w" ? { phone: true } : {});
+    const built = await buildPlay(ev, { settingsOf });
+    const st = await openBox(built.boxes[1], "undertheacacia", saltFor("game1", 1));
+    expect(st.pc.b.length).toBeGreaterThan(0);
+    const wheel = await openBox(built.boxes[2], "x", saltFor("game1", 2));
+    expect(wheel.cw).toBeDefined();
+  });
+
   it("opens a compass station with the directions faced, as the phone enters them", async () => {
     const ev = event();
     ev.stations[1] = { type: "lock-code", title: "Compass", lockType: "compass", code: "N SE W", lockDigits: "3", opens: "Pouch 2" };
