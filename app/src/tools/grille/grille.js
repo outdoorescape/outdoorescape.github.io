@@ -393,6 +393,32 @@ export function solve(layout, target, { norm, seed = 1, spread = true, spacing =
 
 // ------------------------------------------------------------ pipeline
 
+// About this many letters of text per window keep the windows apart and the
+// message hidden.
+export const LETTERS_PER_WINDOW = 10;
+
+/** How many of the chosen windows touch another one: side by side or above (or diagonally too, when strict). */
+export function touchingWindows(solution, layout, strict = false) {
+  const minDx = layout.charW * 0.5;
+  const minDy = layout.lineH * 0.5;
+  const touching = new Set();
+  for (let i = 0; i < solution.length; i++) {
+    for (let j = i + 1; j < solution.length && solution[j].row - solution[i].row <= 1; j++) {
+      const { dx, dy } = gaps(solution[i].win, solution[j].win);
+      const close = strict ? dx < minDx && dy < minDy : (dy === 0 && dx < minDx) || (dx === 0 && dy < minDy);
+      if (close) touching.add(i).add(j);
+    }
+  }
+  return touching.size;
+}
+
+/** Whether the cover text holds the message as it is (spaces and final letters aside). */
+export function coverHasSecret(prep) {
+  const flat = (s) => [...s].filter((c) => !/\s/.test(c)).map(prep.norm).join("");
+  const secret = prep.target.join("");
+  return secret.length > 3 && flat(prep.paragraphs.join(" ")).includes(secret);
+}
+
 /**
  * Place the windows on a finished layout.
  * problems: list of { level: "error" | "warning", code, ...data }.
@@ -428,11 +454,16 @@ export function placeWindows(prep, layout, { seed = 1, spread = true } = {}) {
     }
   }
 
+  // A copy of the message in the text: readable without the grille, and its
+  // letters sit side by side in the order the windows need.
+  if (coverHasSecret(prep)) problems.push({ level: "warning", code: "cover-has-secret" });
+
   if (solution.length) {
     // Letters per window: with too few, the secret is easy to spot without the grille.
     const ratio = layout.cells.length / solution.length;
-    if (spacingUsed === "loose") problems.push({ level: "warning", code: "diagonal-touch" });
-    if (spacingUsed === "none") problems.push({ level: "warning", code: "adjacent" });
+    const advice = { need: solution.length * LETTERS_PER_WINDOW, have: layout.cells.length };
+    if (spacingUsed === "loose") problems.push({ level: "warning", code: "diagonal-touch", count: touchingWindows(solution, layout, true), ...advice });
+    if (spacingUsed === "none") problems.push({ level: "warning", code: "adjacent", count: touchingWindows(solution, layout), ...advice });
     if (ratio < 6) problems.push({ level: "warning", code: "dense", ratio });
     const windowMm = median(solution.map((c) => c.win.w));
     if (windowMm < MIN_COMFORT_WINDOW_MM) problems.push({ level: "warning", code: "small-windows", windowMm });

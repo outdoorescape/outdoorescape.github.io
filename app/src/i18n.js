@@ -172,8 +172,12 @@ const messages = {
     "problem.wrong-order": ({ char, at }) =>
       `הטקסט לא מתאים למסר: כל האותיות קיימות, אבל לא בסדר הנכון. התו "${char}" (מספר ${at + 1} במסר) לא מופיע מוקדם מספיק בטקסט. צריך טקסט ארוך יותר או מסר קצר יותר.`,
     "problem.no-arrangement": "לא נמצא סידור חלונות. אפשר לנסות סידור אחר, טקסט ארוך יותר או מסר קצר יותר.",
-    "problem.diagonal-touch": "חלק מהחלונות נוגעים זה בזה באלכסון, כי לא היה מקום לרווח מלא.",
-    "problem.adjacent": "חלק מהחלונות צמודים זה לזה. כדאי טקסט ארוך יותר.",
+    "problem.diagonal-touch": ({ count, need, have }) =>
+      `${count} חלונות נוגעים זה בזה באלכסון, כי לא היה מקום לרווח מלא. כדי שיהיה, כדאי טקסט של בערך ${need} אותיות (עכשיו ${have}).`,
+    "problem.adjacent": ({ count, need, have }) =>
+      `${count} חלונות צמודים זה לזה. כדי להרחיק אותם צריך טקסט של בערך ${need} אותיות (עכשיו ${have}), או מסר קצר יותר.`,
+    "problem.cover-has-secret":
+      "המסר מופיע בטקסט כמו שהוא, אז אפשר לקרוא אותו גם בלי הסורג, והאותיות שלו צמודות בדיוק בסדר שהחלונות צריכים. במקום להעתיק את המסר, כדאי להוסיף טקסט אחר.",
     "problem.dense": ({ ratio }) =>
       `הטקסט קצר יחסית למסר (בערך ${ratio.toFixed(1)} אותיות לכל חלון), אז יהיה קל לנחש את המסר גם בלי הסורג. כדאי טקסט ארוך יותר.`,
     "problem.small-windows": ({ windowMm }) =>
@@ -332,8 +336,12 @@ const messages = {
     "problem.wrong-order": ({ char, at }) =>
       `The text doesn't suit the message: all the letters are there, but not in the right order. "${char}" (character ${at + 1} of the message) doesn't appear early enough in the text. Use a longer text or a shorter message.`,
     "problem.no-arrangement": "No window arrangement found. Try another arrangement, a longer text or a shorter message.",
-    "problem.diagonal-touch": "Some windows touch diagonally, as there wasn't room to space them fully.",
-    "problem.adjacent": "Some windows are right next to each other. A longer text would help.",
+    "problem.diagonal-touch": ({ count, need, have }) =>
+      `${count} windows touch diagonally, as there wasn't room to space them fully. For room, use a text of about ${need} letters (now ${have}).`,
+    "problem.adjacent": ({ count, need, have }) =>
+      `${count} windows are right next to each other. To space them out, use a text of about ${need} letters (now ${have}), or a shorter message.`,
+    "problem.cover-has-secret":
+      "The message appears in the text as it is, so it can be read without the grille, and its letters sit side by side in exactly the order the windows need. Add other text instead of copying the message.",
     "problem.dense": ({ ratio }) =>
       `The text is short for this message (about ${ratio.toFixed(1)} letters per window), so the message is easy to guess without the grille. Use a longer text.`,
     "problem.small-windows": ({ windowMm }) =>

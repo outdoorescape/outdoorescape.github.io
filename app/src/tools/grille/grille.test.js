@@ -133,3 +133,23 @@ describe("numbers in a Hebrew secret", () => {
     }
   });
 });
+
+describe("windows that can't be kept apart", () => {
+  const secret = "המפתח נמצא מתחת לסלע הפטרייה ליד השביל הכחול שמוביל אל הקשתות";
+  const base = { ...DEFAULTS, mode: "grid", secret };
+
+  it("says how many touch and how long a text would keep them apart", () => {
+    const r = buildGrille({ ...base, cover: Array(4).fill(secret).join(" ") });
+    const p = r.problems.find((x) => x.code === "adjacent");
+    expect(p.count).toBeGreaterThan(0);
+    expect(p.count).toBeLessThanOrEqual(r.solution.length);
+    expect(p.need).toBe(r.solution.length * 10);
+    expect(p.have).toBe(r.layout.cells.length);
+  });
+
+  it("warns when the text holds the message itself, and not otherwise", () => {
+    const copied = buildGrille({ ...base, cover: `${DEFAULTS.cover} ${secret.replace(/ם/g, "מ")}` });
+    expect(copied.problems.map((x) => x.code)).toContain("cover-has-secret");
+    expect(buildGrille(DEFAULTS).problems.map((x) => x.code)).not.toContain("cover-has-secret");
+  });
+});
