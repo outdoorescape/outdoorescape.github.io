@@ -70,3 +70,23 @@ describe("planFor", () => {
     expect(pageOf[1]).not.toBe(pageOf[0]);
   });
 });
+
+describe("the cutting lines on a page built in the studio", () => {
+  it("run down the middle only of the half with the A6s, not through the A5", async () => {
+    const { buildPage } = await import("./impose.js");
+    // Just enough of a document to build a page.
+    const el = () => ({ style: {}, classList: { add() {} }, children: [], append(...c) { this.children.push(...c); } });
+    globalThis.document = { createElement: el };
+    try {
+      const { pages } = planImposition(["A6-portrait", "A6-portrait", "A5-portrait"]);
+      const page = buildPage(pages[0], [{}, {}, {}], () => {});
+      const cuts = page.children.filter((c) => /imposed-cut/.test(c.className)).map((c) => [c.className, c.style]);
+      expect(cuts).toEqual([
+        ["imposed-cut h", { left: "0mm", top: "148.5mm", width: "210mm" }],
+        ["imposed-cut v", { left: "105mm", top: "0mm", height: "148.5mm" }],
+      ]);
+    } finally {
+      delete globalThis.document;
+    }
+  });
+});
