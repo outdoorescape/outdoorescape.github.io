@@ -40,6 +40,7 @@ import { THEMES } from "../theme.js";
 import { captureSheets, sheetStyles } from "./capture.js";
 import "./publishMessages.js";
 import { checkFlow, lockTypeOf } from "./flow.js";
+import { pageOf } from "./stationPage.js";
 import { keysIn, newReleaseCode, ownerOf, stationLabels, warmUps } from "../play/gamelink.js";
 import { HAS_CODE, LOCK_TYPES, PHONE_LOCKS, sameCode, symbols } from "../locks/locks.js";
 import GpsPlace from "../locks/GpsPlace.vue";
@@ -85,6 +86,14 @@ const stationSettings = (st) => {
   }
 };
 const phoneOf = (st) => (settingsSeen.value, phoneChoice(st, stationSettings(st), event.value.page?.lang || lang.value));
+// The size of a station's printed page, on the overview: 📱 when it's played
+// on the phone (and its pages aren't printed as a spare).
+function sizeOf(st) {
+  settingsSeen.value;
+  if (phoneOf(st) === "phone" && event.value.phonePages !== true) return "📱";
+  const page = pageOf(st.type, stationSettings(st));
+  return page ? `${page.paper}${page.landscape ? " ↔" : ""}` : "";
+}
 function setPhone(st, on) {
   const s = stationSettings(st);
   s.phone = on;
@@ -502,6 +511,7 @@ const teamGames = computed(() =>
                 <span v-if="event.stations[g.main].code" class="code">{{ event.stations[g.main].code }}</span>
                 <span v-else-if="event.stations[g.main].answer" class="answer">{{ event.stations[g.main].answer }}</span>
               </span>
+              <span v-if="sizeOf(event.stations[g.main])" class="size" :title="t('flow.pageSize')">{{ sizeOf(event.stations[g.main]) }}</span>
             </button>
               <div
                 class="branch"
@@ -527,6 +537,7 @@ const teamGames = computed(() =>
                 <span v-if="event.stations[i].code" class="code">{{ event.stations[i].code }}</span>
                 <span v-else-if="event.stations[i].answer" class="answer">{{ event.stations[i].answer }}</span>
               </span>
+              <span v-if="sizeOf(event.stations[i])" class="size" :title="t('flow.pageSize')">{{ sizeOf(event.stations[i]) }}</span>
             </button>
                 </template>
                 <span v-if="dragId && dragId !== event.stations[g.main].id" class="branch-drop">⏳ {{ t("flow.dropBranch") }}</span>
@@ -1157,6 +1168,19 @@ const teamGames = computed(() =>
 .step .answer {
   color: var(--muted);
   font-size: 12px;
+}
+/* The printed page's size, as a small tab at the end. */
+.step .size {
+  flex: none;
+  margin-inline-start: auto;
+  padding: 1px 5px;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  background: color-mix(in srgb, var(--muted) 12%, transparent);
+  white-space: nowrap;
+  direction: ltr;
 }
 .link {
   flex: none;
