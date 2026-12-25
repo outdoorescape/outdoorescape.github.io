@@ -6,7 +6,7 @@
 // stop that's open or solved goes to its card. Warm-ups hang on twigs off the
 // trail, below the main station they go with.
 import { computed, onBeforeUnmount, ref, watch } from "vue";
-import { pointAt, trailLayout } from "./mapLayout.js";
+import { legPath, pointAt, trailLayout } from "./mapLayout.js";
 
 const props = defineProps({
   n: { type: Number, required: true },
@@ -57,6 +57,13 @@ watch(target, (to, from) => {
 });
 onBeforeUnmount(() => cancelAnimationFrame(raf));
 const walking = computed(() => Math.abs(shown.value - target.value) > 0.5);
+// The leg after the stop being solved, dotted in the trail's ink: where the
+// answer leads (the chest, after the last stop).
+const nextLeg = computed(() => {
+  const { cum, mains } = map.value;
+  if (props.found || reached.value >= mains.length) return "";
+  return legPath(map.value, cum[reached.value], cum[reached.value + 1]);
+});
 const walker = computed(() => pointAt(map.value, shown.value));
 
 // A stop's name under it, once it's open; short enough to sit between stops.
@@ -104,6 +111,7 @@ const DOODLES = {
       <path v-for="t in map.twigs" :key="`t${t.i}`" :d="t.d" class="twig" :class="{ done: solved[t.i] }" />
       <path :d="map.path" class="road" />
       <path :d="map.path" class="walked" :style="{ strokeDasharray: `${shown} ${map.total + 10}` }" />
+      <path v-if="nextLeg && !walking" :d="nextLeg" class="next-leg" aria-hidden="true" />
 
       <g class="x-mark" aria-hidden="true" :transform="`translate(${map.chest.x} ${map.chest.y + 10})`">
         <path d="M-9 -6 L9 6 M9 -6 L-9 6" />
@@ -206,6 +214,20 @@ svg {
   stroke: color-mix(in srgb, var(--ink-muted) 55%, transparent);
   stroke-width: 2.5;
   stroke-dasharray: 1 7;
+}
+/* The leg ahead: dotted in the trail's ink, the dots creeping onwards. */
+.next-leg {
+  fill: none;
+  stroke: var(--accent-secondary);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-dasharray: 0.1 9;
+  animation: creep 1.6s linear infinite;
+}
+@keyframes creep {
+  to {
+    stroke-dashoffset: -9.1;
+  }
 }
 /* The trail behind: inked. */
 .walked {
@@ -351,6 +373,7 @@ svg {
 @media (prefers-reduced-motion: reduce) {
   .halo,
   .you,
+  .next-leg,
   .chest.found .big {
     animation: none;
   }

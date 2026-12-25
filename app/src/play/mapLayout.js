@@ -190,3 +190,12 @@ export function pointAt(map, len) {
   const t = (len - a.l) / (b.l - a.l || 1);
   return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
 }
+
+/** The trail between two lengths along it, as an SVG path (for the leg ahead). */
+export function legPath(map, from, to, step = 4) {
+  if (!(to > from)) return "";
+  const pts = [];
+  for (let l = from; l < to; l += step) pts.push(pointAt(map, l));
+  pts.push(pointAt(map, to));
+  return pts.map((p, k) => `${k ? "L" : "M"}${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(" ");
+}
