@@ -8,11 +8,11 @@ import { toast } from "./composables/toast.js";
 addMessages({
   he: {
     "storage.full":
-      "הזיכרון של הדפדפן מלא, ולכן השינוי האחרון לא נשמר. מחקו אירוע ישן שכבר לא צריך כדי לפנות מקום.",
+      "הזיכרון של הדפדפן מלא, ולכן השינוי האחרון לא נשמר. בדף האירועים רואים מה תופס הכי הרבה מקום ואפשר לפנות.",
   },
   en: {
     "storage.full":
-      "The browser's storage is full, so the latest change wasn't saved. Delete an old event you no longer need to make room.",
+      "The browser's storage is full, so the latest change wasn't saved. The events page shows what takes the most room, and how to make some.",
   },
 });
 
