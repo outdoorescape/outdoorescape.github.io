@@ -164,6 +164,18 @@ describe("phone game links", () => {
     expect(wheel.cw).toBeDefined();
   });
 
+  it("names the phone stations a link can't show, as their drawings come from the printed pages", async () => {
+    const ev = event();
+    ev.stations[1] = { id: "s", type: "symbols", title: "Signs", answer: "x", opens: "Pouch 2" };
+    const settingsOf = (st) => (st.id === "s" ? { phone: true } : {});
+    expect((await buildPlay(ev, { settingsOf })).bare).toEqual([1]);
+    // A published game carries its pages: the phone shows them, nothing missing.
+    const sheets = [[], [{ html: "<p>page</p>", w: 148, h: 210 }]];
+    expect((await buildPlay(ev, { settingsOf, sheets })).bare).toEqual([]);
+    // On paper, it's printed: nothing missing either.
+    expect((await buildPlay(ev, { settingsOf: () => ({}) })).bare).toEqual([]);
+  });
+
   it("opens a compass station with the directions faced, as the phone enters them", async () => {
     const ev = event();
     ev.stations[1] = { type: "lock-code", title: "Compass", lockType: "compass", code: "N SE W", lockDigits: "3", opens: "Pouch 2" };
