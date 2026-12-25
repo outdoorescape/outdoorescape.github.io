@@ -11,6 +11,7 @@ import { planJigsaw } from "../jigsaw/jigsaw.js";
 import { useToolSettings } from "../../composables/useToolSettings.js";
 import SettingsHistory from "../../components/SettingsHistory.vue";
 import { fitPicture, usePicture } from "../../composables/usePicture.js";
+import { SAMPLE_MAP, SAMPLE_POINTS } from "./sample.js";
 import { lang, t, tIn } from "../../i18n.js";
 import { mm, PAPER, PT_TO_MM, sheetGeometry, usePageSize } from "../../print/paper.js";
 import { cleanPoints, routeLength } from "./routemap.js";
@@ -28,9 +29,13 @@ const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.
 
 usePageSize(() => s.paper, () => s.landscape);
 
-const { image, size: imageSize, notSaved: imageNotSaved, pick: pickImage } = usePicture(
+const { image, size: imageSize, notSaved: imageNotSaved, pick: pickImage, isSample } = usePicture(
   props.settingsKey ? `${props.settingsKey}.image` : "outdoorescape.route-map.image",
+  { sample: SAMPLE_MAP },
 );
+// The sample map comes with its own route, until one is drawn on it.
+const sampleRoute = computed(() => isSample.value && !cleanPoints(s.points).length);
+const editPoints = computed(() => (sampleRoute.value ? SAMPLE_POINTS : s.points));
 const hasMap = computed(() => !!image.value && !!imageSize.value);
 const aspect = computed(() => (imageSize.value ? imageSize.value.w / imageSize.value.h : 1));
 
@@ -40,7 +45,7 @@ const big = ref(null);
 const openBig = () => big.value?.showModal();
 const undo = () => (s.points = cleanPoints(s.points).slice(0, -1));
 const clear = () => (s.points = []);
-const points = computed(() => cleanPoints(input.points));
+const points = computed(() => (sampleRoute.value ? SAMPLE_POINTS : cleanPoints(input.points)));
 
 const frame = computed(() => sheetGeometry(input.paper, input.landscape));
 const text = computed(() => `${input.title}${input.note}`);
@@ -129,11 +134,12 @@ function print() {
       <div>
         <label for="rm-image">{{ t("rm.map") }}</label>
         <input id="rm-image" type="file" accept="image/*" @change="pickImage" />
+        <p v-if="isSample" class="hint">{{ t("rm.sample") }}</p>
         <PhotoNotice />
       </div>
 
       <div v-if="hasMap">
-        <RouteEditor :image="image" :aspect="aspect" :points="s.points" :smooth="s.smooth" @update="setPoints" />
+        <RouteEditor :image="image" :aspect="aspect" :points="editPoints" :smooth="s.smooth" @update="setPoints" />
         <p class="hint">{{ t("rm.editHint") }}</p>
         <div class="buttons small">
           <button class="primary" @click="openBig"><Maximize2 :size="15" aria-hidden="true" /> {{ t("rm.bigger") }}</button>
@@ -151,7 +157,7 @@ function print() {
             <button class="primary" @click="big.close()">{{ t("rm.done") }}</button>
           </div>
           <div class="big-area" :style="{ width: `min(94vw - 32px, (100vh - 190px) * ${aspect})` }">
-            <RouteEditor :image="image" :aspect="aspect" :points="s.points" :smooth="s.smooth" @update="setPoints" />
+            <RouteEditor :image="image" :aspect="aspect" :points="editPoints" :smooth="s.smooth" @update="setPoints" />
           </div>
           <p class="hint">{{ t("rm.editHint") }}</p>
         </dialog>

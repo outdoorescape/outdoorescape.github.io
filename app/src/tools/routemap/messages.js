@@ -6,6 +6,7 @@ addMessages({
     "rm.intro":
       "מעלים מפה או צילום לוויין ולוחצים עליה כדי לסמן את המסלול: התחלה, נקודות בדרך, ו־✗ בסוף. אפשר גם לחתוך את המפה לחלקים, כדי שהקבוצה תרכיב אותה לפני שהיא יוצאת לדרך.",
     "rm.map": "מפה או צילום לוויין",
+    "rm.sample": "זו מפה לדוגמה, עם מסלול לדוגמה. בחרו מפה או צילום לוויין של המקום שלכם, וסמנו עליו את המסלול.",
     "rm.editHint": "לחיצה על המפה מוסיפה את הנקודה הבאה. גוררים נקודה כדי להזיז אותה. הנקודה הראשונה היא ההתחלה והאחרונה היא ה־✗. במקלדת: החיצים מזיזים צלב, Enter מוסיף נקודה, Page Up/Down בוחרים נקודה להזזה, Delete מוחק.",
     "rm.apart": "המפה והמסלול בנפרד: המסלול לבד, להדפסה על שקף",
     "rm.apartHint": "המפה מודפסת בלי המסלול, והמסלול בדף משלו. מי שמוצא את השקף מניח אותו על המפה, מיישר את סימני ה־+ שבפינות, ורואה לאן ללכת.",
@@ -77,6 +78,7 @@ addMessages({
     "rm.intro":
       "Upload a map or satellite screenshot and click on it to mark the route: the start, points on the way and a ✗ at the end. The map can also be cut into pieces, so the group must put it together before setting out.",
     "rm.map": "Map or satellite screenshot",
+    "rm.sample": "This is a sample map with a sample route. Choose a map or satellite screenshot of your own place, and mark the route on it.",
     "rm.editHint": "Click the map to add the next point; drag a point to move it. The first point is the start, the last is the ✗. Keyboard: the arrows move a cross, Enter adds a point, Page Up/Down pick a point to move, Delete removes it.",
     "rm.apart": "Map and route apart: the route alone, to print on transparency",
     "rm.apartHint": "The map prints without the route, and the route on a page of its own. Whoever finds the transparency lays it on the map, lines up the + marks in the corners, and sees where to go.",

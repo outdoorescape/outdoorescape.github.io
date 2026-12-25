@@ -7,6 +7,7 @@ import PhotoCrop from "./PhotoCrop.vue";
 import { useToolSettings } from "../../composables/useToolSettings.js";
 import SettingsHistory from "../../components/SettingsHistory.vue";
 import { fitPicture, usePicture } from "../../composables/usePicture.js";
+import { SAMPLE_PHOTO } from "./sample.js";
 import { lang, t, tIn } from "../../i18n.js";
 import { mm, PAPER, PT_TO_MM, sheetGeometry, usePageSize } from "../../print/paper.js";
 import { cropDpi, normalizeCrop, planCrops } from "./photoclue.js";
@@ -21,8 +22,9 @@ const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.
 
 usePageSize(() => s.paper, () => s.landscape);
 
-const { image, size: imageSize, notSaved: imageNotSaved, pick: pickImage } = usePicture(
+const { image, size: imageSize, notSaved: imageNotSaved, pick: pickImage, isSample } = usePicture(
   props.settingsKey ? `${props.settingsKey}.image` : "outdoorescape.photo-clue.image",
+  { sample: SAMPLE_PHOTO },
 );
 const hasPhoto = computed(() => !!image.value && !!imageSize.value);
 const imgW = computed(() => imageSize.value?.w || 1);
@@ -138,6 +140,7 @@ function print() {
       <div>
         <label for="pc-image">{{ t("pc.photo") }}</label>
         <input id="pc-image" type="file" accept="image/*" @change="pickImage" />
+        <p v-if="isSample" class="hint">{{ t("pc.sample") }}</p>
         <PhotoNotice />
       </div>
 

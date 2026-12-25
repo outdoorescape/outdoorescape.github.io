@@ -6,6 +6,7 @@ addMessages({
     "pc.intro":
       "מעלים תמונה של המקום הבא ובוחרים פרט קטן ממנה. השחקנים מקבלים רק את הפרט, ואם צריך גם כרטיסי רמז שמראים כל פעם קצת יותר מהתמונה.",
     "pc.photo": "תמונה של המקום",
+    "pc.sample": "זו תמונה לדוגמה. בחרו צילום של המקום שלכם, ואז סמנו בו את הפרט שהשחקנים יחפשו.",
     "pc.cropHint": "גוררים את המסגרת האדומה כדי להזיז אותה, פינה כדי לשנות את הגודל, או לוחצים במקום אחר בתמונה. המסגרות הצהובות הן כרטיסי הרמז.",
     "pc.x": "משמאל %",
     "pc.y": "מלמעלה %",
@@ -50,6 +51,7 @@ addMessages({
     "pc.intro":
       "Upload a photo of the next place and pick a small detail of it. Players get only the detail and, if wanted, hint cards that each show a little more of the photo.",
     "pc.photo": "Photo of the place",
+    "pc.sample": "This is a sample picture. Choose a photo of your own place, then mark the detail the players will look for.",
     "pc.cropHint": "Drag the red frame to move it, a corner to resize it, or click elsewhere on the photo. The yellow frames are the hint cards.",
     "pc.x": "From left %",
     "pc.y": "From top %",
