@@ -32,6 +32,8 @@ const nameOf = (type) => challengeOf({ type })?.name[props.event.page?.lang || l
 
 const link = ref("");
 const short = ref("");
+// Stations on the phone that a link can't show (their puzzle needs its pages).
+const bare = ref([]);
 const busy = ref(false);
 const copied = ref("");
 async function build() {
@@ -39,6 +41,7 @@ async function build() {
   try {
     const built = await buildPlay(props.event, { nameOf, settingsOf: settingsOf(props.event) });
     link.value = await gameLink(playBase(), built);
+    bare.value = built.bare || [];
     short.value = await startLink(playBase(), built);
   } finally {
     busy.value = false;
@@ -60,6 +63,12 @@ async function copy(text, which) {
   copied.value = which;
   setTimeout(() => (copied.value = ""), 1800);
 }
+const bareText = computed(() => {
+  const n = bare.value.map((i) => names.value[i]);
+  if (!n.length) return "";
+  const list = n.length === 1 ? t("play.bareStation", { n: n[0] }) : t("play.bareStations", { list: n.join(", ") });
+  return t("play.bare", { list });
+});
 const size = computed(() => (link.value.length / 1000).toFixed(1));
 </script>
 
@@ -105,6 +114,11 @@ const size = computed(() => (link.value.length / 1000).toFixed(1));
       <small class="hint">{{ t(`play.hintMode.${event.play.hintMode}.hint`, { m: event.play.hintMinutes }) }}</small>
     </div>
 
+    <div v-if="bareText && event.phonePages !== true" class="bare" role="note">
+      <p>📄 {{ bareText }}</p>
+      <button @click="event.phonePages = true">🖨 {{ t("play.barePrint") }}</button>
+    </div>
+
     <div class="ways">
       <div class="way">
         <h4>🔗 {{ t("play.oneLink") }}</h4>
@@ -128,6 +142,21 @@ const size = computed(() => (link.value.length / 1000).toFixed(1));
 </template>
 
 <style scoped>
+.bare {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--warn) 35%, transparent);
+  border-radius: 8px;
+  background: var(--warn-bg);
+  color: var(--warn);
+}
+.bare p {
+  margin: 0;
+  flex: 1 1 22em;
+}
 .play-panel {
   display: flex;
   flex-direction: column;

@@ -30,6 +30,11 @@ addMessages({
     "play.qrHint": "כל תחנה בקוד משלה, שמדביקים במקום שלה. צריך להגיע לתחנה כדי לסרוק אותה, והקישור להתחלה קצר.",
     "play.printQr": "הדפסת הקודים",
     "play.copyStart": "העתקת קישור ההתחלה",
+    "play.bare": ({ list }) =>
+      `בקישור ובקודי ה־QR הטלפון לא יציג את החידה ב${list}, כי היא בנויה מהדפים המודפסים, וקישור לא נושא דפים. אפשר לפרסם את המשחק (הוא כולל את הדפים), או להדפיס את הדפים ולהניח אותם בתחנות.`,
+    "play.bareStation": ({ n }) => `תחנה ${n}`,
+    "play.bareStations": ({ list }) => `תחנות ${list}`,
+    "play.barePrint": "להדפיס דפים גם לתחנות שבטלפון",
     "play.safety": "הטלפון בודק את התשובות בלי לחשוף אותן, וזה מספיק כדי שלא יציצו. מי שמתעקש לפרוץ קוד יוכל, אז לא שמים כאן סודות אמיתיים.",
     "play.qrPageHint": ({ n }) => `כרטיס A6 לכל קוד (4 בדף A4). הקוד הגדול ביותר ${n}×${n} משבצות: כדאי לבדוק סריקה אחת בטלפון לפני שמדביקים.`,
     "play.cardStart": "התחלה",
@@ -64,6 +69,11 @@ addMessages({
     "play.qrHint": "Each station in its own code, stuck where the station is. They must get there to scan it, and the start link is short.",
     "play.printQr": "Print the codes",
     "play.copyStart": "Copy the start link",
+    "play.bare": ({ list }) =>
+      `In the link and the QR codes, the phone won't show the puzzle at ${list}, because it's built from the printed pages and a link carries no pages. Publish the game (it includes the pages), or print the pages and put them at the stations.`,
+    "play.bareStation": ({ n }) => `station ${n}`,
+    "play.bareStations": ({ list }) => `stations ${list}`,
+    "play.barePrint": "Print pages for the phone stations too",
     "play.safety": "The phone checks answers without revealing them, which is enough to stop peeking. A determined code-breaker could get in, so keep real secrets out.",
     "play.qrPageHint": ({ n }) => `An A6 card per code (4 to an A4 page). The largest code is ${n}×${n} squares: test one scan on a phone before sticking them up.`,
     "play.cardStart": "Start",

@@ -327,7 +327,7 @@ export async function buildPlay(event, { nameOf = () => "", sheets = [], setting
   });
   // Challenges with a version made for the phone's screen (tools/phoneCards.js):
   // loaded only here, in the studio, so the phone game doesn't carry them.
-  const { phoneCardOf } = await import("../tools/phoneCards.js");
+  const { phoneCardOf, phoneChoice } = await import("../tools/phoneCards.js");
   // Two transparencies: the message is drawn (in the studio) for the phone.
   if (!raster && typeof document !== "undefined" && stations.some((st) => st.type === "overlay"))
     raster = (await import("../print/rasterize.js")).rasterizeText;
@@ -336,6 +336,7 @@ export async function buildPlay(event, { nameOf = () => "", sheets = [], setting
   const warm = warmUps(stations);
   if (warm.length) meta.wu = warm;
   // Each station's box stands alone, so they're all made at once.
+  const bare = [];
   const boxes = await Promise.all(stations.map(async (st, i) => {
     const isWarm = warm.includes(i);
     const nextAt = isWarm ? -1 : nextOnRoute(stations.length, warm, i);
@@ -382,6 +383,9 @@ export async function buildPlay(event, { nameOf = () => "", sheets = [], setting
     else if (sc) content.sc = sc;
     else if ((card = withFigures(phoneCardOf(st, settingsOf(st), meta.l), sheets[i]))) content.pc = card;
     else if (sheets[i]?.length) content.sh = sheets[i].map(({ figs, ...sheet }) => sheet);
+    // Played on the phone, so not printed, yet nothing to show: a card whose
+    // drawings come from the printed pages, in a game built without them.
+    if (!(cm || cw || ov || sc || content.pc || content.sh) && phoneChoice(st, saved(st), meta.l) === "phone") bare.push(i);
     if (picks[i]) content.pk = picks[i].choices;
     // A Morse station: its signals (not the letters), so the phone can flash them.
     const mo = morseOf(st, settingsOf, page.lang || "he");
@@ -418,7 +422,8 @@ export async function buildPlay(event, { nameOf = () => "", sheets = [], setting
       : content;
     return lockBox(box, secrets, saltFor(id, i));
   }));
-  return { id, meta, boxes, needsStart: startSecrets[0] !== "" };
+  // bare: stations played on the phone that it can't show (see above).
+  return { id, meta, boxes, needsStart: startSecrets[0] !== "", bare: bare.sort((a, b) => a - b) };
 }
 
 /**
