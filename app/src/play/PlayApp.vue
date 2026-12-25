@@ -4,7 +4,7 @@
 // answer to the one before, and shows what a solved station opens and
 // where to go next.
 import BrandMark from "../components/BrandMark.vue";
-import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from "vue";
 import LockSim from "../locks/LockSim.vue";
 import SheetView from "./SheetView.vue";
 import CameraView from "./CameraView.vue";
@@ -578,7 +578,18 @@ const mapSolved = computed(() => stations.value.map((i) => !!state.solved[i]?.af
 const mapOpen = computed(() => stations.value.map((i) => !!state.open[i]));
 const mapIcons = computed(() => stations.value.map((i) => state.open[i]?.ic || ""));
 const mapTitles = computed(() => stations.value.map((i) => state.open[i]?.ti || ""));
-const goTo = (i) => document.getElementById(`st-${i}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+// A solved station's puzzle, shown again when the players want to look back
+// at it (from its card, or by tapping its stop on the map).
+const review = reactive({});
+const hasPuzzle = (i) => {
+  const c = state.open[i];
+  return !!c && !c.rl && !c.in && !!(c.tx || c.mo || c.cm || c.cw || c.ov || c.sc || c.pc || c.sh?.length);
+};
+const goTo = async (i) => {
+  if (state.solved[i]?.after && hasPuzzle(i)) review[i] = true;
+  await nextTick();
+  document.getElementById(`st-${i}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+};
 const doneCount = computed(() => Object.keys(state.solved).filter((k) => state.solved[k]?.after).length);
 const finale = computed(() => {
   let last = (state.meta?.n || 0) - 1;
@@ -730,6 +741,22 @@ window.addEventListener("hashchange", async () => {
           <p v-if="state.solved[i].after.nx" class="next">
             {{ w.arrow }} {{ w.goTo }} <b>{{ state.solved[i].after.nx.ti }}</b><template v-if="state.solved[i].after.nx.wh"> · {{ state.solved[i].after.nx.wh }}</template>
           </p>
+          <button v-if="hasPuzzle(i)" class="ghost small" :aria-expanded="!!review[i]" @click="review[i] = !review[i]">
+            {{ review[i] ? w.reviewHide : w.reviewShow }}
+          </button>
+          <div v-if="review[i] && hasPuzzle(i)" class="review">
+            <p v-if="state.open[i].tx" class="text">{{ state.open[i].tx }}</p>
+            <div v-if="state.open[i].mo" class="morse">
+              <button class="ghost" @click="flashMorse(i)">{{ w.morse.button }}</button>
+            </div>
+            <CameraView v-if="state.open[i].cm" :key="`rcam-${i}`" :cam="state.open[i].cm" :words="w.camera" />
+            <WheelView v-if="state.open[i].cw" :key="`rwheel-${i}`" :wheel="state.open[i].cw" :words="w.wheel" />
+            <OverlayView v-if="state.open[i].ov" :key="`rov-${i}`" :overlay="state.open[i].ov" :words="w.overlay" />
+            <ScytaleView v-if="state.open[i].sc" :key="`rsc-${i}`" :scytale="state.open[i].sc" :words="w.scytale" />
+            <PhoneCard v-if="state.open[i].pc" :key="`rpc-${i}`" :card="state.open[i].pc" :store="`outdoorescape.card.${state.meta.id}.${i}`" :css="css" />
+            <SheetView v-if="state.open[i].sh?.length" :sheets="state.open[i].sh" :css="css" :dir="state.meta.l === 'he' ? 'rtl' : 'ltr'" :words="w.sheets" />
+            <p v-for="(h, j) in state.open[i].h.slice(0, state.hints[i] || 0)" :key="`rh${j}`" class="hint">💡 {{ h }}</p>
+          </div>
         </template>
 
         <!-- Opens on arrival: where to go, the way there, and "We're here". -->
@@ -1150,6 +1177,12 @@ h2 {
 }
 .morse {
   margin: 12px 0;
+}
+/* A solved station's puzzle again: set apart from what it opened. */
+.review {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px dashed color-mix(in srgb, var(--ink-muted) 45%, transparent);
 }
 .morse .small {
   font-size: 13px;
