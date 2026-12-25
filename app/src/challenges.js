@@ -295,8 +295,6 @@ export const CHALLENGES = [
       he: "פרט קטן מתמונה של המקום הבא, עם כרטיסי רמז שמראים כל פעם יותר מהתמונה.",
       en: "A small detail of a photo of the next place, with hint cards that each show more of it.",
     },
-    // Shows nothing until the organisers add their own picture: no thumbnail.
-    thumb: false,
     component: defineAsyncComponent(() => import("./tools/photoclue/PhotoClueTool.vue")),
   },
   {
@@ -314,8 +312,6 @@ export const CHALLENGES = [
       he: "מפה או צילום לוויין עם מסלול מסומן עד ה־✗, ואפשר לחתוך אותה לחלקים שצריך להרכיב לפני היציאה.",
       en: "A map or satellite picture with a marked route to the ✗, optionally cut into pieces to assemble before setting out.",
     },
-    // Shows nothing until the organisers add their own picture: no thumbnail.
-    thumb: false,
     component: defineAsyncComponent(() => import("./tools/routemap/RouteMapTool.vue")),
   },
   {
