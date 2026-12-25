@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { pointAt, sceneryKinds, trailLayout } from "./mapLayout.js";
+import { legPath, pointAt, sceneryKinds, trailLayout } from "./mapLayout.js";
 
 const inside = (m, p) => p.x > 0 && p.x < m.width && p.y > 0 && p.y < m.height;
 
@@ -70,5 +70,26 @@ describe("trailLayout", () => {
       for (const p of [...a.stops, a.chest]) expect(Math.hypot(p.x - d.x, p.y - d.y)).toBeGreaterThan(30);
     }
     expect(sceneryKinds("no-such-theme")).toEqual(sceneryKinds("sandstone"));
+  });
+});
+
+describe("legPath", () => {
+  it("follows the trail from one stop to the next", () => {
+    const map = trailLayout(4, [], { seed: "x" });
+    const d = legPath(map, map.cum[1], map.cum[2]);
+    const pts = [...d.matchAll(/[ML]([\d.-]+) ([\d.-]+)/g)].map((m) => ({ x: +m[1], y: +m[2] }));
+    const a = map.stops[map.mains[1]];
+    const b = map.stops[map.mains[2]];
+    expect(Math.hypot(pts[0].x - a.x, pts[0].y - a.y)).toBeLessThan(1);
+    expect(Math.hypot(pts.at(-1).x - b.x, pts.at(-1).y - b.y)).toBeLessThan(1);
+    expect(pts.length).toBeGreaterThan(3);
+  });
+
+  it("leads to the chest after the last stop, and is empty for nothing", () => {
+    const map = trailLayout(3, [], { seed: "x" });
+    const d = legPath(map, map.cum[2], map.cum[3]);
+    const end = [...d.matchAll(/[ML]([\d.-]+) ([\d.-]+)/g)].at(-1);
+    expect(Math.hypot(+end[1] - map.chest.x, +end[2] - map.chest.y)).toBeLessThan(1);
+    expect(legPath(map, 10, 10)).toBe("");
   });
 });
