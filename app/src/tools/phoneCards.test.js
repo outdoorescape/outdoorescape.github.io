@@ -48,4 +48,11 @@ describe("where a station plays, in a mixed game", () => {
     expect(phoneChoice({ type: "scytale" }, { phone: true, message: "x" }, "he")).toBe("phone");
     expect(phoneChoice({ type: "route-map" }, { phone: true, apart: true }, "he")).toBe("stays");
   });
+
+  it("keeps a wheel, a strip or two transparencies on paper when the phone can't make them", () => {
+    for (const type of ["wheel", "scytale", "overlay"]) {
+      expect(phoneChoice({ type }, { phone: true }, "he"), type).toBe("phone"); // only chosen: its defaults work
+      expect(phoneChoice({ type }, { phone: true, message: "" }, "he"), type).toBe("stays");
+    }
+  });
 });
