@@ -6,6 +6,7 @@ import { computed, nextTick, onMounted, ref } from "vue";
 import "./messages.js";
 import "./flowMessages.js";
 import DeleteEventDialog from "./DeleteEventDialog.vue";
+import StorageGauge from "./StorageGauge.vue";
 import AccountBar from "../account/AccountBar.vue";
 import QuickGame from "./QuickGame.vue";
 import { publishGame } from "./publishGame.js";
@@ -167,6 +168,7 @@ onMounted(async () => {
         </span>
       </li>
     </ul>
+    <StorageGauge />
     <section class="templates" ref="templatesEl">
       <h2>{{ t("flow.templates") }}</h2>
       <p class="share-hint">{{ t("flow.templatesHint") }}</p>
