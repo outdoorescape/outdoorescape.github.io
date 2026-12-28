@@ -14,7 +14,7 @@ import { loadRequests, requests } from "../publish/requests.js";
 const invites = ref([]);
 const fresh = ref([]); // decisions not seen before this visit
 const busy = ref(false);
-const when = (ms) => new Date(ms).toLocaleString(lang.value === "he" ? "he-IL" : "en-GB", { dateStyle: "medium", timeStyle: "short" });
+const when = (ms) => new Date(ms).toLocaleString(({ he: "he-IL", es: "es-ES" })[lang.value] ?? "en-GB", { dateStyle: "medium", timeStyle: "short" });
 
 onMounted(async () => {
   const unseen = account.user?.news?.decided || 0;

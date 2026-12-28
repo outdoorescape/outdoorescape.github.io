@@ -22,7 +22,7 @@ function fail(e) {
   error.value = text === key ? t("adm.err.failed") : text;
 }
 
-const when = (ms) => (ms ? new Date(ms).toLocaleString(lang.value === "he" ? "he-IL" : "en-GB", { dateStyle: "medium", timeStyle: "short" }) : "—");
+const when = (ms) => (ms ? new Date(ms).toLocaleString(({ he: "he-IL", es: "es-ES" })[lang.value] ?? "en-GB", { dateStyle: "medium", timeStyle: "short" }) : "—");
 const kb = (n) => (n >= 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
 
 // The games left up for anyone passing by, across all accounts.

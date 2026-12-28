@@ -1,4 +1,4 @@
-// The privacy policy, in both languages. Keep it true to what the code does:
+// The privacy policy, in each of the studio's languages. Keep it true to what the code does:
 // server/src/photos.js (photos, a month), app.js (events, 5 versions,
 // sessions 60 days), tries.js (10 minutes), account.js (deleting an account),
 // runs.js (live runs).
@@ -8,7 +8,6 @@ export const POLICY = {
   he: {
     title: "מדיניות הפרטיות",
     updated: "עודכן לאחרונה:",
-    other: "English",
     back: "לסטודיו",
     intro:
       "Outdoor Escape הוא סטודיו ליצירת משחקי בריחה להדפסה ולטלפון. הדף הזה מסביר מה נשמר, איפה, לכמה זמן ומי רואה את זה. הכלל: כמה שפחות, ורק כדי שהמשחקים יעבדו.",
@@ -25,7 +24,6 @@ export const POLICY = {
   en: {
     title: "Privacy policy",
     updated: "Last updated:",
-    other: "עברית",
     back: "To the studio",
     intro:
       "Outdoor Escape is a studio for making escape games to print and to play on a phone. This page explains what is kept, where, for how long and who sees it. The rule: as little as possible, and only so the games work.",
@@ -39,4 +37,23 @@ export const POLICY = {
       ["Deleting", ["An event you delete in the studio is deleted from your account, with all its versions.", "On the account page you can delete your account: its events, photos, live games and sign-ins are deleted. Games published on the site need to be taken down first."]],
     ],
   },
+  es: {
+    title: "Política de privacidad",
+    updated: "Última actualización:",
+    back: "Al estudio",
+    intro:
+      "Outdoor Escape es un estudio para crear juegos de escape para imprimir y para jugar en el móvil. Esta página explica qué se guarda, dónde, durante cuánto tiempo y quién lo ve. La regla: lo mínimo posible, y solo para que los juegos funcionen.",
+    sections: [
+      ["Sin cuenta", ["Todo lo que creas en el estudio (eventos, ajustes de los desafíos y fotos) se guarda solo en tu navegador, en tu ordenador. No se nos envía nada.", "Puedes guardar una copia de seguridad en un archivo (exportar eventos) y borrarlo todo del navegador en cualquier momento."]],
+      ["Con cuenta", ["El inicio de sesión es con Google. Guardamos el nombre, el correo electrónico, la foto y el identificador de tu cuenta de Google, solo para saber que eres tú. La sesión se guarda en el navegador hasta 60 días; el servidor solo guarda un hash de ella.", "Los eventos que guardas en tu cuenta se guardan en nuestro servidor (Cloudflare), con las 5 últimas versiones de cada evento. Los coorganizadores que invitas (por correo) pueden ver el evento y editarlo."]],
+      ["Fotos", ["Una foto que añades a un desafío (un mapa, un puzle, un primer plano…) se reduce en tu navegador antes de guardarse.", "Si has iniciado sesión, se guarda en nuestro servidor aparte del evento y se borra automáticamente 30 días después de enviarla. La copia de tu navegador se queda contigo.", "En un juego que publicas en el sitio, las fotos no se ponen en los archivos del juego en GitHub: el juego enlaza a la copia de nuestro servidor, que también se borra a los 30 días. Solo si eliges expresamente poner las fotos dentro del juego se quedan en GitHub, mientras el juego esté en el sitio.", "Por favor, no uses fotos en las que se vea a personas, sobre todo a niños."]],
+      ["Juegos publicados en el sitio", ["Un juego publicado está en el sitio de juegos (outdoorescape-games.github.io, alojado en GitHub) y cualquiera que tenga su dirección puede verlo. Las respuestas solo están en la página de organizadores, protegida con una contraseña que eliges tú.", "Publicar desde una cuenta puede requerir la aprobación del administrador del sitio."]],
+      ["El juego en el móvil", ["El progreso de los jugadores se guarda en su móvil.", "En un juego \"en directo\" que dirigen los organizadores, el servidor recibe el nombre de cada equipo, qué estaciones ha abierto y resuelto, cuándo y cuántas pistas ha usado, para que los organizadores puedan seguirlo. También se guardan los mensajes que un equipo envía a los organizadores. Todo esto se borra cuando se borra el evento.", "Una prueba de un juego del estudio en un móvil se guarda en el servidor solo 10 minutos."]],
+      ["Otros servicios", ["Google, para iniciar sesión. Cloudflare, el servidor, la base de datos y los archivos. GitHub, el alojamiento del sitio y de los juegos publicados. OpenStreetMap, mapas y búsqueda de lugares, cuando eliges un lugar en un mapa (se envían la zona del mapa y lo que buscas). Estos servicios tienen sus propias políticas de privacidad y pueden registrar direcciones IP, como cualquier sitio web.", "Sin anuncios, sin herramientas de seguimiento ni de estadísticas, y sin venta de datos."]],
+      ["Borrado", ["Un evento que borras en el estudio se borra de tu cuenta, con todas sus versiones.", "En la página de la cuenta puedes borrar tu cuenta: se borran sus eventos, fotos, juegos en directo y sesiones. Los juegos publicados en el sitio hay que retirarlos antes."]],
+    ],
+  },
 };
+
+/** Each policy's language by its own name, for the language switch. */
+export const LANG_NAMES = { he: "עברית", en: "English", es: "Español" };

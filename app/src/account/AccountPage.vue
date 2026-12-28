@@ -24,7 +24,7 @@ onMounted(() => {
 
 const user = computed(() => account.user);
 const kb = (n) => (n >= 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
-const when = (ms) => (ms ? new Date(ms).toLocaleString(lang.value === "he" ? "he-IL" : "en-GB", { dateStyle: "medium", timeStyle: "short" }) : t("accp.never"));
+const when = (ms) => (ms ? new Date(ms).toLocaleString(({ he: "he-IL", es: "es-ES" })[lang.value] ?? "en-GB", { dateStyle: "medium", timeStyle: "short" }) : t("accp.never"));
 
 // Every event, from the account's list and from this computer, once each.
 const rows = computed(() => {
