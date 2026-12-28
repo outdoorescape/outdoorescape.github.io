@@ -3,12 +3,35 @@
 // the paper gives (filled black, or ×), tapping a square fills it, then ✗;
 // and boxes for the code the picture shows. Left to right, as on the paper.
 // The picture stays out of it. See play/PhoneCard.vue.
+// A number or word too wide for a phone's screen (more than PHONE_MAX
+// columns) is drawn one character under another, in a narrow grid that
+// scrolls down, as phones do, instead of sideways.
 import "./messages.js";
 import { tIn } from "../../i18n.js";
 import { planNonogram, textToPicture } from "./nonogram.js";
 import { rasterize } from "./raster.js";
 
 const clamp = (v, lo, hi, d) => Math.max(lo, Math.min(hi, parseInt(v, 10) || d));
+export const PHONE_MAX = 12; // columns that fit a phone at a size to tap
+const STACK_COLS = 9;
+const STACK_ROWS = 11; // a character's rows, then an empty row before the next
+
+/** The characters one under another, each drawn on its own. */
+function stacked(text, weight) {
+  const chars = [...String(text || "").trim()].filter((ch) => /\S/.test(ch));
+  const picture = [];
+  chars.forEach((ch, i) => {
+    if (i) picture.push(Array(STACK_COLS).fill(0)); // the row between two
+    picture.push(...rasterize(ch, STACK_ROWS, STACK_COLS, weight));
+  });
+  // Without the columns empty all the way down, at either side.
+  const used = (c) => picture.some((row) => row[c]);
+  let a = 0;
+  let b = STACK_COLS - 1;
+  while (a < b && !used(a)) a++;
+  while (b > a && !used(b)) b--;
+  return picture.map((row) => row.slice(a, b + 1));
+}
 
 export function nonogramCard(settings, lang) {
   // The tool's defaults (NonogramTool.vue).
@@ -16,9 +39,11 @@ export function nonogramCard(settings, lang) {
   const rows = clamp(s.rows, 3, 30, 14);
   const cols = clamp(s.cols, 3, 30, 26);
   const draw = s.source === "draw";
+  const stack = !draw && cols > PHONE_MAX && [...String(s.text || "").trim()].some((ch) => /\S/.test(ch));
   let picture;
   try {
-    picture = draw ? textToPicture(s.drawing, rows, cols) : rasterize(s.text, rows, cols, s.weight);
+    if (draw) picture = textToPicture(s.drawing, rows, cols);
+    else picture = stack ? stacked(s.text, s.weight) : rasterize(s.text, rows, cols, s.weight);
   } catch {
     return null; // a number or letter is drawn with the browser's fonts: no browser, no card
   }
@@ -34,6 +59,7 @@ export function nonogramCard(settings, lang) {
   const blocks = [
     { h: T("ng.sheet.title") },
     { p: T("ng.sheet.how") },
+    ...(stack ? [{ p: T("ng.sheet.stacked"), b: 1 }] : []),
     {
       g,
       tap: "fill",

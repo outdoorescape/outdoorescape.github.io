@@ -39,11 +39,29 @@ describe("nonogram phone card", () => {
   });
 
   it("asks for the code when the picture is a number or letter", () => {
-    const card = nonogramCard({}, "en");
+    const card = nonogramCard({ cols: 12 }, "en");
     const grid = card.b.find((b) => b.g);
     expect(grid.g).toHaveLength(14);
-    expect(grid.g[0]).toHaveLength(26);
+    expect(grid.g[0]).toHaveLength(12);
     expect(card.b.at(-1)).toEqual({ fill: "The code:", f: [3] });
+  });
+
+  it("too wide for a phone, draws the characters one under another in a narrow grid", () => {
+    const card = nonogramCard({ text: "4 72" }, "en"); // 26 columns on paper
+    const grid = card.b.find((b) => b.g);
+    expect(grid.g[0].length).toBeLessThanOrEqual(9); // empty columns at the sides left out
+    expect(grid.top.every((t) => t !== "0")).toBe(true);
+    expect(grid.g).toHaveLength(3 * 11 + 2); // a character's rows, an empty row between
+    expect(grid.side).toHaveLength(35);
+    expect(grid.side[11]).toBe("0"); // the row between the first two
+    expect(card.b.some((b) => b.p === "On the phone the characters are one under another: read them from top to bottom.")).toBe(true);
+    expect(card.b.at(-1)).toEqual({ fill: "The code:", f: [3] });
+    // As wide as fits: kept as on paper, without the note.
+    const narrow = nonogramCard({ text: "472", cols: 12 }, "en");
+    expect(narrow.b.find((b) => b.g).g[0]).toHaveLength(12);
+    expect(narrow.b.filter((b) => b.p)).toHaveLength(1);
+    // A drawing stays as drawn.
+    expect(nonogramCard({ source: "draw", drawing: SEVEN, rows: 7, cols: 20 }, "en").b.find((b) => b.g).g[0]).toHaveLength(20);
   });
 
   it("reads right to left in Hebrew, the grid and digits still left to right", () => {
