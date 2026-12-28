@@ -1477,6 +1477,9 @@ footer {
   .play {
     padding-inline: 8px;
   }
+  .top {
+    margin-inline: -8px; /* still edge to edge */
+  }
   .card {
     padding: 14px 12px;
   }
