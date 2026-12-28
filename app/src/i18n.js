@@ -4,7 +4,11 @@ import { computed, ref, watchEffect } from "vue";
 
 const STORAGE_KEY = "outdoorescape.lang";
 
-export const LANGS = { he: { name: "עברית", dir: "rtl" }, en: { name: "English", dir: "ltr" } };
+export const LANGS = {
+  he: { name: "עברית", dir: "rtl" },
+  en: { name: "English", dir: "ltr" },
+  es: { name: "Español", dir: "ltr" },
+};
 
 // Outside a browser (tests, building a game's texts) there is nothing to
 // remember the language in, and no page to set it on.
@@ -13,7 +17,8 @@ const inBrowser = typeof window !== "undefined" && typeof localStorage !== "unde
 function initialLang() {
   const saved = inBrowser ? localStorage.getItem(STORAGE_KEY) : null;
   if (saved && LANGS[saved]) return saved;
-  return (globalThis.navigator?.language || "").startsWith("he") ? "he" : "en";
+  const asked = (globalThis.navigator?.language || "").slice(0, 2);
+  return LANGS[asked] ? asked : "en";
 }
 
 export const lang = ref(initialLang());
@@ -387,18 +392,225 @@ const messages = {
     "problem.small-windows": ({ windowMm }) =>
       `The windows are narrow (${windowMm.toFixed(1)} mm) and will be hard to cut. Use a larger page or a shorter text.`,
   },
+  // Anything not yet in Spanish shows in English (tIn).
+  es: {
+    "app.title": "Estudio de juegos de escape",
+    "tool.grille": "Cifrado de rejilla",
+    "common.print": "Imprimir",
+    "common.reshuffle": "Otra disposición",
+    "common.reset": "Valores iniciales",
+    "common.undo": "Deshacer",
+    "common.redo": "Rehacer",
+    "common.undoHint": "Deshaz el último cambio (Ctrl+Z)",
+    "common.redoHint": "Recupera lo que has deshecho (Ctrl+Shift+Z)",
+    "common.resetHint": "Vuelve a la configuración inicial. Puedes deshacerlo.",
+    "common.resetDone": "Has vuelto a la configuración inicial. Con Deshacer recuperas la tuya.",
+    "common.close": "Cerrar",
+    "common.cropKeys": "El marco del detalle: las flechas lo mueven y Shift con las flechas cambia su tamaño",
+    "common.group.content": "Contenido",
+    "common.group.page": "Página e impresión",
+    "pages.bar": "Vista previa de la página",
+    "pages.what": "Esto es lo que se imprime",
+    "pages.smaller": "Más pequeño",
+    "pages.larger": "Más grande",
+    "pages.fit": "Ajustar",
+    "pages.fitHint": "Ajusta la página más ancha a la ventana",
+    "common.landscape": "Tarjeta horizontal",
+    "problem.no-message": "Escribe un mensaje.",
+    "hub.start.heading": "Crea un juego de escape",
+    "hub.start.lead": "Retos impresos, candados y un juego en el móvil, para casa y al aire libre. Tres formas de empezar:",
+    "hub.start.quick": "Juego rápido",
+    "hub.start.quick.text": "Elige la edad, el lugar y cuántas estaciones, y el estudio monta un juego completo listo para imprimir en dos minutos.",
+    "hub.start.quick.go": "Crear un juego rápido",
+    "hub.start.example": "Empieza con un ejemplo",
+    "hub.start.example.text": "Un juego listo, como un cumpleaños en casa o un recorrido por el parque, que puedes cambiar como quieras.",
+    "hub.start.example.go": "Elegir un ejemplo",
+    "hub.start.own": "Tu propio juego",
+    "hub.start.own.text": "Un evento vacío: añade estaciones, dale a cada una un reto de la lista de abajo e imprime todo junto.",
+    "hub.start.own.go": "Nuevo evento",
+    "hub.f.remove": ({ name }) => `Quitar el filtro ${name}`,
+    "hub.heading": "Todos los retos",
+    "hub.lead": "Herramientas para crear retos impresos de juegos de escape, bajo techo y al aire libre. Elige un reto, escribe tu contenido e imprime.",
+    "hub.planned": "Muy pronto",
+    "hub.soon": "Aún no disponible",
+    "hub.f.kind": "Tipo",
+    "hub.f.kind.cipher": "Códigos y cifrados",
+    "hub.f.kind.words": "Juegos de palabras",
+    "hub.f.kind.logic": "Lógica y números",
+    "hub.f.kind.hands": "Cortar, doblar, ver a trasluz",
+    "hub.f.kind.way": "Encontrar el camino",
+    "hub.f.search": "Buscar: mapa, Morse, tijeras…",
+    "hub.f.sort": "Orden",
+    "hub.f.sort.studio": "Orden del estudio",
+    "hub.f.sort.easy": "Primero los fáciles",
+    "hub.f.sort.name": "Por nombre",
+    "hub.f.several": "puedes elegir varios en cada fila",
+    "hub.f.level": "Dificultad",
+    "hub.f.gives": "La respuesta",
+    "hub.f.prep": "Qué necesita",
+    "hub.f.any": "Cualquiera",
+    "hub.f.level.1": "Fácil",
+    "hub.f.level.2": "Media",
+    "hub.f.level.3": "Difícil",
+    "hub.f.gives.number": "Número",
+    "hub.f.gives.word": "Palabra",
+    "hub.f.gives.sentence": "Frase",
+    "hub.f.gives.place": "Lugar o dirección",
+    "hub.f.prep.print": "Solo imprimir",
+    "hub.f.prep.cut": "También tijeras",
+    "hub.f.prep.extra": "Materiales extra",
+    "hub.f.count": ({ n, of }) => `${n} de ${of} retos`,
+    "hub.f.clear": "Quitar filtros",
+    "hub.f.none": "Ningún reto cumple con todo esto.",
+    "nav.all": "Todos los retos",
+    "nav.menu": "Menú",
+    "nav.home": "A la página principal del sitio",
+    "nav.gallery": "La galería de juegos",
+    "nav.theme": "Tema de colores",
+    "nav.print": "Impresión",
+    "nav.impose": "A5/A6 en A4",
+    "nav.brand": "Logo en las páginas",
+    "nav.cards": "Tarjetas de color",
+    "nav.bw": "Vista en blanco y negro",
+    "nav.bwHint": "Muestra las páginas en gris, como las imprime una impresora en blanco y negro. Solo en pantalla: la impresión no cambia.",
+    "nav.bwOk": "Con los colores de este tema, las tarjetas se leen bien también en una impresora en blanco y negro.",
+    "nav.bwBad": "En una impresora en blanco y negro:",
+    "nav.bwFaint.accent": "los títulos y las líneas salen demasiado claros",
+    "nav.bwFaint.muted": "el texto gris pequeño sale tenue",
+    "nav.bwFaint.pill": "las palabras blancas de la etiqueta del lugar casi desaparecen",
+    "nav.bwFaint.board": "las casillas del tablero de ajedrez se ven casi iguales",
+    "nav.bwTip": "Elige otro tema de colores o desactiva las tarjetas de color.",
+    "nav.cardsHint": "Páginas al estilo del juego de Timna, con los colores de tu tema: una línea de corte punteada y redondeada, títulos de color, paneles y una etiqueta del lugar. Sin marcar: negro sobre blanco, ahorra tinta.",
+    "nav.brandHint": "El logo de Outdoor Escape y outdoorescape.github.io en el margen inferior de cada página impresa (un enlace en un PDF).",
+    "impose.title": "✂ Cómo se imprime en A4",
+    "impose.summary": ({ sheets, pages }) => `${sheets} hojas → ${pages} página${pages === 1 ? "" : "s"} A4`,
+    "impose.saved": ({ n }) => (n === 1 ? "ahorra 1 página" : `ahorra ${n} páginas`),
+    "impose.view": "Ver las páginas",
+    "impose.fold": "Minimizar",
+    "impose.pill": ({ pages }) => `${pages} página${pages === 1 ? "" : "s"} A4`,
+    "impose.viewTitle": ({ pages }) => `${pages} página${pages === 1 ? "" : "s"} A4, en orden de impresión`,
+    "impose.viewHint": "Corta por las líneas punteadas (✂).",
+    "impose.close": "Cerrar",
+    "impose.capImposed": ({ n }) => `${n} hojas pequeñas, para cortar`,
+    "impose.capSingle": "Página completa",
+    "nav.imposeHint": "Al imprimir, las hojas A5 y A6 se juntan en papel A4 (2 o 4 por página) con líneas que marcan dónde cortar, para ahorrar papel.",
+
+    "grille.intro":
+      "Escribe un texto de cobertura y un mensaje secreto, y obtendrás una página de texto y una rejilla para recortar. Al poner la rejilla sobre el texto, sus ventanas revelan el mensaje en orden de lectura.",
+    "grille.title": "Título de la página",
+    "grille.optional": "(opcional)",
+    "grille.cover": "Texto de cobertura",
+    "grille.coverHint": "(línea en blanco = nuevo párrafo)",
+    "grille.secret": "Mensaje secreto",
+    "grille.secretHint": "(los espacios no cuentan)",
+    "grille.mode": "Diseño del texto",
+    "grille.modeFlow": "Texto normal (parece un artículo)",
+    "grille.modeGrid": "Cuadrícula (estilo máquina de escribir, ventanas iguales)",
+    "grille.paper": "Tamaño del papel",
+    "grille.font": "Letra (pt)",
+    "grille.fontHint": "vacío = automático",
+    "grille.auto": "auto",
+    "grille.windows": "Ventanas de la rejilla",
+    "grille.windowsDashed": "Contorno punteado",
+    "grille.windowsSolid": "Relleno gris",
+    "grille.seed": "Disposición n.º",
+    "grille.finals": "Las letras finales hebreas cuentan como las normales (ם=מ, ן=נ ...)",
+    "grille.caseFold": "No distinguir mayúsculas y minúsculas",
+    "grille.bold": "Texto en negrita",
+    "grille.spread": "Repartir las ventanas por todo el texto",
+    "grille.answerKey": "Añadir una página con la solución para quien dirige el juego",
+    "grille.highlight": "Resaltar en pantalla las letras elegidas",
+    "grille.print": "Imprimir",
+    "grille.reshuffle": "Otra disposición",
+    "grille.wiki": "Texto de Wikipedia",
+    "grille.wikiHint": "Un tema, y la herramienta encuentra un pasaje que sirva para el mensaje. Solo el tema se envía a Wikipedia; el mensaje se queda aquí.",
+    "grille.wikiPlaceholder": "p. ej. la Alhambra",
+    "grille.wikiFind": "Buscar un texto",
+    "grille.wikiSearching": ({ done, total }) =>
+      total ? `Revisando artículos (${done} de ${total})…` : "Buscando en Wikipedia…",
+    "grille.wikiNone": ({ n }) =>
+      n
+        ? `No hay un pasaje adecuado en los ${n} artículos revisados. Prueba otro tema o un mensaje más corto.`
+        : "No hay artículos sobre este tema. Prueba otra palabra.",
+    "grille.wikiFailed": "No se ha podido conectar con Wikipedia. Hace falta conexión a internet.",
+    "grille.wikiUse": "Usar este texto",
+    "grille.wikiOption": ({ title, letters }) => `${title}: ${letters} letras`,
+    "grille.wikiReplace": "Se reemplazará el texto actual. ¿Continuar?",
+    "grille.credit": ({ title }) => `Texto del artículo de Wikipedia "${title}"`,
+    "grille.creditPrint": "Imprimir la fuente debajo del texto",
+    "grille.sourceRemove": "Quitar la fuente",
+    "grille.reset": "Valores iniciales",
+    "grille.computing": "Calculando…",
+    "grille.printTip":
+      'Al imprimir: elige el mismo tamaño de papel, escala 100 % ("tamaño real") y desactiva los encabezados y pies de página. Imprime la rejilla en una transparencia o en papel grueso y recorta las ventanas con un cúter. Alinea las marcas + de las esquinas de ambas páginas.',
+    "grille.colChar": "Carácter",
+    "grille.colNeed": "Necesarias",
+    "grille.colHave": "En el texto",
+    "grille.page1": ({ paper }) => `Página 1: texto (${paper})`,
+    "grille.page2": "Página 2: rejilla para recortar",
+    "grille.page3": "Página 3: solución",
+    "grille.summary": ({ windows, rows, fontPt, cols, lines }) =>
+      `${windows} ventanas en ${rows} líneas. Letra de ${fontPt}pt, ${cols ? `${cols} caracteres por línea, ` : ""}${lines} líneas.`,
+
+    "problem.no-cover": "Escribe un texto de cobertura.",
+    "problem.no-secret": "Escribe un mensaje secreto.",
+    "problem.too-long": ({ fixedPt, paper, minPt }) =>
+      fixedPt
+        ? `El texto no cabe en ${paper} con letra de ${fixedPt}pt. Usa una letra más pequeña, una página más grande o un texto más corto.`
+        : `El texto es demasiado largo para ${paper}, incluso con letra de ${minPt}pt. Acórtalo o elige una página más grande.`,
+    "problem.missing-chars": "El texto no sirve para el mensaje: faltan algunas letras.",
+    "problem.wrong-order": ({ char, at }) =>
+      `El texto no sirve para el mensaje: están todas las letras, pero no en el orden correcto. "${char}" (carácter ${at + 1} del mensaje) no aparece lo bastante pronto en el texto. Usa un texto más largo o un mensaje más corto.`,
+    "problem.no-arrangement": "No se ha encontrado una disposición de ventanas. Prueba otra disposición, un texto más largo o un mensaje más corto.",
+    "problem.diagonal-touch": ({ count, need, have }) =>
+      `${count} ventanas se tocan en diagonal, porque no ha habido espacio para separarlas del todo (están marcadas en rojo en la página 1). ` +
+      (have < need
+        ? `Para tener espacio, usa un texto de unas ${need} letras (ahora ${have}).`
+        : "El texto es lo bastante largo, pero en algunas partes las letras del mensaje solo aparecen una junto a otra. Prueba otra disposición o cambia la redacción donde se tocan las ventanas."),
+    "problem.adjacent": ({ count, need, have }) =>
+      `${count} ventanas están una junto a otra (marcadas en rojo en la página 1). ` +
+      (have < need
+        ? `Para separarlas, usa un texto de unas ${need} letras (ahora ${have}) o un mensaje más corto.`
+        : "El texto es lo bastante largo, pero en algunas partes las letras del mensaje solo aparecen una junto a otra. Prueba otra disposición o cambia la redacción donde se tocan las ventanas."),
+    "problem.cover-has-secret":
+      "El mensaje aparece tal cual en el texto, así que se puede leer sin la rejilla, y sus letras están juntas justo en el orden que necesitan las ventanas. Añade otro texto en lugar de copiar el mensaje.",
+    "problem.dense": ({ ratio }) =>
+      `El texto es corto para este mensaje (unas ${ratio.toFixed(1).replace(".", ",")} letras por ventana), así que el mensaje es fácil de adivinar sin la rejilla. Usa un texto más largo.`,
+    "problem.small-windows": ({ windowMm }) =>
+      `Las ventanas son estrechas (${windowMm.toFixed(1).replace(".", ",")} mm) y será difícil recortarlas. Usa una página más grande o un texto más corto.`,
+  },
 };
 
 // Labels printed on the pages follow the language of the cover text.
 export const printed = {
   he: { answerKey: "פתרון", message: "המסר:", fromWiki: "מתוך ויקיפדיה:" },
   en: { answerKey: "Answer key", message: "Message:", fromWiki: "From Wikipedia:" },
+  es: { answerKey: "Solución", message: "El mensaje:", fromWiki: "De Wikipedia:" },
 };
 
-/** Let a tool bring its own strings: addMessages({ he: {...}, en: {...} }). */
+/** Let a tool bring its own strings: addMessages({ he: {...}, en: {...}, es: {...} }). */
 export function addMessages(byLang) {
-  for (const [code, entries] of Object.entries(byLang)) Object.assign(messages[code], entries);
+  for (const [code, entries] of Object.entries(byLang)) Object.assign((messages[code] ||= {}), entries);
 }
+
+/**
+ * The language of a page's own text, for the labels printed beside it:
+ * Hebrew when it's mostly Hebrew letters; else Spanish when it has Spanish
+ * letters or marks (ñ, á, ¿…) or the studio is in Spanish; else English.
+ * Empty text follows the studio's language.
+ */
+export function sheetLang(text, ui = lang.value) {
+  const str = String(text || "");
+  const heb = (str.match(/[\u0590-\u05FF]/g) || []).length;
+  const lat = (str.match(/[A-Za-z\u00C0-\u024F]/g) || []).length;
+  if (!heb && !lat) return LANGS[ui] ? ui : "en";
+  if (heb >= lat) return "he";
+  if (/[ñáéíóúü¿¡]/i.test(str) || ui === "es") return "es";
+  return "en";
+}
+
+/** The keys a language has (for checking that every string is translated). */
+export const messageKeys = (code) => Object.keys(messages[code] || {});
 
 /** Translate into a given language, e.g. for labels printed in the content's language. */
 export function tIn(code, key, params = {}) {

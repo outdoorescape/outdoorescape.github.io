@@ -8,6 +8,14 @@ const extra = { level: 3, kind: ["way"], gives: ["place"], prep: "extra", name: 
 const all = [easy, cut, extra];
 
 describe("challenge filters", () => {
+  it("names and describes every challenge in Spanish too", () => {
+    for (const c of CHALLENGES) {
+      expect(c.name.es, c.id).toBeTruthy();
+      expect(c.desc.es, c.id).toBeTruthy();
+    }
+    expect(found(CHALLENGES.find((c) => c.id === "grille"), "rejilla")).toBe(true);
+    expect(sortList(CHALLENGES, "name", "es").length).toBe(CHALLENGES.length);
+  });
   it("tags every challenge with a kind, a level, answers and what it needs", () => {
     for (const c of CHALLENGES) {
       expect(c.kind.length).toBeGreaterThan(0);

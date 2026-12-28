@@ -23,7 +23,7 @@ import { CalendarDays, ChevronDown, LayoutGrid, Menu, Printer, UserRound, X } fr
 import { account } from "./account/account.js";
 import { newsCount } from "./account/organisers.js";
 // The account page's words load with it; only its name is needed up here.
-addMessages({ he: { "accp.nav": "החשבון שלי", "accp.navSignIn": "התחברות", "adm.nav": "ניהול" }, en: { "accp.nav": "My account", "accp.navSignIn": "Sign in", "adm.nav": "Admin" } });
+addMessages({ he: { "accp.nav": "החשבון שלי", "accp.navSignIn": "התחברות", "adm.nav": "ניהול" }, en: { "accp.nav": "My account", "accp.navSignIn": "Sign in", "adm.nav": "Admin" }, es: { "accp.nav": "Mi cuenta", "accp.navSignIn": "Iniciar sesión", "adm.nav": "Administración" } });
 import { theme, THEMES } from "./theme.js";
 // Signed in: events are saved to the account as they change, from any page.
 if (accountsOn) import("./account/sync.js").then((m) => m.startSync());
@@ -510,6 +510,12 @@ onBeforeUnmount(() => {
 }
 /* Narrower screens: the account button is its icon (the full menu ☰ shows the words). */
 @media (max-width: 1320px) and (min-width: 901px) {
+  .lang {
+    gap: 2px;
+  }
+  .lang button {
+    padding: 5px 7px;
+  }
   .events-btn.me .me-label {
     position: absolute;
     width: 1px;
@@ -606,9 +612,11 @@ onBeforeUnmount(() => {
 }
 .lang {
   display: flex;
+  flex-wrap: wrap;
   gap: 4px;
 }
 .lang button {
+  white-space: nowrap;
   background: transparent;
   color: var(--on-dark);
   padding: 5px 10px;

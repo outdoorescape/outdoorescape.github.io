@@ -9,6 +9,7 @@ describe("the deploy line", () => {
     expect(en.sha).toBe("1148f18");
     expect(en.url).toBe("https://github.com/outdoorescape/outdoorescape.github.io/commit/1148f18aabbccddeeff00112233445566778899");
     expect(buildInfo("he", build).label).toMatch(/^עודכן לאחרונה/);
+    expect(buildInfo("es", build).label).toMatch(/^Última actualización: .*dic.*2026/);
   });
   it("leaves out what it doesn't know", () => {
     expect(buildInfo("en", { sha: "not a sha", time: "" })).toEqual({ label: "", sha: "", url: "" });

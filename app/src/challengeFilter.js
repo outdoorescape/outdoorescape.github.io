@@ -75,6 +75,6 @@ export const isFiltered = (f) => !!(f.q?.trim() || Object.keys(FILTERS).some((k)
 
 export function sortList(list, how, lang) {
   if (how === "easy") return [...list].sort((a, b) => a.level - b.level);
-  if (how === "name") return [...list].sort((a, b) => a.name[lang].localeCompare(b.name[lang], lang));
+  if (how === "name") return [...list].sort((a, b) => (a.name[lang] ?? a.name.en).localeCompare(b.name[lang] ?? b.name.en, lang));
   return list;
 }
