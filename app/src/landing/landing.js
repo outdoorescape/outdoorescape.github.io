@@ -11,7 +11,7 @@ import { createIcons, ArrowRight, Compass, FileText, LayoutGrid, Lock, MapPin, M
 const ICONS = { ArrowRight, Compass, FileText, LayoutGrid, Lock, MapPin, Mountain, Route, Save, Scissors, Zap };
 // A few challenges to show here, each with a picture of its printed page;
 // the rest are a click away in the studio.
-const SHOWN = ["grille", "jigsaw", "red-filter", "crossword", "chess", "nonogram", "map", "cube"];
+const SHOWN = ["grille", "jigsaw", "red-filter", "crossword", "chess", "pentomino", "map", "cube"];
 const READY = CHALLENGES.filter((c) => c.component);
 
 const LANG_KEY = "outdoorescape.lang";
