@@ -16,6 +16,9 @@ export async function captureSheets(component, settingsKey, roles = ["puzzle"], 
   host.className = "capture-host no-impose";
   host.setAttribute("aria-hidden", "true");
   Object.assign(host.style, { position: "fixed", left: "-12000px", top: "0", width: "1400px", visibility: "hidden", pointerEvents: "none" });
+  // At their printed size: never the zoom the studio shows its pages at
+  // (styles/tool.css), which fits them on a phone or is the one chosen.
+  host.style.setProperty("--page-zoom", "1");
   document.body.append(host);
   const app = createApp({ render: () => h(component, { settingsKey, ...props }) });
   app.provide("stationTag", "");
