@@ -43,8 +43,8 @@ describe("a phone card's drawing", () => {
     expect(doc).not.toContain("script-src");
     expect(doc).toContain("<\\/style><script>x</script>"); // the styles can't close their tag
     expect(doc).not.toContain("@font-face");
-    expect(doc).toContain("html{zoom:0.6;}");
+    expect(doc).toContain("scale(0.6)");
     expect(doc).toContain('<div class="fig"><svg class=\'board\'></svg></div>');
-    expect(figureDoc({ html: "", w: 10, h: 10 }, "", "rtl", 7)).toContain("html{zoom:1;}");
+    expect(figureDoc({ html: "", w: 10, h: 10 }, "", "rtl", 7)).toContain("scale(1)");
   });
 });

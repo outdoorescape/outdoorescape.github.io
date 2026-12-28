@@ -70,14 +70,14 @@ export function figureDoc(fig, css, dir, fit = 1, server = SERVER) {
   const safeCss = withoutFonts(css).replace(/<\/style/gi, "<\\/style");
   const w = Math.max(1, Number(fig.w) || 1);
   const zoom = Math.max(0.05, Math.min(1, Number(fit) || 1));
+  // Shrunk with a transform, which scales a drawing whatever its units (CSS
+  // zoom left drawings sized in mm at full size, cut off by the frame).
   return `<!DOCTYPE html><html dir="${dir === "ltr" ? "ltr" : "rtl"}"><head><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="${policy}">
 <style>${safeCss}</style>
 <style>
 html,body{margin:0;background:transparent;overflow:hidden;}
-html{zoom:${zoom};}
-body{display:flex;justify-content:center;}
-.fig{width:${w}px;flex:none;}
+.fig{position:absolute;top:0;left:50%;width:${w}px;transform:translateX(-50%) scale(${zoom});transform-origin:50% 0;}
 </style>
 </head><body><div class="fig">${fig.html}</div></body></html>`;
 }
