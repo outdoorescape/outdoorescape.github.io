@@ -166,6 +166,10 @@ function down(e, i) {
   chosen.value = i;
   pieces[i].on = false;
 }
+// A finger on a piece moves the piece; anywhere else it scrolls the page.
+function guard(e) {
+  if (e.target.closest?.(".piece")) e.preventDefault();
+}
 function move(e) {
   if (!drag) return;
   const [x, y] = point(e);
@@ -244,6 +248,7 @@ function digitAt(i) {
       :viewBox="`0 0 ${W} ${H}`"
       role="application"
       :aria-label="words.aria"
+      @touchstart="guard"
       @pointermove="move"
       @pointerup="up"
       @pointercancel="up"
@@ -296,7 +301,7 @@ function digitAt(i) {
   max-width: 34rem;
   margin: 0 auto;
   display: block;
-  touch-action: none;
+  touch-action: pan-y;
   user-select: none;
   background: #fff;
   border-radius: 0.6rem;
@@ -318,6 +323,7 @@ function digitAt(i) {
   stroke-dasharray: 0.15 0.15;
 }
 .piece {
+  touch-action: none;
   cursor: grab;
   outline: none;
 }

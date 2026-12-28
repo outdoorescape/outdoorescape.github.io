@@ -46,11 +46,27 @@ function nudge(by) {
 // Dragging round the centre turns the ring by the angle the finger moves.
 const svg = ref(null);
 let last = null;
-function angleOf(e) {
+// The finger from the centre, in the drawing's units (the view box's top
+// has room for the pointer above the rings).
+function fromCentre(e) {
   const r = svg.value.getBoundingClientRect();
-  return (Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)) * 180) / Math.PI;
+  const k = (2 * R + 8) / r.width;
+  return { x: (e.clientX - r.left) * k - (R + 4), y: (e.clientY - r.top) * k - (R + 16) };
+}
+function angleOf(e) {
+  const { x, y } = fromCentre(e);
+  return (Math.atan2(y, x) * 180) / Math.PI;
+}
+// A finger on the inner ring turns it; on the outer ring it scrolls the page.
+const onInner = (e) => {
+  const { x, y } = fromCentre(e);
+  return Math.hypot(x, y) <= INNER_EDGE + 4;
+};
+function guard(e) {
+  if (e.touches.length === 1 && onInner(e.touches[0])) e.preventDefault();
 }
 function down(e) {
+  if (e.pointerType === "touch" && !onInner(e)) return;
   svg.value.setPointerCapture(e.pointerId);
   last = angleOf(e);
   turning.value = true;
@@ -96,6 +112,7 @@ function key(e) {
       aria-valuemin="0"
       :aria-valuemax="n - 1"
       :aria-valuetext="`${letters[0]} → ${letters[shift]}`"
+      @touchstart="guard"
       @pointerdown="down"
       @pointermove="move"
       @pointerup="up"
@@ -177,7 +194,7 @@ function key(e) {
 .discs {
   width: min(100%, 360px);
   align-self: center;
-  touch-action: none;
+  touch-action: pan-y;
   user-select: none;
   cursor: grab;
 }

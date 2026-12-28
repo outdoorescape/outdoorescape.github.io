@@ -124,6 +124,7 @@ function key(e) {
         tabindex="0"
         role="img"
         :aria-label="words.aria"
+        @touchstart.prevent
         @pointerdown="down"
         @pointermove="move"
         @pointerup="up"
@@ -149,11 +150,12 @@ function key(e) {
 .area {
   position: relative;
   overflow: hidden;
-  touch-action: none;
+  touch-action: pan-y;
   user-select: none;
 }
 .sheet {
   position: absolute;
+  touch-action: none;
   image-rendering: pixelated;
 }
 .fixed {
