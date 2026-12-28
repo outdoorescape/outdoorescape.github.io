@@ -5,6 +5,7 @@ import PrintSheet from "../../components/PrintSheet.vue";
 import PhoneOption from "../../components/PhoneOption.vue";
 import { useToolSettings } from "../../composables/useToolSettings.js";
 import SettingsHistory from "../../components/SettingsHistory.vue";
+import PlayHere from "../../components/PlayHere.vue";
 import { lang, sheetLang as textLang, t, tIn } from "../../i18n.js";
 import { mm, PAPER, PT_TO_MM, sheetGeometry, usePageSize } from "../../print/paper.js";
 import { planJumble, written } from "./jumble.js";
@@ -109,6 +110,7 @@ function print() {
         <button class="primary" @click="print" :disabled="!ok">{{ t("common.print") }}</button>
         <button @click="s.seed = (parseInt(s.seed, 10) || 1) + 1">{{ t("jb.remix") }}</button>
         <SettingsHistory />
+        <PlayHere :settings="s" />
       </div>
 
       <div class="status" :class="!ok ? 'err' : plan.problems.length ? 'warn' : 'ok'">

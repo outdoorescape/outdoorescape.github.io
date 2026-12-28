@@ -16,6 +16,9 @@ const props = defineProps({
 const event = computed(() => findEvent(props.eventId));
 // The tool's pages in the game's colours, as they will print.
 provide("cardTheme", event.value ? gameTheme(event.value) : null);
+// The station's challenge, for its "play it here" (components/PhoneOption.vue).
+provide("toolType", computed(() => challenge.value?.id || ""));
+provide("toolKey", computed(() => (event.value && station.value ? stationKey(event.value.id, station.value.id) : "")));
 const index = computed(() => event.value?.stations.findIndex((s) => s.id === props.stationId) ?? -1);
 const station = computed(() => (index.value >= 0 ? event.value.stations[index.value] : null));
 const challenge = computed(() => (station.value ? challengeOf(station.value) : null));

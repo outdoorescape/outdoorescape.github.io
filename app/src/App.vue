@@ -1,5 +1,5 @@
 <script setup>
-import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, provide, ref, watch } from "vue";
 import { CHALLENGES } from "./challenges.js";
 import { addMessages, lang, LANGS, t } from "./i18n.js";
 import "./events/messages.js";
@@ -74,6 +74,9 @@ window.addEventListener("hashchange", onHash);
 onBeforeUnmount(() => window.removeEventListener("hashchange", onHash));
 
 const current = computed(() => CHALLENGES.find((c) => c.id === route.value && c.component) || null);
+// The open challenge, for its "play it here" (components/PhoneOption.vue).
+provide("toolType", computed(() => current.value?.id || ""));
+provide("toolKey", computed(() => current.value?.storageKey || ""));
 
 // Event pages: #/events, #/event/<id>, #/event/<id>/station/<sid>, #/event/<id>/print/<players|gm|labels|day|all>,
 // #/event/<id>/page (the game's web pages)

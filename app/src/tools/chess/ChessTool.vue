@@ -6,6 +6,7 @@ import ChessBoard from "./ChessBoard.vue";
 import PhoneOption from "../../components/PhoneOption.vue";
 import { useToolSettings } from "../../composables/useToolSettings.js";
 import SettingsHistory from "../../components/SettingsHistory.vue";
+import PlayHere from "../../components/PlayHere.vue";
 import { lang, t, tIn } from "../../i18n.js";
 import { useFillCard } from "../../print/fillCard.js";
 import { mm, PAPER, PT_TO_MM, sheetGeometry, usePageSize } from "../../print/paper.js";
@@ -236,6 +237,7 @@ function print() {
         <button class="primary" @click="print" :disabled="!ok">{{ t("common.print") }}</button>
         <button @click="s.seed = (parseInt(s.seed, 10) || 1) + 1">{{ t("common.reshuffle") }}</button>
         <SettingsHistory />
+        <PlayHere :settings="s" />
       </div>
 
       <div class="status" :class="!ok && !busy ? 'err' : problems.length ? 'warn' : 'ok'">

@@ -6,6 +6,7 @@ import CropEditor from "./CropEditor.vue";
 import PhotoCrop from "./PhotoCrop.vue";
 import { useToolSettings } from "../../composables/useToolSettings.js";
 import SettingsHistory from "../../components/SettingsHistory.vue";
+import PlayHere from "../../components/PlayHere.vue";
 import { fitPicture, usePicture } from "../../composables/usePicture.js";
 import { SAMPLE_PHOTO } from "./sample.js";
 import { lang, sheetLang, t, tIn } from "../../i18n.js";
@@ -219,6 +220,7 @@ function print() {
       <div class="buttons">
         <button class="primary" @click="print" :disabled="!ok">{{ t("common.print") }}</button>
         <SettingsHistory />
+        <PlayHere :settings="s" />
       </div>
 
       <div class="status" :class="!ok ? 'err' : problems.length ? 'warn' : 'ok'">

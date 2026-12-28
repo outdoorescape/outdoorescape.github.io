@@ -5,6 +5,7 @@ import PrintSheet from "../../components/PrintSheet.vue";
 import RedNoiseArea from "./RedNoiseArea.vue";
 import { useToolSettings } from "../../composables/useToolSettings.js";
 import SettingsHistory from "../../components/SettingsHistory.vue";
+import PlayHere from "../../components/PlayHere.vue";
 import { lang, sheetLang, t, tIn } from "../../i18n.js";
 import { mm, PAPER, sheetGeometry, usePageSize } from "../../print/paper.js";
 import { MESSAGE_COLORS, planRedFilter } from "./redfilter.js";
@@ -125,6 +126,7 @@ function print() {
         <button class="primary" @click="print" :disabled="!ok">{{ t("common.print") }}</button>
         <button @click="s.seed = (parseInt(s.seed, 10) || 1) + 1">{{ t("common.reshuffle") }}</button>
         <SettingsHistory />
+        <PlayHere :settings="s" />
       </div>
 
       <div class="status" :class="ok ? 'ok' : 'err'" v-if="!ok">

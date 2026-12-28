@@ -8,6 +8,7 @@ import "./messages.js";
 import PrintSheet from "../../components/PrintSheet.vue";
 import PhotoNotice from "../../components/PhotoNotice.vue";
 import SettingsHistory from "../../components/SettingsHistory.vue";
+import PlayHere from "../../components/PlayHere.vue";
 import { useToolSettings } from "../../composables/useToolSettings.js";
 import { lang, sheetLang, t, tIn } from "../../i18n.js";
 import { mm, sheetGeometry, usePageSize } from "../../print/paper.js";
@@ -269,6 +270,7 @@ function print() {
         <button class="primary" @click="print" :disabled="!ready || problems.length > 0">{{ t("pg.print") }}</button>
         <button @click="reshuffle" :disabled="!ready">{{ t("pg.other") }}</button>
         <SettingsHistory />
+        <PlayHere :settings="s" />
       </div>
 
       <div class="status" :class="problems.length ? 'err' : ready ? 'ok' : ''">

@@ -10,6 +10,7 @@ import JigsawArt from "../jigsaw/JigsawArt.vue";
 import { planJigsaw } from "../jigsaw/jigsaw.js";
 import { useToolSettings } from "../../composables/useToolSettings.js";
 import SettingsHistory from "../../components/SettingsHistory.vue";
+import PlayHere from "../../components/PlayHere.vue";
 import { fitPicture, usePicture } from "../../composables/usePicture.js";
 import { SAMPLE_MAP, SAMPLE_POINTS } from "./sample.js";
 import { lang, sheetLang, t, tIn } from "../../i18n.js";
@@ -244,6 +245,7 @@ function print() {
         <button class="primary" @click="print" :disabled="!ok">{{ t("common.print") }}</button>
         <button v-if="cut" @click="s.seed = (parseInt(s.seed, 10) || 1) + 1">{{ t("common.reshuffle") }}</button>
         <SettingsHistory />
+        <PlayHere :settings="s" />
       </div>
 
       <div class="status" :class="!ok ? 'err' : problems.length ? 'warn' : 'ok'">

@@ -5,6 +5,7 @@ import PrintSheet from "../../components/PrintSheet.vue";
 import PhoneOption from "../../components/PhoneOption.vue";
 import { useToolSettings } from "../../composables/useToolSettings.js";
 import SettingsHistory from "../../components/SettingsHistory.vue";
+import PlayHere from "../../components/PlayHere.vue";
 import { lang, t } from "../../i18n.js";
 import { mm, PAPER, PT_TO_MM, sheetGeometry, usePageSize } from "../../print/paper.js";
 import { handAngles, LEVELS, planClocks, READS, timeText } from "./clocks.js";
@@ -144,6 +145,7 @@ function print() {
         <button class="primary" @click="print" :disabled="!ok">{{ t("common.print") }}</button>
         <button v-if="(s.level === 'hard' && s.read !== 'time') || s.read === 'asis'" @click="s.seed = (parseInt(s.seed, 10) || 1) + 1">{{ t("ck.otherTimes") }}</button>
         <SettingsHistory />
+        <PlayHere :settings="s" />
       </div>
 
       <div class="status" :class="ok ? 'ok' : 'err'">

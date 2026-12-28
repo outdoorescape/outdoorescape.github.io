@@ -8,6 +8,7 @@ import { cleanSeed, findPassages } from "./wikiText.js";
 import { measureFlow } from "./flowMeasure.js";
 import { useToolSettings } from "../../composables/useToolSettings.js";
 import SettingsHistory from "../../components/SettingsHistory.vue";
+import PlayHere from "../../components/PlayHere.vue";
 import { usePageSize } from "../../print/paper.js";
 import { defaultsFor } from "./defaults.js";
 import { lang, printed, sheetLang as textLang, t } from "../../i18n.js";
@@ -250,6 +251,7 @@ const sheetDir = computed(() => (prep.value.rtl ? "rtl" : "ltr"));
         <button class="primary" @click="print" :disabled="errors.length > 0">{{ t("grille.print") }}</button>
         <button @click="reshuffle">{{ t("grille.reshuffle") }}</button>
         <SettingsHistory />
+        <PlayHere :settings="s" />
       </div>
 
       <div class="status" :class="statusKind">

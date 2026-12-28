@@ -5,6 +5,7 @@ import PrintSheet from "../../components/PrintSheet.vue";
 import { useToolSettings } from "../../composables/useToolSettings.js";
 import PhoneOption from "../../components/PhoneOption.vue";
 import SettingsHistory from "../../components/SettingsHistory.vue";
+import PlayHere from "../../components/PlayHere.vue";
 import { lang, t } from "../../i18n.js";
 import { useFillCard } from "../../print/fillCard.js";
 import { mm, PAPER, PT_TO_MM, sheetGeometry, usePageSize } from "../../print/paper.js";
@@ -96,6 +97,7 @@ function print() {
       <div class="buttons">
         <button class="primary" @click="print">{{ t("common.print") }}</button>
         <SettingsHistory />
+        <PlayHere :settings="s" />
       </div>
     </aside>
 

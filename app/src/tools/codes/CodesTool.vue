@@ -5,6 +5,7 @@ import PrintSheet from "../../components/PrintSheet.vue";
 import CodeSymbol from "./CodeSymbol.vue";
 import { useToolSettings } from "../../composables/useToolSettings.js";
 import SettingsHistory from "../../components/SettingsHistory.vue";
+import PlayHere from "../../components/PlayHere.vue";
 import { lang, sheetLang, t, tIn } from "../../i18n.js";
 import { mm, PAPER, PT_TO_MM, sheetGeometry, usePageSize } from "../../print/paper.js";
 import { joinRows, rowBreaks } from "../../print/rows.js";
@@ -211,6 +212,7 @@ function print() {
       <div class="buttons">
         <button class="primary" @click="print" :disabled="!ok">{{ t("common.print") }}</button>
         <SettingsHistory />
+        <PlayHere :settings="s" />
       </div>
 
       <div v-if="s.code === 'morse' && ok" class="flash">
