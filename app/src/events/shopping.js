@@ -66,6 +66,25 @@ const WORDS = {
     cover: () => "Laminating or plastic sleeves for the cards (an outdoor game)",
     stations: (list) => `station ${list}`,
   },
+  es: {
+    knife: () => "Un cúter y una base de corte (para las ventanas)",
+    scissors: () => "Tijeras",
+    tape: () => "Celo o pegamento",
+    pin: () => "Un encuadernador (para unir los discos)",
+    stick: ({ d }) => `Un palo, tubo o botella de ${d} mm de diámetro`,
+    cellophane: () => "Celofán rojo (o una caja de plástico rojo transparente)",
+    colour: () => "Una impresora a color",
+    transparency: () => "Acetatos que sirvan para tu impresora",
+    book: ({ name }) => (name ? `El libro: ${name}` : "El libro en que se basa el acertijo"),
+    source: ({ name }) => `${name} (las preguntas tratan de esto)`,
+    compass: () => "Una brújula",
+    mirror: () => "Un espejo pequeño",
+    boxes: ({ n }) => (n === 1 ? "Una caja o bolsa que se pueda cerrar con candado" : `${n} cajas o bolsas que se puedan cerrar con candado`),
+    phone: () => "Un móvil cargado con el juego abierto (para las estaciones de ubicación y brújula)",
+    camera: () => "Un móvil con cámara y el juego abierto (para mirar el cartel a través de él)",
+    cover: () => "Plastificadora o fundas de plástico para las tarjetas (juego al aire libre)",
+    stations: (list) => `estación ${list}`,
+  },
 };
 
 /**

@@ -11,7 +11,7 @@ const props = defineProps({ event: { type: Object, required: true } });
 const names = computed(() => eventLabels(props.event, lang.value));
 const list = computed(() => props.event.playtests || []);
 const sum = computed(() => summarize(list.value, props.event.stations.length));
-const when = (ms) => new Date(ms).toLocaleString(lang.value === "he" ? "he-IL" : "en-GB", { dateStyle: "medium", timeStyle: "short" });
+const when = (ms) => new Date(ms).toLocaleString(({ he: "he-IL", es: "es-ES" })[lang.value] || "en-GB", { dateStyle: "medium", timeStyle: "short" });
 function remove(p) {
   if (!confirm(t("pt.removeAsk"))) return;
   props.event.playtests = list.value.filter((x) => x !== p);

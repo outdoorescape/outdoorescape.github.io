@@ -68,7 +68,7 @@ async function importFile(e) {
 const sorted = computed(() => [...events].sort((a, b) => (b.updated || 0) - (a.updated || 0)));
 function when(ms) {
   if (!ms) return "";
-  const loc = lang.value === "he" ? "he-IL" : "en-GB";
+  const loc = ({ he: "he-IL", es: "es-ES" })[lang.value] || "en-GB";
   const days = Math.round((Date.now() - ms) / 86400000);
   if (days < 7) return new Intl.RelativeTimeFormat(loc, { numeric: "auto" }).format(-days, "day");
   return new Date(ms).toLocaleDateString(loc, { day: "numeric", month: "short", year: "numeric" });

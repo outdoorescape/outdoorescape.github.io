@@ -348,8 +348,14 @@ function settle() {
 // What each station is called: 1, 2, 3 on the route; 2א 2ב for warm-ups.
 const labels = computed(() => {
   const list = event.value?.stations || [];
-  return stationLabels(list.length, warmUps(list), (event.value?.page?.lang || lang.value) === "he" ? "he" : "en");
+  const L = event.value?.page?.lang || lang.value;
+  return stationLabels(list.length, warmUps(list), L === "he" || L === "es" ? L : "en");
 });
+// A story's words in the game's language (a game without one: Hebrew, as before).
+const storyIn = (st) => {
+  const L = event.value?.page?.lang;
+  return (L === "en" || L === "es" ? st[L] : st.he) || st.en;
+};
 // Folded station cards: one line each. Remembered per event on this computer.
 const foldKey = (id) => `outdoorescape.fold.${id}`;
 const folded = ref(new Set());
@@ -878,7 +884,7 @@ const teamGames = computed(() =>
             {{ t("ev.story") }}
             <select v-model="event.story">
               <option :value="undefined">{{ t("ev.storyOff") }}</option>
-              <option v-for="st in STORIES" :key="st.id" :value="st.id">{{ st.icon }} {{ st[event.page?.lang === "en" ? "en" : "he"].title }}</option>
+              <option v-for="st in STORIES" :key="st.id" :value="st.id">{{ st.icon }} {{ storyIn(st).title }}</option>
             </select>
           </label>
           <a class="button" :class="{ disabled: !event.story }" :href="`#/event/${event.id}/print/story`"><BookOpen :size="16" />{{ t("ev.storyCard") }}</a>

@@ -17,7 +17,7 @@ const props = defineProps({
 });
 const event = computed(() => findEvent(props.eventId));
 provide("cardTheme", event.value ? gameTheme(event.value) : null);
-const L = computed(() => (event.value?.page?.lang || lang.value) === "en" ? "en" : "he");
+const L = computed(() => ({ en: "en", es: "es" })[event.value?.page?.lang || lang.value] || "he");
 // The pages speak the game's language, whatever the studio's.
 const T = (key, p = {}) => tIn(L.value, key, p);
 const dir = computed(() => (L.value === "he" ? "rtl" : "ltr"));

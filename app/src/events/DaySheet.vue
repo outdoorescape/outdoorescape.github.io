@@ -33,8 +33,12 @@ const titleMm = geo.titlePt * PT_TO_MM * 1.9;
 const split = (s) => String(s || "").split("\n").map((x) => x.trim()).filter(Boolean);
 
 const needed = computed(() => locksNeeded(props.event));
+const nameOf = (st) => {
+  const name = challengeOf(st)?.name;
+  return name ? name[gameLang.value] || name.en || "" : "";
+};
 // What each station is called: 1, 2, 3 on the route; 2א 2ב for warm-ups.
-const labels = computed(() => stationLabels(props.event.stations.length, warmUps(props.event.stations), gameLang.value === "he" ? "he" : "en"));
+const labels = computed(() => stationLabels(props.event.stations.length, warmUps(props.event.stations), gameLang.value));
 const rows = computed(() =>
   props.event.stations.map((st, i) => {
     const type = lockTypeOf(st);
@@ -43,8 +47,8 @@ const rows = computed(() =>
     return {
       n: labels.value[i],
       icon: st.icon || challengeOf(st)?.icon || "",
-      title: st.title || challengeOf(st)?.name[gameLang.value] || "",
-      challenge: st.title ? challengeOf(st)?.name[gameLang.value] || "" : "",
+      title: st.title || nameOf(st),
+      challenge: st.title ? nameOf(st) : "",
       location: st.location?.trim() || "",
       places: split(st.cardPlaces),
       lock: type === "none" ? "" : lock ? t(`ev.lockKind.${type}`, { n: lock.size }) : t(`lock.type.${type}`),

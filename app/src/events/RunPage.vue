@@ -80,7 +80,7 @@ const board = computed(() => (data.value ? standings(data.value.teams, n.value, 
 const finished = computed(() => board.value.filter((x) => x.status.done).sort((a, b) => a.status.total - b.status.total));
 const stuck = computed(() => (data.value ? stuckStations(data.value.stations) : []));
 
-const fmt = (ms) => new Date(ms).toLocaleString(lang.value === "he" ? "he-IL" : "en-GB", { dateStyle: "medium", timeStyle: "short" });
+const fmt = (ms) => new Date(ms).toLocaleString(({ he: "he-IL", es: "es-ES" })[lang.value] || "en-GB", { dateStyle: "medium", timeStyle: "short" });
 function ago(ms) {
   if (!ms) return t("run.never");
   const s = Math.max(0, (now.value - ms) / 1000);

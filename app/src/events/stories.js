@@ -24,6 +24,15 @@ export const STORIES = [
         ["🔍", "Help it: solve each clue and go to the next place!"],
       ],
     },
+    es: {
+      title: "El loro de los piratas",
+      panels: [
+        ["🦜", "El loro de los piratas ha encontrado un tesoro."],
+        ["🙈", "Lo ha escondido... ¡y luego ha olvidado dónde!"],
+        ["🗺️", "Por suerte, se ha dejado algunas pistas."],
+        ["🔍", "¡Ayudadle: resolved cada pista e id al siguiente sitio!"],
+      ],
+    },
   },
   {
     id: "dragon",
@@ -44,6 +53,15 @@ export const STORIES = [
         ["🥚", "It hid its egg to keep it safe."],
         ["😴", "Now it has fallen asleep and can't remember where!"],
         ["🔍", "Solve the puzzles and find the dragon's egg!"],
+      ],
+    },
+    es: {
+      title: "El pequeño dragón",
+      panels: [
+        ["🐉", "Un pequeño dragón vive en nuestra casa."],
+        ["🥚", "Escondió su huevo para protegerlo."],
+        ["😴", "¡Y ahora se ha quedado dormido y no recuerda dónde!"],
+        ["🔍", "¡Resolved los acertijos y encontrad el huevo del dragón!"],
       ],
     },
   },
@@ -68,6 +86,15 @@ export const STORIES = [
         ["🔍", "Follow the puzzles and find the treasure!"],
       ],
     },
+    es: {
+      title: "El conejo travieso",
+      panels: [
+        ["🐰", "Un conejo travieso ha venido de visita."],
+        ["🥕", "Se ha llevado todas las chuches y las ha escondido."],
+        ["🐾", "En cada sitio por el que ha pasado, ha dejado un acertijo."],
+        ["🔍", "¡Seguid los acertijos y encontrad el tesoro!"],
+      ],
+    },
   },
   {
     id: "space",
@@ -90,6 +117,15 @@ export const STORIES = [
         ["🔍", "Crack the clues and help the alien get home!"],
       ],
     },
+    es: {
+      title: "El extraterrestre que aterrizó",
+      panels: [
+        ["🚀", "Una pequeña nave espacial ha aterrizado junto a la casa."],
+        ["👽", "¡Su extraterrestre ha perdido la llave de la nave!"],
+        ["📡", "Su ordenador ha enviado pistas en un idioma secreto."],
+        ["🔍", "¡Descifrad las pistas y ayudad al extraterrestre a volver a casa!"],
+      ],
+    },
   },
 ];
 
@@ -99,7 +135,7 @@ export const storyById = (id) => STORIES.find((s) => s.id === id) || null;
 export function storyIn(id, lang = "he") {
   const s = storyById(id);
   if (!s) return null;
-  const L = lang === "he" ? "he" : "en";
+  const L = s[lang] ? lang : "en";
   return { id: s.id, icon: s.icon, ...s[L] };
 }
 

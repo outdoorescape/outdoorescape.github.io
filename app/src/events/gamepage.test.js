@@ -43,6 +43,21 @@ describe("game pages", () => {
     expect(buildPublicPage(event())).not.toContain('class="updated"');
   });
 
+  it("makes a Spanish game's pages in Spanish, left to right", () => {
+    const es = { ...event(), page: { ...event().page, lang: "es" } };
+    const pub = buildPublicPage(es);
+    expect(pub).toContain('<html lang="es" dir="ltr"');
+    expect(pub).toContain("<h2>El juego, etapa por etapa</h2>");
+    expect(pub).toContain("Cread vuestro propio juego");
+    expect(pub).not.toContain("The game, stage by stage");
+    const org = buildOrganiserPage(es);
+    expect(org).toContain('<html lang="es" dir="ltr"');
+    expect(org).toContain("Página de organizadores");
+    expect(org).toContain("Pulsa para ver");
+    expect(org).toContain("<th>Estación</th><th>Respuesta</th><th>Código</th>");
+    expect(org).toContain("← ");
+  });
+
   it("gives the organisers a station's opening code and its QR code, and the players neither", () => {
     const ev = { name: "G", page: { lang: "en", passphrase: "x" }, play: { id: "g1" }, stations: [{ type: "note", title: "Gate", release: true, releaseCode: "40718" }] };
     const org = buildOrganiserPage(ev);

@@ -16,7 +16,7 @@ const props = defineProps({
 });
 const emit = defineEmits(["update:modelValue"]);
 // For screen readers, in the page's language (the phone game has no studio dictionary).
-const wheelName = (i) => `${document.documentElement.lang === "he" ? "גלגל" : "Wheel"} ${i + 1}`;
+const wheelName = (i) => `${({ he: "גלגל", es: "Rueda" })[document.documentElement.lang] ?? "Wheel"} ${i + 1}`;
 
 const DIGITS = "0123456789".split("");
 const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");

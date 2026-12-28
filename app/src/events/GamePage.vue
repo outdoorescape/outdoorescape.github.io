@@ -66,7 +66,7 @@ async function downloadOrganisers() {
   sealing.value = true;
   try {
     const plain = buildOrganiserPage(event.value, { nameOf, ...names.value, settingsOf: settingsOf(event.value) });
-    const title = `${page.value.title || event.value.name} – ${page.value.lang === "he" ? "דף המארגנים" : "Organisers' page"}`;
+    const title = `${page.value.title || event.value.name} – ${({ he: "דף המארגנים", es: "Página de los organizadores" })[page.value.lang] || "Organisers' page"}`;
     download(await sealedPage(plain, page.value.passphrase.trim(), title), names.value.organiserFile);
   } finally {
     sealing.value = false;

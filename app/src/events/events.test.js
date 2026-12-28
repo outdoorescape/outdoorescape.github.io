@@ -114,7 +114,7 @@ describe("sharing events", () => {
     const { cameraOf } = await import("../play/gamelink.js");
     const { planCamGrille, lettersOf } = await import("../tools/camgrille/camgrille.js");
     const { planClocks } = await import("../tools/clocks/clocks.js");
-    for (const lang of ["he", "en"]) {
+    for (const lang of ["he", "en", "es"]) {
       const event = ev.createFromTemplate("phonecity", lang);
       const settingsOf = (st) => JSON.parse(store.get(ev.stationKey(event.id, st.id)));
       expect(event.stations.every((st) => st.arrive && !st.lockType)).toBe(true);
@@ -129,11 +129,11 @@ describe("sharing events", () => {
     }
   });
 
-  it("makes each ready game in both languages, with codes that match their answers", async () => {
+  it("makes each ready game in every language, with codes that match their answers", async () => {
     const { convert } = await import("../tools/lockcode/lockcode.js");
     const { checkCode } = await import("../locks/locks.js");
     for (const id of ev.TEMPLATES)
-      for (const lang of ["he", "en"]) {
+      for (const lang of ["he", "en", "es"]) {
         const event = ev.createFromTemplate(id, lang);
         expect(event.name).toBeTruthy();
         expect(event.stations.length).toBeGreaterThan(2);
@@ -168,6 +168,34 @@ describe("sharing events", () => {
           expect(event.page.lang).toBe(lang);
         }
       }
+  });
+});
+
+describe("ready games in Spanish", () => {
+  it("are Spanish throughout: their own words, never Hebrew or the English text", async () => {
+    const hebrew = /[\u0590-\u05FF]/;
+    const { planSymbols } = await import("../tools/symbols/symbols.js");
+    const { planLetterMaze } = await import("../tools/lettermaze/maze.js");
+    const { checkAcrostic } = await import("../tools/acrostic/acrostic.js");
+    for (const id of ev.TEMPLATES) {
+      const en = ev.createFromTemplate(id, "en");
+      const es = ev.createFromTemplate(id, "es");
+      const settingsOf = (event, st) => JSON.parse(store.get(ev.stationKey(event.id, st.id)));
+      const all = JSON.stringify({ ...es, settings: es.stations.map((st) => settingsOf(es, st)) });
+      expect(hebrew.test(all), `${id} has Hebrew`).toBe(false);
+      expect(es.name).not.toBe(en.name);
+      if (es.play) expect(es.play.intro).not.toBe(en.play.intro);
+      if (es.page) expect(es.page.title).not.toBe(en.page.title);
+      es.stations.forEach((st, i) => {
+        expect(st.title, `${id} ${st.type} title`).not.toBe(en.stations[i].title);
+        if (st.hints) expect(st.hints).not.toBe(en.stations[i].hints);
+        const s = settingsOf(es, st);
+        if (s.message && !/^\d+$/.test(s.message)) expect(s.message, `${id} ${st.type} message`).not.toBe(settingsOf(en, en.stations[i]).message);
+        if (st.type === "symbols") expect(planSymbols(s).problems, `${id} symbols`).toEqual([]);
+        if (st.type === "letter-maze") expect(planLetterMaze(s).problems.filter((p) => p.level === "error"), `${id} maze`).toEqual([]);
+        if (st.type === "acrostic") expect(checkAcrostic(s).problems, `${id} acrostic`).toEqual([]);
+      });
+    }
   });
 });
 

@@ -35,7 +35,7 @@ function toggled(e) {
   if (e.target.open && !versions.value && !loading.value) load();
 }
 
-const fmt = (at) => new Date(at).toLocaleString(lang.value === "he" ? "he-IL" : "en-GB", { dateStyle: "medium", timeStyle: "short" });
+const fmt = (at) => new Date(at).toLocaleString(({ he: "he-IL", es: "es-ES" })[lang.value] || "en-GB", { dateStyle: "medium", timeStyle: "short" });
 // The newest version is what the site shows, unless the game was taken down.
 const liveSha = computed(() => (versions.value?.[0]?.kind !== "remove" ? versions.value?.[0]?.sha : ""));
 

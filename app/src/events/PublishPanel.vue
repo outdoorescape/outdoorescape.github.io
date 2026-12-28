@@ -116,7 +116,7 @@ const takingDown = ref(false);
 function takeDown() {
   takingDown.value = true;
 }
-const fmt = (at) => (at ? new Date(at).toLocaleString(lang.value === "he" ? "he-IL" : "en-GB", { dateStyle: "medium", timeStyle: "short" }) : "");
+const fmt = (at) => (at ? new Date(at).toLocaleString(({ he: "he-IL", es: "es-ES" })[lang.value] || "en-GB", { dateStyle: "medium", timeStyle: "short" }) : "");
 const when = computed(() => fmt(props.event.publish?.at));
 </script>
 

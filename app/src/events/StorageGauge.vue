@@ -42,6 +42,21 @@ addMessages({
     "sg.clearPlayed": "Delete the progress of the games played on this device?",
     "sg.cleared": ({ size }) => `Freed ${size}`,
   },
+  es: {
+    "sg.title": ({ pct }) => `El almacenamiento del navegador: ${pct}% usado`,
+    "sg.lead": "El estudio guarda todo en este navegador, que tiene un espacio limitado. Cuando se llena, los cambios nuevos no se guardan.",
+    "sg.full": "El almacenamiento está casi lleno. Haz sitio ahora, antes de que los cambios dejen de guardarse.",
+    "sg.events": "Los eventos que más sitio ocupan (las imágenes ocupan mucho):",
+    "sg.tryouts": ({ size }) => `Pruebas del juego guardadas: ${size}`,
+    "sg.tryoutsHint": "Se vuelven a crear cada vez que pulsas \"Probar el juego\".",
+    "sg.played": ({ size }) => `Juegos jugados en este dispositivo: ${size}`,
+    "sg.playedHint": "El progreso de quien haya jugado aquí desde un enlace. Al borrarlo, el juego empieza de nuevo en este dispositivo.",
+    "sg.tools": ({ size }) => `Retos abiertos fuera de un evento: ${size}`,
+    "sg.other": ({ size }) => `Todo lo demás: ${size}`,
+    "sg.clear": "Borrar",
+    "sg.clearPlayed": "¿Borrar el progreso de los juegos jugados en este dispositivo?",
+    "sg.cleared": ({ size }) => `Liberados ${size}`,
+  },
 });
 
 const FULL = 0.75;

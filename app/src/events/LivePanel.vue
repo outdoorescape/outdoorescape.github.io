@@ -90,7 +90,7 @@ async function start() {
     busy.value = false;
   }
 }
-const when = (ms) => new Date(ms).toLocaleString(lang.value === "he" ? "he-IL" : "en-GB", { dateStyle: "medium", timeStyle: "short" });
+const when = (ms) => new Date(ms).toLocaleString(({ he: "he-IL", es: "es-ES" })[lang.value] || "en-GB", { dateStyle: "medium", timeStyle: "short" });
 </script>
 
 <template>

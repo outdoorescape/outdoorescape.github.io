@@ -19,7 +19,7 @@ const event = computed(() => matches.value[0] || null);
 const who = ref("");
 const kept = computed(() => !!event.value?.playtests?.some((p) => p.at === report.value.at));
 const when = computed(() =>
-  report.value?.at ? new Date(report.value.at).toLocaleString(lang.value === "he" ? "he-IL" : "en-GB", { dateStyle: "medium", timeStyle: "short" }) : "",
+  report.value?.at ? new Date(report.value.at).toLocaleString(({ he: "he-IL", es: "es-ES" })[lang.value] || "en-GB", { dateStyle: "medium", timeStyle: "short" }) : "",
 );
 const names = computed(() => eventLabels(event.value, lang.value));
 const labelOf = (i) => names.value[i] ?? i + 1;

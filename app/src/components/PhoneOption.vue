@@ -17,6 +17,10 @@ addMessages({
     "phoneOpt.label": "📱 In the phone game: a version made for the screen",
     "phoneOpt.hint": "This station in the phone game shows its text, tables and questions laid out for the screen, with boxes to fill in, instead of the printed pages shrunk to fit. Without it, the phone shows the pages as they print.",
   },
+  es: {
+    "phoneOpt.label": "📱 En el juego en el móvil: una versión hecha para la pantalla",
+    "phoneOpt.hint": "En el juego en el móvil, esta estación muestra su texto, tablas y preguntas colocados para la pantalla, con casillas para rellenar, en vez de las páginas impresas reducidas. Sin esto, el móvil muestra las páginas tal como se imprimen.",
+  },
 });
 </script>
 

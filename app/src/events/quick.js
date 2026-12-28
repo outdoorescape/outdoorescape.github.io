@@ -34,6 +34,11 @@ export const PLACES = {
     garden: ["Under the big flower pot", "By the gate", "In the letterbox", "Under the bench", "In the watering can", "Behind the tree", "In the toy box"],
     park: ["Under the bench", "By the slide", "Behind the big tree", "By the water fountain", "By the swings", "Behind the sign"],
   },
+  es: {
+    home: ["Debajo del cojín del sofá", "Dentro de la nevera", "En el zapatero", "Detrás de la cortina", "Debajo de la cama", "En el cesto de la ropa sucia", "En el cajón de los calcetines", "Debajo de la alfombra", "Junto a la maceta", "En la caja de cereales"],
+    garden: ["Debajo de la maceta grande", "Junto a la verja", "En el buzón", "Debajo del banco", "Dentro de la regadera", "Detrás del árbol", "En la caja de juguetes"],
+    park: ["Debajo del banco", "Junto al tobogán", "Detrás del árbol grande", "Junto a la fuente", "Junto a los columpios", "Detrás del cartel"],
+  },
 };
 
 // Words for the word search, by where the game is played.
@@ -47,6 +52,11 @@ const WORDS = {
     home: "PILLOW\nSOFA\nLAMP\nRUG\nCHAIR\nTABLE\nWINDOW\nDOOR\nBED",
     garden: "FLOWER\nTREE\nGRASS\nBIRD\nLEAF\nGATE\nFENCE\nSEEDS\nMOTH",
     park: "BENCH\nSLIDE\nSWING\nBALL\nTREE\nPATH\nSAND\nBIRD\nKITE",
+  },
+  es: {
+    home: "CAMA\nMESA\nSILLA\nPUERTA\nVENTANA\nCORTINA\nESPEJO\nRELOJ\nTAZA",
+    garden: "FLOR\nHIERBA\nHOJA\nVALLA\nSEMILLAS\nROSA\nTIERRA\nNIDO\nRAMA",
+    park: "BANCO\nCOLUMPIO\nPELOTA\nARENA\nSENDERO\nFUENTE\nNIDO\nFLOR\nHOJA",
   },
 };
 
@@ -134,9 +144,43 @@ const TEXT = {
       (lock === "none" ? "\nHide the treasure where the last puzzle leads." : "\nSet the lock to the code on the organisers' page and put the box in plain sight."),
     safety: "No puzzles in the oven, on the hob, by sockets or in the medicine cupboard.",
   },
+  es: {
+    "symbols": { icon: "🔣", title: "La carta secreta", teaser: "Una carta con signos extraños y una hoja clave", hints: "Cada signo es una letra\nBuscad el signo en la hoja clave" },
+    "letter-maze": { icon: "🌀", title: "El laberinto", teaser: "Un laberinto cuyo camino correcto dice adónde ir", hints: "Solo cuentan las letras del camino correcto" },
+    "word-search": { icon: "🔎", title: "La sopa de letras", teaser: "Palabras escondidas y un mensaje que sobra", hints: "Tachad cada palabra que encontréis\nLeed en orden las letras que quedan" },
+    "codes": { icon: "📡", title: "Un mensaje en morse", teaser: "Puntos y rayas, y una tabla de morse", hints: "Cada grupo de puntos y rayas es una letra\nBuscadla en la tabla" },
+    "classic-ciphers": { icon: "🔐", title: "El cifrado Atbash", teaser: "Palabras con las letras cambiadas", hints: "La A se cambia por la Z, la B por la Y, y así sucesivamente\nEscribid el abecedario dos veces, una al revés" },
+    "count": { icon: "🔢", title: "Contad y abrid", teaser: "¿Cuántos hay de cada uno? Los números abren la caja", hints: "Contad cada cosa y escribid el número debajo de su dibujo\nLos números en orden son el código" },
+    "picture-sums": { icon: "🍎", title: "Sumas con dibujos", teaser: "Cada dibujo vale un número", hints: "Empezad por la fila que tiene un solo dibujo\nCada respuesta es un dígito del código" },
+    "matchstick": { icon: "🔥", title: "Operaciones con cerillas", teaser: "Operaciones mal hechas: moved una cerilla para corregir cada una", hints: "Cambiad solo una cerilla en cada operación\nEl resultado de cada operación es un dígito del código" },
+    "bulls": { icon: "🐂", title: "Toros y vacas", teaser: "Intentos y pistas: ¿qué código abre la caja?", hints: "Toro: un dígito correcto en el lugar correcto\nVaca: un dígito correcto en otro lugar" },
+    "picture-diff": { icon: "🔍", title: "¿Qué falta?", teaser: "Dos dibujos: ¿qué falta en el segundo?", hints: "Mirad cada cosa del primer dibujo\nBuscadla en el segundo dibujo" },
+    "colour-reveal": { icon: "🖍️", title: "Coloread y descubrid", teaser: "Coloread los cuadros para descubrir un dibujo", hints: "Coloread solo los cuadros que tienen un círculo\nMirad el dibujo de lejos" },
+    "jigsaw": { icon: "🧩", title: "Puzle de la foto", teaser: "Montad la foto para descubrir el sitio", hints: "Empezad por las esquinas\n¿Dónde se tomó la foto?" },
+    "shadows": { icon: "👤", title: "¿De quién es la sombra?", teaser: "Una sombra negra: ¿de qué dibujo es?", hints: "Mirad la forma de la sombra\n¿Qué dibujo tiene exactamente esa forma?" },
+    "photo-clue": { icon: "🔎", title: "¿Dónde es esto?", teaser: "Un trocito de una foto: ¿dónde se tomó?", hints: "Buscad a vuestro alrededor los colores y las formas de la foto\nPedid una tarjeta de pista: muestra más de la foto" },
+    closeup: { question: "¿Dónde es esto?", caption: "Encontrad el sitio de la foto. Allí os espera la siguiente pista." },
+    start: "Se entrega a los jugadores al comienzo",
+    next: (p) => `El siguiente acertijo espera ${lower(p)}`,
+    box: "¡La caja con candado!",
+    treasure: (p) => `¡El tesoro espera ${lower(p)}!`,
+    name: { home: "Juego rápido en casa", garden: "Juego rápido en el jardín", park: "Juego rápido en el parque" },
+    intro: "¡Alguien ha escondido un tesoro! Resolved el acertijo, id al sitio que indica y encontrad allí el siguiente acertijo.",
+    finale: "¡Habéis encontrado el tesoro! ¡Muy bien! 🎉",
+    lead: (n) => `${n} acertijos impresos que llevan de un lugar a otro hasta el tesoro.`,
+    facts: (ages, min) => `Edades: ${ages}\nDuración: unos ${min} minutos\nEquipos de 2–5`,
+    bring: (lock) => (lock === "none" ? "Lápices\nUn pequeño tesoro (chuches, pegatinas)" : `Lápices\nUna caja con candado de ${lock} dígitos\nUn pequeño tesoro para la caja`),
+    cutPieces: "Recorta las piezas del puzle de la foto antes de esconderlas.",
+    hintCards: "Guarda contigo las tarjetas de pista de \"¿Dónde es esto?\" y dáselas en orden solo al equipo que esté atascado.",
+    prep: (lock) =>
+      "Imprime las páginas.\nEsconde cada acertijo en el lugar al que lleva el acertijo anterior." +
+      (lock === "none" ? "\nEsconde el tesoro en el lugar al que lleva el último acertijo." : "\nPon en el candado el código de la página de organizadores y deja la caja a la vista."),
+    safety: "No escondas acertijos en el horno, en los fogones, junto a los enchufes ni en el botiquín.",
+  },
 };
 
-// "Under the bed" reads well after "waits": "waits under the bed".
+// "Under the bed" reads well after "waits": "waits under the bed" (and
+// "Debajo de la cama": "espera debajo de la cama").
 function lower(p) {
   return /^[A-Z][a-z]/.test(p) ? p[0].toLowerCase() + p.slice(1) : p;
 }
@@ -220,7 +264,7 @@ export function quickMinutes(n, age) {
  * Returns a template ({ name, theme, play, page, stations }) or { problems }.
  */
 export function quickPlan({ lang = "he", where = "home", ages = "7-10", lock = "3", n = 4, places = [], pictures = [], photos = [], story = "", name = "", seed = Date.now(), code = "" }) {
-  const L = lang === "he" ? "he" : "en";
+  const L = lang === "he" || lang === "es" ? lang : "en";
   const T = TEXT[L];
   const age = AGES.includes(ages) ? ages : "7-10";
   const w = WHERES.includes(where) ? where : "home";
@@ -264,7 +308,8 @@ export function quickPlan({ lang = "he", where = "home", ages = "7-10", lock = "
       if (tool === "picture-diff") settings = { ...base, level: "easy", mode: "missing" };
       else if (tool === "colour-reveal") settings = { ...base, level: "medium", mode: "shapes" };
       else settings = { ...base, level: "easy" };
-      if (pic[L] !== place) answer = `${place}|${pic[L]}`;
+      const named = pic[L] || pic.en;
+      if (named !== place) answer = `${place}|${named}`;
     } else {
       settings = messageSettings(tool, place, { lang: L, where: w, age, seed: s });
       // A place that doesn't fit this puzzle goes in signs instead.
@@ -350,10 +395,17 @@ const TEAMS = {
     { name: "Green team", mark: "▲", colour: "#2e8b57" },
     { name: "Orange team", mark: "◆", colour: "#d97706" },
   ],
+  es: [
+    { name: "Equipo azul", mark: "●", colour: "#1f5fbf" },
+    { name: "Equipo rojo", mark: "■", colour: "#c0392b" },
+    { name: "Equipo verde", mark: "▲", colour: "#2e8b57" },
+    { name: "Equipo naranja", mark: "◆", colour: "#d97706" },
+  ],
 };
 const TEAM_PREP = {
   he: (n) => `${n} קבוצות, כל אחת במסלול משלה: בכל מקום מחביאים כרטיס אחד לכל קבוצה, בצבע ובסימן שלה. כל הקבוצות פותחות את אותה תיבה בסוף.`,
   en: (n) => `${n} teams, each on its own route: every place holds one card for each team, in its colour and mark. All the teams open the same box at the end.`,
+  es: (n) => `${n} equipos, cada uno con su propia ruta: en cada lugar hay una tarjeta para cada equipo, con su color y su símbolo. Al final, todos los equipos abren la misma caja.`,
 };
 
 /** The places that change order between teams (the treasure's place stays last). */
@@ -376,7 +428,7 @@ export function maxTeams(n) {
  */
 export function quickTeamPlans(args) {
   const teams = Math.max(1, Math.min(maxTeams(args.n), args.teams | 0 || 1));
-  const L = args.lang === "he" ? "he" : "en";
+  const L = args.lang === "he" || args.lang === "es" ? args.lang : "en";
   const seed = args.seed ?? Date.now();
   if (teams === 1) {
     const plan = quickPlan({ ...args, seed });

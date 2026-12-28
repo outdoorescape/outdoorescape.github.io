@@ -15,6 +15,7 @@ describe("a game's listing", () => {
     expect(e).toMatchObject({ title: "Ramon crater", lang: "en", lead: "A walk on the rim.", stations: 3, organisers: true, locks: ["directions", "digits"] });
     expect(e.kinds.map((k) => k.id)).toEqual(["word-search", "lock-code"]);
     expect(e.kinds[0]).toHaveProperty("he");
+    expect(e.kinds[0]).toHaveProperty("es", "Sopa de letras con mensaje");
     expect(e.icons[1]).toBe("🧭");
     expect(JSON.stringify(e)).not.toMatch(/SPRING|1234|"x"/);
   });

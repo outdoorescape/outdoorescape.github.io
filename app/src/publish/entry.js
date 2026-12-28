@@ -25,7 +25,7 @@ export function gameEntry(event) {
   const kinds = [];
   for (const st of stations) {
     const c = CHALLENGES.find((x) => x.id === st.type);
-    if (c && !kinds.some((k) => k.id === c.id)) kinds.push({ id: c.id, icon: c.icon, he: c.name.he, en: c.name.en });
+    if (c && !kinds.some((k) => k.id === c.id)) kinds.push({ id: c.id, icon: c.icon, he: c.name.he, en: c.name.en, ...(c.name.es ? { es: c.name.es } : {}) });
   }
   // Physical locks only: the gallery filters on them (a GPS station has none).
   const types = stations.map(lockTypeOf);

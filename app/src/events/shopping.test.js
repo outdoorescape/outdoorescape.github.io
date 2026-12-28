@@ -38,6 +38,13 @@ describe("the shopping list", () => {
     expect(shoppingText({ id: "boxes", params: { n: 2 }, stations: [] }, "en")).toBe("2 boxes or pouches that can be locked");
   });
 
+  it("comes out in Spanish for a Spanish game", () => {
+    const list = shoppingList(event, (st) => settings[st.id]);
+    expect(shoppingText(list.find((x) => x.id === "scissors"), "es")).toBe("Tijeras · estación 2, 3");
+    expect(shoppingText(list.find((x) => x.id === "stick"), "es")).toBe("Un palo, tubo o botella de 40 mm de diámetro · estación 4");
+    expect(shoppingText({ id: "boxes", params: { n: 2 }, stations: [] }, "es")).toBe("2 cajas o bolsas que se puedan cerrar con candado");
+  });
+
   it("needs nothing for a game of printed pages only", () => {
     expect(shoppingList({ page: {}, stations: [{ id: "x", type: "chess" }] })).toEqual([]);
   });

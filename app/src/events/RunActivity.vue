@@ -47,7 +47,7 @@ const range = ref("30");
 const days = computed(() => (data.value?.days || []).slice(-RANGE[range.value]));
 const peak = computed(() => Math.max(1, ...days.value.map((d) => d.started)));
 const fmtDay = (day, opts = { day: "numeric", month: "short" }) =>
-  new Date(`${day}T12:00:00`).toLocaleDateString(lang.value === "he" ? "he-IL" : "en-GB", opts);
+  new Date(`${day}T12:00:00`).toLocaleDateString(({ he: "he-IL", es: "es-ES" })[lang.value] || "en-GB", opts);
 const tip = (d) => t("act.dayTip", { day: fmtDay(d.day, { weekday: "short", day: "numeric", month: "short" }), started: d.started, finished: d.finished });
 const inRange = computed(() => days.value.reduce((s, d) => s + d.started, 0));
 // A few dates under the bars: the first, the last, and two between.
@@ -61,7 +61,7 @@ const ago = (ms) => {
   if (!ms) return t("run.never");
   const s = Math.max(0, (Date.now() - ms) / 1000);
   if (s < 45) return t("run.now");
-  const rtf = new Intl.RelativeTimeFormat(lang.value === "he" ? "he" : "en", { numeric: "auto" });
+  const rtf = new Intl.RelativeTimeFormat(["he", "es"].includes(lang.value) ? lang.value : "en", { numeric: "auto" });
   if (s < 3600) return rtf.format(-Math.round(s / 60), "minute");
   if (s < 86400) return rtf.format(-Math.round(s / 3600), "hour");
   return rtf.format(-Math.round(s / 86400), "day");

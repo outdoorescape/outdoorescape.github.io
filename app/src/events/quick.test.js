@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { AGES, LOCKS, PLACES, maxTeams, placesNeeded, quickMinutes, quickPlan, quickTeamPlans } from "./quick.js";
 
 describe("quickPlan", () => {
-  for (const lang of ["he", "en"])
+  for (const lang of ["he", "en", "es"])
     for (const ages of AGES)
       for (const lock of LOCKS)
         for (const n of [3, 4, 5])
@@ -39,6 +39,27 @@ describe("quickPlan", () => {
     expect(quickPlan(args)).toEqual(quickPlan(args));
   });
 
+  it("builds a Spanish game in Spanish, in every place it suggests", () => {
+    for (const where of ["home", "garden", "park"]) {
+      const places = PLACES.es[where].slice(0, 4);
+      const plan = quickPlan({ lang: "es", where, ages: "10-13", lock: "none", n: 4, places, seed: 3 });
+      expect(plan.problems).toBeUndefined();
+      expect(plan.name).toMatch(/^Juego rápido/);
+      expect(plan.play.finale).toContain("Habéis encontrado");
+      expect(plan.page.safety).toMatch(/^No escondas/);
+      expect(plan.stations[0].fields.location).toBe("Se entrega a los jugadores al comienzo");
+      expect(plan.stations.at(-1).fields.opens).toMatch(/^¡El tesoro espera /);
+      expect(plan.stations.map((st) => st.fields.answer)).toEqual(places);
+      // The places stay messages: a word search or a cipher of the place, not only signs.
+      expect(plan.stations.some((st) => st.type !== "symbols")).toBe(true);
+    }
+  });
+
+  it("tells a story in Spanish at the start of a Spanish game", () => {
+    const plan = quickPlan({ lang: "es", lock: "3", n: 3, places: PLACES.es.home.slice(0, 2), story: "dragon", seed: 1 });
+    expect(plan.play.intro).toContain("dragón");
+  });
+
   it("estimates the time", () => {
     expect(quickMinutes(4, "7-10")).toBe(35);
   });
@@ -68,6 +89,12 @@ describe("teams on different routes", () => {
   it("keeps the treasure's place last for every team", () => {
     const { plans } = quickTeamPlans({ lang: "he", ages: "7-10", lock: "none", n: 4, places, teams: 3, seed: 2 });
     for (const p of plans) expect(p.stations.at(-1).fields.answer).toBe(places[3]);
+  });
+
+  it("names Spanish teams in Spanish", () => {
+    const { plans } = quickTeamPlans({ lang: "es", ages: "13+", lock: "3", n: 4, places: PLACES.es.home.slice(0, 3), teams: 3, seed: 5 });
+    expect(plans.map((p) => p.team.name)).toEqual(["Equipo azul", "Equipo rojo", "Equipo verde"]);
+    expect(plans[0].page.prep).toMatch(/^3 equipos/);
   });
 
   it("allows as many teams as there are places that move", () => {

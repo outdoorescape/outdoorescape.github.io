@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { isFull, watchFull } from "./storageFull.js";
+import { messageKeys, tIn } from "./i18n.js";
+import "./account/messages.js";
+import "./account/orgMessages.js";
+import "./account/pageMessages.js";
+import "./account/adminMessages.js";
 
 const full = () => Object.assign(new Error("full"), { name: "QuotaExceededError" });
 
@@ -52,5 +57,15 @@ describe("storage full", () => {
     watchFull(st, () => seen.push(1));
     expect(() => st.setItem("a", 1)).toThrow("odd");
     expect(seen).toEqual([]);
+  });
+});
+
+describe("Spanish", () => {
+  it("has the full-storage message and every account, organiser and admin string", () => {
+    expect(tIn("es", "storage.full")).toMatch(/almacenamiento del navegador/);
+    const es = new Set(messageKeys("es"));
+    const missing = messageKeys("en").filter((k) => /^(acc|accp|org|news|adm|storage)\./.test(k) && !es.has(k));
+    expect(missing).toEqual([]);
+    expect(tIn("es", "adm.stations", { n: 3 })).toBe("3 estaciones");
   });
 });

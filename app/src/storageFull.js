@@ -14,6 +14,10 @@ addMessages({
     "storage.full":
       "The browser's storage is full, so the latest change wasn't saved. The events page shows what takes the most room, and how to make some.",
   },
+  es: {
+    "storage.full":
+      "El almacenamiento del navegador está lleno, así que el último cambio no se guardó. La página de eventos muestra qué ocupa más espacio y cómo liberar un poco.",
+  },
 });
 
 /** Is this error the storage being full (each browser names it differently)? */

@@ -30,6 +30,10 @@ const teamMark = inject("teamMark", null);
 const cardTheme = inject("cardTheme", null);
 const team = computed(() => (props.role === "puzzle" && teamMark ? teamMark : null));
 const sheetEl = ref(null);
+// The sticker spot's tooltip: Hebrew on a right-to-left page, else the page's language.
+const glowTitle = computed(() =>
+  props.dir === "rtl" ? "מדבקה זוהרת" : globalThis.document?.documentElement.lang === "es" ? "pegatina fluorescente" : "glow sticker",
+);
 const mine = () => cards && props.role === cards.role;
 // A warm-up's cards stay out of the game's count: skipping one leaves no gap.
 const warmCard = () => !!(game && props.role === game.role && cards?.warmup);
@@ -164,7 +168,7 @@ const titleStyle = computed(() => ({
     <!-- A place for a glow-in-the-dark sticker, to find the card in the dark:
          inside the card's frame, in the band above the content, marked with a moon. -->
     <div v-if="night" class="glow-spot" :style="glowStyle">
-      <span class="glow-ring" :title="dir === 'ltr' ? 'glow sticker' : 'מדבקה זוהרת'">
+      <span class="glow-ring" :title="glowTitle">
         <!-- A crescent moon: the sticker's place, no words needed. -->
         <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M13.2 3.2a7.4 7.4 0 1 0 3.6 11.6A6 6 0 0 1 13.2 3.2Z" fill="none" stroke="#000" stroke-width="1.5" stroke-linejoin="round" /></svg>
       </span>

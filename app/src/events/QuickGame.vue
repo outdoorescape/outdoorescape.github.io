@@ -39,7 +39,7 @@ const problem = ref(null);
 const need = computed(() => placesNeeded(n.value, lock.value));
 const ideas = computed(() => {
   const used = new Set(places.value.slice(0, need.value).map((p) => p.trim()));
-  return PLACES[lang.value === "he" ? "he" : "en"][where.value].filter((p) => !used.has(p));
+  return (PLACES[lang.value] || PLACES.en)[where.value].filter((p) => !used.has(p));
 });
 const minutes = computed(() => quickMinutes(n.value, ages.value));
 watch([n, lock, where, places, photos], () => (problem.value = null), { deep: true });
@@ -163,7 +163,7 @@ function create() {
       <span>{{ t("quick.story") }}</span>
       <select v-model="story">
         <option value="">{{ t("quick.storyOff") }}</option>
-        <option v-for="st in STORIES" :key="st.id" :value="st.id">{{ st.icon }} {{ st[lang === "he" ? "he" : "en"].title }}</option>
+        <option v-for="st in STORIES" :key="st.id" :value="st.id">{{ st.icon }} {{ (st[lang] || st.en).title }}</option>
       </select>
     </label>
     <div class="field">

@@ -26,7 +26,7 @@ const props = defineProps({
 });
 const event = computed(() => findEvent(props.eventId));
 // n: the place in the list (the pack's keys); label: what the station is called (2, 2א).
-const labelsOf = (ev) => stationLabels(ev?.stations?.length || 0, warmUps(ev?.stations || []), ev?.page?.lang === "en" ? "en" : "he");
+const labelsOf = (ev) => stationLabels(ev?.stations?.length || 0, warmUps(ev?.stations || []), ({ en: "en", es: "es" })[ev?.page?.lang] || "he");
 const stations = computed(() => {
   const labels = labelsOf(event.value);
   return (event.value?.stations || [])

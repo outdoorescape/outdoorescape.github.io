@@ -6,7 +6,7 @@ import "./messages.js";
 import "./flowMessages.js";
 import PrintSheet from "../components/PrintSheet.vue";
 import { lang, tIn } from "../i18n.js";
-import { eventLabels } from "../play/route.js";
+import { stationLabels, warmUps } from "../play/route.js";
 import { mm, PT_TO_MM, sheetGeometry } from "../print/paper.js";
 import { locksNeeded } from "./gamepage.js";
 
@@ -23,7 +23,7 @@ const COLS = 2;
 const ROWS = 4;
 
 // What each station is called: 1, 2, 2א.
-const names = computed(() => eventLabels(props.event, lang.value));
+const names = computed(() => stationLabels((props.event.stations || []).length, warmUps(props.event.stations || []), gameLang.value));
 const labels = computed(() =>
   locksNeeded(props.event).locks.map((l) => ({
     n: l.n,
