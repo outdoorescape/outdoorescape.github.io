@@ -53,7 +53,7 @@ describe("challenge filters", () => {
   });
 
   it("reads older remembered filters", () => {
-    expect(readFilter({ level: "2", gives: "", prep: "nope" })).toEqual({ q: "", kind: [], level: ["2"], gives: [], prep: [] });
+    expect(readFilter({ level: "2", gives: "", prep: "nope" })).toEqual({ q: "", kind: [], level: ["2"], gives: [], prep: [], play: [] });
     expect(readFilter(null).level).toEqual([]);
     expect(isFiltered(readFilter({ q: " " }))).toBe(false);
     expect(isFiltered(readFilter({ kind: ["way"] }))).toBe(true);
@@ -63,6 +63,19 @@ describe("challenge filters", () => {
     expect(sortList([extra, easy, cut], "easy")).toEqual([easy, cut, extra]);
     expect(sortList(all, "name", "en").map((c) => c.name.en)).toEqual(["Sun", "Symbols", "Wheel"]);
     expect(sortList(all, "studio")).toBe(all);
+  });
+});
+
+describe("the hub's phone filter", () => {
+  it("shows the challenges that play on the phone too, or only those on paper", () => {
+    const ready = CHALLENGES.filter((c) => c.component);
+    const phone = filterList(ready, { ...readFilter({}), play: ["phone"] });
+    const paper = filterList(ready, { ...readFilter({}), play: ["paper"] });
+    expect(phone.length).toBeGreaterThan(30);
+    expect(phone.every((c) => c.phone)).toBe(true);
+    expect(paper.every((c) => !c.phone)).toBe(true);
+    expect(phone.length + paper.length).toBe(ready.length);
+    expect(readFilter({ play: "phone" }).play).toEqual(["phone"]);
   });
 });
 

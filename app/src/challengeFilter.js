@@ -1,5 +1,6 @@
 // The hub's challenge filters: what kind of puzzle, how hard, what the answer
-// is and what's needed besides printing, plus a search by words. Each filter
+// is, what's needed besides printing and whether it plays on the phone too,
+// plus a search by words. Each filter
 // holds the values chosen (none means "any"); a challenge shows when it has
 // one of the chosen values in every filter.
 
@@ -8,11 +9,12 @@ export const FILTERS = {
   level: ["1", "2", "3"],
   gives: ["number", "word", "sentence", "place"],
   prep: ["print", "cut", "extra"],
+  play: ["paper", "phone"],
 };
 
 export const SORTS = ["studio", "easy", "name"];
 
-export const emptyFilter = () => ({ q: "", kind: [], level: [], gives: [], prep: [] });
+export const emptyFilter = () => ({ q: "", kind: [], level: [], gives: [], prep: [], play: [] });
 
 /** A remembered filter, from any older form (single values) to today's. */
 export function readFilter(saved) {
@@ -28,6 +30,8 @@ export function readFilter(saved) {
 }
 
 const valuesOf = (c, key) => {
+  // Where it plays: on the phone too (challenges.js phone), or on paper only.
+  if (key === "play") return [c.phone ? "phone" : "paper"];
   const v = key === "level" ? String(c.level) : c[key];
   return Array.isArray(v) ? v : v ? [v] : [];
 };
