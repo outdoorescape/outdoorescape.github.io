@@ -33,6 +33,12 @@ const el = (tag, className, text) => {
   return e;
 };
 
+/** A featured game's note in the reader's language; else English (Hebrew only for Hebrew readers). */
+export function noteIn(g, lang) {
+  const note = g?.note || {};
+  return note[lang] || (lang === "he" ? note.he || note.en : note.en || note.he) || g?.lead || "";
+}
+
 /** Cards for the home page, built from text only. */
 export function featuredCards(items, lang, words) {
   return items.map((g) => {
@@ -41,7 +47,7 @@ export function featuredCards(items, lang, words) {
     body.dir = g.lang === "he" ? "rtl" : "ltr";
     if (g.badge) body.append(el("span", "self-start text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-slatecanyon/8 text-slatecanyon/70", g.badge));
     body.append(el("h4", "heading-font text-lg font-extrabold leading-snug", g.title || g.slug));
-    const note = g.note?.[lang] || g.note?.he || g.note?.en || g.lead;
+    const note = noteIn(g, lang);
     if (note) body.append(el("p", "text-sm text-slatecanyon/75 leading-relaxed", note));
     if (g.icons?.length) {
       const icons = el("div", "flex flex-wrap gap-1");

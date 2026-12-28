@@ -15,7 +15,14 @@ const SHOWN = ["grille", "jigsaw", "red-filter", "crossword", "chess", "nonogram
 const READY = CHALLENGES.filter((c) => c.component);
 
 const LANG_KEY = "outdoorescape.lang";
-let lang = localStorage.getItem(LANG_KEY) === "en" ? "en" : "he";
+// The site's languages, each named in itself, for the switch.
+const LANGS = [
+  ["he", "עב", "עברית"],
+  ["en", "EN", "English"],
+  ["es", "ES", "Español"],
+];
+const saved = localStorage.getItem(LANG_KEY);
+let lang = TEXT[saved] ? saved : "he";
 let stage = 0;
 let grilleOn = false;
 let featured = [];
@@ -33,12 +40,34 @@ function applyLanguage() {
     else if (typeof text === "function") el.textContent = text(READY.length);
   }
   localStorage.setItem(LANG_KEY, lang);
+  renderLangs();
   renderStages();
   renderGrille();
   renderTools();
   renderThemes();
   renderFeatured();
   renderBuild();
+}
+
+function renderLangs() {
+  $("lang-btns").replaceChildren(
+    ...LANGS.map(([code, short, name]) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.lang = code;
+      b.textContent = short;
+      b.title = name;
+      b.ariaLabel = name;
+      b.ariaPressed = String(code === lang);
+      b.className = "px-2.5 sm:px-3 py-2 cursor-pointer transition-colors " + (code === lang ? "bg-inverse text-oninverse" : "hover:bg-card");
+      b.onclick = () => {
+        if (code === lang) return;
+        lang = code;
+        applyLanguage();
+      };
+      return b;
+    }),
+  );
 }
 
 function renderBuild() {
@@ -115,12 +144,13 @@ function renderTools() {
         const img = a.querySelector("img");
         if (c.thumb === false) img.remove();
         else {
-          img.src = `thumbs/${lang}/${c.id}.webp`;
+          // Pictures in Hebrew, English and Spanish; any other language shows English's.
+          img.src = `thumbs/${["he", "es"].includes(lang) ? lang : "en"}/${c.id}.webp`;
           img.onerror = () => img.remove();
         }
         a.children[0].children[1].textContent = c.icon;
-        a.children[1].children[0].textContent = c.name[lang];
-        a.children[1].children[1].textContent = c.desc[lang];
+        a.children[1].children[0].textContent = c.name[lang] || c.name.en;
+        a.children[1].children[1].textContent = c.desc[lang] || c.desc.en;
         return a;
       }),
   );
@@ -132,8 +162,8 @@ function renderThemes() {
     ...Object.entries(THEMES).map(([id, info]) => {
       const b = document.createElement("button");
       b.type = "button";
-      b.title = info[lang];
-      b.ariaLabel = info[lang];
+      b.title = info[lang] || info.en;
+      b.ariaLabel = info[lang] || info.en;
       b.ariaPressed = String(theme.value === id);
       b.className = "w-6 h-6 rounded-full cursor-pointer border-2 " + (theme.value === id ? "border-slatecanyon" : "border-transparent");
       b.style.background = `linear-gradient(135deg, ${info.swatch[0]} 50%, ${info.swatch[1]} 50%)`;
@@ -146,10 +176,6 @@ function renderThemes() {
   );
 }
 
-$("lang-btn").onclick = () => {
-  lang = lang === "he" ? "en" : "he";
-  applyLanguage();
-};
 $("grille-btn").onclick = () => {
   grilleOn = !grilleOn;
   renderGrille();

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { pickFeatured } from "./featured.js";
+import { noteIn, pickFeatured } from "./featured.js";
 
 describe("featured games", () => {
   const games = [{ slug: "a", title: "A" }, { slug: "b", title: "B" }, { slug: "c", title: "C" }];
@@ -13,5 +13,14 @@ describe("featured games", () => {
     expect(pickFeatured(null, games)).toEqual([]);
     expect(pickFeatured(["a"], { nope: 1 })).toEqual([]);
     expect(pickFeatured([{}, 3, "b"], games).map((g) => g.slug)).toEqual(["b"]);
+  });
+  it("shows a note in the reader's language, else English, and Hebrew only to Hebrew readers", () => {
+    const g = { note: { he: "שלנו", en: "Ours" }, lead: "Lead" };
+    expect(noteIn(g, "es")).toBe("Ours");
+    expect(noteIn({ note: { he: "שלנו", en: "Ours", es: "Nuestro" } }, "es")).toBe("Nuestro");
+    expect(noteIn(g, "he")).toBe("שלנו");
+    expect(noteIn({ note: { en: "Ours" } }, "he")).toBe("Ours");
+    expect(noteIn({ note: { he: "שלנו" } }, "es")).toBe("שלנו");
+    expect(noteIn({ lead: "Lead" }, "es")).toBe("Lead");
   });
 });

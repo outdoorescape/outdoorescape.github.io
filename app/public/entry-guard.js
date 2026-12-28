@@ -5,10 +5,21 @@
 (function () {
   var KEY = "outdoorescape.entryRetry";
   function say() {
-    var he = document.documentElement.lang === "he";
+    // The page's language is set by its own script, which didn't load: the
+    // language chosen in the studio, else a Spanish phone, else the page's.
+    var lang = "";
+    try {
+      lang = localStorage.getItem("outdoorescape.lang") || "";
+    } catch (_) {}
+    if (!/^(he|en|es)$/.test(lang)) lang = /^es/i.test(navigator.language || "") ? "es" : document.documentElement.lang;
     var p = document.createElement("p");
     p.style.cssText = "font:18px/1.5 system-ui,sans-serif;max-width:32em;margin:15vh auto;padding:0 24px;text-align:center";
-    p.textContent = he ? "האתר מתעדכן ממש עכשיו. נסו לרענן את הדף בעוד דקה." : "The site is updating right now. Try reloading the page in a minute.";
+    p.textContent =
+      lang === "he"
+        ? "האתר מתעדכן ממש עכשיו. נסו לרענן את הדף בעוד דקה."
+        : lang === "es"
+          ? "La web se está actualizando ahora mismo. Prueba a recargar la página dentro de un minuto."
+          : "The site is updating right now. Try reloading the page in a minute.";
     document.body.replaceChildren(p);
   }
   addEventListener(
