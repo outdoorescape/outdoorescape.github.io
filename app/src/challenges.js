@@ -622,6 +622,23 @@ export const CHALLENGES = [
     component: defineAsyncComponent(() => import("./tools/matchstick/MatchstickTool.vue")),
   },
   {
+    id: "pentomino",
+    kind: ["logic", "hands"],
+    level: 2,
+    gives: ["number"],
+    prep: "cut",
+    page: { paper: "A4" },
+    storageKey: "outdoorescape.pentomino.v1",
+    icon: "▙",
+    name: { he: "צללית פנטומינו", en: "Pentomino silhouette", es: "Silueta de pentominós" },
+    desc: {
+      he: "ממלאים צורה בחלקי פנטומינו (מעץ או גזורים מהדף), והחלקים שעל הריבועים המסומנים נותנים את הקוד. נבדק שכל מילוי נותן אותו קוד.",
+      en: "Fill a shape with pentomino pieces (wooden, or cut from the page); the pieces on the marked squares give the code. Checked so that every filling gives the same code.",
+      es: "Rellena una forma con piezas de pentominó (de madera o recortadas de la hoja); las piezas sobre los cuadrados marcados dan el código. Comprobado que cualquier relleno da el mismo código.",
+    },
+    component: defineAsyncComponent(() => import("./tools/pentomino/PentominoTool.vue")),
+  },
+  {
     id: "picture-sums",
     kind: ["logic"],
     level: 1,

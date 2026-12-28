@@ -25,6 +25,7 @@ import { nonogramDefaults } from "./nonogram/defaults.js";
 import { noteDefaults } from "./note/defaults.js";
 import { numberPuzzleDefaults } from "./numberpuzzle/defaults.js";
 import { overlayDefaults } from "./overlay/defaults.js";
+import { pentominoDefaults } from "./pentomino/defaults.js";
 import { photoClueDefaults } from "./photoclue/defaults.js";
 import { pictureDiffDefaults } from "./picturediff/defaults.js";
 import { pictureSumsDefaults } from "./picturesums/defaults.js";
@@ -63,6 +64,7 @@ export const TOOL_DEFAULTS = {
   note: noteDefaults,
   "number-puzzle": numberPuzzleDefaults,
   overlay: overlayDefaults,
+  pentomino: pentominoDefaults,
   "photo-clue": photoClueDefaults,
   "picture-diff": pictureDiffDefaults,
   "picture-sums": pictureSumsDefaults,
