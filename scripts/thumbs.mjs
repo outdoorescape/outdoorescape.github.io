@@ -7,6 +7,7 @@
 //   cd app && npx vite --port 4799 &
 //   chromium --headless=new --remote-debugging-port=9344 --user-data-dir=/tmp/thumbs-profile about:blank &
 //   node scripts/thumbs.mjs [http://localhost:4799] [id ...]
+// LANGS=es node scripts/thumbs.mjs makes one language only.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
@@ -15,6 +16,7 @@ const ONLY = process.argv.slice(3);
 const PORT = Number(process.env.CDP_PORT || 9344);
 const OUT = fileURLToPath(new URL("../app/public/thumbs/", import.meta.url));
 const WIDTH = 360; // pixels across
+const LANGS = (process.env.LANGS || "he,en,es").split(",");
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const tab = await (await fetch(`http://127.0.0.1:${PORT}/json/new?about:blank`, { method: "PUT" })).json();
@@ -34,7 +36,7 @@ await send("Page.navigate", { url: `${BASE}/studio.html` });
 await sleep(2500);
 const ids = ONLY.length ? ONLY : await ev(`import("/src/challenges.js").then((m) => m.CHALLENGES.filter((c) => c.component).map((c) => c.id))`);
 
-for (const lang of ["he", "en"]) {
+for (const lang of LANGS) {
   mkdirSync(`${OUT}${lang}`, { recursive: true });
   for (const cid of ids) {
     // Defaults: nothing saved, the studio's own theme and language.

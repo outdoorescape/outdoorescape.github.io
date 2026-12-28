@@ -58,7 +58,9 @@ onBeforeUnmount(() => {
 // A picture of each challenge's printed page (scripts/thumbs.mjs); the icon
 // stands in where there is none.
 const noThumb = reactive(Object.fromEntries(CHALLENGES.filter((c) => c.thumb === false).map((c) => [c.id, true])));
-const thumbOf = (id) => `./thumbs/${lang.value}/${id}.webp`;
+// The languages with pictures (scripts/thumbs.mjs makes them); any other shows English's.
+const THUMB_LANGS = ["he", "en", "es"];
+const thumbOf = (id) => `./thumbs/${THUMB_LANGS.includes(lang.value) ? lang.value : "en"}/${id}.webp`;
 
 const STARTS = [
   { id: "quick", href: "#/events/quick", icon: Zap },
