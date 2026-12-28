@@ -672,6 +672,23 @@ export const CHALLENGES = [
     component: defineAsyncComponent(() => import("./tools/pentomino/PentominoTool.vue")),
   },
   {
+    id: "tangram",
+    kind: ["logic", "hands"],
+    level: 2,
+    gives: ["number"],
+    prep: "cut",
+    page: { paper: "A4" },
+    storageKey: "outdoorescape.tangram.v1",
+    icon: "◩",
+    name: { he: "צללית טנגרם", en: "Tangram silhouette", es: "Silueta de tangram" },
+    desc: {
+      he: "ממלאים צללית בשבעת חלקי הטנגרם (מעץ או גזורים מהדף), והחלקים שעל הסימנים נותנים את הקוד. נבדק שכל מילוי נותן אותו קוד.",
+      en: "Fill a silhouette with the seven tangram pieces (wooden, or cut from the page); the pieces on the marks give the code. Checked so that every filling gives the same code.",
+      es: "Rellena una silueta con las siete piezas del tangram (de madera o recortadas de la hoja); las piezas sobre las marcas dan el código. Comprobado que cualquier relleno da el mismo código.",
+    },
+    component: defineAsyncComponent(() => import("./tools/tangram/TangramTool.vue")),
+  },
+  {
     id: "picture-sums",
     phone: true,
     kind: ["logic"],
