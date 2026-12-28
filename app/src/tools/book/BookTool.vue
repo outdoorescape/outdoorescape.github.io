@@ -6,8 +6,9 @@ import { useToolSettings } from "../../composables/useToolSettings.js";
 import SettingsHistory from "../../components/SettingsHistory.vue";
 import PlayHere from "../../components/PlayHere.vue";
 import { lang, sheetLang, t, tIn } from "../../i18n.js";
-import { mm, PAPER, PT_TO_MM, sheetGeometry, usePageSize } from "../../print/paper.js";
-import { bookPages, layoutText, planBookCipher, tokenize } from "./book.js";
+import { mm, PAPER, PT_TO_MM, usePageSize } from "../../print/paper.js";
+import { bookPages, planBookCipher, tokenize } from "./book.js";
+import { canvasMeasure, DEFAULT_PT, FONT, GUTTER, LINE_H, printedLayout, textGeometry } from "./layout.js";
 import BookPagesInput from "./BookPagesInput.vue";
 import PhoneOption from "../../components/PhoneOption.vue";
 import { bookDefaults } from "./defaults.js";
@@ -21,16 +22,13 @@ usePageSize(() => s.paper);
 
 // Lines are broken here, with the printed font's real widths, so that line
 // and word numbers on the clue sheet match the printed page exactly.
-const FONT = '"Heebo"';
+// The phone card breaks them the same way (layout.js).
 const fontsReady = ref(false);
 document.fonts.load(`400 20px ${FONT}`, "אבג abc 123").then(() => (fontsReady.value = true));
-const ctx = document.createElement("canvas").getContext("2d");
-const measureAt100 = (text) => {
-  ctx.font = `400 100px ${FONT}, Arial, sans-serif`;
-  return ctx.measureText(text).width / 100; // in font sizes
-};
+const measureAt100 = canvasMeasure();
 
-const frame = computed(() => sheetGeometry(input.paper));
+const geo = computed(() => textGeometry(input));
+const frame = computed(() => geo.value.frame);
 const rtl = computed(() => /[\u0590-\u05FF]/.test(input.text));
 const sheetDir = computed(() => (rtl.value ? "rtl" : "ltr"));
 // The sheets speak the text's language (Hebrew, Spanish or English).
@@ -38,20 +36,9 @@ const textLang = computed(() => (rtl.value ? "he" : sheetLang(input.text, lang.v
 const sheetT = (key, params) => tIn(textLang.value, key, params);
 const titleMm = computed(() => frame.value.titlePt * PT_TO_MM * 1.9);
 
-const DEFAULT_PT = { A4: 12, A5: 10.5, A6: 9 };
-const fontMm = computed(() => (parseFloat(input.fontPt) || DEFAULT_PT[input.paper] || 11) * PT_TO_MM);
-const LINE_H = 1.6; // in font sizes
-const GUTTER = 8; // mm, for line or paragraph numbers
-const numbered = computed(() => input.refBy === "paragraph" || input.lineNumbers !== "none");
-const textBox = computed(() => {
-  const f = frame.value;
-  const head = input.bookTitle.trim() ? fontMm.value * 2.6 : 0;
-  const top = f.mark + 2 + head;
-  const bottom = f.mark + fontMm.value * 2.4; // room for the page number
-  const width = f.frameW - 2 * f.mark - (numbered.value ? GUTTER : 0);
-  const lines = Math.max(3, Math.floor((f.frameH - top - bottom) / (fontMm.value * LINE_H)));
-  return { top, width, lines };
-});
+const fontMm = computed(() => geo.value.fontMm);
+const numbered = computed(() => geo.value.numbered);
+const textBox = computed(() => geo.value.textBox);
 
 // print: the tool prints the text; book: the user's real book, page by page.
 const isBook = computed(() => input.source === "book");
@@ -59,13 +46,7 @@ const refBy = computed(() => (isBook.value ? "line" : input.refBy));
 const paragraphs = computed(() => tokenize(input.text));
 const printedPages = computed(() => {
   fontsReady.value; // measure again once the font has loaded
-  const F = fontMm.value;
-  return layoutText(paragraphs.value, {
-    measure: (w) => measureAt100(w) * F,
-    space: measureAt100(" ") * F,
-    lineWidth: textBox.value.width * 0.98,
-    linesPerPage: textBox.value.lines,
-  });
+  return printedLayout(paragraphs.value, input, measureAt100);
 });
 const bookEntries = computed(() => input.bookEntries.filter((e) => e.text.trim()));
 const pages = computed(() => (isBook.value ? bookPages(bookEntries.value) : printedPages.value));
