@@ -203,7 +203,7 @@ const newGameId = () => toB64url(rand(6));
 /** A Morse station's message as signals per word ([[".-", ...], ...]), or null. */
 // A station whose editor was never changed has nothing saved: it prints its
 // example message, so the phone uses that too.
-const example = (msgs, lang) => ({ message: msgs[lang] || msgs.he });
+const example = (msgs, lang) => ({ message: msgs[lang] || (lang === "he" ? msgs.he : msgs.en) || msgs.he });
 
 export function morseOf(st, settingsOf, lang = "he") {
   if (st.type !== "codes") return null;

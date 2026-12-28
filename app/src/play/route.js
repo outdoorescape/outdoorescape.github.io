@@ -2,6 +2,8 @@
 // station opens which, and what each is called (1, 2, 2א). Kept apart from
 // gamelink.js, so any page can name stations without the game's builder.
 
+import { alphabetOf } from "../alphabets.js";
+
 /**
  * The warm-ups' places: stations marked warm-up (st.warmup), beside the
  * route, for a wait. None when every station is one (a route needs one).
@@ -38,15 +40,14 @@ export function openerOf(n, warm, i) {
   return keyStation(warm, warm.includes(i) ? ownerOf(n, warm, i) : i);
 }
 
-const LETTERS = { he: "אבגדהוזחטיכלמנסעפצקרשת", en: "abcdefghijklmnopqrstuvwxyz" };
 
 /**
  * What each station is called: main stations 1, 2, 3 along the route, and
- * warm-ups after the station they go with, 2א 2ב (2a 2b in English).
+ * warm-ups after the station they go with, 2א 2ב (2a 2b in English and Spanish).
  * warm: from warmUps(), or a game's meta.wu.
  */
 export function stationLabels(n, warm = [], lang = "he") {
-  const letters = LETTERS[lang] || LETTERS.en;
+  const letters = alphabetOf(lang).toLowerCase();
   const labels = new Array(n);
   let m = 0;
   for (let i = 0; i < n; i++) if (!warm.includes(i)) labels[i] = String(++m);
@@ -63,5 +64,5 @@ export function stationLabels(n, warm = [], lang = "he") {
 /** What an event's stations are called, in its game's language (else `lang`). */
 export function eventLabels(event, lang = "he") {
   const list = event?.stations || [];
-  return stationLabels(list.length, warmUps(list), (event?.page?.lang || lang) === "en" ? "en" : "he");
+  return stationLabels(list.length, warmUps(list), event?.page?.lang || lang);
 }

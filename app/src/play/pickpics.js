@@ -32,7 +32,7 @@ export function pictureChoices(st, settings, lang = "he", count = 6) {
   if (!PICTURE_TOOLS.has(st?.type)) return null;
   const pic = pictureById(settings?.answer);
   if (!pic) return null;
-  const L = lang === "he" ? "he" : "en";
+  const L = lang === "he" || lang === "es" ? lang : "en";
   const rng = mulberry32(seedOf(`${st.id}/${pic.id}`));
   const pool = PICTURES.filter((p) => p.where === pic.where && p.id !== pic.id);
   for (let k = pool.length - 1; k > 0; k--) {

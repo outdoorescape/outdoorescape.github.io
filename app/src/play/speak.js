@@ -15,10 +15,15 @@ if (synth) {
 /** The language's code as voices name it ("he" is also "iw" on some phones). */
 const codes = (lang) => (lang === "he" ? ["he", "iw"] : [lang]);
 
+/** The accent to prefer where a language has several: Spanish from Spain. */
+const PREFERRED = { es: "es-es" };
+
 /** The best voice for a language from a list of voices, or null. */
 export function voiceFor(list, lang) {
   const mine = list.filter((v) => codes(lang).some((c) => v.lang?.toLowerCase().startsWith(c)));
-  return mine.find((v) => v.localService) || mine[0] || null;
+  const accent = PREFERRED[lang];
+  const best = accent ? mine.filter((v) => v.lang.toLowerCase().replace("_", "-") === accent) : [];
+  return best.find((v) => v.localService) || best[0] || mine.find((v) => v.localService) || mine[0] || null;
 }
 
 /** Text for reading: no emoji or arrows, which voices read out by name. */
@@ -48,7 +53,7 @@ export function say(key, text, lang) {
   const u = new SpeechSynthesisUtterance(words);
   const voice = voiceFor(voices.value, lang);
   if (voice) u.voice = voice;
-  u.lang = voice?.lang || (lang === "he" ? "he-IL" : "en-GB");
+  u.lang = voice?.lang || ({ he: "he-IL", es: "es-ES" })[lang] || "en-GB";
   u.rate = 0.9;
   u.onend = u.onerror = () => {
     if (speaking.value === key) speaking.value = "";

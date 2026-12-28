@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { fixSecrets } from "../locks/geo.js";
-import { answerTries, arriveSalt, buildPlay, cameraOf, morseOf, wheelOf, gameLink, normAnswer, normCode, openBox, newReleaseCode, readHash, readRelease, releaseLink, releaseSalt, saltFor, secretsOf, stationLink, keyStation, openerOf, warmUps, stationLabels } from "./gamelink.js";
+import { answerTries, arriveSalt, buildPlay, cameraOf, morseOf, wheelOf, gameLink, normAnswer, normCode, openBox, newReleaseCode, readHash, readRelease, releaseLink, releaseSalt, saltFor, secretsOf, stationLink, keyStation, openerOf, warmUps, stationLabels, eventLabels } from "./gamelink.js";
 
 const event = () => ({
   name: "Desert",
@@ -37,6 +37,11 @@ describe("phone game links", () => {
     expect(stationLabels(5, [1, 2, 4], "he")).toEqual(["1", "1א", "1ב", "2", "2א"]);
     expect(stationLabels(4, [0, 2], "en")).toEqual(["1a", "1", "1b", "2"]);
     expect(stationLabels(3, [])).toEqual(["1", "2", "3"]);
+    expect(stationLabels(4, [0, 2], "es")).toEqual(["1a", "1", "1b", "2"]);
+    const spanish = { page: { lang: "es" }, stations: [{}, { warmup: true }, { warmup: true }, {}] };
+    expect(eventLabels(spanish, "he")).toEqual(["1", "1a", "1b", "2"]);
+    expect(eventLabels({ ...spanish, page: { lang: "he" } }, "es")).toEqual(["1", "1א", "1ב", "2"]);
+    expect(normAnswer("El ÁRBOL solitario")).toBe(normAnswer("el arbol solitario"));
   });
 
   it("finds the station whose answer opens each one, skipping warm-ups", () => {
@@ -141,6 +146,9 @@ describe("phone game links", () => {
     expect(cameraOf(fresh, () => ({}), "en")).toEqual(cameraOf(fresh, () => ({ message: "Under the bench" })));
     expect(cameraOf(fresh, () => ({ message: "" }))).toBeNull();
     expect(morseOf({ type: "codes" }, () => ({}), "en")).toEqual(morseOf({ type: "codes" }, () => ({ message: "Look under the rock" })));
+    // A Spanish game prints the Spanish example; a language without one, the English.
+    expect(morseOf({ type: "codes" }, () => ({}), "es")).toEqual(morseOf({ type: "codes" }, () => ({ message: "Buscad bajo la roca" })));
+    expect(morseOf({ type: "codes" }, () => ({}), "fr")).toEqual(morseOf({ type: "codes" }, () => ({ message: "Look under the rock" })));
     const sheets = [[], [{ html: "<p>poster</p>", w: 210, h: 297 }]];
     const built = await buildPlay(ev, { settingsOf, sheets });
     const st = await openBox(built.boxes[1], "undertheacacia", saltFor("game1", 1));

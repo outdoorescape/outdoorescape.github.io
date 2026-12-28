@@ -50,7 +50,7 @@ const w = computed(() => WORDS[state.meta?.l] || WORDS.he);
 const privacyUrl = new URL("privacy.html", location.href).href;
 // A Morse station: the screen (and, if asked, a beep and the flashlight) flashes its signals.
 const flasher = morseFlasher();
-const flashMorse = (i) => flasher.start(state.open[i].mo, w.value.morse, state.meta?.l === "en" ? "ltr" : "rtl");
+const flashMorse = (i) => flasher.start(state.open[i].mo, w.value.morse, state.meta?.l === "he" ? "rtl" : "ltr");
 const storeKey = (id) => `outdoorescape.play.${id}`;
 
 function save() {
@@ -208,8 +208,8 @@ async function readAddress() {
 const isWarm = (i) => !!state.meta?.wu?.includes(i);
 const keyOf = (i) => openerOf(state.meta?.n || 0, state.meta?.wu || [], i);
 const ownerLabel = (i) => labels.value[ownerOf(state.meta?.n || 0, state.meta?.wu || [], i)];
-// What each station is called: 1, 2, 3 on the route; 2א 2ב for warm-ups.
-const labels = computed(() => stationLabels(state.meta?.n || 0, state.meta?.wu || [], state.meta?.l === "he" ? "he" : "en"));
+// What each station is called: 1, 2, 3 on the route; 2א 2ב (2a 2b) for warm-ups.
+const labels = computed(() => stationLabels(state.meta?.n || 0, state.meta?.wu || [], state.meta?.l || "en"));
 
 // Open every station whose lock we hold the key to.
 async function openWhatWeCan() {
@@ -663,9 +663,9 @@ window.addEventListener("hashchange", async () => {
 
 <template>
   <main class="play" :class="{ big: prefs.big }">
-    <p v-if="problem === 'noGame'" class="empty">{{ WORDS.he.noGame }}<br /><span dir="ltr">{{ WORDS.en.noGame }}</span></p>
-    <p v-else-if="problem === 'openFirst'" class="empty">{{ WORDS.he.openFirst }}<br /><span dir="ltr">{{ WORDS.en.openFirst }}</span></p>
-    <p v-else-if="problem === 'noTry'" class="empty">{{ WORDS.he.noTry }}<br /><span dir="ltr">{{ WORDS.en.noTry }}</span></p>
+    <p v-if="problem === 'noGame'" class="empty">{{ WORDS.he.noGame }}<br /><span dir="ltr">{{ WORDS.en.noGame }}</span><br /><span dir="ltr" lang="es">{{ WORDS.es.noGame }}</span></p>
+    <p v-else-if="problem === 'openFirst'" class="empty">{{ WORDS.he.openFirst }}<br /><span dir="ltr">{{ WORDS.en.openFirst }}</span><br /><span dir="ltr" lang="es">{{ WORDS.es.openFirst }}</span></p>
+    <p v-else-if="problem === 'noTry'" class="empty">{{ WORDS.he.noTry }}<br /><span dir="ltr">{{ WORDS.en.noTry }}</span><br /><span dir="ltr" lang="es">{{ WORDS.es.noTry }}</span></p>
 
     <template v-else-if="state.meta">
       <header class="top">

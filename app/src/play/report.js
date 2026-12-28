@@ -87,11 +87,12 @@ export function summarize(playtests, n) {
   return { count: list.length, total: median(list.map((p) => p.total)), stations, slowest, tooSlow };
 }
 
-/** How long, in words, rounded to five minutes: "כשעה ו־20 דקות", "about 1 h 20 min". */
+/** How long, in words, rounded to five minutes: "כשעה ו־20 דקות", "about 1 h 20 min", "aprox. 1 h 20 min". */
 export function duration(sec, lang = "he") {
   const all = Math.max(5, Math.round(sec / 300) * 5);
   const h = Math.floor(all / 60);
   const m = all % 60;
+  if (lang === "es") return h ? `aprox. ${h} h${m ? ` ${m} min` : ""}` : `unos ${m} min`;
   if (lang !== "he") return `about ${h ? `${h} h` : ""}${h && m ? " " : ""}${m ? `${m} min` : ""}`;
   if (!h) return `כ־${m} דקות`;
   const hours = h === 1 ? "כשעה" : h === 2 ? "כשעתיים" : `כ־${h} שעות`;

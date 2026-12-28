@@ -13,6 +13,12 @@ describe("pictureChoices", () => {
     expect(pictureChoices(st, { answer: "shoe" }, "he")).toEqual(a);
   });
 
+  it("names the pictures in Spanish for a Spanish game", () => {
+    const a = pictureChoices({ id: "s1", type: "shadows" }, { answer: "sofa" }, "es");
+    expect(a.name).toBe("sofá");
+    expect(a.choices.map((c) => c.e)).toEqual(pictureChoices({ id: "s1", type: "shadows" }, { answer: "sofa" }, "en").choices.map((c) => c.e));
+  });
+
   it("is only for puzzles whose answer is a picture", () => {
     expect(pictureChoices({ id: "s", type: "symbols" }, { answer: "shoe" })).toBeNull();
     expect(pictureChoices({ id: "s", type: "shadows" }, { answer: "" })).toBeNull();

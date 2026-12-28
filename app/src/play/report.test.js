@@ -69,6 +69,9 @@ describe("playtest reports", () => {
     expect(duration(3 * 3600 + 15 * 60, "he")).toBe("כ־3 שעות ורבע");
     expect(duration(80 * 60, "en")).toBe("about 1 h 20 min");
     expect(duration(60, "en")).toBe("about 5 min");
+    expect(duration(80 * 60, "es")).toBe("aprox. 1 h 20 min");
+    expect(duration(120 * 60, "es")).toBe("aprox. 2 h");
+    expect(duration(20 * 60, "es")).toBe("unos 20 min");
   });
 
   it("shows times as a clock", () => {
