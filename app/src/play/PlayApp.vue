@@ -1469,4 +1469,13 @@ footer {
 .hotcold.hot { background: #fed7aa; }
 .hotcold.boiling,
 .hotcold.here { background: #fecaca; }
+/* A narrow phone: thinner margins, so the puzzles get the width. */
+@media (max-width: 480px) {
+  .play {
+    padding-inline: 8px;
+  }
+  .card {
+    padding: 14px 12px;
+  }
+}
 </style>

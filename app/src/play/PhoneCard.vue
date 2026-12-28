@@ -289,6 +289,12 @@ onBeforeUnmount(() => ro?.disconnect());
   font-size: 17px;
   line-height: 1.5;
 }
+@media (max-width: 480px) {
+  .phone-card {
+    padding: 10px;
+    margin-inline: -4px;
+  }
+}
 h3 {
   margin: 0 0 8px;
   font-size: 20px;
