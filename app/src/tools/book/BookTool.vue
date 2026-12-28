@@ -178,7 +178,7 @@ function print() {
       <div class="checks">
         <label><input type="checkbox" v-model="s.writeLines" /> {{ t("book.writeLines") }}</label>
         <label><input type="checkbox" v-model="s.answerKey" /> {{ t("book.answerKey") }}</label>
-        <PhoneOption :settings="s" :note="!isBook && refBy === 'line' ? t('book.phoneLines') : ''" />
+        <PhoneOption :settings="s" />
       </div>
 
       <div class="buttons">

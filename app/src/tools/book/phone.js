@@ -1,20 +1,23 @@
 // The book cipher as a phone card: the clue sheet, a row of boxes for each
 // word of the message under its clues. Counted by paragraph, the text comes
-// first, paragraph by paragraph. Counted by line, the lines are broken with
-// the printed font's widths (in the browser), which a phone's screen can't
-// keep, so there is no card and the phone shows the printed pages. With a
-// real book, the players use the book itself: the card is only the clues.
+// first, paragraph by paragraph. Counted by line, it comes page by page, each
+// line numbered, its lines broken as on the printed page (layout.js, with the
+// printed font's widths: in the studio's browser, when the game is made);
+// without the font to measure with there is no card, and the phone shows the
+// printed pages. With a real book, the players use the book itself: the card
+// is only the clues.
 // See play/PhoneCard.vue for the blocks.
 import "./messages.js";
 import { sheetLang, tIn } from "../../i18n.js";
 import { bookPages, letters, planBookCipher, tokenize } from "./book.js";
-import { SAMPLES } from "./defaults.js";
+import { bookDefaults, SAMPLES } from "./defaults.js";
+import { canvasMeasure, fontReady, printedLayout } from "./layout.js";
 
-export function bookCard(s, lang) {
+/** measure: the printed font's widths (layout.js canvasMeasure); for tests. */
+export function bookCard(s, lang, { measure } = {}) {
   const l0 = SAMPLES[lang] ? lang : "he";
   const isBook = s.source === "book";
   const refBy = isBook ? "line" : s.refBy || "line";
-  if (!isBook && refBy !== "paragraph") return null;
   const unit = s.unit || "words";
   const text = s.text ?? SAMPLES[l0].text;
   const message = s.message ?? SAMPLES[l0].message;
@@ -22,9 +25,14 @@ export function bookCard(s, lang) {
   const paragraphs = tokenize(text);
   if (isBook ? !entries.length : !paragraphs.length) return null;
   // Counted by paragraph, the lines don't matter: one line a paragraph will do.
-  const pages = isBook
-    ? bookPages(entries)
-    : [paragraphs.map((words, p) => ({ paragraph: p + 1, first: true, words: words.map((w) => ({ ...w, inLine: w.n })) }))];
+  let pages;
+  if (isBook) pages = bookPages(entries);
+  else if (refBy === "paragraph") pages = [paragraphs.map((words, p) => ({ paragraph: p + 1, first: true, words: words.map((w) => ({ ...w, inLine: w.n })) }))];
+  else {
+    const m = measure || (fontReady() && canvasMeasure());
+    if (!m) return null;
+    pages = printedLayout(paragraphs, { ...bookDefaults(l0), ...s, refBy }, m);
+  }
   const plan = planBookCipher({
     pages,
     message,
@@ -44,8 +52,17 @@ export function bookCard(s, lang) {
   const blocks = [];
   if (!isBook) {
     if (name) blocks.push({ h: name });
-    // Each paragraph with its number, as in the margin on paper.
-    blocks.push({ q: paragraphs.map((words, p) => ({ n: p + 1, x: words.map((w) => w.text).join(" ") })) });
+    if (refBy === "paragraph") {
+      // Each paragraph with its number, as in the margin on paper.
+      blocks.push({ q: paragraphs.map((words, p) => ({ n: p + 1, x: words.map((w) => w.text).join(" ") })) });
+    } else {
+      // Each page with its number, and every line numbered (on paper only
+      // some are, in the margin).
+      pages.forEach((page, pg) => {
+        if (!plan.onePage) blocks.push({ h: T("book.sheet.page", { n: pg + 1 }) });
+        blocks.push({ q: page.map((line, i) => ({ n: i + 1, x: line.words.map((w) => w.text).join(" ") })) });
+      });
+    }
     blocks.push({ hr: 1 });
   }
   blocks.push({ h: T("book.sheet.cluesTitle") });

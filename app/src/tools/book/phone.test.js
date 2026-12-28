@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { bookCard } from "./phone.js";
 import { SAMPLES } from "./defaults.js";
@@ -47,10 +48,55 @@ describe("book cipher phone card", () => {
     expect(JSON.stringify(card)).not.toMatch(/מפתח|מתחת|לעץ/);
   });
 
-  it("makes no card when lines are counted on printed pages, or the message can't be found", () => {
-    expect(bookCard({ ...SAMPLES.he, source: "print", refBy: "line" }, "he")).toBeNull();
+  it("makes no card without the printed font to measure lines with, or when the message can't be found", () => {
+    expect(bookCard({ ...SAMPLES.he, source: "print", refBy: "line" }, "he")).toBeNull(); // no browser here
     expect(bookCard({ ...SAMPLES.en, refBy: "paragraph", message: "zebra crossing" }, "en")).toBeNull();
     expect(bookCard({ source: "book", bookEntries: [{ number: "", text: "" }], message: "x" }, "he")).toBeNull();
+  });
+});
+
+describe("book cipher phone card, counted by line", () => {
+  // A stand-in for the printed font's widths: half a font size a character.
+  const measure = (text) => text.length * 0.5;
+  const word = (x) => x.toLowerCase().replace(/[^\p{L}]/gu, "");
+
+  for (const [lang, paper, unit] of [["en", "A5", "words"], ["he", "A6", "words"], ["es", "A6", "letters"]]) {
+    it(`shows the printed pages' lines, and the clues point into them (${lang}, ${paper}, ${unit})`, () => {
+      const s = { ...SAMPLES[lang], source: "print", refBy: "line", unit, paper, seed: 3 };
+      const card = bookCard(s, lang, { measure });
+      expect(card.d).toBe(lang === "he" ? "rtl" : "ltr");
+      // Pages as printed: [page][line] -> its words.
+      const pages = [];
+      let page = null;
+      for (const b of card.b) {
+        if (b.hr) break;
+        if (b.h && /\d/.test(b.h)) pages.push((page = []));
+        else if (b.q) {
+          if (!page) pages.push((page = []));
+          page.push(...b.q.map((q) => q.x.split(" ").filter((x) => word(x))));
+        }
+      }
+      expect(pages.length).toBeGreaterThan(0);
+      const target = SAMPLES[lang].message.split(" ").map(word);
+      let clueLetter = 0;
+      for (const [i, r] of clueRows(card).entries()) {
+        for (const [, ref] of r.x.split("   ").entries()) {
+          const nums = ref.split("-").map(Number);
+          if (nums.length < (unit === "letters" ? 4 : 3)) nums.unshift(1); // one page: no page number
+          const [pg, ln, w, letter] = nums;
+          const found = word(pages[pg - 1][ln - 1][w - 1]);
+          if (unit === "words") expect(found).toBe(target[i]);
+          else expect(found[letter - 1]).toBe(target.join("")[clueLetter++]);
+        }
+      }
+      expect(JSON.stringify(card)).not.toContain(SAMPLES[lang].message);
+    });
+  }
+
+  it("breaks the lines with the same layout as the printed page", () => {
+    const vue = readFileSync(new URL("./BookTool.vue", import.meta.url), "utf8");
+    expect(vue).toContain("printedLayout(paragraphs.value, input, measureAt100)");
+    expect(vue).not.toContain("layoutText(");
   });
 });
 
