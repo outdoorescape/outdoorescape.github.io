@@ -589,4 +589,12 @@ hr {
   padding-inline-end: 6px;
   white-space: nowrap;
 }
+/* A grid wider than the phone scrolls sideways; its row clues stay in view. */
+.side,
+.corner {
+  position: sticky;
+  inset-inline-start: -3px;
+  z-index: 1;
+  background: color-mix(in srgb, #000 4%, var(--bg-canvas, #faf7f2));
+}
 </style>
