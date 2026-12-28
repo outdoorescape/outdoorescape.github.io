@@ -8,26 +8,16 @@ import FragmentRow from "./FragmentRow.vue";
 import { halfGeometry } from "./halves.js";
 import { useToolSettings } from "../../composables/useToolSettings.js";
 import SettingsHistory from "../../components/SettingsHistory.vue";
+import PlayHere from "../../components/PlayHere.vue";
 import { lang, sheetLang, t, tIn } from "../../i18n.js";
 import { mm, PAPER, sheetGeometry, usePageSize } from "../../print/paper.js";
 import { needsFragments, planFragments, planHalves, planSlider, seenAt } from "./slider.js";
+import { sliderDefaults } from "./defaults.js";
 
 // In an event, each station keeps its own settings under its own key.
 const props = defineProps({ settingsKey: { type: String, default: "" } });
 
-const DEFAULTS = { he: { message: "4721" }, en: { message: "4721" }, es: { message: "4721" } };
-
-const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.slider.v1", () => ({
-  ...(DEFAULTS[lang.value] || DEFAULTS.en),
-  variant: "overlay",
-  look: "auto",
-  extra: 6,
-  size: "",
-  paper: "A4",
-  numbers: true,
-  answerKey: true,
-  seed: 1,
-}));
+const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.slider.v1", () => sliderDefaults(lang.value));
 
 // Sliders are long: landscape pages.
 usePageSize(() => s.paper, () => true);
@@ -176,12 +166,15 @@ function print() {
       <div class="checks">
         <label><input type="checkbox" v-model="s.numbers" /> {{ t("slider.numbers") }}</label>
         <label><input type="checkbox" v-model="s.answerKey" /> {{ t("slider.answerKey") }}</label>
+        <label><input type="checkbox" v-model="s.phone" /> {{ t("slider.phone") }}</label>
       </div>
+      <p v-if="input.phone" class="hint">{{ t("slider.phoneHint") }}</p>
 
       <div class="buttons">
         <button class="primary" @click="print" :disabled="!ok">{{ t("common.print") }}</button>
         <button @click="s.seed = (parseInt(s.seed, 10) || 1) + 1">{{ t("common.reshuffle") }}</button>
         <SettingsHistory />
+        <PlayHere :settings="s" />
       </div>
 
       <div class="status" :class="!ok ? 'err' : problems.length ? 'warn' : 'ok'">

@@ -35,6 +35,7 @@ import { routeDefaults } from "./route/defaults.js";
 import { routeMapDefaults } from "./routemap/defaults.js";
 import { scytaleDefaults } from "./scytale/defaults.js";
 import { shadowsDefaults } from "./shadows/defaults.js";
+import { sliderDefaults } from "./slider/defaults.js";
 import { sunDefaults } from "./sun/defaults.js";
 import { symbolsDefaults } from "./symbols/defaults.js";
 import { wheelDefaults } from "./wheel/defaults.js";
@@ -74,6 +75,7 @@ export const TOOL_DEFAULTS = {
   "route-map": routeMapDefaults,
   scytale: scytaleDefaults,
   shadows: shadowsDefaults,
+  slider: sliderDefaults,
   sun: sunDefaults,
   symbols: symbolsDefaults,
   wheel: wheelDefaults,

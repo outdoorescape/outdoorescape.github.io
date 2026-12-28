@@ -17,7 +17,7 @@ import { storyText } from "../events/stories.js";
 import { DEFAULT_MESSAGE as MORSE_EXAMPLE, encode } from "../tools/codes/codes.js";
 import { DEFAULT_MESSAGE as GRID_EXAMPLE, phoneMask, planCamGrille } from "../tools/camgrille/camgrille.js";
 import { planWheel } from "../tools/wheel/wheel.js";
-import { overlayOf, scytaleOf } from "./phonePuzzles.js";
+import { overlayOf, pentominoOf, scytaleOf, sliderOf } from "./phonePuzzles.js";
 import { DEFAULT_RADIUS, gridFor, parseLatLon, placeSecrets } from "../locks/geo.js";
 import { nextOnRoute, openerOf, warmUps } from "./route.js";
 export { eventLabels, keyStation, nextOnRoute, openerOf, ownerOf, stationLabels, warmUps } from "./route.js";
@@ -269,6 +269,38 @@ function reusedLock(stations, i, lock, nameOf) {
  * Null when one is missing (the pages weren't copied): the phone shows the
  * pages then.
  */
+/**
+ * What a station shows on the phone's screen in place of its printed pages,
+ * when its version for the screen was chosen: one of { cm } the camera's
+ * filter or mask, { cw } a cipher wheel to turn, { ov } two transparencies to
+ * slide, { sc } a strip to wind on a rod, { pt } pentominoes to fit, { sl } a
+ * slider decoder's strip to slide, { pc } a
+ * card; or {} for the printed pages. The phone game and the studio's "play it
+ * here" both take it from here. sheets: the station's printed pages, with
+ * the drawings a card borrows (figs).
+ */
+export async function screenOf(st, settingsOf, { lang = "he", camLang = lang, sheets = [], raster } = {}) {
+  const cm = cameraOf(st, settingsOf, camLang);
+  if (cm) return { cm };
+  // A cipher wheel: the rings turn on the phone, so no discs to cut out.
+  const cw = wheelOf(st, settingsOf);
+  if (cw) return { cw };
+  // Two transparencies to slide, a strip to wind on a rod, pieces to fit:
+  // handled on the phone, so not their printed sheets.
+  const ov = await overlayOf(st, settingsOf, raster);
+  if (ov) return { ov };
+  const sc = scytaleOf(st, settingsOf);
+  if (sc) return { sc };
+  const pt = pentominoOf(st, settingsOf);
+  if (pt) return { pt };
+  const sl = sliderOf(st, settingsOf);
+  if (sl) return { sl };
+  // Loaded here: tools/phoneCards.js imports this module.
+  const { phoneCardOf } = await import("../tools/phoneCards.js");
+  const pc = withFigures(phoneCardOf(st, settingsOf(st), lang), sheets);
+  return pc ? { pc } : {};
+}
+
 export function withFigures(card, sheets) {
   if (!card) return null;
   if (!card.b.some((b) => typeof b.fig === "string")) return card;
@@ -327,7 +359,7 @@ export async function buildPlay(event, { nameOf = () => "", sheets = [], setting
   });
   // Challenges with a version made for the phone's screen (tools/phoneCards.js):
   // loaded only here, in the studio, so the phone game doesn't carry them.
-  const { phoneCardOf, phoneChoice } = await import("../tools/phoneCards.js");
+  const { phoneChoice } = await import("../tools/phoneCards.js");
   // Two transparencies: the message is drawn (in the studio) for the phone.
   if (!raster && typeof document !== "undefined" && stations.some((st) => st.type === "overlay"))
     raster = (await import("../print/rasterize.js")).rasterizeText;
@@ -369,23 +401,12 @@ export async function buildPlay(event, { nameOf = () => "", sheets = [], setting
     };
     // Something to look at through the camera: the filter, or the mask. Its
     // page is on a wall out there, so the phone doesn't show it too.
-    const cm = cameraOf(st, settingsOf, page.lang || "he");
-    // A cipher wheel: the rings turn on the phone, so no discs to cut out.
-    const cw = wheelOf(st, settingsOf);
-    // Two transparencies to slide, and a strip to wind on a rod: handled on
-    // the phone, so not their printed sheets.
-    const ov = await overlayOf(st, settingsOf, raster);
-    const sc = scytaleOf(st, settingsOf);
-    let card;
-    if (cm) content.cm = cm;
-    else if (cw) content.cw = cw;
-    else if (ov) content.ov = ov;
-    else if (sc) content.sc = sc;
-    else if ((card = withFigures(phoneCardOf(st, settingsOf(st), meta.l), sheets[i]))) content.pc = card;
-    else if (sheets[i]?.length) content.sh = sheets[i].map(({ figs, ...sheet }) => sheet);
+    const screen = await screenOf(st, settingsOf, { lang: meta.l, camLang: page.lang || "he", sheets: sheets[i], raster });
+    Object.assign(content, screen);
+    if (!Object.keys(screen).length && sheets[i]?.length) content.sh = sheets[i].map(({ figs, ...sheet }) => sheet);
     // Played on the phone, so not printed, yet nothing to show: a card whose
     // drawings come from the printed pages, in a game built without them.
-    if (!(cm || cw || ov || sc || content.pc || content.sh) && phoneChoice(st, saved(st), meta.l) === "phone") bare.push(i);
+    if (!Object.keys(screen).length && !content.sh && phoneChoice(st, saved(st), meta.l) === "phone") bare.push(i);
     if (picks[i]) content.pk = picks[i].choices;
     // A Morse station: its signals (not the letters), so the phone can flash them.
     const mo = morseOf(st, settingsOf, page.lang || "he");

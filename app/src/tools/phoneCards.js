@@ -38,7 +38,7 @@ import { symbolsCard } from "./symbols/phone.js";
 import { wordsearchCard } from "./wordsearch/phone.js";
 import { withDefaults } from "./toolDefaults.js";
 import { wheelOf } from "../play/gamelink.js";
-import { scytaleOf } from "../play/phonePuzzles.js";
+import { scytaleOf, sliderOf } from "../play/phonePuzzles.js";
 
 // By challenge id. A builder returns null when its card can't stand in for
 // the paper (bad settings, or a page that only works printed), and then the
@@ -91,8 +91,8 @@ export function phoneCardOf(st, settings, lang) {
 }
 
 // Challenges the phone plays its own way (a turning wheel, sliding sheets, a
-// strip on a rod): see play/gamelink.js and play/phonePuzzles.js.
-const PHONE_VIEWS = new Set(["wheel", "overlay", "scytale"]);
+// strip on a rod, a slider's strip): see play/gamelink.js and play/phonePuzzles.js.
+const PHONE_VIEWS = new Set(["wheel", "overlay", "scytale", "slider"]);
 
 /** Can this challenge be played on the phone's screen instead of paper? */
 export const hasPhoneVersion = (type) => !!PHONE_CARDS[type] || PHONE_VIEWS.has(type);
@@ -116,6 +116,7 @@ function playsOnPhone(st, settings, lang) {
   if (PHONE_CARDS[st.type]) return !!phoneCardOf(st, settings, lang);
   if (st.type === "wheel") return !!wheelOf(st, () => settings);
   if (st.type === "scytale") return !!scytaleOf(st, () => settings);
+  if (st.type === "slider") return !!sliderOf(st, () => settings);
   // Two transparencies: the phone draws the message, so there must be one.
   if (st.type === "overlay") return !!String(settings.message || "").trim();
   return true;

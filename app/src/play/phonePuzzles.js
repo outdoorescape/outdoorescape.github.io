@@ -1,8 +1,11 @@
 // Printed challenges that become things to handle on the phone, when the
 // organisers choose it in the challenge ("phone"): two transparencies to
-// slide over each other, and a scytale strip to wind on a rod. What the phone
-// gets is only what it needs to draw them.
+// slide over each other, a scytale strip to wind on a rod, pentominoes to
+// fit into a shape, and a slider decoder's strip to slide along its card. What the phone gets is only what it needs to draw them.
 import { planScytale } from "../tools/scytale/scytale.js";
+import { planPentomino } from "../tools/pentomino/pentomino.js";
+import { needsFragments, planFragments, planHalves, planSlider } from "../tools/slider/slider.js";
+import { halfGeometry } from "../tools/slider/halves.js";
 
 // The message's picture for two transparencies, sized so its letters stay
 // about LETTER pixels tall on a phone: a longer message makes a taller
@@ -106,4 +109,79 @@ export function windStrip(letters, k) {
   const list = [...letters];
   const turns = Math.ceil(list.length / k);
   return Array.from({ length: k }, (_, r) => Array.from({ length: turns }, (_, t) => list[t * k + r] ?? ""));
+}
+
+/**
+ * A pentomino silhouette to fill on the screen, or null: { c: the outline's
+ * squares, m: the marks [r, c, n], p: the pieces [name, digit] }. Never the
+ * filling or the code (play/PentominoView.vue).
+ */
+export function pentominoOf(st, settingsOf) {
+  if (st.type !== "pentomino") return null;
+  const s = settingsOf(st) || {};
+  if (!s.phone) return null;
+  const plan = planPentomino({ code: s.code, pieces: s.pieces, seed: Math.max(1, parseInt(s.seed, 10) || 1), paper: s.paper, cell: s.cell });
+  if (plan.problems.some((p) => p.level === "error") || !plan.marks.length) return null;
+  return { c: plan.cells, m: plan.marks.map((m) => [m.r, m.c, m.n]), p: plan.pieces.map((p) => [p.name, p.digit]) };
+}
+
+/**
+ * A slider decoder to slide on the screen, or null: the card and the strip
+ * as the printed pieces draw them (tools/slider: SegmentRow, FragmentRow,
+ * HalfRow), at a size for the screen. { v: "s" segments | "f" fragments |
+ * "w" window, r: right to left, p: a place's width (mm), k: how many places
+ * the strip can stand at, card, strip: each piece's drawing (its props) }.
+ * See play/SliderView.vue.
+ */
+export function sliderOf(st, settingsOf) {
+  if (st.type !== "slider") return null;
+  const s = settingsOf(st) || {};
+  if (!s.phone) return null;
+  const message = String(s.message || "").trim();
+  const opts = { ...s, message, seed: Math.max(1, parseInt(s.seed, 10) || 1) };
+  const PAD = 5;
+  const numbers = s.numbers !== false;
+  if (s.variant === "window") {
+    const plan = planHalves(opts);
+    if (plan.problems.some((p) => p.level === "error")) return null;
+    const fontMm = 14;
+    const g = halfGeometry(fontMm);
+    return {
+      v: "w",
+      r: plan.rtl ? 1 : 0,
+      p: g.pitch,
+      k: plan.strip.length - plan.slots.length + 1,
+      card: { chars: plan.slots, fontMm, pad: PAD, rtl: !!plan.rtl, part: "top" },
+      strip: { chars: plan.strip, fontMm, pad: PAD, rtl: !!plan.rtl, part: "bottom", numbers, height: g.panelH - 1, shift: 0.5 },
+    };
+  }
+  const fragments = s.look === "fragments" || (s.look !== "segments" && needsFragments(message));
+  const plan = fragments ? planFragments(opts) : planSlider(opts);
+  if (plan.problems.some((p) => p.level === "error")) return null;
+  const rtl = plan.font === "hebrew" || !!plan.rtl;
+  if (fragments) {
+    const fontMm = 14;
+    const vpad = fontMm * 0.3;
+    const common = { fontMm, pitch: fontMm, pad: PAD, vpad, rtl };
+    return {
+      v: "f",
+      r: rtl ? 1 : 0,
+      p: fontMm,
+      k: plan.strip.length - plan.slots.length + 1,
+      card: { ...common, places: plan.slots.map((sl) => ({ char: sl.char, pieces: sl.card })), vpadBottom: vpad + (numbers ? 5 : 0), edge: false },
+      strip: { ...common, places: plan.strip, numbers },
+    };
+  }
+  const charW = 12;
+  const pitch = charW * 1.6;
+  const vpad = charW * 0.35;
+  const common = { display: plan.display, charW, pitch, pad: PAD, vpad, rtl };
+  return {
+    v: "s",
+    r: rtl ? 1 : 0,
+    p: pitch,
+    k: plan.slider.length - plan.slots.length + 1,
+    card: { ...common, ink: plan.slots.map((sl) => sl.card), count: plan.slots.length, vpadBottom: vpad + (numbers ? 5 : 0), edge: false },
+    strip: { ...common, ink: plan.slider, count: plan.slider.length, numbers },
+  };
 }

@@ -2,6 +2,8 @@ import { addMessages } from "../../i18n.js";
 
 addMessages({
   he: {
+    "slider.phone": "📱 במשחק בטלפון: פס להזיז על המסך",
+    "slider.phoneHint": "בתחנה הזאת במשחק בטלפון מופיעים הכרטיס והפס, ומזיזים את הפס באצבע עד שהמסר מתחבר, במקום הדפים להדפסה. בלי הסימון, הטלפון מראה את הדפים.",
     "slider.title": "מחוון חלונות",
     "slider.intro":
       "כל תו מחולק לשניים: חלק על הכרטיס וחלק על המחוון (בקווים כמו שעון דיגיטלי, בשברי אותיות או בחצאי אותיות). רק כשהמחוון במקום הנכון התווים נשלמים למסר.",
@@ -47,6 +49,8 @@ addMessages({
       `המסר ארוך מדי לדף: התווים יוצאו ברוחב ${charW} מ"מ בלבד. כדאי מסר קצר יותר, פחות מקומות הטעיה או דף גדול יותר.`,
   },
   en: {
+    "slider.phone": "📱 In the phone game: a strip to slide on the screen",
+    "slider.phoneHint": "This station in the phone game shows the card and the strip, and the players slide the strip with a finger until the message comes together, instead of the pages to print. Without it, the phone shows the pages.",
     "slider.title": "Slider decoder",
     "slider.intro":
       "Each character is split in two: part on the card, part on the slider (as clock segments, letter fragments or half letters). Only with the slider in the right place do the characters complete the message.",
@@ -92,6 +96,8 @@ addMessages({
       `The message is too long for the page: characters would be only ${charW} mm wide. Use a shorter message, fewer decoy places or a larger page.`,
   },
   es: {
+    "slider.phone": "📱 En el juego en el móvil: una tira para deslizar en la pantalla",
+    "slider.phoneHint": "En el juego en el móvil, esta estación muestra la tarjeta y la tira, y los jugadores deslizan la tira con el dedo hasta que el mensaje se forma, en lugar de las páginas para imprimir. Sin esta opción, el móvil muestra las páginas.",
     "slider.title": "Descifrador deslizante",
     "slider.intro":
       "Cada carácter se parte en dos: una parte en la tarjeta y otra en la regleta (como segmentos de reloj, trozos de letra o medias letras). Solo con la regleta en su sitio los caracteres completan el mensaje.",

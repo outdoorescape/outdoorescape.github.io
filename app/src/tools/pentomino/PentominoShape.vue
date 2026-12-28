@@ -4,6 +4,7 @@
 // letter). The outer edge is thick; with pieces, so are the edges between
 // them; faint lines show the squares inside when asked.
 import { computed } from "vue";
+import { COLOURS } from "./pieces.js";
 
 const props = defineProps({
   cells: { type: Array, required: true }, // [[r, c]]
@@ -15,8 +16,6 @@ const props = defineProps({
   edge: { type: Number, default: 0.7 }, // mm, the outer line
 });
 
-// Light colours that tell neighbours apart in print, by piece letter.
-const COLOURS = { F: "#f6d6c8", I: "#d7e8f5", L: "#e2f0cf", N: "#f8e6b8", P: "#e6dcf2", T: "#cfeee8", U: "#f5d3df", V: "#e9e4cf", W: "#d4e2f8", X: "#fbe0c4", Y: "#dcefe0", Z: "#ecd8cc" };
 
 const k = (r, c) => `${r},${c}`;
 const set = computed(() => new Set(props.cells.map(([r, c]) => k(r, c))));
