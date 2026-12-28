@@ -33,6 +33,18 @@ function stacked(text, weight) {
   return picture.map((row) => row.slice(a, b + 1));
 }
 
+/**
+ * The phone's own picture, when it isn't the printed one (a code too wide,
+ * drawn one character under another), else null. The tool prints its
+ * answer key too (NonogramTool.vue).
+ */
+export function phonePicture(settings) {
+  const s = { source: "text", text: "472", weight: "normal", cols: 26, ...settings };
+  if (s.source === "draw" || clamp(s.cols, 3, 30, 26) <= PHONE_MAX) return null;
+  if (![...String(s.text || "").trim()].some((ch) => /\S/.test(ch))) return null;
+  return stacked(s.text, s.weight);
+}
+
 export function nonogramCard(settings, lang) {
   // The tool's defaults (NonogramTool.vue).
   const s = { source: "text", text: "472", weight: "normal", rows: 14, cols: 26, drawing: "", showGiven: true, seed: 1, ...settings };
@@ -43,7 +55,7 @@ export function nonogramCard(settings, lang) {
   let picture;
   try {
     if (draw) picture = textToPicture(s.drawing, rows, cols);
-    else picture = stack ? stacked(s.text, s.weight) : rasterize(s.text, rows, cols, s.weight);
+    else picture = phonePicture(s) || rasterize(s.text, rows, cols, s.weight);
   } catch {
     return null; // a number or letter is drawn with the browser's fonts: no browser, no card
   }

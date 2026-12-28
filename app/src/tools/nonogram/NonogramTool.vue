@@ -12,6 +12,7 @@ import { mm, PAPER, PT_TO_MM, sheetGeometry, usePageSize } from "../../print/pap
 import { planNonogram, pictureToText, textToPicture } from "./nonogram.js";
 import { nonogramDefaults } from "./defaults.js";
 import { rasterize } from "./raster.js";
+import { phonePicture } from "./phone.js";
 
 // In an event, each station keeps its own settings under its own key.
 const props = defineProps({ settingsKey: { type: String, default: "" } });
@@ -33,6 +34,10 @@ const picture = computed(() =>
     : (fontReady.value, rasterize(input.text, rows.value, cols.value, input.weight)),
 );
 const plan = computed(() => planNonogram(picture.value, { seed: Math.max(1, parseInt(input.seed, 10) || 1) }));
+// With the phone version, its own grid when it isn't the printed one (phone.js),
+// so its answer key prints too.
+const phonePic = computed(() => (input.phone ? (fontReady.value, phonePicture(input)) : null));
+const phonePlan = computed(() => (phonePic.value ? planNonogram(phonePic.value, { seed: Math.max(1, parseInt(input.seed, 10) || 1) }) : null));
 const ok = computed(() => !plan.value.problems.some((p) => p.level === "error"));
 const rtl = computed(() => lang.value === "he");
 const sheetDir = computed(() => (rtl.value ? "rtl" : "ltr"));
@@ -121,7 +126,11 @@ const layout = computed(() => {
   const cell = Math.min(10, w / (p.cols + leftU), h / (p.rows + topU));
   const keyH = f.frameH - top - f.mark - (2 * lineMm + 4) - 6;
   const keyCell = Math.min(10, w / (p.cols + leftU), keyH / (p.rows + topU));
-  return { textPt, top, cell, keyCell };
+  const pp = phonePlan.value;
+  const phoneCell = pp
+    ? Math.min(10, w / (pp.cols + Math.max(1, ...pp.rowClues.map((c) => c.length)) * 0.72 + 0.4), keyH / (pp.rows + Math.max(1, ...pp.colClues.map((c) => c.length)) * 0.72 + 0.4))
+    : 0;
+  return { textPt, top, cell, keyCell, phoneCell };
 });
 
 const problems = computed(() => {
@@ -256,6 +265,17 @@ function print() {
           <p v-if="input.source === 'text'"><b>{{ sheetT("ng.sheet.code") }}</b> {{ input.text }}</p>
           <p class="hint-small">{{ plan.given.length ? sheetT("ng.sheet.keyGiven", { n: plan.given.length }) : sheetT("ng.sheet.keyHow") }}</p>
           <NonogramGrid :plan="plan" :picture="picture" :cell="layout.keyCell" solution />
+        </div>
+      </PrintSheet>
+
+      <PrintSheet
+        v-if="input.answerKey && ok && phonePlan && !phonePlan.problems.some((p) => p.level === 'error')" role="key"
+        :geo="frame" :dir="sheetDir" :title="sheetT('ng.sheet.keyPhone')" :label="t('ng.pageKeyPhone')"
+      >
+        <div class="body" :style="{ top: mm(layout.top), left: mm(frame.mark), right: mm(frame.mark), fontSize: `${layout.textPt}pt` }">
+          <p><b>{{ sheetT("ng.sheet.code") }}</b> {{ input.text }}</p>
+          <p class="hint-small">{{ sheetT("ng.sheet.keyPhoneHow") }}</p>
+          <NonogramGrid :plan="phonePlan" :picture="phonePic" :cell="layout.phoneCell" solution />
         </div>
       </PrintSheet>
     </main>
