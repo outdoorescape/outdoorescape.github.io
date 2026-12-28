@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { tIn } from "../../i18n.js";
+import "./messages.js";
 import { allCodes, fitting, makeClues, planBulls, readCode, score, splitClues } from "./bulls.js";
 
 describe("bulls and cows", () => {
@@ -48,5 +50,15 @@ describe("bulls and cows", () => {
   it("splits clues across cards, earlier cards fuller", () => {
     expect(splitClues([1, 2, 3, 4, 5], 2).map((c) => c.length)).toEqual([3, 2]);
     expect(splitClues([1, 2], 3).map((c) => c.length)).toEqual([1, 1]);
+  });
+});
+
+describe("Spanish feedback", () => {
+  it("counts in Spanish, singular and plural", () => {
+    const f = (bulls, cows) => tIn("es", "bc.sheet.feedback", { bulls, cows });
+    expect(f(0, 0)).toBe("Ninguna cifra es correcta");
+    expect(f(1, 0)).toBe("Una cifra es correcta y está en su sitio");
+    expect(f(0, 2)).toBe("Dos cifras son correctas pero están en otro sitio");
+    expect(f(2, 1)).toBe("Dos cifras son correctas y están en su sitio; una cifra es correcta pero está en otro sitio");
   });
 });

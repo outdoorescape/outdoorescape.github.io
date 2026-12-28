@@ -6,7 +6,7 @@ import JigsawArt from "./JigsawArt.vue";
 import { useToolSettings } from "../../composables/useToolSettings.js";
 import SettingsHistory from "../../components/SettingsHistory.vue";
 import { fitPicture, usePicture } from "../../composables/usePicture.js";
-import { lang, t, tIn } from "../../i18n.js";
+import { lang, sheetLang, t, tIn } from "../../i18n.js";
 import { mm, PAPER, sheetGeometry, usePageSize } from "../../print/paper.js";
 import { fitMessage } from "../../print/fitText.js";
 import { planJigsaw } from "./jigsaw.js";
@@ -18,10 +18,11 @@ const props = defineProps({ settingsKey: { type: String, default: "" } });
 const DEFAULTS = {
   he: { message: "הקוד לתיבה הוא 4721" },
   en: { message: "The code for the box is 4721" },
+  es: { message: "El código de la caja es 4721" },
 };
 
 const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.jigsaw.v1", () => ({
-  ...DEFAULTS[lang.value],
+  ...(DEFAULTS[lang.value] || DEFAULTS.en),
   source: "text",
   textPos: "center",
   rows: 4,
@@ -113,7 +114,9 @@ const problems = computed(() => {
 const ok = computed(() => !problems.value.some((p) => p.level === "error"));
 
 const sheetDir = computed(() => (rtl.value ? "rtl" : "ltr"));
-const sheetT = (key, params) => tIn(rtl.value ? "he" : "en", key, params);
+// The answer key speaks the message's language; for a picture alone, the studio's.
+const keyLang = computed(() => (rtl.value ? "he" : usingText.value && text.value ? sheetLang(text.value) : lang.value === "es" ? "es" : "en"));
+const sheetT = (key, params) => tIn(keyLang.value, key, params);
 const titleMm = computed(() => frame.value.titlePt * 0.3528 * 1.9);
 const frontLabels = computed(() => (input.labels === "front" ? "small" : "none"));
 // The answer key's picture: as large as fits below the title and notes.

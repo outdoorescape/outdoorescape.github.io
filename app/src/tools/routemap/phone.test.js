@@ -35,4 +35,11 @@ describe("route map phone card", () => {
     expect(vue.match(/data-fig="route"/g)).toHaveLength(1);
     expect(vue.indexOf('data-fig="route"')).toBeLessThan(vue.indexOf("film marks"));
   });
+
+  it("falls back to the Spanish default texts, left to right", () => {
+    const card = routeMapCard({ points }, "es");
+    expect(card.d).toBe("ltr");
+    expect(card.b[0].h).toBe("La ruta");
+    expect(card.b[2].p).toContain("os espera la caja");
+  });
 });

@@ -23,10 +23,15 @@ const DEFAULTS = {
     cover:
       "In the morning we set out early, before the sun had climbed above the hills. The road ran between fields and orchards, then climbed a narrow path to the top of the hill. From there we could see the whole valley, the little village and the stream that runs along it. We stopped to rest in the shade of a great oak, ate breakfast and drank plenty of water. Then we walked on along the stream until we reached the spring, where we dipped our feet in the cold water and told stories until noon.",
   },
+  es: {
+    secret: "La llave espera bajo el banco verde junto al pozo",
+    cover:
+      "Por la mañana salimos temprano, antes de que el sol asomara por encima de los montes. El camino pasaba entre campos y huertos, y luego subía por una senda estrecha hasta lo alto de la colina. Desde allí se veía todo el valle, el pueblecito y el arroyo que lo recorre. Paramos a descansar a la sombra de una gran encina, desayunamos y bebimos mucha agua. Después seguimos andando junto al arroyo hasta llegar al manantial, donde metimos los pies en el agua fría y estuvimos contando historias hasta mediodía.",
+  },
 };
 
 const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.fold-in.v1", () => ({
-  ...DEFAULTS[lang.value],
+  ...(DEFAULTS[lang.value] || DEFAULTS.en),
   title: "",
   mode: "text",
   size: "large",
@@ -75,13 +80,14 @@ const plan = computed(() =>
     mode: input.mode,
     seed: Math.max(1, parseInt(input.seed, 10) || 1),
     extraLines: parseInt(input.extra, 10) || 0,
+    lang: lang.value,
   }),
 );
 const ok = computed(() => !plan.value.problems.some((p) => p.level === "error"));
 const warnings = computed(() => plan.value.problems.filter((p) => p.level !== "info"));
 const rtl = computed(() => (plan.value.rtl ?? lang.value === "he"));
 const sheetDir = computed(() => (rtl.value ? "rtl" : "ltr"));
-const sheetT = (key, params) => tIn(rtl.value ? "he" : "en", key, params);
+const sheetT = (key, params) => tIn(rtl.value ? "he" : plan.value.script || (lang.value === "es" ? "es" : "en"), key, params);
 
 // Printed rows, left to right.
 const printed = computed(() => plan.value.rows.map((row) => (rtl.value ? [...row].reverse() : row)));

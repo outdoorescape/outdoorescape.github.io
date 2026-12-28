@@ -20,7 +20,7 @@ const T = (key, params) => tIn(props.code, key, params);
 const ins = computed(() => props.clue.instruction);
 const wording = computed(() => {
   const text = T(`sun.sheet.${ins.value.kind}`, ins.value);
-  return props.code === "en" ? text[0].toUpperCase() + text.slice(1) : text;
+  return props.code !== "he" ? text[0].toUpperCase() + text.slice(1) : text;
 });
 const picSize = computed(() => Math.min(props.w * 0.8, props.h * 0.48));
 

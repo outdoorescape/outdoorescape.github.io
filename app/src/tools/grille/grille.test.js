@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildGrille, makeNormalizer, touchingIds, revealOrder, visualColumns, wrapParagraph, PAPER } from "./grille.js";
-import { DEFAULTS } from "./defaults.js";
+import { DEFAULTS, defaultsFor } from "./defaults.js";
 
 function revealed(result) {
   return result.solution.map((c) => c.char).join("");
@@ -161,5 +161,28 @@ describe("windows that can't be kept apart", () => {
     const copied = buildGrille({ ...base, cover: `${DEFAULTS.cover} ${secret.replace(/ם/g, "מ")}` });
     expect(copied.problems.map((x) => x.code)).toContain("cover-has-secret");
     expect(buildGrille(DEFAULTS).problems.map((x) => x.code)).not.toContain("cover-has-secret");
+  });
+});
+
+describe("Spanish", () => {
+  it("builds the Spanish sample with no errors or warnings beyond the English one's", () => {
+    const es = defaultsFor("es");
+    expect(es.secret).toMatch(/está/);
+    const r = buildGrille(es);
+    expect(r.problems.filter((p) => p.level === "error")).toEqual([]);
+    const enCodes = buildGrille(defaultsFor("en")).problems.map((p) => p.code);
+    for (const p of r.problems) expect(enCodes).toContain(p.code);
+    expect(r.layout.fits).toBe(true);
+    expect(noTouching(r.solution)).toBe(true);
+  });
+
+  it("matches accented letters to their base letter, and keeps Ñ apart", () => {
+    const norm = makeNormalizer({});
+    expect(norm("á")).toBe("a");
+    expect(norm("Ü")).toBe("u");
+    expect(norm("Ñ")).toBe("ñ");
+    expect(norm("ñ")).not.toBe("n");
+    expect(buildGrille({ ...DEFAULTS, cover: "Una canción de cuna antigua y bella", secret: "cancion" }).problems.filter((p) => p.level === "error")).toEqual([]);
+    expect(buildGrille({ ...DEFAULTS, cover: "Una nana dulce", secret: "ñ" }).problems.map((p) => p.code)).toContain("missing-chars");
   });
 });

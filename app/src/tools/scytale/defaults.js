@@ -3,7 +3,7 @@
 import { EXAMPLE_MESSAGE } from "../exampleMessage.js";
 
 export const scytaleDefaults = (lang) => ({
-  message: EXAMPLE_MESSAGE[lang] ?? EXAMPLE_MESSAGE.he,
+  message: EXAMPLE_MESSAGE[lang] ?? EXAMPLE_MESSAGE.en,
   rodD: 30,
   stripW: 12,
   fontPt: 14,

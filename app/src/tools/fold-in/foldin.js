@@ -11,13 +11,22 @@
 
 const HEBREW = /[\u05D0-\u05EA]/;
 const LATIN = /[A-Za-z]/;
-const LETTERS = { he: [..."אבגדהוזחטיכלמנסעפצקרשת"], en: [..."ABCDEFGHIJKLMNOPRSTUW"] };
+// Filler letters: the common ones of each language (rare ones would stand out).
+const LETTERS = {
+  he: [..."אבגדהוזחטיכלמנסעפצקרשת"],
+  en: [..."ABCDEFGHIJKLMNOPRSTUW"],
+  es: [..."ABCDEFGHIJLMNÑOPRSTUVZ"],
+};
 
-/** "he" or "en", by which letters the text has more of. */
-export function detectScript(text) {
+/**
+ * "he" when the text has more Hebrew letters than Latin ones; otherwise "es"
+ * when it has Spanish accents or ñ, or the studio speaks Spanish; else "en".
+ */
+export function detectScript(text, ui = "en") {
   const he = (text.match(/[\u05D0-\u05EA]/g) || []).length;
-  const en = (text.match(/[A-Za-z]/g) || []).length;
-  return he > 0 && he >= en ? "he" : "en";
+  const en = (text.match(/[A-Za-z\u00C0-\u024F]/g) || []).length;
+  if (he > 0 && he >= en) return "he";
+  return /[ñáéíóúü¿¡]/i.test(text) || ui === "es" ? "es" : "en";
 }
 
 function random(seed) {
@@ -133,17 +142,18 @@ function fillerStream(cover, mode, script, rnd) {
 /**
  * Plan a fold-in.
  * settings: { secret, cover, cols, strip (0 = auto, a quarter of the line),
- *             maxRows, mode: "text" | "letters", seed, extraLines }
+ *             maxRows, mode: "text" | "letters", seed, extraLines, lang }
+ * lang: the studio's language, to tell Spanish from English in plain Latin text.
  * extraLines: lines of cover text only, split above and below the secret's
  * lines, so the block looks more like a page of text.
  * Returns { problems, rtl, script, cols, strip, rows, secretLines, firstSecret }
  * where rows[r] is the line's cells in reading order: [{ ch, outer }].
  */
-export function planFoldIn({ secret = "", cover = "", cols = 32, strip = 0, maxRows = 30, mode = "text", seed = 1, extraLines = 0 }) {
+export function planFoldIn({ secret = "", cover = "", cols = 32, strip = 0, maxRows = 30, mode = "text", seed = 1, extraLines = 0, lang = "en" }) {
   const problems = [];
   const text = secret.replace(/\s+/g, " ").trim();
   if (!text) return { problems: [{ level: "error", code: "no-message" }], rows: [] };
-  const script = detectScript(text);
+  const script = detectScript(text, lang);
   const rtl = script === "he";
   const s = strip > 0 ? Math.floor(strip) : Math.max(1, Math.round(cols / 4));
   if (cols - 2 * s < 4) return { problems: [{ level: "error", code: "fold-strip-wide", max: Math.floor((cols - 4) / 2) }], rows: [], rtl };

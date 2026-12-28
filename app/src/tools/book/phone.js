@@ -6,12 +6,12 @@
 // real book, the players use the book itself: the card is only the clues.
 // See play/PhoneCard.vue for the blocks.
 import "./messages.js";
-import { tIn } from "../../i18n.js";
+import { sheetLang, tIn } from "../../i18n.js";
 import { bookPages, letters, planBookCipher, tokenize } from "./book.js";
 import { SAMPLES } from "./defaults.js";
 
 export function bookCard(s, lang) {
-  const l0 = lang === "en" ? "en" : "he";
+  const l0 = SAMPLES[lang] ? lang : "he";
   const isBook = s.source === "book";
   const refBy = isBook ? "line" : s.refBy || "line";
   if (!isBook && refBy !== "paragraph") return null;
@@ -35,8 +35,11 @@ export function bookCard(s, lang) {
   });
   if (plan.problems.some((p) => p.level === "error")) return null;
 
-  const rtl = /[\u0590-\u05FF]/.test(isBook ? entries.map((e) => e.text).join(" ") : text);
-  const T = (key, params) => tIn(rtl ? "he" : "en", key, params);
+  const shown = isBook ? entries.map((e) => e.text).join(" ") : text;
+  const rtl = /[\u0590-\u05FF]/.test(shown);
+  // The sheet speaks the text's language (Hebrew, Spanish or English).
+  const sl = rtl ? "he" : sheetLang(shown, lang === "es" ? "es" : "en") === "es" ? "es" : "en";
+  const T = (key, params) => tIn(sl, key, params);
   const name = String(s.bookTitle || "").trim();
   const blocks = [];
   if (!isBook) {

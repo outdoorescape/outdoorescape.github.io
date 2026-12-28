@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { footballDefaults } from "./defaults.js";
+import { footballCard } from "./phone.js";
 import { codeScores, matchesOf, planLeague, solveTable, sortedTable, tableOf } from "./football.js";
 
 describe("league table", () => {
@@ -56,5 +58,22 @@ describe("league table", () => {
     expect(planLeague({ code: "123" }).problems[0].code).toBe("fb-odd");
     expect(planLeague({ code: "1234567" + "8", n: 3 }).problems.map((p) => p.code)).toContain("fb-too-long");
     expect(planLeague({ code: "1a" }).problems[0].code).toBe("fb-bad-digits");
+  });
+});
+
+describe("league table in Spanish", () => {
+  it("starts with Spanish team names and makes a Spanish, left-to-right phone card", () => {
+    const s = footballDefaults("es");
+    expect(s.names).toEqual(["Rojos", "Azules", "Verdes", "Amarillos"]);
+    const card = footballCard(s, "es");
+    expect(card.d).toBe("ltr");
+    expect(card.b[0].h).toBe("La clasificación");
+    expect(card.b.find((b) => b.t).t.h[0]).toBe("Equipo");
+    expect(card.b.find((b) => b.t).t.r.map((r) => r[0]).sort()).toEqual(["Azules", "Rojos", "Verdes"]);
+  });
+
+  it("uses the Spanish names on a card whose names were left empty", () => {
+    const card = footballCard({ message: "2130", teams: 3, names: [] }, "es");
+    expect(card.b.find((b) => b.m).m.flatMap((m) => [m.a, m.b]).every((x) => ["Rojos", "Azules", "Verdes"].includes(x))).toBe(true);
   });
 });

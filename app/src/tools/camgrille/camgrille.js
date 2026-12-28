@@ -4,19 +4,21 @@
 // on top that has windows only over those cells: the players line up the
 // mask's corner frames with the poster's corner squares and read the answer.
 // No paper grille to cut: the mask is in the phone (or, optionally, printed).
+import { alphabetOf, foldAccents } from "../../alphabets.js";
 
 export const MIN_SIZE = 5;
 export const MAX_SIZE = 9;
 export const MAX_LETTERS = 30;
 // The example message a new station starts with (the editor shows it, the
 // poster prints it, and the phone's mask uses it until it's changed).
-export const DEFAULT_MESSAGE = { he: "מתחת לספסל", en: "Under the bench" };
+export const DEFAULT_MESSAGE = { he: "מתחת לספסל", en: "Under the bench", es: "Bajo el banco" };
 // In cells: the white margin around the grid, and the corner squares in it.
 export const MARGIN = 0.7;
 export const MARK = 0.55;
 
-const HEBREW = [..."אבגדהוזחטיכלמנסעפצקרשת"];
-const LATIN = [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"];
+const HEBREW = [...alphabetOf("he")];
+const LATIN = [...alphabetOf("en")];
+const SPANISH = [...alphabetOf("es")];
 const DIGITS = [..."0123456789"];
 
 function mulberry32(a) {
@@ -29,13 +31,16 @@ function mulberry32(a) {
   };
 }
 
-/** The letters of the answer, in order: spaces and punctuation are left out. */
+/**
+ * The letters of the answer, in order: spaces and punctuation are left out,
+ * accents come off ("canción" → CANCION), Ñ stays a letter of its own.
+ */
 export function lettersOf(text) {
-  return [...String(text || "").toUpperCase()].filter((c) => /[\u05d0-\u05eaA-Z0-9]/.test(c));
+  return [...foldAccents(text).toUpperCase()].filter((c) => /[\u05d0-\u05eaA-ZÑ0-9]/.test(c));
 }
 
 export const isRtl = (text) =>
-  (String(text).match(/[\u05d0-\u05ea]/g) || []).length >= (String(text).match(/[A-Za-z]/g) || []).length;
+  (String(text).match(/[\u05d0-\u05ea]/g) || []).length >= (String(text).match(/[A-Za-z\u00C0-\u024F]/g) || []).length;
 
 /** The smallest grid that hides n letters among at least as many again. */
 export function autoSize(n) {
@@ -58,7 +63,7 @@ export function readingOrder(cells, size, rtl) {
  * letter printed in cell k, and windows are the answer's cells in reading
  * order (windows[j] holds letters[j]).
  */
-export function planCamGrille({ message = "", size = "auto", seed = 1 } = {}) {
+export function planCamGrille({ message = "", size = "auto", seed = 1, lang = "" } = {}) {
   const text = String(message).trim();
   const letters = lettersOf(text);
   if (!letters.length) return { problems: [{ level: "error", code: "cg-empty" }] };
@@ -81,7 +86,9 @@ export function planCamGrille({ message = "", size = "auto", seed = 1 } = {}) {
   }
   const windows = readingOrder(chosen, n, rtl);
 
-  const abc = letters.some((c) => /[\u05d0-\u05ea]/.test(c)) ? HEBREW : letters.some((c) => /[A-Z]/.test(c)) ? LATIN : DIGITS;
+  // Spanish filler (with Ñ) for a Spanish answer: one with Ñ, or the sheet's language.
+  const latin = lang === "es" || letters.includes("Ñ") ? SPANISH : LATIN;
+  const abc = letters.some((c) => /[\u05d0-\u05ea]/.test(c)) ? HEBREW : letters.some((c) => /[A-ZÑ]/.test(c)) ? latin : DIGITS;
   // Filler favours the answer's own letters a little, so they don't stand out.
   const pool = [...abc, ...letters.filter((c) => !/[ךםןףץ]/.test(c))];
   const grid = Array.from({ length: n * n }, () => pool[Math.floor(rng() * pool.length)]);

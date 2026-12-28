@@ -69,3 +69,18 @@ describe("crossword phone card", () => {
     expect(crosswordCard({ entries: "" }, "en")).toBeNull();
   });
 });
+
+describe("Spanish crossword phone card", () => {
+  it("speaks Spanish for the Spanish sample", () => {
+    const card = crosswordCard({ ...CROSSWORD_DEFAULTS.es, seed: 1 }, "es");
+    expect(card.d).toBe("ltr");
+    expect(card.b[0].h).toBe("Crucigrama");
+    expect(card.b.find((b) => b.h === "Horizontales")).toBeTruthy();
+    expect(card.b.at(-1)).toEqual({ fill: "Palabra secreta:", f: [5] });
+  });
+
+  it("starts from the Spanish sample in a Spanish game", () => {
+    const card = crosswordCard({}, "es");
+    expect(card.b.flatMap((b) => b.q || []).map((q) => q.x)).toContain("El barco del desierto (7)");
+  });
+});

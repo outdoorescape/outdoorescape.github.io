@@ -123,3 +123,43 @@ describe("fitCells", () => {
     expect(countRows(enc.words, 2, wide)).toBe(2);
   });
 });
+
+describe("Spanish", () => {
+  it("uses the 27-letter alphabet with Ñ", () => {
+    const es = cipherTable("numbers", "es").map((r) => r.plain).join("");
+    expect(es).toBe("ABCDEFGHIJKLMNÑOPQRSTUVWXYZ");
+    const plan = planCiphers({ message: "Niño", method: "numbers", ui: "es" });
+    expect(plan.script).toBe("es");
+    expect(plan.words[0].map((it) => it.code)).toEqual(["14", "9", "15", "16"]);
+    expect(plan.decoded).toBe("NIÑO");
+  });
+
+  it("folds accents for every cipher, so á, í, ó are cipher letters", () => {
+    for (const method of ["atbash", "albam", "caesar", "numbers", "gematria"]) {
+      const plan = planCiphers({ message: "Detrás de la cortina", method, shift: 3, ui: "es" });
+      expect(plan.unsupported).toEqual([]);
+      expect(plan.words.flat().every((it) => it.letter)).toBe(true);
+      expect(plan.decoded).toBe("DETRAS DE LA CORTINA");
+    }
+    expect(encodeText("Detrás", "atbash", 0, "es")).toBe("WVGIZH");
+  });
+
+  it("knows Spanish by its letters even when the studio speaks English", () => {
+    expect(planCiphers({ message: "La canción", method: "atbash" }).script).toBe("es");
+    expect(planCiphers({ message: "The song", method: "atbash" }).script).toBe("en");
+    expect(planCiphers({ message: "The song", method: "atbash", ui: "es" }).script).toBe("es");
+  });
+
+  it("Albam pairs halves around the middle N, and is its own inverse", () => {
+    const es = pairs("albam", "es");
+    expect([es.A, es.Ñ, es.M, es.Z, es.N]).toEqual(["Ñ", "A", "Z", "M", "N"]);
+    const text = "La llave está bajo la piedra grande";
+    expect(decodeText(encodeText(text, "albam", 0, "es"), "albam", 0, "es")).toBe("LA LLAVE ESTA BAJO LA PIEDRA GRANDE");
+  });
+
+  it("Caesar wraps around 27 letters", () => {
+    expect(encodeText("Zña", "caesar", 1, "es")).toBe("AOB");
+    const plan = planCiphers({ message: "hola", method: "caesar", shift: 27, ui: "es" });
+    expect(plan.problems.map((p) => p.code)).toContain("cc-shift-zero");
+  });
+});

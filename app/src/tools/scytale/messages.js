@@ -124,4 +124,65 @@ addMessages({
     "problem.rod-too-big": "The tube doesn't fit on the page. Use a real stick or a larger page.",
     "problem.rod-too-short": "The tube is shorter than the wound strip. Join two tubes or use a real stick.",
   },
+  es: {
+    "scytale.title": "Tira de escítala",
+    "scytale.intro":
+      "Una tira de papel con letras que parecen revueltas. Enrollada bien ceñida en un palo del grosor justo, el mensaje aparece en filas a lo largo del palo.",
+    "scytale.message": "Mensaje",
+    "scytale.rodD": "Diámetro del palo (mm)",
+    "scytale.rodHint": "Mide el palo, tubo o botella que será la clave",
+    "scytale.stripW": "Ancho de la tira (mm)",
+    "scytale.font": "Tamaño de letra (pt)",
+    "scytale.perTurn": "Letras por vuelta",
+    "scytale.auto": "auto",
+    "scytale.filler": "Relleno de la última fila",
+    "scytale.fillerRandom": "Letras al azar",
+    "scytale.fillerDots": "Puntos",
+    "scytale.keepSpaces": "Mantener los espacios entre palabras",
+    "scytale.markStart": "Marcar el inicio de la tira",
+    "scytale.rodTemplate": "Añadir una plantilla para un tubo de papel del diámetro justo",
+    "scytale.answerKey": "Añadir una hoja de soluciones con instrucciones para quien dirige",
+    "scytale.phone": "📱 En el juego del móvil: una tira en un palo en la pantalla",
+    "scytale.phoneHint": "Esta estación del juego del móvil muestra un palo y una tira: se elige el grosor del palo y se gira para leer, en lugar de las hojas para imprimir. Sin esta opción, el móvil muestra también las hojas, y la tira se recorta y se enrolla en un palo de verdad.",
+    "scytale.paper": "Tamaño de papel",
+    "scytale.seed": "Disposición n.º",
+    "scytale.summary": ({ perTurn, turns, length, pieces }) =>
+      `${perTurn} ${perTurn === 1 ? "letra" : "letras"} por vuelta, ${turns} ${turns === 1 ? "vuelta" : "vueltas"}. Largo de la tira: ${Math.round(length / 10)} cm (${pieces} ${pieces === 1 ? "trozo" : "trozos"} para unir).`,
+    "scytale.tolerance": ({ min, max }) => `El mensaje se lee en un palo de ${String(min).replace(".", ",")} a ${String(max).replace(".", ",")} mm de diámetro.`,
+    "scytale.printTip":
+      "Recorta los trozos por las líneas y pégalos con celo uno tras otro por orden de número, sin solaparlos. Imprime a escala 100 %.",
+    "scytale.pageStrip": ({ n, total }) => `Tira, hoja ${n} de ${total}`,
+    "scytale.pageRod": "Plantilla del tubo",
+    "scytale.pageKey": "Soluciones",
+
+    "scytale.sheet.start": "INICIO",
+    "scytale.sheet.piece": ({ n }) => `trozo ${n}`,
+    "scytale.sheet.joinNext": ({ n }) => `unir al trozo ${n}`,
+    "scytale.sheet.rodTitle": ({ d }) => `Tubo de ${d} mm de diámetro`,
+    "scytale.sheet.rodHow": "Recortad, enrollad en forma de tubo y pegad la pestaña bajo el otro borde. Mejor en cartulina.",
+    "scytale.sheet.glue": "pegar",
+    "scytale.sheet.keyTitle": "Escítala – soluciones",
+    "scytale.sheet.message": "Mensaje:",
+    "scytale.sheet.specs": ({ d, min, max, w, perTurn, turns }) =>
+      `Palo de ${d} mm de diámetro (funciona de ${min} a ${max} mm). Tira de ${w} mm de ancho, ${perTurn} ${perTurn === 1 ? "letra" : "letras"} por vuelta, ${turns} ${turns === 1 ? "vuelta" : "vueltas"}.`,
+    "scytale.sheet.how":
+      "Cómo enrollar: sujetad el palo en horizontal. Poned el inicio de la tira en el extremo derecho del palo, con las letras derechas y hacia vosotros. Enrollad la tira alrededor del palo, cada vuelta pegada a la anterior y avanzando hacia la izquierda, sin huecos ni solapes. Luego girad el palo y leed cada fila de derecha a izquierda.",
+    "scytale.sheet.howLtr":
+      "Cómo enrollar: sujetad el palo en horizontal. Poned el inicio de la tira en el extremo izquierdo del palo, con las letras derechas y hacia vosotros. Enrollad la tira alrededor del palo, cada vuelta pegada a la anterior y avanzando hacia la derecha, sin huecos ni solapes. Luego girad el palo y leed cada fila de izquierda a derecha.",
+    "scytale.sheet.grid": "El mensaje en el palo (una línea por cada fila alrededor del palo, en gris el relleno):",
+
+    "problem.bad-rod": "Escribe el diámetro del palo.",
+    "problem.bad-strip": "Escribe el ancho de la tira.",
+    "problem.strip-too-wide": ({ maxW }) =>
+      `La tira es demasiado ancha para este palo y no se enrollará bien; usa como mucho ${maxW} mm.`,
+    "problem.font-wider-than-strip": "Las letras son casi tan anchas como la tira. Usa una tira más ancha o letras más pequeñas.",
+    "problem.crowded": ({ maxPerTurn }) =>
+      `Demasiadas letras por vuelta; se solaparán. Con este tamaño de letra el máximo es ${maxPerTurn}.`,
+    "problem.one-turn": "Todo el mensaje cabe en una vuelta, así que la tira se lee sin palo. Usa un mensaje más largo o menos letras por vuelta.",
+    "problem.tight-tolerance": ({ tolerance }) =>
+      `El palo tiene que ser muy exacto (±${tolerance.toFixed(1).replace(".", ",")} mm). Usa un mensaje más corto, más letras por vuelta o imprime la plantilla del tubo.`,
+    "problem.many-fillers": ({ fillers }) => `Se han añadido ${fillers} ${fillers === 1 ? "letra" : "letras"} de relleno. Prueba con otro número de letras por vuelta.`,
+    "problem.rod-too-big": "El tubo no cabe en la hoja. Usa un palo de verdad o una hoja más grande.",
+    "problem.rod-too-short": "El tubo es más corto que la tira enrollada. Une dos tubos o usa un palo de verdad.",
+  },
 });

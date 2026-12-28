@@ -46,4 +46,17 @@ describe("lock code", () => {
     expect(r.problems).toEqual([{ level: "warning", code: "lc-length", got: 4, want: 3 }]);
     expect(convert("", {}).problems[0].level).toBe("error");
   });
+
+  it("reads Spanish with Ñ as a letter of its own and accents taken off", () => {
+    expect(lettersOf("Canción ñu")).toEqual([[..."CANCION"], ["Ñ", "U"]]);
+    const r = convert("MONTAÑA", { method: "position" });
+    expect(r.script).toBe("es");
+    expect(r.code).toBe("131614211151");
+    expect(convert("Ñ", { method: "keypad" }).code).toBe("6");
+    // O is 16th in Spanish, 15th in English.
+    expect(convert("canción", { method: "position" }).steps.map((x) => x.value)).toEqual(["3", "1", "14", "3", "9", "16", "14"]);
+    expect(convert("SOL", { method: "position" }).code).toBe("191512");
+    expect(convert("SOL", { method: "position", latin: "es" }).code).toBe("201612");
+    expect(convert("canción", { method: "position", latin: "en" }).steps[5].value).toBe("15");
+  });
 });

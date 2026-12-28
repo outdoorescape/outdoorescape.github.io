@@ -9,6 +9,7 @@ import { mulberry32 } from "../lettermaze/maze.js";
 export const TEAM_NAMES = {
   he: ["אדומים", "כחולים", "ירוקים", "צהובים"],
   en: ["Reds", "Blues", "Greens", "Yellows"],
+  es: ["Rojos", "Azules", "Verdes", "Amarillos"],
 };
 
 export const WIN = 3;

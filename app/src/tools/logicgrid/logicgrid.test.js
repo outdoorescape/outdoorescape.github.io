@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { logicGridDefaults } from "./defaults.js";
 import { clueText, countSolutions, decode, encode, gridBlocks, holds, makeSpace, parseCategories, planLogicGrid, solveAll } from "./logicgrid.js";
 
 const HE = `מטפסים: נועה, איתי, מאיה, עומר
@@ -111,6 +112,27 @@ describe("clueText", () => {
     expect(clueText({ type: "either", a: [0, 2], b: [2, 1], c: [2, 3] }, heCats, "he")).toBe("כחול או צהוב – אחד מהם הולך יחד עם מאיה.");
     expect(clueText({ type: "before", a: [0, 3], b: [2, 2] }, heCats, "he", 3)).toBe("לפי שעת יציאה: עומר לפני ירוק.");
     expect(clueText({ type: "next", a: [1, 0], b: [0, 0] }, heCats, "he", 3)).toBe("לפי שעת יציאה: רכס הגמל מיד אחרי נועה.");
+  });
+});
+
+describe("Spanish", () => {
+  const ES = logicGridDefaults("es").categories;
+  for (const level of ["easy", "medium", "hard"]) {
+    it(`plans the Spanish sample with one solution (${level})`, () => {
+      const plan = planLogicGrid({ categories: ES, ordered: 3, level, answer: "code", seed: 1 });
+      expect(plan.problems).toEqual([]);
+      expect(plan.rtl).toBe(false);
+      expect(solveAll(makeSpace(plan.m, plan.n, plan.ordered), plan.clues)).toEqual([plan.index]);
+      expect(plan.clues.every((c) => c.text.es && !/undefined/.test(c.text.es))).toBe(true);
+    });
+  }
+  it("writes every clue type in Spanish", () => {
+    const cats = parseCategories(ES);
+    expect(clueText({ type: "same", a: [0, 0], b: [2, 0] }, cats, "es")).toBe("Lucía va con Rojo.");
+    expect(clueText({ type: "not", a: [0, 1], b: [1, 0] }, cats, "es")).toBe("Mateo no va con Cresta del Cóndor.");
+    expect(clueText({ type: "either", a: [0, 2], b: [2, 1], c: [2, 3] }, cats, "es")).toBe("Sofía va con Azul o con Amarillo.");
+    expect(clueText({ type: "before", a: [0, 3], b: [2, 2] }, cats, "es", 3)).toBe("Por hora de salida: Diego va antes que Verde.");
+    expect(clueText({ type: "next", a: [1, 0], b: [0, 0] }, cats, "es", 3)).toBe("Por hora de salida: Cresta del Cóndor va justo después de Lucía.");
   });
 });
 

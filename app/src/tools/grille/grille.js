@@ -10,6 +10,7 @@
 //         computed here).
 
 import { PAPER, PT_TO_MM, sheetGeometry } from "../../print/paper.js";
+import { foldAccents } from "../../alphabets.js";
 
 export { PAPER, PT_TO_MM };
 
@@ -34,6 +35,9 @@ export function makeNormalizer({ finals = true, caseFold = true } = {}) {
   return (ch) => {
     let c = ch;
     if (finals && FINALS[c]) c = FINALS[c];
+    // An accent or diaeresis matches its base letter (á→a, ü→u); Ñ stays a
+    // letter of its own, as in Spanish.
+    if (c >= "\u00C0" && c <= "\u024F") c = foldAccents(c);
     if (caseFold) c = c.toLowerCase();
     return c;
   };

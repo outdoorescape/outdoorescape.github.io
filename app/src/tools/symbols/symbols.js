@@ -1,6 +1,7 @@
 // Symbol cipher: every letter is drawn as a symbol. Symbols are described in
 // a unit square (0..1) so they can be drawn at any size.
-import { ALPHABETS, alphabetFor } from "../wheel/wheel.js";
+import { alphabetFor } from "../wheel/wheel.js";
+import { alphabetOf, foldAccents } from "../../alphabets.js";
 import { markRow, messageWords, rowBreaks } from "../../print/rows.js";
 
 const FINALS = { ך: "כ", ם: "מ", ן: "נ", ף: "פ", ץ: "צ" };
@@ -19,7 +20,8 @@ function mulberry32(seed) {
 /**
  * Pigpen: a tic-tac-toe grid (9 cells), the same with dots (9), an X
  * (4 parts) and the X with dots (4) — 26 symbols. Each symbol is the outline
- * of its cell. Hebrew uses the first 22.
+ * of its cell. Hebrew uses the first 22. Spanish's 27 letters don't fit: its
+ * Ñ stays a letter (planSymbols warns), unless the set has room (shapes).
  */
 export function pigpen() {
   const out = [];
@@ -66,7 +68,7 @@ export const SETS = { pigpen, shapes };
  * random (seeded) order so the code can't be read from general knowledge.
  */
 export function makeKey(name, set, shuffle, seed) {
-  const letters = ALPHABETS[name];
+  const letters = [...alphabetOf(name)];
   const symbols = SETS[set]().slice(0, letters.length);
   const order = symbols.map((_, i) => i);
   if (shuffle) {
@@ -85,7 +87,8 @@ export function encodeMessage(text, key, name) {
   return messageWords(text).map(({ text: word, br }) =>
     markRow(
       [...word].map((ch) => {
-        let c = name === "he" ? FINALS[ch] || ch : ch.toUpperCase();
+        // Accents come off (á → A), Ñ stays: it's in the Spanish key, or left as it is.
+        let c = name === "he" ? FINALS[ch] || ch : foldAccents(ch).toUpperCase();
         return byLetter.has(c) ? { letter: c, symbol: byLetter.get(c) } : { char: ch };
       }),
       br,
@@ -96,7 +99,9 @@ export function encodeMessage(text, key, name) {
 export function planSymbols({ message = "", set = "pigpen", shuffle = false, seed = 1 }) {
   const text = message.trim();
   if (!text) return { problems: [{ level: "error", code: "no-message" }] };
-  const name = alphabetFor(text);
+  // Spanish (with its Ñ) when the message has an Ñ and the set has a symbol for every letter.
+  let name = alphabetFor(text);
+  if (name === "en" && /ñ/i.test(text) && SETS[set]().length >= alphabetOf("es").length) name = "es";
   const key = makeKey(name, set, shuffle, seed);
   const words = encodeMessage(text, key, name);
   const plain = [...new Set(words.flat().filter((tk) => tk.char && /\p{L}/u.test(tk.char)).map((tk) => tk.char))];

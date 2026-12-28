@@ -5,6 +5,8 @@
 // read the book, so it checks what it can: that the organiser's answers do
 // spell the word and make the code.
 
+import { foldAccents } from "../../alphabets.js";
+
 const LETTER = /[\p{L}\p{N}]/u;
 
 /** "page | question | answer" lines; the page may be left out. */
@@ -24,14 +26,15 @@ export function readQuestions(text) {
 // Hebrew final letters count as their ordinary forms (a word's first letter is never final).
 const FINALS = { ך: "כ", ם: "מ", ן: "נ", ף: "פ", ץ: "צ" };
 const TO_FINAL = Object.fromEntries(Object.entries(FINALS).map(([f, o]) => [o, f]));
+// Spanish accents don't matter (Ñ stays a letter of its own).
 const norm = (s) =>
-  String(s || "")
+  foldAccents(s)
     .toLocaleUpperCase()
     .replace(/[^\p{L}\p{N}]/gu, "")
     .replace(/[ךםןףץ]/g, (c) => FINALS[c]);
 /** The word as it is written: a Hebrew word ends in its final letter. */
 const written = (w) => w.replace(/[כמנפצ]$/, (c) => TO_FINAL[c]);
-const firstOf = (answer) => [...String(answer || "")].find((c) => LETTER.test(c))?.toLocaleUpperCase() || "";
+const firstOf = (answer) => [...foldAccents(answer)].find((c) => LETTER.test(c))?.toLocaleUpperCase() || "";
 
 /** Blanks for an answer: one per letter or digit, words kept apart. */
 export const blanks = (answer) =>

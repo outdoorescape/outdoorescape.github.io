@@ -76,3 +76,22 @@ describe("a real book", () => {
     expect(clues.map((w) => w[0].ref)).toEqual([[42, 1, 6], [41, 2, 3]]);
   });
 });
+
+describe("Spanish", () => {
+  it("drops accents and keeps Ñ when matching", () => {
+    expect(letters("Él,").join("")).toBe("EL");
+    expect(letters("mañana").join("")).toBe("MAÑANA");
+  });
+
+  it("finds every word of the Spanish sample message in its text", async () => {
+    const { SAMPLES } = await import("./defaults.js");
+    const pages = layoutText(tokenize(SAMPLES.es.text), opts(50, 12));
+    // (Like the English and Hebrew samples, it is meant for whole words; letters work too.)
+    for (const unit of ["words", "letters"]) {
+      for (const refBy of ["line", "paragraph"]) {
+        const plan = planBookCipher({ pages, message: SAMPLES.es.message, unit, refBy, seed: 2 });
+        expect(plan.problems).toEqual([]);
+      }
+    }
+  });
+});

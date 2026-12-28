@@ -4,20 +4,15 @@ import "./messages.js";
 import PrintSheet from "../../components/PrintSheet.vue";
 import { useToolSettings } from "../../composables/useToolSettings.js";
 import SettingsHistory from "../../components/SettingsHistory.vue";
-import { lang, t, tIn } from "../../i18n.js";
+import { lang, sheetLang, t, tIn } from "../../i18n.js";
 import { mm, PAPER, PT_TO_MM, sheetGeometry, usePageSize } from "../../print/paper.js";
-import { LEVELS, MODES, planTrickText, TILT, tiltBands } from "./tricktext.js";
+import { LEVELS, MODES, planTrickText, TILT, tiltBands, TRICKTEXT_DEFAULTS as DEFAULTS } from "./tricktext.js";
 
 // In an event, each station keeps its own settings under its own key.
 const props = defineProps({ settingsKey: { type: String, default: "" } });
 
-const DEFAULTS = {
-  he: { message: "מתחת\nלספסל" },
-  en: { message: "UNDER\nTHE BENCH" },
-};
-
 const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.trick-text.v1", () => ({
-  ...DEFAULTS[lang.value],
+  ...(DEFAULTS[lang.value] || DEFAULTS.en),
   mode: "tilt",
   level: "medium",
   hint: "gentle",
@@ -33,7 +28,9 @@ const tilt = computed(() => TILT[input.level] || TILT.easy);
 const ok = computed(() => !plan.value.problems.some((p) => p.level === "error"));
 const rtl = computed(() => /[\u0590-\u05FF]/.test(input.message) || (!input.message && lang.value === "he"));
 const sheetDir = computed(() => (rtl.value ? "rtl" : "ltr"));
-const sheetT = (key, params) => tIn(rtl.value ? "he" : "en", key, params);
+// The sheet speaks the message's language (Hebrew, Spanish or English).
+const msgLang = computed(() => (rtl.value ? "he" : sheetLang(input.message, lang.value === "es" ? "es" : "en") === "es" ? "es" : "en"));
+const sheetT = (key, params) => tIn(msgLang.value, key, params);
 
 const frame = computed(() => sheetGeometry(input.paper));
 const layout = computed(() => {

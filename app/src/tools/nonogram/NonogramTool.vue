@@ -25,7 +25,7 @@ const cols = computed(() => clamp(input.cols, 3, 30, 26));
 
 // The letters are drawn in the site's font: draw again once it has loaded.
 const fontReady = ref(0);
-document.fonts?.load?.('800 100px "Heebo"', "אבג abc 123").then(() => fontReady.value++);
+document.fonts?.load?.('800 100px "Heebo"', "אבג abc ñá 123").then(() => fontReady.value++);
 const picture = computed(() =>
   input.source === "draw"
     ? textToPicture(input.drawing, rows.value, cols.value)
@@ -35,7 +35,7 @@ const plan = computed(() => planNonogram(picture.value, { seed: Math.max(1, pars
 const ok = computed(() => !plan.value.problems.some((p) => p.level === "error"));
 const rtl = computed(() => lang.value === "he");
 const sheetDir = computed(() => (rtl.value ? "rtl" : "ltr"));
-const sheetT = (key, params) => tIn(rtl.value ? "he" : "en", key, params);
+const sheetT = (key, params) => tIn(lang.value === "es" ? "es" : rtl.value ? "he" : "en", key, params);
 
 // Hand drawing: start from the current picture.
 function editByHand() {

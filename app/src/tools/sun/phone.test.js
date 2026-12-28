@@ -1,6 +1,8 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { sunCard } from "./phone.js";
+import { sunDefaults } from "./defaults.js";
+import { tIn } from "../../i18n.js";
 
 const clue = (time, bearing, distance, notes) => ({ time, mode: "bearing", bearing, distance, notes });
 const en = {
@@ -45,6 +47,22 @@ describe("sun phone card", () => {
     const card = sunCard({ date: "2026-06-21" }, "he");
     expect(card.d).toBe("rtl");
     expect(card.b.filter((b) => b.fig)).toHaveLength(3);
+  });
+
+  it("speaks Spanish for the Spanish defaults", () => {
+    const card = sunCard({ ...sunDefaults("es"), date: "2026-03-15", utcOffset: 2 }, "es");
+    expect(card.d).toBe("ltr");
+    expect(card.b[0].h).toBe("Seguid vuestra sombra");
+    expect(card.b[1].p).toMatch(/^Pista 1 · A las .*09:30/);
+    expect(card.b[3].p).toMatch(/^(Caminad|Mirad|Dad) /);
+    expect(card.b.filter((b) => / pasos$/.test(b.p || ""))).toHaveLength(3);
+    expect(card.b.some((b) => b.p === "hasta el árbol solitario")).toBe(true);
+  });
+
+  it("dates the Spanish answer key in words", () => {
+    expect(tIn("es", "sun.sheet.keyPlace", { pos: "1, 2", date: "\u20662026-12-27\u2069", offset: "+1" })).toBe(
+      "Ubicación 1, 2 · fecha \u206627 de diciembre de 2026\u2069 · UTC +1",
+    );
   });
 
   it("never holds the bearings or the sun's position", () => {

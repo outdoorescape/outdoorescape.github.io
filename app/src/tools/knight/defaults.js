@@ -4,6 +4,7 @@
 const SAMPLES = {
   he: { message: "מתחת לסלע" },
   en: { message: "Under the rock" },
+  es: { message: "Bajo la roca" },
 };
 
 export const knightDefaults = (lang) => ({

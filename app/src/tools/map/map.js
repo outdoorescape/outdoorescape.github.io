@@ -1,6 +1,7 @@
 // Coordinate map: a labelled grid (optionally over a picture) with the
 // message's letters in random cells among decoy letters. A clue sheet lists
 // the coordinates in order; reading the letters there spells the message.
+import { alphabetOf } from "../../alphabets.js";
 
 function mulberry32(seed) {
   let a = seed >>> 0;
@@ -15,8 +16,8 @@ function mulberry32(seed) {
 
 const HEBREW = /[\u0590-\u05FF]/;
 const LETTERS = {
-  he: [..."אבגדהוזחטיכלמנסעפצקרשת"],
-  en: [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"],
+  he: [...alphabetOf("he")],
+  en: [...alphabetOf("en")],
 };
 
 /** Labels for n columns: latin (A, B, … Z, AA, AB, …), hebrew (א … ת) or numbers. */
@@ -39,8 +40,12 @@ export function coordinate(kind, col, row) {
  * fill: full (every cell has a letter) | half (about half the free cells) | none (message only).
  * reuse: a repeated letter may point to the same cell.
  * labels: latin | hebrew | numbers (columns; rows are always numbered).
+ * lang: the language the message is written in, for the decoys and the
+ * printed words: he for Hebrew letters; es for Spanish (its Ñ kept as a
+ * letter, and among the decoys); else en. Given as "es" by the tool when the
+ * message reads as Spanish; a message with an Ñ is Spanish anyway.
  */
-export function planMap({ message = "", rows = 8, cols = 8, fill = "full", reuse = false, labels = "latin", seed = 1 }) {
+export function planMap({ message = "", rows = 8, cols = 8, fill = "full", reuse = false, labels = "latin", seed = 1, lang = "" }) {
   const problems = [];
   rows = Math.max(2, Math.min(26, parseInt(rows, 10) || 8));
   cols = Math.max(2, Math.min(26, parseInt(cols, 10) || 8));
@@ -51,13 +56,15 @@ export function planMap({ message = "", rows = 8, cols = 8, fill = "full", reuse
   const words = message
     .trim()
     .split(/\s+/)
-    .map((w) => [...w.normalize("NFD").replace(/\p{M}/gu, "").toLocaleUpperCase("en")].filter((ch) => /[\p{L}\p{N}]/u.test(ch)))
+    // Accents come off (é → E), but Ñ is a letter of its own in Spanish.
+    .map((w) => [...w.replace(/ñ/gi, "\u0001").normalize("NFD").replace(/\p{M}/gu, "").toLocaleUpperCase("en").replace(/\u0001/g, "Ñ")].filter((ch) => /[\p{L}\p{N}]/u.test(ch)))
     .filter((w) => w.length);
   if (!words.length) {
     problems.push({ level: "error", code: "no-message" });
     return { problems };
   }
   const rtl = HEBREW.test(message);
+  const code = rtl ? "he" : lang === "es" || words.some((w) => w.includes("Ñ")) ? "es" : "en";
   const rng = mulberry32(seed * 7919);
   const letters = words.flat();
   const grid = Array.from({ length: rows }, () => Array(cols).fill(null));
@@ -88,7 +95,7 @@ export function planMap({ message = "", rows = 8, cols = 8, fill = "full", reuse
   );
 
   // Decoys: letters of the message's script, and digits if the message has any.
-  const pool = [...LETTERS[rtl ? "he" : "en"], ...(letters.some((ch) => /\d/.test(ch)) ? [..."0123456789"] : [])];
+  const pool = [...alphabetOf(code), ...(letters.some((ch) => /\d/.test(ch)) ? [..."0123456789"] : [])];
   for (const [r, c] of cells.slice(next)) {
     if (fill === "none" || (fill === "half" && rng() < 0.5)) continue;
     grid[r][c] = pool[Math.floor(rng() * pool.length)];
@@ -98,5 +105,5 @@ export function planMap({ message = "", rows = 8, cols = 8, fill = "full", reuse
   // Too few decoys make the message's cells stand out.
   const shown = grid.flat().filter(Boolean).length;
   if (fill !== "none" && shown < letters.length * 2) problems.push({ level: "warning", code: "map-few-decoys" });
-  return { problems, rows, cols, grid, rtl, clues, labels: columnLabels(labels, cols), labelKind: labels };
+  return { problems, rows, cols, grid, rtl, lang: code, clues, labels: columnLabels(labels, cols), labelKind: labels };
 }

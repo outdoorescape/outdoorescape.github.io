@@ -54,6 +54,12 @@ describe("sudoku phone card", () => {
     expect(gridOf(card).g).toEqual(ltrRows.map((r) => [...r].reverse()));
   });
 
+  it("speaks Spanish left to right in Spanish", () => {
+    const card = numberPuzzleCard(en, "es");
+    expect(card.d).toBe("ltr");
+    expect(card.b[1].p).toContain("Rellenad la cuadrícula");
+  });
+
   it("leaves out the instructions when they aren't printed, but says how to read the code", () => {
     const card = numberPuzzleCard({ ...en, instructions: false }, "en");
     expect(card.b[1].p).toBe("The digits in the lettered squares, in letter order, are the code.");

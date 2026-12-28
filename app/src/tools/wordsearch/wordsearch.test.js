@@ -58,3 +58,37 @@ describe("readingOrder", () => {
     expect(readingOrder(2, 2, true)).toEqual([[0, 1], [0, 0], [1, 1], [1, 0]]);
   });
 });
+
+describe("Spanish", () => {
+  it("drops accents and keeps Ñ", () => {
+    expect(normalize("Escorpión").join("")).toBe("ESCORPION");
+    expect(normalize("Niño").join("")).toBe("NIÑO");
+  });
+
+  it("hides the Spanish sample and leaves its message", async () => {
+    const { WORDSEARCH_DEFAULTS } = await import("./wordsearch.js");
+    for (const level of ["easy", "medium", "hard"]) {
+      const plan = planWordSearch({ ...WORDSEARCH_DEFAULTS.es, level, seed: 1, ui: "es" });
+      expect(plan.problems).toEqual([]);
+      expect(plan.lang).toBe("es");
+      expect(leftover(plan)).toBe("ELCODIGOESSIETE");
+    }
+  });
+
+  it("fills free cells from the Spanish alphabet, Ñ included", () => {
+    const letters = new Set();
+    for (let seed = 1; seed <= 30; seed++) {
+      const plan = planWordSearch({ words: "CASA\nPERRO\nGATO\nMESA\nSILLA", seed, ui: "es" });
+      expect(plan.problems).toEqual([]);
+      plan.freeCells.forEach(([r, c]) => letters.add(plan.grid[r][c]));
+    }
+    expect(letters.has("Ñ")).toBe(true);
+    const en = new Set();
+    for (let seed = 1; seed <= 30; seed++) {
+      const plan = planWordSearch({ words: "HOUSE\nTABLE\nCHAIR\nDOOR\nLAMP", seed });
+      expect(plan.problems).toEqual([]);
+      plan.freeCells.forEach(([r, c]) => en.add(plan.grid[r][c]));
+    }
+    expect(en.has("Ñ")).toBe(false);
+  });
+});

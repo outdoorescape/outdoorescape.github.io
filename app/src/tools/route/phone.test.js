@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { routeCard } from "./phone.js";
+import { routeDefaults } from "./defaults.js";
 
 const legs = [
   { from: "Car park", to: "Turtle rock", mode: "coords", fromCoord: "29.78700, 34.99020", toCoord: "29.78812, 34.98935", notes: "Follow the blue-marked trail.", hidden: [], clues: {} },
@@ -44,5 +45,16 @@ describe("route phone card", () => {
     expect(routeCard({ legs: [{ ...legs[0], toCoord: "nowhere" }] }, "en")).toBeNull();
     expect(routeCard({ legs, showBearing: false }, "en")).toBeNull();
     expect(routeCard({ legs, showBearing: false, showRose: false }, "en")).not.toBeNull();
+  });
+
+  it("prints the Spanish sample in Spanish, left to right, with the dial's letters", () => {
+    const card = routeCard(routeDefaults("es"), "es");
+    expect(card.d).toBe("ltr");
+    expect(card.b[0].h).toBe("Tarjeta de ruta · Tramo 1");
+    expect(card.b[1]).toEqual({ p: "Aparcamiento → Roca tortuga", b: 1 });
+    // Leg 3: 200° true, 196° magnetic: SSO in Spanish, SSW on the compass.
+    const third = card.b.slice(card.b.findLastIndex((b) => b.hr));
+    expect(third.some((b) => b.p?.startsWith("Rumbo (magnético)") && b.p.includes("SSO · SSW"))).toBe(true);
+    expect(third.some((b) => b.p === "Distancia: 86 pasos · 60 m")).toBe(true);
   });
 });

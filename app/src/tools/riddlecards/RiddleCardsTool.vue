@@ -5,7 +5,7 @@ import PrintSheet from "../../components/PrintSheet.vue";
 import { useToolSettings } from "../../composables/useToolSettings.js";
 import PhoneOption from "../../components/PhoneOption.vue";
 import SettingsHistory from "../../components/SettingsHistory.vue";
-import { lang, t, tIn } from "../../i18n.js";
+import { lang, sheetLang, t, tIn } from "../../i18n.js";
 import { mm, PT_TO_MM, sheetGeometry, usePageSize } from "../../print/paper.js";
 import { fitMessage } from "../../print/fitText.js";
 import { ARROWS, EMOJI, moveCard, planCards } from "./riddlecards.js";
@@ -36,9 +36,10 @@ const ok = computed(() => !problems.value.some((p) => p.level === "error"));
 const frame = computed(() => sheetGeometry("A6", input.landscape));
 const keyFrame = computed(() => sheetGeometry("A4"));
 const allText = computed(() => plan.value.cards.map((c) => c.text).join(" ") + input.title);
-const rtl = computed(() => (allText.value.trim() ? /[\u0590-\u05FF]/.test(allText.value) : lang.value === "he"));
+const sheetCode = computed(() => (allText.value.trim() && /[\u0590-\u05FF]/.test(allText.value) ? "he" : sheetLang(allText.value, lang.value)));
+const rtl = computed(() => sheetCode.value === "he");
 const sheetDir = computed(() => (rtl.value ? "rtl" : "ltr"));
-const sheetT = (key, params) => tIn(rtl.value ? "he" : "en", key, params);
+const sheetT = (key, params) => tIn(sheetCode.value, key, params);
 
 // Each card: a band at the top for the number and the icon, the riddle as
 // large as fits in the rest.

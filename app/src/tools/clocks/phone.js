@@ -7,7 +7,7 @@ import { tIn } from "../../i18n.js";
 import { planClocks } from "./clocks.js";
 
 export function clocksCard(s, lang) {
-  const l = lang === "en" ? "en" : "he";
+  const l = lang === "en" || lang === "es" ? lang : "he";
   const T = (key, params) => tIn(l, key, params);
   const read = s.read || "hour";
   const level = s.level || "medium";

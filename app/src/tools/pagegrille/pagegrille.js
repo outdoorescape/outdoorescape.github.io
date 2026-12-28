@@ -6,6 +6,7 @@
 // size, to lay on the real page.
 
 import { PAPER, sheetGeometry } from "../../print/paper.js";
+import { foldAccents } from "../../alphabets.js";
 
 // --- Straightening the photo ---------------------------------------------
 
@@ -101,10 +102,11 @@ export function readScale(widthMm, heightMm, maxPixels = 3.2e6) {
 const FINALS = { ך: "כ", ם: "מ", ן: "נ", ף: "פ", ץ: "צ" };
 const LETTER = /[\p{L}\p{N}]/u;
 
-/** A letter as compared with the message's: final letters and case folded when asked. */
+/** A letter as compared with the message's: final letters and case folded when asked; accents always (á → a, Ñ kept). */
 export function fold(ch, { finals = true, caseFold = true } = {}) {
   let c = ch;
   if (finals && FINALS[c]) c = FINALS[c];
+  if (c >= "\u00C0" && c <= "\u024F") c = foldAccents(c);
   if (caseFold) c = c.toLowerCase();
   return c;
 }

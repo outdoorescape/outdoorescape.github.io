@@ -5,7 +5,7 @@ import PrintSheet from "../../components/PrintSheet.vue";
 import RedNoiseArea from "./RedNoiseArea.vue";
 import { useToolSettings } from "../../composables/useToolSettings.js";
 import SettingsHistory from "../../components/SettingsHistory.vue";
-import { lang, t, tIn } from "../../i18n.js";
+import { lang, sheetLang, t, tIn } from "../../i18n.js";
 import { mm, PAPER, sheetGeometry, usePageSize } from "../../print/paper.js";
 import { MESSAGE_COLORS, planRedFilter } from "./redfilter.js";
 
@@ -15,10 +15,11 @@ const props = defineProps({ settingsKey: { type: String, default: "" } });
 const DEFAULTS = {
   he: { message: "המפתח מתחת לסלע הפטרייה" },
   en: { message: "The key is under the mushroom rock" },
+  es: { message: "La llave está bajo la roca de la seta" },
 };
 
 const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.redfilter.v1", () => ({
-  ...DEFAULTS[lang.value],
+  ...(DEFAULTS[lang.value] || DEFAULTS.en),
   shade: "light",
   density: "medium",
   kinds: "both",
@@ -33,7 +34,7 @@ const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.
 
 usePageSize(() => s.paper);
 
-const plan = computed(() => planRedFilter(input));
+const plan = computed(() => planRedFilter({ ...input, lang: sheetLang(input.message, lang.value) }));
 const ok = computed(() => !plan.value.problems.length);
 const frame = computed(() => sheetGeometry(input.paper));
 const seed = computed(() => Math.max(1, parseInt(input.seed, 10) || 1));
@@ -44,7 +45,7 @@ const area = computed(() => ({
   h: frame.value.frameH - 2 * frame.value.mark - 4,
 }));
 const sheetDir = computed(() => (plan.value.rtl ? "rtl" : "ltr"));
-const sheetT = (key, params) => tIn(plan.value.rtl ? "he" : "en", key, params);
+const sheetT = (key, params) => tIn(plan.value.lang, key, params);
 const titleMm = computed(() => frame.value.titlePt * 0.3528 * 1.9);
 const shades = ["light", "medium", "dark"];
 const sample = computed(() => plan.value.text?.split(/\s+/)[0] || "");
@@ -137,7 +138,7 @@ function print() {
       <PrintSheet :geo="frame" :dir="sheetDir" :label="t('red.pageMessage')">
         <div class="place" :style="{ left: mm(area.x), top: mm(area.y) }">
           <RedNoiseArea
-            :width="area.w" :height="area.h" :text="plan.text" :color="plan.color" :rtl="plan.rtl"
+            :width="area.w" :height="area.h" :text="plan.text" :color="plan.color" :rtl="plan.rtl" :lang="plan.lang"
             :density="input.density" :kinds="input.kinds" :seed="seed" :filtered="input.preview"
             :font-pt="parseFloat(input.fontPt) || 0"
           />
@@ -153,7 +154,7 @@ function print() {
           <div v-for="shade in shades" :key="shade" class="test-row">
             <strong>{{ sheetT("red.shade" + shade[0].toUpperCase() + shade.slice(1)) }}</strong>
             <RedNoiseArea
-              :width="area.w" :height="testRowH" :text="sample" :color="MESSAGE_COLORS[shade]" :rtl="plan.rtl"
+              :width="area.w" :height="testRowH" :text="sample" :color="MESSAGE_COLORS[shade]" :rtl="plan.rtl" :lang="plan.lang"
               :density="input.density" :kinds="input.kinds" :seed="seed + 100" :filtered="input.preview"
             />
           </div>

@@ -4,4 +4,5 @@
 export const EXAMPLE_MESSAGE = {
   he: "המפתח מתחת לסלע הפטרייה",
   en: "The key is under the mushroom rock",
+  es: "La llave está bajo la roca de la seta",
 };

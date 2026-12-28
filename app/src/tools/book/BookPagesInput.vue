@@ -2,7 +2,7 @@
 // The pages of a real book: for each, the page number printed in the book
 // and its text line by line, typed or read from a photo.
 import { ref } from "vue";
-import { t } from "../../i18n.js";
+import { lang, t } from "../../i18n.js";
 import { readPhoto } from "./ocr.js";
 
 const pages = defineModel({ type: Array, required: true });
@@ -16,7 +16,7 @@ async function fromPhoto(i, e) {
   busy.value = { ...busy.value, [i]: 0 };
   failed.value = { ...failed.value, [i]: false };
   try {
-    const text = await readPhoto(file, (p) => (busy.value = { ...busy.value, [i]: p }));
+    const text = await readPhoto(file, (p) => (busy.value = { ...busy.value, [i]: p }), lang.value);
     pages.value[i].text = text;
   } catch {
     failed.value = { ...failed.value, [i]: true };

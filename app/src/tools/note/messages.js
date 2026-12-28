@@ -31,4 +31,19 @@ addMessages({
     "nt.defaultHeading": "Well done!",
     "nt.defaultText": "You've solved every puzzle.\n\nThe treasure waits in **the box by the tree**. Open it with the key you found.",
   },
+  es: {
+    "nt.title": "Tarjeta de mensaje",
+    "nt.intro":
+      "Una tarjeta sin acertijo: el comienzo de la historia, unas instrucciones o el final que espera en la última caja. También puede decir adónde ir después.",
+    "nt.icon": "Símbolo grande",
+    "nt.heading": "Título",
+    "nt.text": "El texto",
+    "nt.textHint": "Una línea en blanco empieza un párrafo nuevo. Las **palabras entre asteriscos** se imprimen en negrita.",
+    "nt.message": "Qué da la tarjeta (opcional)",
+    "nt.messageHint": "Por ejemplo, el sitio al que envía a los jugadores, para que la revisión del juego sepa qué descubren aquí.",
+    "nt.paper": "Tamaño del papel",
+    "nt.page": "La tarjeta",
+    "nt.defaultHeading": "¡Enhorabuena!",
+    "nt.defaultText": "Habéis resuelto todos los acertijos.\n\nEl tesoro os espera en **la caja que hay junto al árbol**. Abridla con la llave que habéis encontrado.",
+  },
 });

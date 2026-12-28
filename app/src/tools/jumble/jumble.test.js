@@ -41,3 +41,18 @@ describe("word jumble", () => {
     expect(extra.items.at(-1).circle).toBe(-1);
   });
 });
+
+describe("Spanish", () => {
+  it("plans the Spanish sample with no problems", async () => {
+    const { jumbleDefaults } = await import("./defaults.js");
+    const es = jumbleDefaults("es");
+    const plan = planJumble(es);
+    expect(plan.problems).toEqual([]);
+    expect(spelled(plan)).toBe("POZO");
+  });
+
+  it("takes accents off and keeps Ñ", () => {
+    expect(lettersOf("canción").join("")).toBe("CANCION");
+    expect(lettersOf("niño").join("")).toBe("NIÑO");
+  });
+});

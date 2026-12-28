@@ -5,7 +5,7 @@ import PrintSheet from "../../components/PrintSheet.vue";
 import CamGrid from "./CamGrid.vue";
 import { useToolSettings } from "../../composables/useToolSettings.js";
 import SettingsHistory from "../../components/SettingsHistory.vue";
-import { lang, t, tIn } from "../../i18n.js";
+import { lang, sheetLang, t, tIn } from "../../i18n.js";
 import { mm, PAPER, PT_TO_MM, sheetGeometry, usePageSize } from "../../print/paper.js";
 import { DEFAULT_MESSAGE, MAX_SIZE, MIN_SIZE, planCamGrille } from "./camgrille.js";
 
@@ -15,10 +15,11 @@ const props = defineProps({ settingsKey: { type: String, default: "" } });
 const DEFAULTS = {
   he: { message: DEFAULT_MESSAGE.he },
   en: { message: DEFAULT_MESSAGE.en },
+  es: { message: DEFAULT_MESSAGE.es },
 };
 
 const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.camgrille.v1", () => ({
-  ...DEFAULTS[lang.value],
+  ...(DEFAULTS[lang.value] || DEFAULTS.en),
   size: "auto",
   title: "",
   how: "",
@@ -30,11 +31,13 @@ const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.
 
 usePageSize(() => s.paper);
 
-const plan = computed(() => planCamGrille(input));
+// The poster's language follows the answer (Spanish filler has Ñ).
+const sheetLng = computed(() => sheetLang(input.message, lang.value));
+const plan = computed(() => planCamGrille({ ...input, lang: sheetLng.value }));
 const ok = computed(() => !plan.value.problems.length);
 const frame = computed(() => sheetGeometry(input.paper));
 const sheetDir = computed(() => (plan.value.rtl ? "rtl" : "ltr"));
-const sheetT = (key, params) => tIn(plan.value.rtl ? "he" : "en", key, params);
+const sheetT = (key, params) => tIn(plan.value.rtl ? "he" : sheetLng.value === "es" ? "es" : "en", key, params);
 const how = computed(() => input.how.trim() || sheetT("cg.sheet.how"));
 
 // The grid as big as the page allows under the title, with a line under it.

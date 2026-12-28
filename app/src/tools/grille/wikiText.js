@@ -2,9 +2,11 @@
 // them the shortest run of paragraphs that fits the message, with the windows
 // kept apart. Only the topic is sent to Wikipedia; the message stays here.
 
-import { gridLayout, isRtl, placeWindows, prepare, solve } from "./grille.js";
+import { gridLayout, placeWindows, prepare, solve } from "./grille.js";
+import { sheetLang } from "../../i18n.js";
 
-const API = (lang) => `https://${lang === "he" ? "he" : "en"}.wikipedia.org/w/api.php`;
+const WIKIS = ["he", "en", "es"];
+const API = (lang) => `https://${WIKIS.includes(lang) ? lang : "en"}.wikipedia.org/w/api.php`;
 
 /**
  * An article's plain text as paragraphs fit for a cover: no vowel marks,
@@ -122,11 +124,12 @@ export async function bestPassage(paragraphs, settings, { check = (c) => gridChe
 
 /**
  * Passages from Wikipedia for the message in settings: [{ title, lang, text,
- * letters, seed }], shortest first, at most `count`. lang: the message's language.
+ * letters, seed }], shortest first, at most `count`. lang: the message's language
+ * (Spanish when it has Spanish letters or the studio is in Spanish: see sheetLang).
  * onProgress(done, total) as articles are tried.
  */
-export async function findPassages(topic, settings, { fetch: get = fetch, count = 3, onProgress = () => {}, check } = {}) {
-  const lang = isRtl(settings.secret || topic) ? "he" : "en";
+export async function findPassages(topic, settings, { fetch: get = fetch, count = 3, onProgress = () => {}, check, ui } = {}) {
+  const lang = sheetLang(settings.secret || topic, ui);
   const titles = await searchArticles(topic, lang, { fetch: get });
   const articles = await Promise.all(titles.map((t) => fetchArticle(t, lang, { fetch: get }).catch(() => [])));
   const found = [];

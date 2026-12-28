@@ -25,18 +25,21 @@ function mulberry32(seed) {
   };
 }
 
+import { alphabetOf } from "../../alphabets.js";
+
 export { fitMessage } from "../../print/fitText.js";
 
-const HEBREW = [..."אבגדהוזחטיכלמנסעפצקרשת"];
-const LATIN = [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"];
 
 /** The red part of a #rrggbb colour, 0..1: how bright it looks through a red filter. */
 export function redLevel(hex) {
   return parseInt(hex.slice(1, 3), 16) / 255;
 }
 
-/** Random red letters, scribbles and rings covering the area. */
-export function makeNoise({ width, height, density = "medium", kinds = "both", rtl = true, seed = 1, letterSize = 20 }) {
+/**
+ * Random red letters, scribbles and rings covering the area. The letters are
+ * of `lang`'s alphabet (left out: Hebrew for right to left, else English).
+ */
+export function makeNoise({ width, height, density = "medium", kinds = "both", rtl = true, lang = "", seed = 1, letterSize = 20 }) {
   const rng = mulberry32(seed * 7919);
   const pick = (arr) => arr[Math.floor(rng() * arr.length)];
   const area = width * height;
@@ -45,7 +48,7 @@ export function makeNoise({ width, height, density = "medium", kinds = "both", r
 
   if (kinds !== "scribbles") {
     const n = Math.round((area / (letterSize * letterSize)) * 2.2 * k);
-    const abc = rtl ? HEBREW : LATIN;
+    const abc = [...alphabetOf(lang || (rtl ? "he" : "en"))];
     for (let i = 0; i < n; i++) {
       items.push({
         type: "letter",
@@ -86,9 +89,11 @@ export function makeNoise({ width, height, density = "medium", kinds = "both", r
   return items;
 }
 
-export function planRedFilter({ message = "", shade = "medium" }) {
+/** lang: the sheet's language ("he", "en" or "es"); left out, from the text's direction. */
+export function planRedFilter({ message = "", shade = "medium", lang = "" }) {
   const text = message.trim();
   if (!text) return { problems: [{ level: "error", code: "no-message" }] };
-  const rtl = (text.match(/[֐-׿]/g) || []).length >= (text.match(/[A-Za-z]/g) || []).length;
-  return { problems: [], text, rtl, color: MESSAGE_COLORS[shade] || MESSAGE_COLORS.medium };
+  const rtl = (text.match(/[֐-׿]/g) || []).length >= (text.match(/[A-Za-z\u00C0-\u024F]/g) || []).length;
+  const sheet = rtl ? "he" : lang === "es" ? "es" : "en";
+  return { problems: [], text, rtl, lang: sheet, color: MESSAGE_COLORS[shade] || MESSAGE_COLORS.medium };
 }

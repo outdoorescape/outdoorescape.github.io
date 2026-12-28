@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { analyse, answersOf, codeChars, generateMate, LEVEL_NAMES, parseFen, ruleWarnings, squareAt, toFen } from "./chess.js";
+import { analyse, answersOf, codeChars, generateMate, LEVEL_NAMES, parseFen, ruleWarnings, sanIn, squareAt, toFen } from "./chess.js";
 
 const sans = (fen) => analyse(fen).mates.map((m) => m.san).sort();
 
@@ -82,5 +82,28 @@ describe("mate in one: generated puzzles", () => {
 
   it("gives the same position for the same seed", () => {
     expect(generateMate({ want: "5", seed: 9 }).fen).toBe(generateMate({ want: "5", seed: 9 }).fen);
+  });
+});
+
+describe("notation in Spanish", () => {
+  it("writes the piece letters of rey, dama, torre, alfil and caballo", () => {
+    expect(sanIn("Qh7#", "es")).toBe("Dh7#");
+    expect(sanIn("Kxe2", "es")).toBe("Rxe2");
+    expect(sanIn("Rae1+", "es")).toBe("Tae1+");
+    expect(sanIn("Bb5", "es")).toBe("Ab5");
+    expect(sanIn("Nf3", "es")).toBe("Cf3");
+    expect(sanIn("e8=Q#", "es")).toBe("e8=D#");
+    expect(sanIn("bxc8=N", "es")).toBe("bxc8=C");
+  });
+
+  it("keeps English letters in English and on Hebrew sheets", () => {
+    expect(sanIn("Qh7#", "en")).toBe("Qh7#");
+    expect(sanIn("Rae1+", "he")).toBe("Rae1+");
+  });
+
+  it("translates a real mate the engine finds", () => {
+    // Back-rank mate with the rook: Ra8#.
+    const mates = analyse("6k1/5ppp/8/8/8/8/8/R5K1 w").mates.map((m) => sanIn(m.san, "es"));
+    expect(mates).toEqual(["Ta8#"]);
   });
 });

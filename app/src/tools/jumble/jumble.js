@@ -3,6 +3,8 @@
 // by word, spell the answer. A line may carry a clue after "=":
 // "CAMEL = it crosses the desert".
 
+import { foldAccents } from "../../alphabets.js";
+
 export const MAX_WORDS = 12;
 const FINALS = { "ך": "כ", "ם": "מ", "ן": "נ", "ף": "פ", "ץ": "צ" };
 const TO_FINAL = Object.fromEntries(Object.entries(FINALS).map(([f, r]) => [r, f]));
@@ -17,9 +19,9 @@ function mulberry32(a) {
   };
 }
 
-/** The letters of a word, capitals and plain (not final) Hebrew forms, nothing else. */
+/** The letters of a word, capitals and plain (not final) Hebrew forms, nothing else. Accents come off (Á → A); Ñ stays. */
 export const lettersOf = (text) =>
-  [...String(text).toUpperCase().normalize("NFC")]
+  [...foldAccents(String(text).toUpperCase())]
     .map((c) => FINALS[c] || c)
     .filter((c) => /\p{L}/u.test(c) && !/\p{M}/u.test(c));
 

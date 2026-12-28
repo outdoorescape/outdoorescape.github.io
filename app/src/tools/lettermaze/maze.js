@@ -2,6 +2,9 @@
 // with the message's letters placed in order along the route from start to
 // finish and decoy letters scattered elsewhere. Cells are numbered row by
 // row; each keeps a bit for every side that is open.
+// Spanish accents are dropped (Á → A); Ñ stays a letter of its own.
+import { alphabetOf, foldAccents } from "../../alphabets.js";
+import { sheetLang } from "../../i18n.js";
 
 export function mulberry32(seed) {
   let a = seed >>> 0;
@@ -26,15 +29,12 @@ const SIDES = [
 ];
 
 const HEBREW = /[\u0590-\u05FF]/;
-const ALPHABET = {
-  he: "אבגדהוזחטיכלמנסעפצקרשת",
-  en: "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
-  digits: "0123456789",
-};
+const DIGITS = "0123456789";
 
-/** Letters and digits only, capitals for Latin, no niqqud. */
+/** Letters and digits only, capitals for Latin, no niqqud or accents (Ñ kept). */
 export function normalize(text) {
-  return [...String(text || "").normalize("NFD").replace(/\p{M}/gu, "").toLocaleUpperCase("en")].filter((ch) =>
+  const folded = foldAccents(String(text || "")).replace(/[ñÑ]/g, "\u0001");
+  return [...folded.normalize("NFD").replace(/\p{M}/gu, "").toLocaleUpperCase("en").replace(/\u0001/g, "Ñ")].filter((ch) =>
     /[\p{L}\p{N}]/u.test(ch),
   );
 }
@@ -140,7 +140,9 @@ function build(rows, cols, rtl, rng) {
  * rows/cols: 0 = choose the smallest that gives a long enough route;
  * aspect: rows per column for the automatic size (follow the page);
  * level: for the automatic size, how long the route is per letter (easy 3, medium 5, hard 8 cells);
- * decoys: "near" (only in side passages close to the route) | "everywhere" | "none".
+ * decoys: "near" (only in side passages close to the route) | "everywhere" | "none";
+ * ui: the studio's language (a Latin message is Spanish when it is "es"). The
+ * plan's lang is the maze's language ("he", "es" or "en"), for its labels and decoys.
  */
 export function planLetterMaze({
   message = "",
@@ -151,11 +153,13 @@ export function planLetterMaze({
   decoys = "everywhere",
   seed = 1,
   maxSide = 40,
+  ui = "en",
 }) {
   const problems = [];
   const msg = normalize(message);
   if (!msg.length) return { problems: [{ level: "error", code: "lm-no-message" }] };
   const rtl = HEBREW.test(message);
+  const lang = rtl ? "he" : sheetLang(message, ui === "es" ? "es" : "en") === "es" ? "es" : "en";
   const rng = mulberry32(seed * 6151 + 3);
   // Two cells per letter at least, so that letters don't all sit side by side.
   const want = Math.max(msg.length * 2, msg.length + 4);
@@ -203,7 +207,7 @@ export function planLetterMaze({
   }
   const shuffled = pool.map((i) => [rng(), i]).sort((a, b) => a[0] - b[0]).map(([, i]) => i);
   const decoyCells = shuffled.slice(0, Math.round(density * pool.length));
-  const script = msg.some((ch) => HEBREW.test(ch)) ? ALPHABET.he : msg.every((ch) => /\d/.test(ch)) ? ALPHABET.digits : ALPHABET.en;
+  const script = msg.some((ch) => HEBREW.test(ch)) ? alphabetOf("he") : msg.every((ch) => /\d/.test(ch)) ? DIGITS : alphabetOf(lang === "es" ? "es" : "en");
   for (const i of decoyCells) {
     // Half from the message itself, so its letters aren't a giveaway.
     letters[i] = rng() < 0.5 ? msg[Math.floor(rng() * msg.length)] : script[Math.floor(rng() * script.length)];
@@ -212,6 +216,7 @@ export function planLetterMaze({
   return {
     problems,
     rtl,
+    lang,
     rows: maze.rows,
     cols: maze.cols,
     open: maze.open,

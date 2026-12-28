@@ -6,6 +6,7 @@ import { EXAMPLE_MESSAGE } from "../exampleMessage.js";
 const DEFAULTS = {
   he: { message: EXAMPLE_MESSAGE.he },
   en: { message: EXAMPLE_MESSAGE.en },
+  es: { message: EXAMPLE_MESSAGE.es ?? "La llave está bajo la roca de la seta" },
 };
 
 export const overlayDefaults = (lang) => ({

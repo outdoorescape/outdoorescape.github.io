@@ -21,6 +21,13 @@ export const TILT = { easy: { stretch: 10 }, medium: { stretch: 18 }, hard: { st
 export const MAX_LINES = 6;
 export const MAX_CHARS = 40;
 
+/** The studio's sample message, in each language (short lines, so they stretch well). */
+export const TRICKTEXT_DEFAULTS = {
+  he: { message: "מתחת\nלספסל" },
+  en: { message: "UNDER\nTHE BENCH" },
+  es: { message: "DEBAJO\nDEL BANCO" },
+};
+
 /** The message's lines, and what's wrong with it. */
 export function planTrickText({ message = "", mode = "mirror", level = "easy" }) {
   const problems = [];

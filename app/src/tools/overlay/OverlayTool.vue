@@ -4,7 +4,7 @@ import "./messages.js";
 import PrintSheet from "../../components/PrintSheet.vue";
 import { useToolSettings } from "../../composables/useToolSettings.js";
 import SettingsHistory from "../../components/SettingsHistory.vue";
-import { lang, t, tIn } from "../../i18n.js";
+import { lang, sheetLang, t, tIn } from "../../i18n.js";
 import { mm, PAPER, sheetGeometry, usePageSize } from "../../print/paper.js";
 import { rasterizeText } from "../../print/rasterize.js";
 import { makeShares, mirror, sheetPath, stack } from "./overlay.js";
@@ -69,7 +69,7 @@ const problems = computed(() => {
 });
 const ok = computed(() => !problems.value.some((p) => p.level === "error"));
 const sheetDir = computed(() => (rtl.value ? "rtl" : "ltr"));
-const sheetT = (key, params) => tIn(rtl.value ? "he" : "en", key, params);
+const sheetT = (key, params) => tIn(rtl.value ? "he" : sheetLang(text.value, lang.value), key, params);
 const titleMm = computed(() => frame.value.titlePt * 0.3528 * 1.9);
 
 function print() {

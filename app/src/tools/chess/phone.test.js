@@ -61,4 +61,11 @@ describe("chess phone card", () => {
     // The answer key's boards (with the move drawn) are not marked.
     expect(vue).not.toMatch(/:move="b\.mates\[0\]"[^>]*data-fig/);
   });
+
+  it("speaks Spanish to the players, left to right", () => {
+    const card = chessCard({}, "es");
+    expect(card.d).toBe("ltr");
+    expect(card.b[0].h).toBe("Mate en una");
+    expect(card.b.some((b) => b.p === "Juegan las blancas: ¡dad mate en una jugada!")).toBe(true);
+  });
 });

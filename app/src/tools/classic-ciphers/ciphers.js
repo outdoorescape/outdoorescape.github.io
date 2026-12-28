@@ -3,11 +3,16 @@
 // Hebrew final forms (ך ם ן ף ץ) count as their regular letters; when a
 // message is decoded, a regular כ מ נ פ צ at the end of a word goes back to
 // its final form. Anything that isn't a letter passes through unchanged.
+// Spanish uses its 27-letter alphabet (Ñ between N and O); its accents are
+// folded away first (á → A, ü → U) and Ñ stays a letter of its own.
 import { joinRows, markRow, messageWords, rowBreaks } from "../../print/rows.js";
+import { ALPHABETS as LETTERS, foldAccents } from "../../alphabets.js";
+import { sheetLang } from "../../i18n.js";
 
 export const ALPHABETS = {
-  he: [..."אבגדהוזחטיכלמנסעפצקרשת"],
-  en: [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"],
+  he: [...LETTERS.he],
+  en: [...LETTERS.en],
+  es: [...LETTERS.es],
 };
 
 export const METHODS = ["atbash", "albam", "caesar", "numbers", "gematria"];
@@ -21,11 +26,15 @@ const HEBREW_LETTER = /[\u05D0-\u05EA]/;
 // Standard gematria: units, tens, hundreds.
 const GEMATRIA_VALUES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 200, 300, 400];
 
-/** "he" or "en", by which letters the text has more of. */
-export function detectScript(text) {
+/**
+ * "he", "es" or "en": Hebrew by which letters the text has more of; Latin text
+ * is Spanish when it has Spanish letters (ñ, á, ¿ …) or the studio speaks Spanish (ui).
+ */
+export function detectScript(text, ui = "en") {
   const he = (text.match(/[\u05D0-\u05EA]/g) || []).length;
-  const en = (text.match(/[A-Za-z]/g) || []).length;
-  return he > 0 && he >= en ? "he" : "en";
+  const en = (text.normalize("NFD").match(/[A-Za-z]/g) || []).length;
+  if (he > 0 && he >= en) return "he";
+  return sheetLang(text, ui === "es" ? "es" : "en") === "es" ? "es" : "en";
 }
 
 /** The character as a letter of the alphabet (capital, regular form), or null. */
@@ -41,11 +50,13 @@ export function toLetter(ch, script) {
 export function cipherTable(method, script, shift = 0) {
   const abc = ALPHABETS[script];
   const n = abc.length;
-  const half = n / 2;
+  const half = Math.floor(n / 2);
   return abc.map((plain, i) => {
     let code;
     if (method === "atbash") code = abc[n - 1 - i];
-    else if (method === "albam") code = abc[(i + half) % n];
+    // Albam: the first half swaps with the second. In an odd alphabet (Spanish,
+    // 27 letters) the middle letter (N) stays as it is: A↔Ñ … M↔Z.
+    else if (method === "albam") code = n % 2 === 0 ? abc[(i + half) % n] : i < half ? abc[i + half + 1] : i > half ? abc[i - half - 1] : plain;
     else if (method === "caesar") code = abc[(((i + shift) % n) + n) % n];
     else if (method === "gematria" && script === "he") code = GEMATRIA_VALUES[i];
     else code = i + 1; // numbers, and "gematria" in English (simple A=1…Z=26)
@@ -71,8 +82,10 @@ export function applyFinals(text) {
     .join("");
 }
 
-function stripMarks(text) {
+function stripMarks(text, script) {
   // Niqqud, cantillation marks and Latin accents (all non-spacing marks).
+  // Spanish keeps its Ñ (a letter of its own).
+  if (script === "es") return foldAccents(text).replace(/[ñÑ]/g, (c) => (c === "ñ" ? "\u0001" : "\u0002")).normalize("NFD").replace(/\p{Mn}/gu, "").replace(/\u0001/g, "ñ").replace(/\u0002/g, "Ñ");
   return text.normalize("NFD").replace(/\p{Mn}/gu, "");
 }
 
@@ -82,9 +95,9 @@ function stripMarks(text) {
  * [[{ plain, code, letter }]]: letter = true for a cipher letter, false for a
  * character that passes through (punctuation, digits, other scripts).
  */
-export function encodeMessage(message, method, shift = 0) {
-  const text = stripMarks(message.trim());
-  const script = detectScript(text);
+export function encodeMessage(message, method, shift = 0, ui = "en") {
+  const script = detectScript(message.trim(), ui);
+  const text = stripMarks(message.trim(), script);
   const table = cipherTable(method, script, shift);
   const map = new Map(table.map((r) => [r.plain, r.code]));
   const unsupported = new Set();
@@ -110,8 +123,8 @@ export function decodeWords(words, table) {
 }
 
 /** Encode text with a letter cipher, as a string (Hebrew comes out in regular forms). */
-export function encodeText(text, method, shift = 0) {
-  return encodeMessage(text, method, shift)
+export function encodeText(text, method, shift = 0, ui = "en") {
+  return encodeMessage(text, method, shift, ui)
     .words.map((w) => w.map((it) => it.code).join(""))
     .join(" ");
 }
@@ -129,18 +142,19 @@ export function decodeText(text, method, shift = 0, script = detectScript(text))
 
 /**
  * Plan a sheet.
- * settings: { message, method, shift }
+ * settings: { message, method, shift, ui } (ui: the studio's language, which
+ * makes a Latin message Spanish when it is "es")
  * Returns the encoding plus { problems, decoded, wordSums, total, letters }.
  */
-export function planCiphers({ message = "", method = "atbash", shift = 3 }) {
+export function planCiphers({ message = "", method = "atbash", shift = 3, ui = "en" }) {
   const problems = [];
   if (!message.trim()) return { problems: [{ level: "error", code: "no-message" }], words: [] };
   const m = METHODS.includes(method) ? method : "atbash";
-  const enc = encodeMessage(message, m, parseInt(shift, 10) || 0);
+  const enc = encodeMessage(message, m, parseInt(shift, 10) || 0, ui);
   const letters = enc.words.flat().filter((it) => it.letter).length;
   if (!letters) problems.push({ level: "error", code: "cc-no-letters" });
   if (enc.unsupported.length) problems.push({ level: "warning", code: "cc-unsupported", chars: enc.unsupported.join(" ") });
-  if (m === "gematria" && enc.script === "en") problems.push({ level: "warning", code: "cc-gematria-en" });
+  if (m === "gematria" && enc.script !== "he") problems.push({ level: "warning", code: "cc-gematria-en" });
   if (m === "caesar") {
     const n = ALPHABETS[enc.script].length;
     if ((((parseInt(shift, 10) || 0) % n) + n) % n === 0) problems.push({ level: "warning", code: "cc-shift-zero", n });

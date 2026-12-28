@@ -45,3 +45,13 @@ describe("letter sums phone card", () => {
     expect(letterSumsCard({}, "he")).toBeNull();
   });
 });
+
+describe("letter sums in Spanish", () => {
+  it("uses the Spanish letters, left to right, with Spanish labels", () => {
+    const card = letterSumsCard({ code: "472", level: "easy", seed: 1 }, "es");
+    expect(card.d).toBe("ltr");
+    expect(card.b.some((b) => b.p === "Cada letra es una cifra distinta. Ningún número empieza por 0.")).toBe(true);
+    const plan = planLetterSums({ code: "472", level: "easy", alphabet: "ABCDEFGHIJKLMNÑOPQRSTUVWXYZ", seed: 1 });
+    expect(strip(card.b.find((b) => b.c && b.c.includes("+")).c)).toContain(plan.rows[0].split("").join(" "));
+  });
+});

@@ -18,6 +18,12 @@ const SAMPLES = {
     clue: "first digit of station 2's lock code",
     clue2: "number of trees by the station",
   },
+  es: {
+    names: ["Aparcamiento", "Roca tortuga", "La acacia", "El tesoro"],
+    notes: ["Seguid el sendero marcado en azul.", "Pasad entre dos rocas grandes.", "Buscad un montón de piedras."],
+    clue: "primera cifra del código del candado de la estación 2",
+    clue2: "número de árboles junto a la estación",
+  },
 };
 
 export const routeDefaults = (lang) => {

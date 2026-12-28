@@ -22,11 +22,12 @@ const plan = computed(() =>
   planLeague({ code: input.message, n: n.value, columns: input.columns, seed: Math.max(1, parseInt(input.seed, 10) || 1) }),
 );
 const ok = computed(() => !plan.value.problems.some((p) => p.level === "error"));
-const nameOf = (team) => String(input.names?.[team] || "").trim() || NAMES[rtl.value ? "he" : "en"][team];
+const nameOf = (team) => String(input.names?.[team] || "").trim() || NAMES[sheetCode.value][team];
 
 const rtl = computed(() => lang.value === "he");
 const sheetDir = computed(() => (rtl.value ? "rtl" : "ltr"));
-const sheetT = (key, params) => tIn(rtl.value ? "he" : "en", key, params);
+const sheetCode = computed(() => (rtl.value ? "he" : lang.value === "es" ? "es" : "en"));
+const sheetT = (key, params) => tIn(sheetCode.value, key, params);
 
 const rows = computed(() => (ok.value ? sortedTable(plan.value.rows) : []));
 // Each number beside its own team, so the order can't be misread either way round.

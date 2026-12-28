@@ -10,7 +10,7 @@ import { useToolSettings } from "../../composables/useToolSettings.js";
 import SettingsHistory from "../../components/SettingsHistory.vue";
 import { usePageSize } from "../../print/paper.js";
 import { defaultsFor } from "./defaults.js";
-import { lang, printed, t } from "../../i18n.js";
+import { lang, printed, sheetLang as textLang, t } from "../../i18n.js";
 
 // In an event, each station keeps its own settings under its own key.
 const props = defineProps({ settingsKey: { type: String, default: "" } });
@@ -148,7 +148,7 @@ function useText(p) {
 const credit = computed(() => creditOf(input));
 
 // Labels printed on the sheets follow the cover text's language, not the interface's.
-const sheetLang = computed(() => (prep.value.rtl ? printed.he : printed.en));
+const sheetLang = computed(() => printed[textLang(input.cover, lang.value)] || printed.en);
 const sheetDir = computed(() => (prep.value.rtl ? "rtl" : "ltr"));
 </script>
 

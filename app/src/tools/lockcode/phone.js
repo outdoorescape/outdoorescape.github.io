@@ -3,16 +3,17 @@
 // for the code. The answer and the code stay out of it. See play/PhoneCard.vue.
 import "./messages.js";
 import { tIn } from "../../i18n.js";
-import { convert, EN, GEMATRIA, HE, KEYPAD } from "./lockcode.js";
+import { alphabetOf } from "../../alphabets.js";
+import { convert, GEMATRIA, HE, KEYPAD } from "./lockcode.js";
 
 const chunk = (list, n) => Array.from({ length: Math.ceil(list.length / n) }, (_, i) => list.slice(i * n, i * n + n));
 
 export function lockCodeCard(s, lang) {
   const method = s.method || "keypad";
   const gematriaBy = s.gematriaBy || "word";
-  const result = convert(s.answer ?? "", { method, gematriaBy, digits: s.digits });
+  const result = convert(s.answer ?? "", { method, gematriaBy, digits: s.digits, latin: s.latin });
   if (result.problems.some((p) => p.level === "error")) return null;
-  const l = result.words.length ? result.script : lang === "en" ? "en" : "he";
+  const l = result.words.length ? result.script : lang === "en" || lang === "es" ? lang : "he";
   const T = (key, params) => tIn(l, key, params);
   const howKey = method === "gematria" ? (gematriaBy === "word" ? "lc.sheet.gematriaWord" : "lc.sheet.gematriaAll") : `lc.sheet.${method}`;
 
@@ -25,7 +26,7 @@ export function lockCodeCard(s, lang) {
       // 1 on the left, as on a phone, also when the card reads right to left.
       blocks.push({ t: { h: [], r: chunk(keys, 3).map((r) => (l === "he" ? r.reverse() : r)) } });
     } else if (method === "gematria" || method === "position" || method === "digit") {
-      const pairs = method === "gematria" ? [...HE].map((c) => [c, GEMATRIA[c]]) : [...(l === "he" ? HE : EN)].map((c, i) => [c, i + 1]);
+      const pairs = method === "gematria" ? [...HE].map((c) => [c, GEMATRIA[c]]) : [...alphabetOf(l)].map((c, i) => [c, i + 1]);
       blocks.push({ t: { h: [], r: chunk(pairs.map(([c, v]) => `${c} = ${v}`), 4) } });
     }
   }

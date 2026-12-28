@@ -5,7 +5,7 @@ import PrintSheet from "../../components/PrintSheet.vue";
 import WordGrid from "./WordGrid.vue";
 import { useToolSettings } from "../../composables/useToolSettings.js";
 import SettingsHistory from "../../components/SettingsHistory.vue";
-import { lang, t, tIn } from "../../i18n.js";
+import { lang, sheetLang, t, tIn } from "../../i18n.js";
 import { mm, PAPER, PT_TO_MM, sheetGeometry, usePageSize } from "../../print/paper.js";
 import { planWordSearch, WORDSEARCH_DEFAULTS as DEFAULTS } from "./wordsearch.js";
 import { wordSearchDefaults } from "./defaults.js";
@@ -28,7 +28,7 @@ if (props.settingsKey) {
     // unreadable: the defaults stand
   }
   if (!stored.words && stored.message) {
-    const msgLang = /[\u0590-\u05FF]/.test(stored.message) ? "he" : "en";
+    const msgLang = sheetLang(stored.message, lang.value === "es" ? "es" : "en");
     const inMessage = stored.message.toLowerCase();
     s.words = DEFAULTS[msgLang].words.split("\n").filter((w) => !inMessage.includes(w.toLowerCase())).join("\n");
   }
@@ -42,18 +42,21 @@ const plan = computed(() =>
     rows: parseInt(input.rows, 10) || 0,
     cols: parseInt(input.cols, 10) || 0,
     seed: Math.max(1, parseInt(input.seed, 10) || 1),
+    ui: lang.value,
   }),
 );
 const ok = computed(() => !plan.value.problems.some((p) => p.level === "error"));
 const frame = computed(() => sheetGeometry(input.paper));
 const rtl = computed(() => (ok.value ? plan.value.rtl : lang.value === "he"));
 const sheetDir = computed(() => (rtl.value ? "rtl" : "ltr"));
-const sheetT = (key, params) => tIn(rtl.value ? "he" : "en", key, params);
+// The sheet speaks the puzzle's language (Hebrew, Spanish or English).
+const puzzleLang = computed(() => (ok.value ? plan.value.lang : lang.value === "he" ? "he" : lang.value === "es" ? "es" : "en"));
+const sheetT = (key, params) => tIn(puzzleLang.value, key, params);
 const titleMm = computed(() => frame.value.titlePt * PT_TO_MM * 1.9);
 
 // The word list, in alphabetical order so it doesn't hint at positions.
 const wordList = computed(() =>
-  ok.value ? [...plan.value.words].sort((a, b) => a.localeCompare(b, rtl.value ? "he" : "en")) : [],
+  ok.value ? [...plan.value.words].sort((a, b) => a.localeCompare(b, puzzleLang.value)) : [],
 );
 
 // Layout: title, grid, then the instructions and the word list in columns.

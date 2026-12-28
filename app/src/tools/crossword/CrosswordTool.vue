@@ -21,13 +21,15 @@ usePageSize(() => s.paper);
 
 const entries = computed(() => parseEntries(input.entries));
 const plan = computed(() =>
-  planCrossword({ entries: entries.value, secret: input.secret, seed: Math.max(1, parseInt(input.seed, 10) || 1) }),
+  planCrossword({ entries: entries.value, secret: input.secret, seed: Math.max(1, parseInt(input.seed, 10) || 1), ui: lang.value }),
 );
 const ok = computed(() => !plan.value.problems.some((p) => p.level === "error"));
 const frame = computed(() => sheetGeometry(input.paper));
 const rtl = computed(() => (ok.value ? plan.value.rtl : lang.value === "he"));
 const sheetDir = computed(() => (rtl.value ? "rtl" : "ltr"));
-const sheetT = (key, params) => tIn(rtl.value ? "he" : "en", key, params);
+// The sheet speaks the crossword's language (Hebrew, Spanish or English).
+const sheetLang = computed(() => (ok.value ? plan.value.lang : lang.value === "he" ? "he" : lang.value === "es" ? "es" : "en"));
+const sheetT = (key, params) => tIn(sheetLang.value, key, params);
 const titleMm = computed(() => frame.value.titlePt * PT_TO_MM * 1.9);
 const title = computed(() => input.title.trim() || sheetT("cw.sheet.title"));
 

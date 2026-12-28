@@ -6,7 +6,7 @@
 // the blocks would be too narrow on a phone (up to 4 × 5 columns). See
 // play/PhoneCard.vue for the blocks.
 import "./messages.js";
-import { tIn } from "../../i18n.js";
+import { sheetLang, tIn } from "../../i18n.js";
 import { gridBlocks, planLogicGrid } from "./logicgrid.js";
 
 export function logicgridCard(s, lang) {
@@ -21,7 +21,8 @@ export function logicgridCard(s, lang) {
     seed: Math.max(1, parseInt(s.seed, 10) || 1),
   });
   if (plan.problems.some((p) => p.level === "error")) return null;
-  const l = plan.rtl ? "he" : "en";
+  // The card speaks the language of the categories (Hebrew, Spanish or English).
+  const l = plan.rtl ? "he" : sheetLang(plan.cats.map((c) => `${c.name} ${c.items.join(" ")}`).join(" "), lang);
   const T = (key, params) => tIn(l, key, params);
   const { cats, answer } = plan;
   const cat0 = cats[0].name;

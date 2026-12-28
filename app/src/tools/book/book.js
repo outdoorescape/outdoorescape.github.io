@@ -16,9 +16,13 @@ function mulberry32(seed) {
 
 const FINALS = { ך: "כ", ם: "מ", ן: "נ", ף: "פ", ץ: "צ" };
 
-/** The letters and digits of a word, for matching: no niqqud, Latin in capitals, Hebrew finals as regular letters. */
+/**
+ * The letters and digits of a word, for matching: no niqqud or accents (Spanish Ñ
+ * kept as a letter of its own), Latin in capitals, Hebrew finals as regular letters.
+ */
 export function letters(word) {
-  return [...word.normalize("NFD").replace(/\p{M}/gu, "").toLocaleUpperCase("en")]
+  const folded = word.replace(/[ñÑ]/g, "\u0001");
+  return [...folded.normalize("NFD").replace(/\p{M}/gu, "").toLocaleUpperCase("en").replace(/\u0001/g, "Ñ")]
     .filter((ch) => /[\p{L}\p{N}]/u.test(ch))
     .map((ch) => FINALS[ch] || ch);
 }

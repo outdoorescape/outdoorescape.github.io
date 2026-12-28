@@ -5,19 +5,18 @@
 import "./messages.js";
 import { tIn } from "../../i18n.js";
 import { planLetterSums } from "./lettersums.js";
-
-const ALPHABET = { he: "אבגדהוזחטיכלמנסעפצקרשת", en: "ABCDEFGHIJKLMNOPQRSTUVWXYZ" };
+import { alphabetOf } from "../../alphabets.js";
 // Keeps each Hebrew letter in its own column in a left-to-right line (the
 // letters of a sum are digits, read left to right).
 const LRM = "\u200e";
 
 export function letterSumsCard(s, lang) {
-  const l = lang === "en" ? "en" : "he";
+  const l = ["en", "es"].includes(lang) ? lang : "he";
   const T = (key, params) => tIn(l, key, params);
   const plan = planLetterSums({
     code: s.code ?? "",
     level: s.level || "easy",
-    alphabet: ALPHABET[l],
+    alphabet: alphabetOf(l),
     seed: Math.max(1, parseInt(s.seed, 10) || 1),
   });
   if (plan.problems.some((p) => p.level === "error")) return null;

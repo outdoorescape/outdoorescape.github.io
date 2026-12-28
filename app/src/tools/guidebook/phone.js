@@ -2,14 +2,14 @@
 // answer's letters (the first one marked when the first letters spell a
 // word), then the word, the last question and the code. See play/PhoneCard.vue.
 import "./messages.js";
-import { tIn } from "../../i18n.js";
+import { sheetLang, tIn } from "../../i18n.js";
 import { blanks, checkGuide } from "./guidebook.js";
 
 export function guidebookCard(s, lang) {
   const check = checkGuide({ questions: s.questions, mode: s.mode || "first", word: s.word, final: s.final, message: s.message });
   if (!check.ok) return null;
-  const rtl = /[\u0590-\u05FF]/.test(s.questions || "") || (!s.questions && lang !== "en");
-  const T = (key, params) => tIn(rtl ? "he" : "en", key, params);
+  const L = sheetLang(s.questions, lang);
+  const T = (key, params) => tIn(L, key, params);
   const first = (s.mode || "first") === "first";
   const book = String(s.book || "").trim();
   const showBlanks = s.showBlanks !== false;
@@ -36,5 +36,5 @@ export function guidebookCard(s, lang) {
     }
   } else blocks.push({ fill: T(check.questions.length === 1 ? "gb.sheet.answerOne" : "gb.sheet.codeAnswers"), f: [codeLen], ltr: 1 });
   if (String(s.outro || "").trim()) blocks.push({ p: s.outro.trim() });
-  return { d: rtl ? "rtl" : "ltr", b: blocks };
+  return { d: L === "he" ? "rtl" : "ltr", b: blocks };
 }

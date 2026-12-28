@@ -38,6 +38,17 @@ describe("lock code phone card", () => {
     expect(lockCodeCard({ ...he, method: "letters" }, "he").b.at(-1).ltr).toBeUndefined();
   });
 
+  it("shows Spanish phone keys and the 27-letter alphabet for a Spanish answer", () => {
+    const card = lockCodeCard({ ...en, answer: "MONTAÑA" }, "es");
+    expect(card.d).toBe("ltr");
+    expect(card.b[0].h).toBe("Abrid el candado");
+    expect(card.b.find((b) => b.t).t.r[1]).toContain("6 MNÑO");
+    const pos = lockCodeCard({ ...en, answer: "MONTAÑA", method: "position" }, "es");
+    const cells = pos.b.find((b) => b.t).t.r.flat();
+    expect(cells).toHaveLength(27);
+    expect(cells).toContain("Ñ = 15");
+  });
+
   it("never holds the answer or the code", () => {
     for (const s of [en, he, { ...en, method: "position" }, { ...en, answer: "DEAD SEA", method: "digit" }, { ...he, method: "gematria", gematriaBy: "all" }]) {
       const json = JSON.stringify(lockCodeCard(s, "en"));

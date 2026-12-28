@@ -9,7 +9,7 @@ import PrintSheet from "../../components/PrintSheet.vue";
 import PhotoNotice from "../../components/PhotoNotice.vue";
 import SettingsHistory from "../../components/SettingsHistory.vue";
 import { useToolSettings } from "../../composables/useToolSettings.js";
-import { lang, t, tIn } from "../../i18n.js";
+import { lang, sheetLang, t, tIn } from "../../i18n.js";
 import { mm, sheetGeometry, usePageSize } from "../../print/paper.js";
 import { shrinkPhoto } from "../../account/photos.js";
 import { BELOW, isRtl, paperFor, pickLetters, readingOrder, readScale, warp, windowOf } from "./pagegrille.js";
@@ -20,7 +20,7 @@ const props = defineProps({ settingsKey: { type: String, default: "" } });
 
 const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.pagegrille.v1", () => ({
   title: "",
-  secret: lang.value === "he" ? "מתחת לספסל" : "UNDER THE BENCH",
+  secret: ({ he: "מתחת לספסל", es: "BAJO EL BANCO" })[lang.value] ?? "UNDER THE BENCH",
   source: "",
   instructions: "",
   widthMm: "",
@@ -127,7 +127,7 @@ async function straightenAndRead() {
     out.height = h;
     out.getContext("2d").putImageData(new ImageData(pixels, w, h), 0, 0);
     busy.value = "read";
-    const symbols = await readSymbols(out, pxPerMm, (p) => (progress.value = p));
+    const symbols = await readSymbols(out, pxPerMm, (p) => (progress.value = p), rtl.value ? "he" : sheetLang(input.secret, lang.value));
     s.symbols = symbols;
     s.skip = [];
     saveImage(out);
@@ -159,7 +159,7 @@ function saveImage(canvas) {
 // --- The windows -----------------------------------------------------------
 const rtl = computed(() => (input.secret.trim() ? isRtl(input.secret) : lang.value === "he"));
 const sheetDir = computed(() => (rtl.value ? "rtl" : "ltr"));
-const sheetT = (key, params) => tIn(rtl.value ? "he" : "en", key, params);
+const sheetT = (key, params) => tIn(rtl.value ? "he" : sheetLang(input.secret, lang.value), key, params);
 const ordered = computed(() => readingOrder(input.symbols || [], { rtl: rtl.value }));
 const picked = computed(() =>
   pickLetters(ordered.value, input.secret, {

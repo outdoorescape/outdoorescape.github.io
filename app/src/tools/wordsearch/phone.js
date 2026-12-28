@@ -4,17 +4,17 @@
 // (its letters are read off the grid), so neither does the card; the message
 // itself is only scattered in the grid, as on paper. See play/PhoneCard.vue.
 import "./messages.js";
-import { tIn } from "../../i18n.js";
+import { sheetLang, tIn } from "../../i18n.js";
 import { planWordSearch, WORDSEARCH_DEFAULTS } from "./wordsearch.js";
 
 export function wordsearchCard(s, lang) {
-  const def = WORDSEARCH_DEFAULTS[lang === "en" ? "en" : "he"];
+  const def = WORDSEARCH_DEFAULTS[lang] || WORDSEARCH_DEFAULTS.he;
   let words = s.words ?? def.words;
   // An older station with only its message: words in the message's language,
   // leaving out the message's own words (as the tool does).
   if (!s.words && s.message) {
     const inMessage = String(s.message).toLowerCase();
-    words = WORDSEARCH_DEFAULTS[/[\u0590-\u05FF]/.test(s.message) ? "he" : "en"].words
+    words = WORDSEARCH_DEFAULTS[sheetLang(s.message, lang === "es" ? "es" : "en")].words
       .split("\n")
       .filter((w) => !inMessage.includes(w.toLowerCase()))
       .join("\n");
@@ -26,9 +26,10 @@ export function wordsearchCard(s, lang) {
     rows: parseInt(s.rows, 10) || 0,
     cols: parseInt(s.cols, 10) || 0,
     seed: Math.max(1, parseInt(s.seed, 10) || 1),
+    ui: lang,
   });
   if (plan.problems.some((p) => p.level === "error")) return null;
-  const l = plan.rtl ? "he" : "en";
+  const l = plan.lang;
   const T = (key) => tIn(l, key);
 
   // The grid's rows are as printed, left to right, in either language.

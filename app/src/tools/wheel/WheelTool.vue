@@ -5,7 +5,7 @@ import PrintSheet from "../../components/PrintSheet.vue";
 import WheelDisc from "./WheelDisc.vue";
 import { useToolSettings } from "../../composables/useToolSettings.js";
 import SettingsHistory from "../../components/SettingsHistory.vue";
-import { lang, t, tIn } from "../../i18n.js";
+import { lang, sheetLang as langOf, t, tIn } from "../../i18n.js";
 import { mm, PAPER, sheetGeometry, usePageSize } from "../../print/paper.js";
 import { discSizes, planWheel } from "./wheel.js";
 import { wheelDefaults } from "./defaults.js";
@@ -24,7 +24,10 @@ const ok = computed(() => !plan.value.problems.some((p) => p.level === "error"))
 const errors = computed(() => plan.value.problems.filter((p) => p.level === "error"));
 const statusKind = computed(() => (errors.value.length ? "err" : plan.value.problems.length ? "warn" : "ok"));
 
-const sheetLang = computed(() => (plan.value.rtl ? "he" : "en"));
+// A Latin wheel's labels in English or Spanish, never Hebrew.
+const sheetLang = computed(() =>
+  plan.value.rtl ? "he" : plan.value.name === "es" ? "es" : langOf(input.message, lang.value === "he" ? "en" : lang.value),
+);
 const sheetDir = computed(() => (plan.value.rtl ? "rtl" : "ltr"));
 const sheetT = (key, params) => tIn(sheetLang.value, key, params);
 

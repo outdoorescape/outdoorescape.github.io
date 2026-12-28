@@ -4,8 +4,8 @@
 // drawing: when it is the only bearing (the number not shown), there is no
 // card and the phone shows the printed cards. See play/PhoneCard.vue.
 import "./messages.js";
-import { tIn } from "../../i18n.js";
-import { compassPoint, formatLatLon, maskDigits, planRoute, stepsFor } from "./geo.js";
+import { sheetLang, tIn } from "../../i18n.js";
+import { cardPoint, formatLatLon, maskDigits, planRoute, stepsFor } from "./geo.js";
 
 export function routeCard(s, lang) {
   const showRose = s.showRose !== false;
@@ -17,7 +17,7 @@ export function routeCard(s, lang) {
   if (plan.problems.some((p) => p.level === "error")) return null;
   // Like the printed cards: the language the names and notes are written in.
   const content = [s.title, ...(s.legs || []).flatMap((l) => [l.from, l.to, l.notes])].join(" ");
-  const code = /[\u0590-\u05FF]/.test(content) ? "he" : /[A-Za-z]/.test(content) ? "en" : lang === "en" ? "en" : "he";
+  const code = sheetLang(content, lang);
   const T = (key, params) => tIn(code, key, params);
   const title = String(s.title || "").trim() || T("route.sheet.title");
   const magnetic = (s.bearingKind || "magnetic") === "magnetic";
@@ -33,7 +33,7 @@ export function routeCard(s, lang) {
     if (leg.from || leg.to) blocks.push({ p: [leg.from, leg.to].filter(Boolean).join(` ${T("route.sheet.arrow")} `), b: 1 });
     if (showBearing) {
       const bearing = magnetic ? leg.magnetic : leg.bearing;
-      const point = compassPoint(bearing, code) + (code === "he" ? ` · ${compassPoint(bearing, "en")}` : "");
+      const point = cardPoint(bearing, code);
       const kind = T(magnetic ? "route.sheet.magnetic" : "route.sheet.true");
       blocks.push({ p: `${T("route.sheet.bearing")} (${kind}): \u2066${Math.round(bearing) % 360}°\u2069 ${point}` });
     }

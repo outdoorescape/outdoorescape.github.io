@@ -7,7 +7,7 @@ import { tIn } from "../../i18n.js";
 import { planPictureSums } from "./picturesums.js";
 
 export function pictureSumsCard(s, lang) {
-  const l = lang === "en" ? "en" : "he";
+  const l = ["en", "es"].includes(lang) ? lang : "he";
   const T = (key, params) => tIn(l, key, params);
   // Defaults as PictureSumsTool.vue's.
   const plan = planPictureSums({

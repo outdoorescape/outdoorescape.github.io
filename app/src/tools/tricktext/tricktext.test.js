@@ -32,3 +32,13 @@ describe("trick text", () => {
     expect(hard.w).toBeLessThan(easy.w);
   });
 });
+
+describe("Spanish", () => {
+  it("has a Spanish sample that stretches well", async () => {
+    const { TRICKTEXT_DEFAULTS } = await import("./tricktext.js");
+    for (const mode of ["mirror", "flip", "tilt"]) {
+      expect(planTrickText({ message: TRICKTEXT_DEFAULTS.es.message, mode, level: "medium" }).problems).toEqual([]);
+    }
+    expect(planTrickText({ message: TRICKTEXT_DEFAULTS.es.message, mode: "tilt" }).lines).toEqual(["DEBAJO", "DEL BANCO"]);
+  });
+});

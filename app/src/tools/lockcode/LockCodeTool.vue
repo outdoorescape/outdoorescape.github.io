@@ -7,7 +7,8 @@ import { useToolSettings } from "../../composables/useToolSettings.js";
 import SettingsHistory from "../../components/SettingsHistory.vue";
 import { lang, t, tIn } from "../../i18n.js";
 import { mm, PAPER, sheetGeometry, usePageSize } from "../../print/paper.js";
-import { convert, EN, GEMATRIA, HE, KEYPAD, lettersOf, METHODS } from "./lockcode.js";
+import { alphabetOf } from "../../alphabets.js";
+import { convert, GEMATRIA, HE, KEYPAD, lettersOf, METHODS } from "./lockcode.js";
 import { lockCodeDefaults } from "./defaults.js";
 
 // In an event, each station keeps its own settings under its own key.
@@ -18,7 +19,7 @@ const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.
 usePageSize(() => s.paper);
 
 const result = computed(() =>
-  convert(input.answer, { method: input.method, gematriaBy: input.gematriaBy, digits: input.digits }),
+  convert(input.answer, { method: input.method, gematriaBy: input.gematriaBy, digits: input.digits, latin: input.latin }),
 );
 const ok = computed(() => !result.value.problems.some((p) => p.level === "error"));
 const sheetLang = computed(() => (result.value.words.length ? result.value.script : lang.value));
@@ -41,7 +42,11 @@ const sums = computed(() => {
 });
 
 // What the decoder card shows.
-const alphabet = computed(() => [...(sheetLang.value === "he" ? HE : EN)]);
+const alphabet = computed(() => [...alphabetOf(sheetLang.value)]);
+// English or Spanish alphabet, where the method depends on it.
+const latinMatters = computed(
+  () => ok.value && result.value.script !== "he" && ["position", "digit", "keypad"].includes(input.method),
+);
 const table = computed(() => {
   if (input.method === "gematria") return HE.split("").map((c) => [c, GEMATRIA[c]]);
   if (input.method === "position" || input.method === "digit") return alphabet.value.map((c, i) => [c, i + 1]);
@@ -99,6 +104,15 @@ function print() {
         <select id="lc-by" v-model="s.gematriaBy">
           <option value="word">{{ t("lc.byWord") }}</option>
           <option value="all">{{ t("lc.byAll") }}</option>
+        </select>
+      </div>
+
+      <div v-if="latinMatters">
+        <label for="lc-latin">{{ t("lc.latin") }}</label>
+        <select id="lc-latin" v-model="s.latin">
+          <option value="">{{ t("lc.latinAuto") }}</option>
+          <option value="en">{{ t("lc.latinEn") }}</option>
+          <option value="es">{{ t("lc.latinEs") }}</option>
         </select>
       </div>
 

@@ -6,7 +6,7 @@ import "./messages.js";
 import { tIn } from "../../i18n.js";
 
 export function noteCard(s, lang) {
-  const l = lang === "en" ? "en" : "he";
+  const l = ["en", "es"].includes(lang) ? lang : "he";
   // Missing fields fall back to the tool's defaults; empty ones stay empty.
   const heading = String(s.heading ?? tIn(l, "nt.defaultHeading")).trim();
   const text = String(s.text ?? tIn(l, "nt.defaultText"));

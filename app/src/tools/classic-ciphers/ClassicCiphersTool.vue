@@ -19,16 +19,20 @@ const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.
 
 usePageSize(() => s.paper, () => !!s.landscape);
 
-const plan = computed(() => planCiphers({ message: input.message, method: input.method, shift: input.shift }));
+const plan = computed(() => planCiphers({ message: input.message, method: input.method, shift: input.shift, ui: lang.value }));
 const ok = computed(() => !plan.value.problems.some((p) => p.level === "error"));
 const frame = computed(() => sheetGeometry(input.paper, !!input.landscape));
 const rtl = computed(() => (ok.value ? plan.value.rtl : lang.value === "he"));
 const sheetDir = computed(() => (rtl.value ? "rtl" : "ltr"));
-const sheetT = (key, params) => tIn(rtl.value ? "he" : "en", key, params);
+// The sheet speaks the message's language (Hebrew, Spanish or English).
+const sheetLang = computed(() => (ok.value ? plan.value.script : lang.value === "he" ? "he" : lang.value === "es" ? "es" : "en"));
+const sheetT = (key, params) => tIn(sheetLang.value, key, params);
 const titleMm = computed(() => frame.value.titlePt * PT_TO_MM * 1.9);
 
+// The largest shift: one less than the alphabet (25 in English, 26 in Spanish, 21 in Hebrew: 22 letters).
+const maxShift = computed(() => ALPHABETS[plan.value.script || "en"].length - 1);
 const shownShift = computed(() => {
-  const n = ALPHABETS[plan.value.script || "en"].length;
+  const n = maxShift.value + 1;
   return ((((parseInt(input.shift, 10) || 0) % n) + n) % n);
 });
 const sheetTitle = computed(() => input.title.trim() || sheetT("cc.sheet.title." + plan.value.method));
@@ -110,7 +114,7 @@ function print() {
         </div>
         <div v-if="s.method === 'caesar'" class="narrow">
           <label for="cc-shift">{{ t("cc.shift") }}</label>
-          <input id="cc-shift" type="number" min="1" max="25" step="1" v-model.number="s.shift" />
+          <input id="cc-shift" type="number" :max="maxShift" min="1" step="1" v-model.number="s.shift" />
         </div>
       </div>
 

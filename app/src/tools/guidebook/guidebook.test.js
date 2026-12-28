@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { blanks, checkGuide, readQuestions } from "./guidebook.js";
+import { guidebookDefaults } from "./defaults.js";
 
 const QUESTIONS = "4 | The bird on the cover | Owl\n7 | The river's name | Arnon\n | What grows by the gate | Kale";
 
@@ -44,5 +45,14 @@ describe("guidebook questions", () => {
     expect(checkGuide({ questions: q, mode: "answers", message: "53" }).ok).toBe(true);
     expect(checkGuide({ questions: q, mode: "answers", message: "35" }).problems[0].code).toBe("gb-answers-differ");
     expect(checkGuide({ questions: "Who? |", mode: "answers", message: "1" }).problems[0].code).toBe("gb-no-answer");
+  });
+
+  it("ignores Spanish accents in first letters, and the samples check out", () => {
+    const q = "El ave | Águila\nLa flor | Ñame\nEl color | Índigo";
+    expect(checkGuide({ questions: q, word: "AÑI", message: "AÑI" }).ok).toBe(true);
+    for (const lang of ["he", "en", "es"]) {
+      const d = guidebookDefaults(lang);
+      expect(checkGuide(d).problems, lang).toEqual([]);
+    }
   });
 });

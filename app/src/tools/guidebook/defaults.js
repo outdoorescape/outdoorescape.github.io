@@ -16,6 +16,13 @@ const SAMPLES = {
     final: "Find the word you got on the map. How many minutes' walk is it from the car park?",
     message: "35",
   },
+  es: {
+    book: "el mapa del parque",
+    questions: "2 | El ave del escudo del parque | Paloma\n3 | El color del sendero corto | Amarillo\n5 | El árbol de las señales del sendero | Nogal",
+    word: "PAN",
+    final: "Buscad en el mapa la palabra que habéis descubierto. ¿Cuántos minutos se tarda a pie desde allí hasta el aparcamiento?",
+    message: "35",
+  },
 };
 
 export const guidebookDefaults = (lang) => ({

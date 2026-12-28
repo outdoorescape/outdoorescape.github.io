@@ -2,6 +2,9 @@
 // and some cells are marked so that their letters, in order, spell a secret
 // word. The grid is built in reading coordinates (across runs with the
 // column number); a Hebrew grid is drawn mirrored, so it reads right to left.
+// As in Spanish crosswords, accents are dropped (Á → A) and Ñ stays a letter.
+import { foldAccents } from "../../alphabets.js";
+import { sheetLang } from "../../i18n.js";
 
 function mulberry32(seed) {
   let a = seed >>> 0;
@@ -17,9 +20,10 @@ function mulberry32(seed) {
 const FINALS = { ך: "כ", ם: "מ", ן: "נ", ף: "פ", ץ: "צ" };
 const HEBREW = /[\u0590-\u05FF]/;
 
-/** Letters of an answer as written (no spaces, punctuation or niqqud; Latin in capitals). */
+/** Letters of an answer as written (no spaces, punctuation, niqqud or accents, Ñ kept; Latin in capitals). */
 export function answerLetters(text) {
-  return [...text.normalize("NFD").replace(/\p{M}/gu, "").toLocaleUpperCase("en")].filter((ch) => /[\p{L}\p{N}]/u.test(ch));
+  const folded = foldAccents(text).replace(/[ñÑ]/g, "\u0001");
+  return [...folded.normalize("NFD").replace(/\p{M}/gu, "").toLocaleUpperCase("en").replace(/\u0001/g, "Ñ")].filter((ch) => /[\p{L}\p{N}]/u.test(ch));
 }
 /** A letter for matching: Hebrew final forms meet their regular form. */
 export const base = (ch) => FINALS[ch] || ch;
@@ -139,9 +143,10 @@ function order(entries, rng) {
  * Plan the crossword.
  * entries: from parseEntries; secret: the word spelled by the marked cells.
  * Returns { rows, cols, grid ([r][c] -> letter or null), words: [{ number, dir, answer, clue, r, c, length }],
- *           marks: [{ r, c, index }], secret, rtl, left (answers that didn't fit), problems }.
+ *           marks: [{ r, c, index }], secret, rtl, lang (the sheet's language: "he", "es" or "en";
+ *           ui, the studio's language, makes Latin answers Spanish), left (answers that didn't fit), problems }.
  */
-export function planCrossword({ entries, secret = "", seed = 1, attempts = 120, maxSide = 17 }) {
+export function planCrossword({ entries, secret = "", seed = 1, attempts = 120, maxSide = 17, ui = "en" }) {
   const problems = [];
   if (entries.length < 2) return { problems: [{ level: "error", code: "cw-few-words" }] };
   const dupes = entries.map((e) => e.letters.map(base).join("")).filter((w, i, a) => a.indexOf(w) !== i);
@@ -199,7 +204,9 @@ export function planCrossword({ entries, secret = "", seed = 1, attempts = 120, 
   if (missing.size) problems.push({ level: "error", code: "cw-secret-missing", letters: [...missing].join(" ") });
   if (entries.some((e) => !e.clue)) problems.push({ level: "warning", code: "cw-no-clue" });
   const rtl = HEBREW.test(entries.map((e) => e.answer).join(""));
-  return { problems, rows, cols, grid, words, marks, secret: secretLetters, rtl, left: left.map((e) => e.answer) };
+  const text = entries.map((e) => `${e.answer} ${e.clue}`).join(" ");
+  const lang = rtl ? "he" : sheetLang(text, ui === "es" ? "es" : "en") === "es" ? "es" : "en";
+  return { problems, rows, cols, grid, words, marks, secret: secretLetters, rtl, lang, left: left.map((e) => e.answer) };
 }
 
 /** The studio's sample content, in each language (the tool and its phone card start from it). */
@@ -226,5 +233,17 @@ COMPASS - Shows which way is north
 WADI - Dry riverbed that floods in winter
 LIZARD - Small reptile basking on rocks`,
     secret: "SAND",
+  },
+  es: {
+    entries: `CAMELLO - El barco del desierto
+OASIS - Rincón verde con agua en mitad del desierto
+DUNA - Colina de arena que mueve el viento
+ESCORPIÓN - Bicho del desierto con un aguijón en la cola
+ACACIA - Árbol espinoso del desierto
+CAÑÓN - Valle profundo excavado por un río
+BRÚJULA - Indica dónde está el norte
+CACTUS - Planta con espinas que guarda agua
+LAGARTIJA - Reptil pequeño que toma el sol en las rocas`,
+    secret: "ARENA",
   },
 };

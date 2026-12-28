@@ -5,7 +5,7 @@ import PrintSheet from "../../components/PrintSheet.vue";
 import PhoneOption from "../../components/PhoneOption.vue";
 import { useToolSettings } from "../../composables/useToolSettings.js";
 import SettingsHistory from "../../components/SettingsHistory.vue";
-import { lang, t, tIn } from "../../i18n.js";
+import { lang, sheetLang as textLang, t, tIn } from "../../i18n.js";
 import { mm, PAPER, PT_TO_MM, sheetGeometry, usePageSize } from "../../print/paper.js";
 import { planJumble, written } from "./jumble.js";
 import { jumbleDefaults } from "./defaults.js";
@@ -20,7 +20,7 @@ usePageSize(() => s.paper, () => s.landscape);
 const plan = computed(() => planJumble({ answer: input.answer, words: input.words, seed: Math.max(1, parseInt(input.seed, 10) || 1) }));
 const ok = computed(() => !plan.value.problems.some((p) => p.level === "error"));
 // The sheet in the language of the words.
-const sheetLang = computed(() => (/[\u0590-\u05ff]/.test(input.answer + input.words) ? "he" : "en"));
+const sheetLang = computed(() => textLang(input.answer + input.words, lang.value));
 const sheetDir = computed(() => (sheetLang.value === "he" ? "rtl" : "ltr"));
 const sheetT = (key, params) => tIn(sheetLang.value, key, params);
 const frame = computed(() => sheetGeometry(input.paper, input.landscape));

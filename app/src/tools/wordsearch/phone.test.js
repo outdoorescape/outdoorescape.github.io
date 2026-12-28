@@ -54,3 +54,13 @@ describe("word search phone card", () => {
     expect(wordsearchCard({ ...en, rows: 3, cols: 3 }, "en")).toBeNull();
   });
 });
+
+describe("Spanish word search phone card", () => {
+  it("starts from the Spanish sample with Spanish labels", () => {
+    const card = wordsearchCard({}, "es");
+    expect(card.d).toBe("ltr");
+    expect(card.b[0].h).toBe("Sopa de letras");
+    expect(card.b.find((b) => b.l).l).toContain("ESCORPIÓN");
+    expect(card.b.find((b) => b.p).p).toMatch(/^Encontrad/);
+  });
+});

@@ -7,7 +7,7 @@ import PhoneOption from "../../components/PhoneOption.vue";
 import SymbolGlyph from "./SymbolGlyph.vue";
 import { useToolSettings } from "../../composables/useToolSettings.js";
 import SettingsHistory from "../../components/SettingsHistory.vue";
-import { lang, t, tIn } from "../../i18n.js";
+import { lang, sheetLang, t, tIn } from "../../i18n.js";
 import { mm, PAPER, sheetGeometry, usePageSize } from "../../print/paper.js";
 import { fitSizes, planSymbols } from "./symbols.js";
 import { symbolsDefaults } from "./defaults.js";
@@ -25,7 +25,7 @@ const ok = computed(() => !plan.value.problems.some((p) => p.level === "error"))
 const statusKind = computed(() => (!ok.value ? "err" : plan.value.problems.length ? "warn" : "ok"));
 
 const sheetDir = computed(() => (plan.value.rtl ? "rtl" : "ltr"));
-const sheetT = (key, params) => tIn(plan.value.rtl ? "he" : "en", key, params);
+const sheetT = (key, params) => tIn(plan.value.rtl ? "he" : sheetLang(input.message, lang.value), key, params);
 const titleMm = computed(() => frame.value.titlePt * 0.3528 * 1.9);
 // The sizes asked for, shrunk where the page is too small for them (A6).
 const msgTop = computed(() => (input.title.trim() ? titleMm.value + frame.value.mark + 4 : frame.value.mark + 4));

@@ -13,6 +13,11 @@ const SAMPLES = {
     heading: "A letter from the ranger",
     text: "Someone who reached this far has walked a long way.\nPlease rest a moment in the shade.\nRemember what you saw on the trail,\nIt may matter more than you think.\nNot every secret hides in the sand;\nGo back to the start and read again.",
   },
+  es: {
+    message: "FUENTE",
+    heading: "Una carta del guardabosques",
+    text: "Fue largo el camino que os ha traído hasta aquí.\nUn rato de descanso a la sombra os vendrá bien.\nEso que visteis en el sendero, recordadlo:\nNada de lo que visteis fue casualidad.\nTampoco todo secreto se esconde en la arena;\nEmpezad de nuevo y leed desde el principio.",
+  },
 };
 
 export const acrosticDefaults = (lang) => ({

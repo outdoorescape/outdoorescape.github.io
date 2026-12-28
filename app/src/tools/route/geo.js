@@ -47,6 +47,7 @@ export function stepsFor(distance, stepCm) {
 }
 
 export const POINTS = {
+  es: ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSO", "SO", "OSO", "O", "ONO", "NO", "NNO"],
   en: ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"],
   he: [
     "צפון", "צפון-צפון-מזרח", "צפון-מזרח", "מזרח-צפון-מזרח",
@@ -56,9 +57,19 @@ export const POINTS = {
   ],
 };
 
-/** The 16-point compass name of a bearing ("WSW"), in English or Hebrew. */
+/** The 16-point compass name of a bearing ("WSW"), in English, Hebrew or Spanish ("OSO"). */
 export function compassPoint(bearing, code = "en") {
   return (POINTS[code] || POINTS.en)[Math.round(normalizeDeg(bearing) / 22.5) % 16];
+}
+
+/**
+ * The compass name as printed on a card: Hebrew and Spanish add the English
+ * letters a compass dial shows ("מערב · W", "OSO · WSW") when they differ.
+ */
+export function cardPoint(bearing, code = "en") {
+  const own = compassPoint(bearing, code);
+  const en = compassPoint(bearing, "en");
+  return code === "en" || own === en ? own : `${own} · ${en}`;
 }
 
 /**

@@ -59,7 +59,7 @@ const title = computed(() => props.opts.title || T("route.sheet.title"));
             <span class="small">({{ T(opts.bearingKind === "magnetic" ? "route.sheet.magnetic" : "route.sheet.true") }})</span>
           </div>
           <div class="big"><bdi>{{ Math.round(bearing) % 360 }}°</bdi></div>
-          <div class="point">{{ compassPoint(bearing, code) }}<template v-if="code === 'he'"> · <bdi>{{ compassPoint(bearing, "en") }}</bdi></template></div>
+          <div class="point">{{ compassPoint(bearing, code) }}<template v-if="code === 'he' || (code === 'es' && compassPoint(bearing, code) !== compassPoint(bearing, 'en'))"> · <bdi>{{ compassPoint(bearing, "en") }}</bdi></template></div>
         </div>
 
         <div v-if="opts.showDistance || opts.showSteps" class="fact">

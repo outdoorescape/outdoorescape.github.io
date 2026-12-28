@@ -138,3 +138,46 @@ describe("semaphore, signal flags, binary and pigpen", () => {
     expect(countLines(encode("SOS\nOK", "morse").words, "morse", width)).toBe(2);
   });
 });
+
+describe("Spanish", () => {
+  const syms = (r) => r.words.map((w) => w.map((l) => l.sym));
+  const chars = (r) => r.words.map((w) => w.map((l) => l.char).join("")).join(" ");
+
+  it("writes Ñ in Morse and drops the accents", () => {
+    const r = encode("Año", "morse");
+    expect(r.script).toBe("es");
+    expect(r.rtl).toBe(false);
+    expect(syms(r)[0]).toEqual([".-", "--.--", "---"]);
+    expect(chars(encode("canción", "morse", "es"))).toBe("CANCION");
+    expect(encode("canción", "morse", "es").unsupported).toEqual([]);
+  });
+
+  it("uses the Spanish Braille cells for accented letters and Ñ", () => {
+    const r = encode("canción", "braille", "es");
+    expect(syms(r)[0]).toEqual([["⠉"], ["⠁"], ["⠝"], ["⠉"], ["⠊"], ["⠬"], ["⠝"]]);
+    expect(brailleDots(BRAILLE["Ñ"])).toEqual([1, 2, 4, 5, 6]);
+    expect(brailleDots(BRAILLE["Á"])).toEqual([1, 2, 3, 5, 6]);
+    const es = [..."ABCDEFGHIJKLMNOPQRSTUVWXYZÁÉÍÓÚÜÑ"].map((c) => BRAILLE[c]);
+    expect(new Set(es).size).toBe(es.length);
+  });
+
+  it("writes Ñ as N and drops accents in codes without them", () => {
+    expect(chars(encode("Señal en el árbol", "pigpen", "es"))).toBe("SENAL EN EL ARBOL");
+    expect(syms(encode("ñu", "tap", "es"))[0]).toEqual([[3, 3], [4, 5]]);
+    expect(syms(encode("ñ", "binary", "es"))[0]).toEqual(["01001110"]);
+    expect(encode("¿Dónde? ¡Aquí!", "semaphore", "es").unsupported).toEqual([]);
+  });
+
+  it("keeps English as it was when the script isn't Spanish", () => {
+    expect(chars(encode("café", "braille"))).toBe("CAFE");
+    expect(encode("café", "braille").script).toBe("en");
+  });
+
+  it("lists Ñ in the Morse key and the accented letters in the Braille key", () => {
+    expect(keyTable("morse", "es")).toHaveLength(37);
+    expect(keyTable("braille", "es").map((r) => r.char)).toEqual(expect.arrayContaining(["Ñ", "Á", "Ü"]));
+    expect(keyTable("pigpen", "es")).toHaveLength(26);
+    for (const code of ["morse", "braille", "tap", "semaphore", "flags", "binary", "pigpen"])
+      for (const r of keyTable(code, "es")) expect(r.sym).toBeTruthy();
+  });
+});

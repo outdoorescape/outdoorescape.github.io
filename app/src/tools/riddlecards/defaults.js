@@ -18,6 +18,14 @@ const DEFAULTS = {
     { text: "Where the stones are piled high, turn so the wind is at your back.", answer: "The stone cairn", icon: "🪨" },
     { text: "At the trail's end, where the earth is cracked, the box is waiting.", answer: "The box, in the cracked mudflat", icon: "🏺" },
   ],
+  es: [
+    { text: "Donde antes corría el agua, mirad hacia el sol naciente.", answer: "El cauce seco y, desde allí, al este", icon: "e" },
+    { text: "Contad veinte pasos hasta el único árbol que da sombra.", answer: "La acacia", icon: "🌳" },
+    { text: "Buscad la roca que parece un camello sentado y mirad debajo de su joroba.", answer: "La roca del Camello", icon: "🐪" },
+    { text: "A mediodía, caminad hacia donde apunta vuestra sombra.", answer: "Al norte (a mediodía la sombra apunta al norte)", icon: "n" },
+    { text: "Donde las piedras se amontonan, girad hasta tener el viento a la espalda.", answer: "El montón de piedras (hito)", icon: "🪨" },
+    { text: "Al final del sendero, donde la tierra está agrietada, os espera la caja.", answer: "La caja, en la llanura agrietada", icon: "🏺" },
+  ],
 };
 
 export const riddleCardsDefaults = (lang) => ({

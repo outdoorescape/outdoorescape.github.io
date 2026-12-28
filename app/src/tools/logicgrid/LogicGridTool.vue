@@ -6,7 +6,7 @@ import LogicGrid from "./LogicGrid.vue";
 import PhoneOption from "../../components/PhoneOption.vue";
 import { useToolSettings } from "../../composables/useToolSettings.js";
 import SettingsHistory from "../../components/SettingsHistory.vue";
-import { lang, t, tIn } from "../../i18n.js";
+import { lang, sheetLang as langOfText, t, tIn } from "../../i18n.js";
 import { mm, PAPER, PT_TO_MM, sheetGeometry, usePageSize } from "../../print/paper.js";
 import { gridSize, parseCategories, planLogicGrid } from "./logicgrid.js";
 import { logicGridDefaults } from "./defaults.js";
@@ -37,7 +37,9 @@ const ok = computed(() => !plan.value.problems.some((p) => p.level === "error"))
 const frame = computed(() => sheetGeometry(input.paper));
 const rtl = computed(() => (ok.value ? plan.value.rtl : lang.value === "he"));
 const sheetDir = computed(() => (rtl.value ? "rtl" : "ltr"));
-const sheetLang = computed(() => (rtl.value ? "he" : "en"));
+const sheetLang = computed(() =>
+  ok.value && !plan.value.rtl ? langOfText(plan.value.cats.map((c) => `${c.name} ${c.items.join(" ")}`).join(" "), lang.value) : rtl.value ? "he" : lang.value === "es" ? "es" : "en",
+);
 const sheetT = (key, params) => tIn(sheetLang.value, key, params);
 const titleMm = computed(() => frame.value.titlePt * PT_TO_MM * 1.9);
 

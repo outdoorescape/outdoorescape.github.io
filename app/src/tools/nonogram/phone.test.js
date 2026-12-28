@@ -55,6 +55,13 @@ describe("nonogram phone card", () => {
     expect(nonogramCard({ text: "אב" }, "he").b.at(-1)).toEqual({ fill: "הקוד:", f: [2] });
   });
 
+  it("speaks Spanish left to right, a box for each letter of a Spanish word", () => {
+    const card = nonogramCard({ text: "AÑO" }, "es");
+    expect(card.d).toBe("ltr");
+    expect(card.b[0].h).toBe("Dibujo oculto");
+    expect(card.b.at(-1)).toEqual({ fill: "El código:", f: [3] });
+  });
+
   it("never holds the picture or the code", () => {
     const json = JSON.stringify(nonogramCard({ text: "472" }, "en"));
     expect(json).not.toContain("472");

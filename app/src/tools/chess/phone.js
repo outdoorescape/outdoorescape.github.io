@@ -15,7 +15,7 @@ export function chessCard(s, lang) {
   const code = codeChars(s.message ?? "435", by);
   if (!code.chars.length || code.bad.length) return null;
   const n = Math.min(code.chars.length, MAX_BOARDS);
-  const L = lang === "en" ? "en" : "he";
+  const L = lang === "en" || lang === "es" ? lang : "he";
   const T = (key, params) => tIn(L, key, params);
   const file = by === "file";
   const fig = (k) => ({ fig: `board-${k + 1}`, alt: T("ch.sheet.boardKofN", { k: k + 1, n }) });

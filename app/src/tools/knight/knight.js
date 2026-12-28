@@ -3,7 +3,8 @@
 // yet visited. The path is built so that there is never a choice: from each
 // letter exactly one knight jump lands on an unvisited letter. Decoy letters
 // sit only where no letter on the path can jump to.
-import { mulberry32, normalize } from "../lettermaze/maze.js";
+import { alphabetOf, foldAccents } from "../../alphabets.js";
+import { mulberry32 } from "../lettermaze/maze.js";
 
 const JUMPS = [
   [-2, -1], [-2, 1], [-1, -2], [-1, 2],
@@ -11,7 +12,11 @@ const JUMPS = [
 ];
 
 const HEBREW = /[\u0590-\u05FF]/;
-const ALPHABET = { he: "אבגדהוזחטיכלמנסעפצקרשת", en: "ABCDEFGHIJKLMNOPQRSTUVWXYZ" };
+const SPANISH = /[ñáéíóúü]/i;
+
+/** The message's letters and digits, upper case, accents off but Ñ kept. */
+export const messageLetters = (message) =>
+  [...foldAccents(message).toLocaleUpperCase("en")].filter((ch) => /[\p{L}\p{N}]/u.test(ch));
 
 export const SIZES = [5, 6, 7, 8, 9, 10];
 
@@ -85,7 +90,7 @@ export function findPath(n, length, rng, budget = 40000) {
  * rtl, problems }.
  */
 export function planKnight({ message, size = 0, decoys = "some", seed = 1 }) {
-  const letters = normalize(message);
+  const letters = messageLetters(message);
   const problems = [];
   const rtl = HEBREW.test(letters.join(""));
   if (!letters.length) return { problems: [{ level: "error", code: "kn-no-message" }], letters, rtl };
@@ -110,7 +115,12 @@ export function planKnight({ message, size = 0, decoys = "some", seed = 1 }) {
   const reachable = new Set(path.flatMap((sq) => jumps(n, sq)));
   const free = cells.map((_, i) => i).filter((i) => !cells[i].step && !reachable.has(i));
   const share = { none: 0, some: 0.55, all: 1 }[decoys] ?? 0.55;
-  const pool = rtl ? ALPHABET.he : /\d/.test(letters.join("")) && !/[A-Z]/.test(letters.join("")) ? "0123456789" : ALPHABET.en;
+  // Decoys from the message's own alphabet: Spanish (with Ñ) when it has Ñ or an accent.
+  const pool = rtl
+    ? alphabetOf("he")
+    : /\d/.test(letters.join("")) && !/[A-Z]/.test(letters.join(""))
+      ? "0123456789"
+      : alphabetOf(SPANISH.test(String(message)) ? "es" : "en");
   const msgPool = [...new Set(letters)];
   for (const i of free) {
     if (rng() >= share) continue;

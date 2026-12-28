@@ -25,7 +25,7 @@ export function nonogramCard(settings, lang) {
   const plan = planNonogram(picture, { seed: Math.max(1, parseInt(s.seed, 10) || 1) });
   if (plan.problems.some((p) => p.level === "error")) return null;
   const rtl = lang === "he";
-  const T = (key, params) => tIn(rtl ? "he" : "en", key, params);
+  const T = (key, params) => tIn(lang === "es" ? "es" : rtl ? "he" : "en", key, params);
 
   const g = picture.map((row) => row.map(() => ""));
   if (s.showGiven) for (const [r, c] of plan.given) g[r][c] = picture[r][c] ? "#" : "×";

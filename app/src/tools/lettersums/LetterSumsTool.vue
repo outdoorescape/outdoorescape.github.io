@@ -9,11 +9,11 @@ import { lang, t } from "../../i18n.js";
 import { mm, PAPER, PT_TO_MM, sheetGeometry, usePageSize } from "../../print/paper.js";
 import { LEVELS, planLetterSums } from "./lettersums.js";
 import { letterSumsDefaults } from "./defaults.js";
+import { alphabetOf } from "../../alphabets.js";
 
 // In an event, each station keeps its own settings under its own key.
 const props = defineProps({ settingsKey: { type: String, default: "" } });
 
-const ALPHABET = { he: "אבגדהוזחטיכלמנסעפצקרשת", en: "ABCDEFGHIJKLMNOPQRSTUVWXYZ" };
 const MAX_CODE = 6;
 
 const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.letter-sums.v1", () => letterSumsDefaults(lang.value));
@@ -21,7 +21,7 @@ const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.
 usePageSize(() => s.paper);
 
 const plan = computed(() =>
-  planLetterSums({ code: input.code, level: input.level, alphabet: ALPHABET[lang.value], seed: Math.max(1, parseInt(input.seed, 10) || 1) }),
+  planLetterSums({ code: input.code, level: input.level, alphabet: alphabetOf(lang.value), seed: Math.max(1, parseInt(input.seed, 10) || 1) }),
 );
 const ok = computed(() => !plan.value.problems.some((p) => p.level === "error"));
 const sheetDir = computed(() => (lang.value === "he" ? "rtl" : "ltr"));

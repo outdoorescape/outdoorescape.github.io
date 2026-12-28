@@ -41,4 +41,13 @@ describe("bulls and cows phone card", () => {
     expect(bullsCard({ ...base, source: "own", own: "1234" }, "en")).toBeNull(); // one try leaves many codes
     expect(bullsCard({ ...base, source: "own", own: "3704\n1234" }, "en")).toBeNull(); // gives it away
   });
+
+  it("speaks Spanish to the players, feedback in words", () => {
+    const card = bullsCard(base, "es");
+    expect(card.d).toBe("ltr");
+    expect(card.b[0].h).toBe("La caja fuerte");
+    expect(card.b[1].p).toContain("4 cifras");
+    const qs = card.b.find((b) => b.q).q;
+    expect(qs.every((q) => /Ninguna cifra es correcta|cifras? (es|son) correctas?/.test(q.x))).toBe(true);
+  });
 });

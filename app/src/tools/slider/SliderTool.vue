@@ -8,17 +8,17 @@ import FragmentRow from "./FragmentRow.vue";
 import { halfGeometry } from "./halves.js";
 import { useToolSettings } from "../../composables/useToolSettings.js";
 import SettingsHistory from "../../components/SettingsHistory.vue";
-import { lang, t, tIn } from "../../i18n.js";
+import { lang, sheetLang, t, tIn } from "../../i18n.js";
 import { mm, PAPER, sheetGeometry, usePageSize } from "../../print/paper.js";
-import { fontFor, planFragments, planHalves, planSlider, seenAt } from "./slider.js";
+import { needsFragments, planFragments, planHalves, planSlider, seenAt } from "./slider.js";
 
 // In an event, each station keeps its own settings under its own key.
 const props = defineProps({ settingsKey: { type: String, default: "" } });
 
-const DEFAULTS = { he: { message: "4721" }, en: { message: "4721" } };
+const DEFAULTS = { he: { message: "4721" }, en: { message: "4721" }, es: { message: "4721" } };
 
 const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.slider.v1", () => ({
-  ...DEFAULTS[lang.value],
+  ...(DEFAULTS[lang.value] || DEFAULTS.en),
   variant: "overlay",
   look: "auto",
   extra: 6,
@@ -34,11 +34,11 @@ usePageSize(() => s.paper, () => true);
 
 // Overlay: segments, or fragments of real letters, split at random between
 // card and transparency. Hebrew letters don't fit a segment display, so
-// "auto" cuts them into fragments.
+// "auto" cuts them into fragments (and a Spanish message with Ñ too).
 // Window: real letters split into top halves (sleeve) and bottom halves (strip).
 const isWindow = computed(() => input.variant === "window");
 const isFragments = computed(
-  () => !isWindow.value && (input.look === "fragments" || (input.look === "auto" && fontFor(input.message.trim()) === "hebrew")),
+  () => !isWindow.value && (input.look === "fragments" || (input.look === "auto" && needsFragments(input.message.trim()))),
 );
 const plan = computed(() => {
   const opts = { ...input, seed: Math.max(1, parseInt(input.seed, 10) || 1) };
@@ -90,7 +90,7 @@ const problems = computed(() => {
 const rtl = computed(() => plan.value.font === "hebrew");
 const halfW = (count) => count * geo.value.half.pitch + 2 * PAD;
 const sheetDir = computed(() => (rtl.value ? "rtl" : "ltr"));
-const sheetT = (key, params) => tIn(rtl.value ? "he" : "en", key, params);
+const sheetT = (key, params) => tIn(rtl.value ? "he" : sheetLang(input.message, lang.value) === "es" ? "es" : "en", key, params);
 const fontLabel = computed(() =>
   isWindow.value
     ? t("slider.fontHalves")

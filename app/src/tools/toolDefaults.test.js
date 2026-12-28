@@ -42,6 +42,25 @@ describe("what each phone challenge starts with", () => {
     expect(wheelOf({ type: "wheel" }, of("wheel"))).not.toBeNull();
   });
 
+  it("gives Spanish samples for Spanish, never Hebrew", () => {
+    const hebrew = /[\u0590-\u05FF]/;
+    // Every challenge must end up passing this once its samples are in Spanish.
+    for (const id of ["jumble", "riddle-cards", "symbols", "overlay", "note", "count", "letter-sums", "picture-sums", "picture-diff", "pyramid", "shadows"]) {
+      const es = withDefaults(id, {}, "es");
+      expect(JSON.stringify(es), id).not.toMatch(hebrew);
+    }
+    expect(withDefaults("jumble", {}, "es").answer).not.toBe(withDefaults("jumble", {}, "en").answer);
+    expect(withDefaults("note", {}, "es").heading).toBe("¡Enhorabuena!");
+    expect(withDefaults("symbols", {}, "es").message).toMatch(/seta/);
+    expect(withDefaults("riddle-cards", {}, "es").cards[0].text).not.toBe(withDefaults("riddle-cards", {}, "en").cards[0].text);
+  });
+
+  it("gives Spanish phone cards when only the phone was chosen", () => {
+    for (const id of ["count", "jumble", "letter-sums", "note", "picture-diff", "picture-sums", "pyramid", "riddle-cards", "shadows", "symbols"]) {
+      expect(phoneCardOf({ type: id }, withDefaults(id, { phone: true }, "es"), "es"), id).not.toBeNull();
+    }
+  });
+
   it("stays under what was saved", () => {
     expect(withDefaults("note", { heading: "Mine", phone: true }, "en")).toMatchObject({ heading: "Mine", phone: true });
     expect(withDefaults("grille", { a: 1 })).toEqual({ a: 1 });

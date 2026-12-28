@@ -10,6 +10,15 @@ describe("pictures of places", () => {
     expect(pictureFor("Under the bed").id).toBe("bed");
     expect(pictureFor("In the shoe cupboard").id).toBe("shoe");
   });
+  it("finds the picture a Spanish place names, with or without accents", () => {
+    expect(pictureFor("Debajo del cojín del sofá")?.id).toBe("sofa");
+    expect(pictureFor("debajo del cojin")?.id).toBe("sofa");
+    expect(pictureFor("Junto al banco del parque")?.id).toBe("chair");
+    expect(pictureFor("¿Detrás de los árboles?")?.id).toBe("tree");
+    expect(pictureFor("Dentro de los zapatos")?.id).toBe("shoe");
+    for (const p of PICTURES) expect(p.es, p.id).toBeTruthy();
+  });
+
   it("doesn't take one word for another inside it", () => {
     // עציץ (a plant pot) holds עץ (a tree), but is no tree.
     expect(pictureFor("ליד העציץ").id).toBe("plant");

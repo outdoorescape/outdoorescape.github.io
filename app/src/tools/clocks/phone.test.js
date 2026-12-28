@@ -46,6 +46,12 @@ describe("clocks phone card", () => {
     expect(clocksCard({ code: "123", lock: 3 }, "he").b[0].h).toBe("מה השעה?");
   });
 
+  it("speaks Spanish left to right in Spanish", () => {
+    const card = clocksCard({ code: "123", lock: 3 }, "es");
+    expect(card.d).toBe("ltr");
+    expect(card.b[0].h).toBe("¿Qué hora es?");
+  });
+
   it("never holds the code", () => {
     for (const [s, code] of [[{ code: "4709" }, "4709"], [{ code: "0745", read: "time" }, "0745"], [{ code: "8521", read: "asis", level: "hard" }, "8521"]]) {
       const json = JSON.stringify(clocksCard(s, "en"));

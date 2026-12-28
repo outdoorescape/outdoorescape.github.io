@@ -37,3 +37,16 @@ describe("classic ciphers phone card", () => {
     expect(classicCiphersCard({ message: "123 !" }, "en")).toBeNull();
   });
 });
+
+describe("Spanish phone card", () => {
+  it("encodes the Spanish sample with Spanish labels and the Ñ in the key", async () => {
+    const { classicCiphersDefaults } = await import("./defaults.js");
+    const card = classicCiphersCard({ ...classicCiphersDefaults("es") }, "es");
+    expect(card.d).toBe("ltr");
+    expect(card.b[0].h).toBe("Cifrado Atbash");
+    const tables = card.b.filter((b) => b.t);
+    expect(tables.flatMap((b) => b.t.h.slice(1)).join("")).toBe("ABCDEFGHIJKLMNÑOPQRSTUVWXYZ");
+    expect(tables[0].t.r[0][0]).toBe("Código");
+    expect(JSON.stringify(card)).not.toMatch(/LLAVE|PIEDRA|llave|piedra/);
+  });
+});

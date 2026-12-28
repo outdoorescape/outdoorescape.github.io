@@ -4,20 +4,20 @@
 // sheet's board in KnightTool.vue, without the path). The paper has no boxes,
 // so neither does the card; the message stays out of it. See play/PhoneCard.vue.
 import "./messages.js";
-import { tIn } from "../../i18n.js";
+import { sheetLang, tIn } from "../../i18n.js";
+import { knightDefaults } from "./defaults.js";
 import { planKnight, squareName } from "./knight.js";
-
-const DEFAULTS = { he: "מתחת לסלע", en: "Under the rock" }; // as KnightTool.vue
 
 export function knightCard(s, lang) {
   const plan = planKnight({
-    message: String(s.message ?? DEFAULTS[lang === "en" ? "en" : "he"]),
+    message: String(s.message ?? knightDefaults(lang).message),
     size: parseInt(s.size, 10) || 0,
     decoys: s.decoys ?? "some",
     seed: Math.max(1, parseInt(s.seed, 10) || 1),
   });
   if (plan.problems.some((p) => p.level === "error")) return null;
-  const T = (key, params) => tIn(plan.rtl ? "he" : "en", key, params);
+  const L = plan.rtl ? "he" : sheetLang(s.message ?? knightDefaults(lang).message, lang === "he" ? "en" : lang);
+  const T = (key, params) => tIn(L, key, params);
   // Settings saved before "how": the instructions were a checkbox.
   const how = s.instructions === false ? "none" : s.how ?? "words";
   const start = s.start ?? "star";

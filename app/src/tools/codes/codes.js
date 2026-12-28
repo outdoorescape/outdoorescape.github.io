@@ -4,11 +4,15 @@
 // unpointed text: final forms share the regular letter's cell, and it reads
 // left to right). Tap code has no Hebrew standard: the 22 letters fill a
 // 5 × 5 square in order, printed on the key sheet.
+// Spanish: Morse has Ñ (--.--) and Spanish Braille has its own cells for
+// á é í ó ú ü and ñ. Morse drops the accents; the other codes have no Ñ, so
+// they drop the accents and write Ñ as N (the key sheet says so).
+import { foldAccents } from "../../alphabets.js";
 import { markRow, messageWords } from "../../print/rows.js";
 
 // The example message a new station starts with (the editor shows it, the
 // sheet prints it, and the phone flashes it until it's changed).
-export const DEFAULT_MESSAGE = { he: "חפשו מתחת לסלע", en: "Look under the rock" };
+export const DEFAULT_MESSAGE = { he: "חפשו מתחת לסלע", en: "Look under the rock", es: "Buscad bajo la roca" };
 
 export const MORSE = {
   A: ".-", B: "-...", C: "-.-.", D: "-..", E: ".", F: "..-.", G: "--.", H: "....", I: "..", J: ".---",
@@ -18,6 +22,7 @@ export const MORSE = {
   א: ".-", ב: "-...", ג: "--.", ד: "-..", ה: "---", ו: ".", ז: "--..", ח: "....", ט: "..-", י: "..",
   כ: "-.-", ל: ".-..", מ: "--", נ: "-.", ס: "-.-.", ע: ".---", פ: ".--.", צ: ".--", ק: "--.-", ר: ".-.",
   ש: "...", ת: "-",
+  Ñ: "--.--",
 };
 
 // Braille cells as Unicode braille characters (U+2800 + dot bits).
@@ -28,6 +33,8 @@ export const BRAILLE = {
   א: "⠁", ב: "⠧", ג: "⠛", ד: "⠙", ה: "⠓", ו: "⠺", ז: "⠵", ח: "⠭", ט: "⠞", י: "⠚",
   כ: "⠡", ל: "⠇", מ: "⠍", נ: "⠝", ס: "⠎", ע: "⠫", פ: "⠋", צ: "⠮", ק: "⠟", ר: "⠗",
   ש: "⠩", ת: "⠹",
+  // Spanish Braille
+  Á: "⠷", É: "⠮", Í: "⠌", Ó: "⠬", Ú: "⠾", Ü: "⠳", Ñ: "⠻",
 };
 export const NUMBER_SIGN = "⠼";
 // Digits are the letters a–j after the number sign.
@@ -43,6 +50,7 @@ export function brailleDots(cell) {
 export const TAP = {
   en: ["ABCDE", "FGHIJ", "LMNOP", "QRSTU", "VWXYZ"],
   he: ["אבגדה", "וזחטי", "כלמנס", "עפצקר", "שת"],
+  es: ["ABCDE", "FGHIJ", "LMNOP", "QRSTU", "VWXYZ"],
 };
 
 // Flag semaphore, as the viewer sees the signaller. Each arm points in one of
@@ -109,6 +117,9 @@ export function pigpenOf(letter) {
 const LATIN = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 const HEBREW_ABC = "אבגדהוזחטיכלמנסעפצקרשת";
 const BY_ORDER = (ch, script) => (script === "he" ? LATIN[HEBREW_ABC.indexOf(ch)] : LATIN.includes(ch) ? ch : null);
+// Spanish letters each code keeps as they are: the rest lose their accents, and
+// in a code with no Ñ it's written as N.
+const SPANISH_KEEP = { morse: "Ñ", braille: "ÁÉÍÓÚÜÑ" };
 
 /** Binary: Latin letters and digits as 8-bit ASCII; Hebrew letters by their place (1–22) in 5 bits. */
 function binaryOf(ch, script) {
@@ -123,12 +134,20 @@ const FINALS = { ך: "כ", ם: "מ", ן: "נ", ף: "פ", ץ: "צ" };
 const HEBREW = /[\u05D0-\u05EA]/;
 
 /** Capitals for Latin, regular forms for Hebrew finals, no niqqud. */
-function prepare(text) {
+function prepare(text, script, code) {
+  if (script === "es") {
+    const keep = SPANISH_KEEP[code] || "";
+    return [...text.normalize("NFC").toLocaleUpperCase("es")].map((ch) => {
+      if (keep.includes(ch)) return ch;
+      const plain = foldAccents(ch).replace("Ñ", "N").normalize("NFD").replace(/\p{M}/gu, "");
+      return FINALS[plain] || plain;
+    });
+  }
   return [...text.normalize("NFD").replace(/\p{M}/gu, "").toLocaleUpperCase("en")].map((ch) => FINALS[ch] || ch);
 }
 
 function tapOf(ch, script) {
-  const c = script === "en" && ch === "K" ? "C" : ch;
+  const c = script !== "he" && ch === "K" ? "C" : ch;
   const rows = TAP[script];
   for (let r = 0; r < rows.length; r++) {
     const k = [...rows[r]].indexOf(c);
@@ -141,10 +160,13 @@ function tapOf(ch, script) {
  * Encode a message. Returns { words: [[{ char, sym }]], unsupported, script, rtl }.
  * sym: Morse ".-" string; Braille array of cells (a digit run starts with the
  * number sign); tap [row, column].
+ * script: "he", "en" or "es"; left out, Hebrew letters make it Hebrew, and Ñ
+ * or ¿ ¡ make it Spanish.
  */
-export function encode(message, code) {
+export function encode(message, code, script) {
   const text = message.trim();
-  const script = HEBREW.test(text) ? "he" : "en";
+  if (HEBREW.test(text)) script = "he";
+  else if (script !== "en" && script !== "es") script = /[ñ¿¡]/i.test(text) ? "es" : "en";
   const unsupported = new Set();
   const words = [];
   let br = false; // an Enter before a word that turned out empty still breaks the row
@@ -152,7 +174,7 @@ export function encode(message, code) {
     br ||= newRow;
     const word = [];
     let inNumber = false;
-    for (const ch of prepare(raw)) {
+    for (const ch of prepare(raw, script, code)) {
       if (!/[\p{L}\p{N}]/u.test(ch)) continue; // punctuation is left out
       let sym = null;
       if (code === "morse") sym = MORSE[ch] || null;
@@ -194,7 +216,9 @@ export function encode(message, code) {
 
 /** The key's rows for a code and script: [{ char, sym }]. */
 export function keyTable(code, script) {
-  const letters = script === "he" ? [..."אבגדהוזחטיכלמנסעפצקרשת"] : [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"];
+  let letters = script === "he" ? [..."אבגדהוזחטיכלמנסעפצקרשת"] : [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"];
+  // Spanish: Ñ in Morse, and the accented letters too in Braille.
+  if (script === "es" && SPANISH_KEEP[code]) letters = [..."ABCDEFGHIJKLMNÑOPQRSTUVWXYZ", ...SPANISH_KEEP[code].replace("Ñ", "")];
   if (code === "tap") return letters.map((ch) => ({ char: ch, sym: tapOf(ch, script) }));
   const digits = [..."1234567890"];
   if (code === "flags" || code === "pigpen") return letters.map((ch) => ({ char: ch, sym: BY_ORDER(ch, script) }));

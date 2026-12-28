@@ -4,6 +4,7 @@
 const DEFAULTS = {
   he: { question: "איפה זה?", caption: "מצאו את המקום שבתמונה. שם מחכה לכם הרמז הבא." },
   en: { question: "Where is this?", caption: "Find the place in the picture. Your next clue is waiting there." },
+  es: { question: "¿Dónde está esto?", caption: "Encontrad el lugar de la foto. Allí os espera la siguiente pista." },
 };
 
 export const photoClueDefaults = (lang) => ({

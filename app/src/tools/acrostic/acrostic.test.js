@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { checkAcrostic, hiddenLetters, runs, skeleton } from "./acrostic.js";
+import { acrosticDefaults } from "./defaults.js";
 
 describe("acrostic", () => {
   it("reads first letters of lines, finals counting as ordinary letters", () => {
@@ -38,5 +39,15 @@ describe("acrostic", () => {
 
   it("gives a skeleton to start from", () => {
     expect(skeleton("Hi!", "lines")).toBe("H…\nI…");
+  });
+
+  it("has samples whose text spells the message, Spanish included", () => {
+    for (const lang of ["he", "en", "es"]) {
+      const d = acrosticDefaults(lang);
+      const r = checkAcrostic({ message: d.message, text: d.text, mode: d.mode });
+      expect(r.ok, lang).toBe(true);
+      expect(r.problems, lang).toEqual([]);
+    }
+    expect(acrosticDefaults("es").message).toBe("FUENTE");
   });
 });

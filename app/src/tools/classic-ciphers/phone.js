@@ -6,9 +6,9 @@ import { tIn } from "../../i18n.js";
 import { ALPHABETS, chunkTable, planCiphers } from "./ciphers.js";
 
 export function classicCiphersCard(s, lang) {
-  const plan = planCiphers({ message: s.message ?? "", method: s.method || "atbash", shift: s.shift ?? 3 });
+  const plan = planCiphers({ message: s.message ?? "", method: s.method || "atbash", shift: s.shift ?? 3, ui: lang });
   if (plan.problems.some((p) => p.level === "error")) return null;
-  const l = plan.rtl ? "he" : "en";
+  const l = plan.script;
   const T = (key, params) => tIn(l, key, params);
   const help = s.help || "table";
   const n = ALPHABETS[plan.script].length;

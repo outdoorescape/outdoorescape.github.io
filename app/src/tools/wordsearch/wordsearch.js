@@ -1,6 +1,9 @@
 // Word search with a message: the listed words are hidden in a grid sized so
 // that exactly the message's letters are left over. Read in order (row by
 // row, in the message's direction), the leftover letters spell the message.
+// Spanish accents are dropped (Á → A) and Ñ stays a letter of its own.
+import { alphabetOf, foldAccents } from "../../alphabets.js";
+import { sheetLang } from "../../i18n.js";
 
 function mulberry32(seed) {
   let a = seed >>> 0;
@@ -14,14 +17,12 @@ function mulberry32(seed) {
 }
 
 const HEBREW = /[\u0590-\u05FF]/;
-const FILLER = {
-  he: "אבגדהוזחטיכלמנסעפצקרשת",
-  en: "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
-};
-
-/** Letters and digits only, capitals for Latin, no niqqud. */
+/** Letters and digits only, capitals for Latin, no niqqud or accents (Ñ kept). */
 export function normalize(text) {
-  return [...text.normalize("NFD").replace(/\p{M}/gu, "").toLocaleUpperCase("en")].filter((ch) => /[\p{L}\p{N}]/u.test(ch));
+  const folded = foldAccents(text).replace(/[ñÑ]/g, "\u0001");
+  return [...folded.normalize("NFD").replace(/\p{M}/gu, "").toLocaleUpperCase("en").replace(/\u0001/g, "Ñ")].filter((ch) =>
+    /[\p{L}\p{N}]/u.test(ch),
+  );
 }
 
 /**
@@ -141,9 +142,10 @@ function shapes(minCells, maxLen, maxSide) {
  * Plan the puzzle.
  * words: text, one word per line (or comma separated); message: may be empty
  * (then the leftover cells get random letters).
- * rows/cols: 0 = choose automatically.
+ * rows/cols: 0 = choose automatically. ui: the studio's language (Latin words
+ * are Spanish when it is "es"); the plan's lang is the puzzle's ("he", "es", "en").
  */
-export function planWordSearch({ words = "", message = "", level = "medium", rows = 0, cols = 0, seed = 1, maxSide = 18 }) {
+export function planWordSearch({ words = "", message = "", level = "medium", rows = 0, cols = 0, seed = 1, maxSide = 18, ui = "en" }) {
   const problems = [];
   const list = words
     .split(/[\n,]+/)
@@ -156,6 +158,7 @@ export function planWordSearch({ words = "", message = "", level = "medium", row
 
   const allText = list.join("") + message;
   const rtl = HEBREW.test(allText);
+  const lang = rtl ? "he" : sheetLang(allText, ui === "es" ? "es" : "en") === "es" ? "es" : "en";
   const dirs = directionsFor(level, rtl);
   const rng = mulberry32(seed * 7919);
   const maxLen = Math.max(...norm.map((w) => w.length));
@@ -174,7 +177,7 @@ export function planWordSearch({ words = "", message = "", level = "medium", row
     ? [[parseInt(rows, 10), parseInt(cols, 10)]]
     : shapes(free + Math.ceil(total * 0.6), maxLen, maxSide).filter(([r, c]) => r * c <= free + total);
 
-  const filler = FILLER[rtl ? "he" : "en"];
+  const filler = alphabetOf(lang);
   for (const [r, c] of candidates) {
     for (let attempt = 0; attempt < 60; attempt++) {
       const placed = tryPlace(norm, r, c, free, dirs, rng);
@@ -193,6 +196,7 @@ export function planWordSearch({ words = "", message = "", level = "medium", row
         cols: c,
         grid,
         rtl,
+        lang,
         placements,
         freeCells,
         message: msg.join(""),
@@ -216,5 +220,9 @@ export const WORDSEARCH_DEFAULTS = {
   en: {
     words: "CAMEL\nSAND\nDUNE\nACACIA\nCRATER\nWADI\nSNAKE\nSCORPION\nSHADE\nSPRING",
     message: "The code is seven",
+  },
+  es: {
+    words: "CAMELLO\nARENA\nDUNA\nACACIA\nCRÁTER\nOASIS\nSERPIENTE\nESCORPIÓN\nSOMBRA\nMANANTIAL",
+    message: "El código es siete",
   },
 };

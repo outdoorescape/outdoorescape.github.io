@@ -11,6 +11,7 @@ const props = defineProps({
   text: { type: String, required: true },
   color: { type: String, required: true },
   rtl: { type: Boolean, default: true },
+  lang: { type: String, default: "" }, // the noise letters' alphabet (left out: from rtl)
   density: { type: String, default: "medium" },
   kinds: { type: String, default: "both" },
   seed: { type: Number, default: 1 },
@@ -31,6 +32,7 @@ const noise = computed(() =>
     density: props.density,
     kinds: props.kinds,
     rtl: props.rtl,
+    lang: props.lang,
     seed: props.seed,
     letterSize: Math.max(6, fit.value.size * 0.8),
   }),

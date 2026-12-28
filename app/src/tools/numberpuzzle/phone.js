@@ -8,7 +8,7 @@ import { tIn } from "../../i18n.js";
 import { planNumberPuzzle } from "./sudoku.js";
 
 export function numberPuzzleCard(s, lang) {
-  const l = lang === "en" ? "en" : "he";
+  const l = lang === "en" || lang === "es" ? lang : "he";
   const T = (key, params) => tIn(l, key, params);
   const plan = planNumberPuzzle({
     size: +(s.size ?? 6),

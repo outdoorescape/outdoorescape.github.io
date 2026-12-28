@@ -23,6 +23,19 @@ describe("planSymbols", () => {
     expect(sig(w1[3].symbol)).toBe(sig(w2[3].symbol)); // ם and ם
   });
 
+  it("reads Spanish accents as their base letters, and gives Ñ a symbol where the set has room", () => {
+    const plan = planSymbols({ message: "Debajo del cojín del sofá" });
+    expect(plan.problems).toEqual([]);
+    expect(plan.rtl).toBe(false);
+    expect(plan.words[2].map((tk) => tk.letter).join("")).toBe("COJIN");
+    const shaped = planSymbols({ message: "El niño", set: "shapes" });
+    expect(shaped.problems).toEqual([]);
+    expect(shaped.key.map((k) => k.letter)).toContain("Ñ");
+    expect(new Set(shaped.key.map((k) => k.symbol)).size).toBe(27);
+    // Pigpen has 26 symbols: the Ñ stays a letter, with a warning.
+    expect(planSymbols({ message: "El niño" }).problems.map((p) => p.code)).toEqual(["off-wheel"]);
+  });
+
   it("keeps digits as they are", () => {
     const plan = planSymbols({ message: "box 13", set: "shapes" });
     expect(plan.words[1].map((tk) => tk.char).join("")).toBe("13");

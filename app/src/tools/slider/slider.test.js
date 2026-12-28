@@ -92,3 +92,28 @@ describe("planFragments", () => {
     expect(parts.map(polygonArea)).toEqual([0.5, 0.5]);
   });
 });
+
+describe("Spanish", () => {
+  it("draws accented letters as plain ones in segments", () => {
+    const plan = planSlider({ message: "CANCIÓN", seed: 3 });
+    expect(plan.problems).toEqual([]);
+    const read = seenAt(plan, plan.offset).map((segs) => readGlyph(plan, segs)).join("");
+    expect(read).toBe("CANCION");
+  });
+
+  it("cuts a message with Ñ into fragments, with Ñ among the decoys", async () => {
+    const { needsFragments } = await import("./slider.js");
+    expect(needsFragments("AÑO")).toBe(true);
+    expect(needsFragments("OPEN")).toBe(false);
+    expect(needsFragments("המפתח")).toBe(true);
+    expect(planSlider({ message: "AÑO" }).problems[0].code).toBe("unsupported");
+    const plan = planFragments({ message: "AÑO", extra: 40, seed: 2 });
+    expect(plan.problems).toEqual([]);
+    expect(plan.rtl).toBe(false);
+    expect(plan.slots.map((s) => s.char).join("")).toBe("AÑO");
+    const halves = planHalves({ message: "Año", extra: 60, seed: 1 });
+    expect(halves.strip.slice(halves.offset, halves.offset + 3).join("")).toBe("Año");
+    const decoys = [1, 2, 3, 4, 5].flatMap((seed) => planHalves({ message: "Año", extra: 60, seed }).strip);
+    expect(decoys).toContain("Ñ");
+  });
+});

@@ -6,6 +6,7 @@ export const blankClue = () => ({ time: "10:00", mode: "bearing", bearing: "", f
 const NOTES = {
   he: ["עד העץ הבודד", "עד הסלע האדום", ""],
   en: ["to the lone tree", "to the red rock", ""],
+  es: ["hasta el árbol solitario", "hasta la roca roja", ""],
 };
 
 function today() {

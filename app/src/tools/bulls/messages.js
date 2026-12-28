@@ -21,6 +21,16 @@ function enFeedback({ bulls, cows }) {
   if (!bulls) return cap(c);
   return `${cap(b)}; ${c}`;
 }
+const ES_COUNT = ["ninguna", "una", "dos", "tres", "cuatro", "cinco"];
+function esFeedback({ bulls, cows }) {
+  if (!bulls && !cows) return "Ninguna cifra es correcta";
+  const cap = (s) => s[0].toUpperCase() + s.slice(1);
+  const b = `${ES_COUNT[bulls]} ${bulls === 1 ? "cifra es correcta y está" : "cifras son correctas y están"} en su sitio`;
+  const c = `${ES_COUNT[cows]} ${cows === 1 ? "cifra es correcta pero está" : "cifras son correctas pero están"} en otro sitio`;
+  if (!cows) return cap(b);
+  if (!bulls) return cap(c);
+  return `${cap(b)}; ${c}`;
+}
 
 addMessages({
   he: {
@@ -130,5 +140,59 @@ addMessages({
     "problem.bc-not-unique": ({ count, some }) =>
       count === 0 ? "No code fits the clues." : `${count - 1} other codes fit the clues too (such as ${some}). Add a try.`,
     "problem.bc-spare": ({ n }) => `Try ${n} isn't needed: only the code was left before it. It can stay as a check.`,
+  },
+  es: {
+    "bc.title": "Toros y vacas (candado de números)",
+    "bc.intro":
+      "Un código de cifras distintas y varios intentos anteriores de abrirlo. Junto a cada intento pone cuántas cifras son correctas y están en su sitio, y cuántas son correctas pero están en otro. Los jugadores cruzan las pistas hasta que queda un solo código. La herramienta comprueba que solo queda uno.",
+    "bc.code": "El código",
+    "bc.codeHint": "De 3 a 5 cifras, todas distintas. Puede empezar por 0.",
+    "bc.source": "Los intentos",
+    "bc.sourceMade": "Los elige el estudio",
+    "bc.sourceOwn": "Los escribo yo",
+    "bc.level": "Nivel",
+    "bc.levelEasy": "Fácil: más pistas, cada una sencilla",
+    "bc.levelMedium": "Medio",
+    "bc.levelHard": "Difícil: pocas pistas",
+    "bc.own": "Tus intentos",
+    "bc.ownHint": "Un intento por línea. El estudio escribe las respuestas a partir del código y comprueba que queda un solo código.",
+    "bc.ownFrom": "Partir de los intentos del estudio",
+    "bc.style": "Cómo se dan las respuestas",
+    "bc.styleWords": "Con palabras",
+    "bc.stylePegs": "Con marcas ● ○",
+    "bc.cards": "Tarjetas",
+    "bc.cardsOne": "Todo en una tarjeta",
+    "bc.cardsN": ({ n }) => `Repartido en ${n} tarjetas`,
+    "bc.paper": "Tamaño de papel",
+    "bc.answerKey": "Añadir una hoja de soluciones para el organizador",
+    "bc.summary": ({ n, len }) => `✓ ${n} pistas, y solo un código de ${len} cifras distintas encaja con ellas.`,
+    "bc.left": "Códigos que quedan tras cada pista:",
+    "bc.tip": "\"Otra disposición\" elige otros intentos. Si lo repartes, la última tarjeta es la que lleva las casillas del código.",
+    "bc.pagePuzzle": "La caja fuerte",
+    "bc.pageCard": ({ n }) => `Tarjeta ${n}`,
+    "bc.pageKey": "Soluciones",
+    "bc.sheet.title": "La caja fuerte",
+    "bc.sheet.rules": ({ len }) => `La caja fuerte se abre con un código de ${len} cifras, todas distintas. Estos son intentos anteriores de abrirla:`,
+    "bc.sheet.more": "Aquí tenéis más intentos:",
+    "bc.sheet.keep": "Guardad esta tarjeta: los demás intentos os esperan en otro sitio.",
+    "bc.sheet.collect": "Cruzad todos los intentos y descifrad el código:",
+    "bc.sheet.pegs": "● cifra correcta en su sitio   ○ cifra correcta en otro sitio",
+    "bc.sheet.none": "Ninguna cifra es correcta",
+    "bc.sheet.feedback": esFeedback,
+    "bc.sheet.cardKofN": ({ k, n }) => `Tarjeta ${k} de ${n}`,
+    "bc.sheet.keyTitle": "La caja fuerte – soluciones",
+    "bc.sheet.keyCode": "El código:",
+    "bc.sheet.keyLeft": ({ n }) => (n === 1 ? "queda un código" : `quedan ${n} códigos`),
+    "bc.sheet.keyHow": "Cómo se resuelve: empezad por los intentos en los que ninguna cifra es correcta y tachad sus cifras. Después comparad intentos que comparten una cifra en el mismo sitio.",
+    "problem.bc-no-code": "Hace falta un código.",
+    "problem.bc-not-digits": "El código solo puede tener cifras.",
+    "problem.bc-length": ({ min, max }) => `Un código de ${min} a ${max} cifras.`,
+    "problem.bc-repeat": "Todas las cifras del código tienen que ser distintas.",
+    "problem.bc-no-guesses": "Escribe al menos un intento.",
+    "problem.bc-bad-guess": ({ n, len }) => `Intento ${n}: necesita ${len} cifras distintas.`,
+    "problem.bc-gives-away": "Uno de los intentos es el propio código.",
+    "problem.bc-not-unique": ({ count, some }) =>
+      count === 0 ? "Ningún código encaja con las pistas." : `Otros ${count - 1} códigos también encajan con las pistas (como ${some}). Añade un intento.`,
+    "problem.bc-spare": ({ n }) => `El intento ${n} no hace falta: antes de él ya solo quedaba el código. Puede quedarse como comprobación.`,
   },
 });

@@ -2,9 +2,12 @@
 // centre. Turning the inner disc by k letters gives a shift (Caesar) cipher:
 // a message letter on the outer ring sits over its code letter on the inner.
 
+import { alphabetOf, foldAccents } from "../../alphabets.js";
+
 export const ALPHABETS = {
-  he: [..."אבגדהוזחטיכלמנסעפצקרשת"],
-  en: [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"],
+  he: [...alphabetOf("he")],
+  en: [...alphabetOf("en")],
+  es: [...alphabetOf("es")], // 27 letters, Ñ between N and O
 };
 
 const FINALS = { ך: "כ", ם: "מ", ן: "נ", ף: "פ", ץ: "צ" };
@@ -15,14 +18,25 @@ export function alphabetFor(text) {
   return he >= en ? "he" : "en";
 }
 
+/**
+ * The wheel's alphabet for a message: Hebrew, or Spanish (with Ñ) when a
+ * Latin message has Ñ, a Spanish accent or ¿ ¡, else English. Read from the
+ * message alone, so the printed wheel and the phone's wheel always agree.
+ */
+export function wheelAlphabetFor(text) {
+  const name = alphabetFor(text);
+  return name === "en" && /[ñáéíóúü¿¡]/i.test(text) ? "es" : name;
+}
+
 /** The letter as it appears on the wheel, or null if it isn't on it. */
 function toWheel(ch, name) {
   if (name === "he") {
     const c = FINALS[ch] || ch;
     return ALPHABETS.he.includes(c) ? c : null;
   }
-  const c = ch.toUpperCase();
-  return ALPHABETS.en.includes(c) ? c : null;
+  // Spanish accents come off (Ñ stays a letter of its own).
+  const c = (name === "es" ? foldAccents(ch) : ch).toUpperCase();
+  return ALPHABETS[name].includes(c) ? c : null;
 }
 
 /** Shift every wheel letter by `shift` places; other characters stay as they are. */
@@ -54,7 +68,7 @@ export function planWheel({ message = "", shift = 0, seed = 1 }) {
   const problems = [];
   const text = message.trim();
   if (!text) return { problems: [{ level: "error", code: "no-message" }] };
-  const name = alphabetFor(text);
+  const name = wheelAlphabetFor(text);
   const abc = ALPHABETS[name];
   let k = parseInt(shift, 10) || 0;
   if (!k) k = 1 + (Math.imul(seed, 2654435761) >>> 0) % (abc.length - 1);

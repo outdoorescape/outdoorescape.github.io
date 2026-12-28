@@ -53,3 +53,13 @@ describe("book cipher phone card", () => {
     expect(bookCard({ source: "book", bookEntries: [{ number: "", text: "" }], message: "x" }, "he")).toBeNull();
   });
 });
+
+describe("Spanish book cipher phone card", () => {
+  it("starts from the Spanish sample with Spanish labels", () => {
+    const card = bookCard({ refBy: "paragraph", unit: "words" }, "es");
+    expect(card.d).toBe("ltr");
+    expect(card.b.some((b) => b.h === "Pistas")).toBe(true);
+    expect(card.b.some((b) => b.p === "párrafo – palabra")).toBe(true);
+    expect(card.b.filter((b) => b.q).at(-1).q).toHaveLength(5);
+  });
+});

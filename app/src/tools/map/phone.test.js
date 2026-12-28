@@ -49,4 +49,13 @@ describe("coordinate map phone card", () => {
     expect(vue.match(/data-fig="map"/g)).toHaveLength(1);
     expect(vue.indexOf('data-fig="map"')).toBeLessThan(vue.indexOf('role="key"'));
   });
+
+  it("gives a Spanish game a Spanish card, left to right, with Latin column letters", () => {
+    const card = mapCard({}, "es");
+    expect(card.d).toBe("ltr");
+    expect(card.b.find((b) => b.h).h).toBe("Coordenadas");
+    const qs = card.b.find((b) => b.q).q;
+    expect(qs.map((q) => q.f[0])).toEqual([6, 5, 2, 4]); // Buscad junto al pozo
+    expect(strip(qs[0].x)).toMatch(/^[A-H]\d/);
+  });
 });

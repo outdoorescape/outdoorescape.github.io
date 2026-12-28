@@ -1,9 +1,10 @@
 // What a new grid map starts with. The editor and the phone game both
 // start from here, so a station nobody has opened yet is the same on both.
 
-const SAMPLES = {
+export const SAMPLES = {
   he: { message: "חפשו ליד הבאר" },
   en: { message: "Look by the well" },
+  es: { message: "Buscad junto al pozo" },
 };
 
 export const mapDefaults = (lang) => ({

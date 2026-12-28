@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { columnLabels, coordinate, planMap } from "./map.js";
+import { mapDefaults } from "./defaults.js";
 
 const read = (plan) => plan.clues.map((w) => w.map((l) => plan.grid[l.r][l.c]).join("")).join(" ");
 
@@ -39,5 +40,29 @@ describe("planMap", () => {
     expect(planMap({ message: "too long", rows: 2, cols: 2 }).problems[0].code).toBe("map-too-small");
     expect(planMap({ message: " " }).problems[0].code).toBe("no-message");
     expect(planMap({ message: "a", cols: 24, labels: "hebrew" }).problems[0].code).toBe("map-hebrew-cols");
+  });
+});
+
+describe("Spanish", () => {
+  it("keeps Ñ as its own letter and takes the other accents off", () => {
+    const plan = planMap({ message: "Mañana canción", rows: 6, cols: 6, seed: 4 });
+    expect(read(plan)).toBe("MAÑANA CANCION");
+    expect(plan.lang).toBe("es");
+    expect(plan.rtl).toBe(false);
+  });
+
+  it("draws Spanish decoys, Ñ among them, for a Spanish message", () => {
+    const plan = planMap({ message: "pozo", rows: 26, cols: 26, lang: "es", seed: 1 });
+    const letters = new Set(plan.grid.flat());
+    expect(letters.has("Ñ")).toBe(true);
+    expect([...letters].every((ch) => "ABCDEFGHIJKLMNÑOPQRSTUVWXYZ".includes(ch))).toBe(true);
+    expect(planMap({ message: "pozo", rows: 26, cols: 26, seed: 1 }).grid.flat()).not.toContain("Ñ");
+  });
+
+  it("plans the Spanish sample", () => {
+    const s = mapDefaults("es");
+    const plan = planMap({ ...s, labels: "latin", lang: "es" });
+    expect(plan.problems).toEqual([]);
+    expect(read(plan)).toBe("BUSCAD JUNTO AL POZO");
   });
 });

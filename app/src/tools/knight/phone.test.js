@@ -44,6 +44,12 @@ describe("knight phone card", () => {
     }
   });
 
+  it("speaks Spanish left to right for the Spanish sample", () => {
+    const card = knightCard({}, "es");
+    expect(card.d).toBe("ltr");
+    expect(card.b[0].h).toBe("El camino del caballo");
+  });
+
   it("is null when the settings have errors", () => {
     expect(knightCard({ message: "" }, "en")).toBeNull();
     expect(knightCard({ message: "!!!" }, "en")).toBeNull();

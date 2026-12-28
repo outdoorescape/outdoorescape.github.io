@@ -12,7 +12,7 @@ export function riddleCardsCard(s, lang) {
   if (plan.problems.some((p) => p.level === "error")) return null;
   const title = String(s.title || "").trim();
   const all = plan.cards.map((c) => c.text).join(" ") + title;
-  const rtl = all.trim() ? /[\u0590-\u05FF]/.test(all) : lang !== "en";
+  const rtl = all.trim() ? /[\u0590-\u05FF]/.test(all) : !["en", "es"].includes(lang);
   const numbers = s.numbers !== false;
   const icons = s.icons !== false;
   const blocks = [];

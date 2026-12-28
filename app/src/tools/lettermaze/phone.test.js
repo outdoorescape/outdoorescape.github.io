@@ -77,3 +77,12 @@ describe("letter maze phone card", () => {
     expect(letterMazeCard({ message: "WELL", rows: 8, cols: MAX_COLS }, "en")).not.toBeNull();
   });
 });
+
+describe("Spanish letter maze phone card", () => {
+  it("starts from the Spanish sample with Spanish labels", () => {
+    const card = letterMazeCard({}, "es");
+    expect(card.d).toBe("ltr");
+    expect(card.b[0].h).toBe("Laberinto de letras");
+    expect(card.b.at(-1).f).toHaveLength("BUSCADBAJOLAACACIA".length);
+  });
+});

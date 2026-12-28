@@ -4,6 +4,7 @@
 const SAMPLES = {
   he: { message: "המפתח מתחת לסלע הפטרייה", title: "" },
   en: { message: "The key is under the mushroom rock", title: "" },
+  es: { message: "La llave está bajo la roca de la seta", title: "" },
 };
 
 export const symbolsDefaults = (lang) => ({

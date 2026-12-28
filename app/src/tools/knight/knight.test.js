@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { findPath, jumps, planKnight, solve } from "./knight.js";
+import { findPath, jumps, messageLetters, planKnight, solve } from "./knight.js";
 import { mulberry32 } from "../lettermaze/maze.js";
 
 describe("knight's path", () => {
@@ -40,5 +40,15 @@ describe("knight's path", () => {
   it("says when a message is too long", () => {
     expect(planKnight({ message: "x".repeat(20), size: 5 }).problems[0].code).toBe("kn-too-long-size");
     expect(planKnight({ message: "" }).problems[0].code).toBe("kn-no-message");
+  });
+
+  it("keeps Ñ on the board, takes accents off, and borrows Spanish decoys", () => {
+    expect(messageLetters("Montaña, canción")).toEqual([..."MONTAÑACANCION"]);
+    const plan = planKnight({ message: "La montaña", decoys: "all", seed: 2 });
+    expect(plan.problems.filter((p) => p.level === "error")).toEqual([]);
+    expect(plan.rtl).toBe(false);
+    expect(solve(plan).join("")).toBe("LAMONTAÑA");
+    const es = "ABCDEFGHIJKLMNÑOPQRSTUVWXYZ";
+    expect(plan.cells.every((c) => !c.letter || es.includes(c.letter))).toBe(true);
   });
 });

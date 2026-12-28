@@ -8,7 +8,7 @@ import { tIn } from "../../i18n.js";
 import { planPyramid } from "./pyramid.js";
 
 export function pyramidCard(s, lang) {
-  const l = lang === "en" ? "en" : "he";
+  const l = ["en", "es"].includes(lang) ? lang : "he";
   const T = (key, params) => tIn(l, key, params);
   const plan = planPyramid({
     code: s.code ?? "352",

@@ -14,8 +14,9 @@ export function shadowsCard(s, lang) {
     seed: Math.max(1, parseInt(s.seed, 10) || 1),
   });
   if (plan.problems.some((p) => p.level === "error")) return null;
-  const he = lang !== "en";
-  const T = (key) => tIn(he ? "he" : "en", key);
+  const l = ["en", "es"].includes(lang) ? lang : "he";
+  const he = l === "he";
+  const T = (key) => tIn(l, key);
   return {
     d: he ? "rtl" : "ltr",
     b: [

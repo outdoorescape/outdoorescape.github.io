@@ -44,12 +44,15 @@ const plan = computed(() =>
     level: input.level,
     decoys: input.decoys,
     seed: Math.max(1, parseInt(input.seed, 10) || 1),
+    ui: lang.value,
   }),
 );
 const ok = computed(() => !plan.value.problems.some((p) => p.level === "error"));
 const rtl = computed(() => (ok.value ? plan.value.rtl : lang.value === "he"));
 const sheetDir = computed(() => (rtl.value ? "rtl" : "ltr"));
-const sheetT = (key, params) => tIn(rtl.value ? "he" : "en", key, params);
+// The sheet speaks the message's language (Hebrew, Spanish or English).
+const sheetLang = computed(() => (ok.value ? plan.value.lang : lang.value === "he" ? "he" : lang.value === "es" ? "es" : "en"));
+const sheetT = (key, params) => tIn(sheetLang.value, key, params);
 
 // The cell size: the maze plus room above and below for "start" and "finish".
 const layout = computed(() => {

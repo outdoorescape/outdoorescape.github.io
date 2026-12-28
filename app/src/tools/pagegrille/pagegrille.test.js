@@ -100,3 +100,18 @@ describe("the card", () => {
     expect(paperFor(300, 400)).toBe(null);
   });
 });
+
+describe("Spanish pages", () => {
+  it("matches accented letters to their base letter, and keeps Ñ apart", () => {
+    expect(fold("Á")).toBe("a");
+    expect(fold("ü")).toBe("u");
+    expect(fold("Ñ")).toBe("ñ");
+    expect(messageLetters("Bajo el sofá").join("")).toBe("bajoelsofa");
+  });
+
+  it("reads a Spanish page with the Spanish letters", async () => {
+    const { OCR_LANGS } = await import("./read.js");
+    expect(OCR_LANGS.es).toContain("spa");
+    expect(OCR_LANGS.he).toEqual(["heb", "eng"]);
+  });
+});

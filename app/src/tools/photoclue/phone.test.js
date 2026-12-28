@@ -16,6 +16,13 @@ describe("photo clue phone card", () => {
     expect(photoClueCard({}, "en").d).toBe("ltr");
   });
 
+  it("falls back to Spanish default texts, left to right, in Spanish", () => {
+    const card = photoClueCard({}, "es");
+    expect(card.d).toBe("ltr");
+    expect(card.b[0].h).toBe("¿Dónde está esto?");
+    expect(card.b[2].p).toContain("Encontrad");
+  });
+
   it("leaves out the hint cards, an empty caption and the place's name", () => {
     const card = photoClueCard({ question: "איפה זה?", caption: "", location: "הבאר הישנה", hints: 3 }, "en");
     expect(card.b).toEqual([{ h: "איפה זה?" }, { fig: "photo" }]);

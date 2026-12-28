@@ -22,6 +22,16 @@ They made camp under the acacia tree. The camels rested, the fire crackled, and 
 
 In the morning the wind had changed. The tracks were gone, the dunes had moved, and only the well stood where it had always been.`,
   },
+  es: {
+    message: "el pozo guarda la llave",
+    text: `La caravana llegó al viejo pozo justo antes del atardecer. Hacía años que nadie sacaba agua de él, y la cuerda había desaparecido hacía mucho. Mira se arrodilló junto al brocal de piedra y se asomó a la oscuridad.
+
+Su abuelo le había hablado de aquel lugar. Decía que el desierto guarda bien sus secretos, pero que nunca miente. Si sabes leer la arena, las estrellas y el viento, siempre encontrarás el camino a casa.
+
+Acamparon bajo la acacia. Los camellos descansaron, el fuego crepitó y las estrellas fueron saliendo una a una. Más tarde, esa misma noche, Mira encontró una cajita medio enterrada en la arena. Dentro había una llave, envuelta en un trozo de tela vieja, y una nota con una sola palabra.
+
+Por la mañana el viento había cambiado. Las huellas habían desaparecido, las dunas se habían movido, y solo el pozo seguía donde había estado siempre.`,
+  },
 };
 
 // What a new book cipher starts with. The editor and the phone game both

@@ -36,3 +36,13 @@ describe("message card on the phone", () => {
     expect(noteCard({ heading: "", text: "  " }, "en")).toBeNull();
   });
 });
+
+describe("message card in Spanish", () => {
+  it("starts with the Spanish text, left to right", async () => {
+    const { noteDefaults } = await import("./defaults.js");
+    const card = noteCard({}, "es");
+    expect(card.d).toBe("ltr");
+    expect(card.b[0].h).toBe("¡Enhorabuena!");
+    expect(noteDefaults("es").text).toMatch(/Habéis resuelto/);
+  });
+});

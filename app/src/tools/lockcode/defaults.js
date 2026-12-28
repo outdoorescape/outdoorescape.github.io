@@ -2,7 +2,8 @@
 // start from here, so a station nobody has opened yet is the same on both.
 
 export const lockCodeDefaults = (lang) => ({
-  answer: lang === "he" ? "מעיין" : "SPRING",
+  answer: { he: "מעיין", es: "MONTAÑA" }[lang] || "SPRING",
+  latin: "", // Latin letters: "en", "es", or "" to tell from the answer (Ñ or accents: Spanish)
   method: "keypad",
   gematriaBy: "word",
   digits: "",

@@ -9,7 +9,7 @@ import { tIn } from "../../i18n.js";
 import { PT_TO_MM, sheetGeometry } from "../../print/paper.js";
 import { E, N, S, W, planLetterMaze } from "./maze.js";
 
-const DEFAULTS = { he: { message: "חפשו מתחת לשיטה" }, en: { message: "Look under the acacia" } };
+const DEFAULTS = { he: { message: "חפשו מתחת לשיטה" }, en: { message: "Look under the acacia" }, es: { message: "Buscad bajo la acacia" } };
 export const MAX_COLS = 16; // squares across that still fit a phone
 
 // The page's shape, which the automatic size follows (as LetterMazeTool.vue does).
@@ -24,7 +24,7 @@ function aspectOf(paper, instructions) {
 }
 
 export function letterMazeCard(settings, lang) {
-  const s = { ...DEFAULTS[lang === "he" ? "he" : "en"], level: "medium", rows: "", cols: "", decoys: "everywhere", paper: "A4", instructions: true, seed: 1, ...settings };
+  const s = { ...(DEFAULTS[lang] || DEFAULTS.en), level: "medium", rows: "", cols: "", decoys: "everywhere", paper: "A4", instructions: true, seed: 1, ...settings };
   const plan = planLetterMaze({
     message: s.message,
     rows: parseInt(s.rows, 10) || 0,
@@ -33,9 +33,10 @@ export function letterMazeCard(settings, lang) {
     level: s.level,
     decoys: s.decoys,
     seed: Math.max(1, parseInt(s.seed, 10) || 1),
+    ui: lang,
   });
   if (plan.problems.some((p) => p.level === "error") || plan.cols > MAX_COLS) return null;
-  const T = (key, params) => tIn(plan.rtl ? "he" : "en", key, params);
+  const T = (key, params) => tIn(plan.lang, key, params);
 
   const { rows, cols, open, letters, start, finish } = plan;
   const g = [];

@@ -32,7 +32,8 @@ const len = computed(() => plan.value.code.length);
 
 const rtl = computed(() => lang.value === "he");
 const sheetDir = computed(() => (rtl.value ? "rtl" : "ltr"));
-const sheetT = (key, params) => tIn(rtl.value ? "he" : "en", key, params);
+const sheetCode = computed(() => (rtl.value ? "he" : lang.value === "es" ? "es" : "en"));
+const sheetT = (key, params) => tIn(sheetCode.value, key, params);
 const title = computed(() => String(input.heading || "").trim() || sheetT("bc.sheet.title"));
 
 const groups = computed(() => (ok.value ? splitClues(plan.value.clues, Math.max(1, parseInt(input.cards, 10) || 1)) : []));

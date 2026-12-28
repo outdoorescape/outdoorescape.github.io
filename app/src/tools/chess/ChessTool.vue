@@ -9,7 +9,7 @@ import SettingsHistory from "../../components/SettingsHistory.vue";
 import { lang, t, tIn } from "../../i18n.js";
 import { useFillCard } from "../../print/fillCard.js";
 import { mm, PAPER, PT_TO_MM, sheetGeometry, usePageSize } from "../../print/paper.js";
-import { analyse, answersOf, codeChars, generateMate, LEVEL_NAMES, parseFen } from "./chess.js";
+import { analyse, answersOf, codeChars, generateMate, LEVEL_NAMES, parseFen, sanIn } from "./chess.js";
 import { chessDefaults } from "./defaults.js";
 
 // In an event, each station keeps its own settings under its own key.
@@ -75,7 +75,7 @@ const boards = computed(() => {
         if (!a.white) problems.push({ level: "error", code: "ch-black-to-move" });
         const answers = answersOf(a.mates, input.by);
         if (!a.mates.length) problems.push({ level: "error", code: "ch-no-mate" });
-        else if (answers.length > 1) problems.push({ level: "error", code: "ch-many-mates", moves: a.mates.map((m) => m.san).join(", ") });
+        else if (answers.length > 1) problems.push({ level: "error", code: "ch-many-mates", moves: a.mates.map((m) => sanIn(m.san, lang.value)).join(", ") });
         else if (answers[0] !== want) problems.push({ level: "error", code: "ch-wrong-answer", got: answers[0], want });
         problems.push(...a.warnings.map((code) => ({ level: "warning", code })));
       }
@@ -98,7 +98,8 @@ const ok = computed(() => !problems.value.some((p) => p.level === "error") && bo
 
 const rtl = computed(() => lang.value === "he");
 const sheetDir = computed(() => (rtl.value ? "rtl" : "ltr"));
-const sheetT = (key, params) => tIn(rtl.value ? "he" : "en", key, params);
+const sheetCode = computed(() => (rtl.value ? "he" : lang.value === "es" ? "es" : "en"));
+const sheetT = (key, params) => tIn(sheetCode.value, key, params);
 
 const frame = computed(() => sheetGeometry(input.paper, !!input.landscape));
 const units = 8 + 2 * 0.55;
@@ -209,7 +210,7 @@ function print() {
             <b>{{ t("ch.boardN", { n: b.i + 1 }) }}</b>
             <span>→ {{ b.want }}</span>
             <span v-if="b.busy" class="muted">{{ t("ch.finding") }}</span>
-            <span v-else-if="b.mates.length" dir="ltr" class="move">{{ b.mates.map((m) => m.san).join(", ") }}</span>
+            <span v-else-if="b.mates.length" dir="ltr" class="move">{{ b.mates.map((m) => sanIn(m.san, lang)).join(", ") }}</span>
             <span v-if="b.own" class="tag">{{ t("ch.ownTag") }}</span>
           </div>
           <p v-for="(p, k) in b.problems" :key="k" class="board-problem">{{ t("problem." + p.code, p) }}</p>
@@ -297,7 +298,7 @@ function print() {
               <ChessBoard :board="b.board" :cell="layout.grid" :move="b.mates[0]" />
               <figcaption>
                 {{ sheetT("ch.sheet.boardN", { k: b.i + 1 }) }}
-                <bdi dir="ltr" class="move">{{ b.mates.map((m) => m.san).join(", ") }}</bdi>
+                <bdi dir="ltr" class="move">{{ b.mates.map((m) => sanIn(m.san, sheetCode)).join(", ") }}</bdi>
                 {{ sheetT("ch.sheet.gives") }} <b>{{ b.want }}</b>
               </figcaption>
             </figure>

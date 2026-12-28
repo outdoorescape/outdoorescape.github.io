@@ -4,7 +4,7 @@ import "./messages.js";
 import PrintSheet from "../../components/PrintSheet.vue";
 import { useToolSettings } from "../../composables/useToolSettings.js";
 import SettingsHistory from "../../components/SettingsHistory.vue";
-import { lang, t, tIn } from "../../i18n.js";
+import { lang, sheetLang, t, tIn } from "../../i18n.js";
 import { mm, PAPER, PT_TO_MM, sheetGeometry, usePageSize } from "../../print/paper.js";
 import { bookPages, layoutText, planBookCipher, tokenize } from "./book.js";
 import BookPagesInput from "./BookPagesInput.vue";
@@ -32,7 +32,9 @@ const measureAt100 = (text) => {
 const frame = computed(() => sheetGeometry(input.paper));
 const rtl = computed(() => /[\u0590-\u05FF]/.test(input.text));
 const sheetDir = computed(() => (rtl.value ? "rtl" : "ltr"));
-const sheetT = (key, params) => tIn(rtl.value ? "he" : "en", key, params);
+// The sheets speak the text's language (Hebrew, Spanish or English).
+const textLang = computed(() => (rtl.value ? "he" : sheetLang(input.text, lang.value === "es" ? "es" : "en") === "es" ? "es" : "en"));
+const sheetT = (key, params) => tIn(textLang.value, key, params);
 const titleMm = computed(() => frame.value.titlePt * PT_TO_MM * 1.9);
 
 const DEFAULT_PT = { A4: 12, A5: 10.5, A6: 9 };

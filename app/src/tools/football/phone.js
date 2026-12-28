@@ -6,7 +6,7 @@ import { tIn } from "../../i18n.js";
 import { planLeague, sortedTable, TEAM_NAMES } from "./football.js";
 
 export function footballCard(s, lang) {
-  const l = lang === "en" ? "en" : "he";
+  const l = lang === "en" || lang === "es" ? lang : "he";
   const T = (key, params) => tIn(l, key, params);
   const n = Number(s.teams) === 4 ? 4 : 3;
   const plan = planLeague({ code: s.message ?? "", n, columns: s.columns || "auto", seed: Math.max(1, parseInt(s.seed, 10) || 1) });

@@ -5,7 +5,8 @@ import CubeNet from "./CubeNet.vue";
 import PrintSheet from "../../components/PrintSheet.vue";
 import { useToolSettings } from "../../composables/useToolSettings.js";
 import SettingsHistory from "../../components/SettingsHistory.vue";
-import { lang, t, tIn } from "../../i18n.js";
+import { lang, sheetLang, t, tIn } from "../../i18n.js";
+import { alphabetOf } from "../../alphabets.js";
 import { mm, PAPER, PT_TO_MM, sheetGeometry, usePageSize } from "../../print/paper.js";
 import { MAX_CHARS, NET_MARGIN, planCube } from "./cube.js";
 
@@ -15,11 +16,11 @@ const props = defineProps({ settingsKey: { type: String, default: "" } });
 const DEFAULTS = {
   he: { message: "סלע" },
   en: { message: "ROCK" },
+  es: { message: "ROCA" },
 };
-const ALPHABET = { he: "אבגדהוזחטיכלמנסעפצקרשת", en: "ABCDEFGHIJKLMNOPQRSTUVWXYZ" };
 
 const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.cube.v1", () => ({
-  ...DEFAULTS[lang.value],
+  ...(DEFAULTS[lang.value] || DEFAULTS.en),
   decoys: false,
   hint: "gentle",
   title: "",
@@ -32,14 +33,16 @@ usePageSize(() => s.paper);
 
 const rtl = computed(() => /[\u0590-\u05FF]/.test(input.message) || (!input.message && lang.value === "he"));
 const sheetDir = computed(() => (rtl.value ? "rtl" : "ltr"));
-const sheetT = (key, params) => tIn(rtl.value ? "he" : "en", key, params);
+// The page's language: Hebrew, else Spanish or English by the message (or the studio's language).
+const pageLang = computed(() => (rtl.value ? "he" : input.message.trim() ? sheetLang(input.message) : lang.value === "es" ? "es" : "en"));
+const sheetT = (key, params) => tIn(pageLang.value, key, params);
 
 const plan = computed(() =>
   planCube({
     message: input.message,
     rtl: rtl.value,
     decoys: input.decoys,
-    alphabet: ALPHABET[rtl.value ? "he" : "en"],
+    alphabet: alphabetOf(pageLang.value),
     seed: Math.max(1, parseInt(input.seed, 10) || 1),
   }),
 );

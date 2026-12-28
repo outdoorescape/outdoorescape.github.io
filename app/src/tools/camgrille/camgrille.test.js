@@ -40,3 +40,22 @@ describe("camera grille", () => {
     expect(JSON.stringify(mask)).not.toMatch(/[A-Z]/);
   });
 });
+
+describe("camera grille in Spanish", () => {
+  it("keeps Ñ, drops accents and fills with the Spanish alphabet", () => {
+    expect(lettersOf("¡El año, canción!").join("")).toBe("ELAÑOCANCION");
+    for (let seed = 1; seed < 6; seed++) {
+      const plan = planCamGrille({ message: "Bajo el árbol del año", seed, lang: "es" });
+      expect(plan.problems).toEqual([]);
+      expect(plan.rtl).toBe(false);
+      expect(plan.windows.map((k) => plan.grid[k]).join("")).toBe("BAJOELARBOLDELAÑO");
+      expect(plan.grid.every((c) => /^[A-ZÑ]$/.test(c))).toBe(true);
+    }
+  });
+
+  it("puts the windows in the same cells whatever the filler's alphabet", () => {
+    const a = planCamGrille({ message: "Bajo el banco", seed: 4 });
+    const b = planCamGrille({ message: "Bajo el banco", seed: 4, lang: "es" });
+    expect(b.windows).toEqual(a.windows);
+  });
+});

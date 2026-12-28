@@ -14,7 +14,7 @@ export function matchstickCard(s, lang) {
     seed: Math.max(1, parseInt(s.seed, 10) || 1),
   });
   if (plan.problems.some((p) => p.level === "error") || !plan.cards.length) return null;
-  const code = lang === "en" ? "en" : "he";
+  const code = lang === "en" || lang === "es" ? lang : "he";
   const T = (key, params) => tIn(code, key, params);
 
   const blocks = [{ h: String(s.title || "").trim() || T("mt.title") }, { p: T("mt.sheet.foot") }];

@@ -47,6 +47,29 @@ addMessages({
     "problem.jb-missing": ({ letters }) => `No free word has these letters: ${letters}. Add a word that has them.`,
     "problem.jb-extra": ({ n }) => (n === 1 ? "One word too many: it prints without a circle." : `${n} words too many: they print without a circle.`),
   },
+  es: {
+    "jb.title": "Palabras revueltas",
+    "jb.intro": "Las letras de cada palabra están revueltas. Hay que ordenar cada palabra; en cada una hay una casilla con un círculo, y las letras de los círculos, palabra a palabra, forman la respuesta.",
+    "jb.answer": "La respuesta",
+    "jb.words": "Las palabras, una por línea",
+    "jb.wordsHint": "Puede llevar una pista después de =, así: CAMELLO = cruza el desierto. Cada letra de la respuesta necesita una palabra que la tenga.",
+    "jb.mixOrder": "Las palabras en otro orden, con un número pequeño junto a cada círculo que dice dónde va su letra",
+    "jb.instructions": "Instrucciones para los jugadores",
+    "jb.paper": "Papel",
+    "jb.sheetTitle": "Título de la hoja",
+    "jb.answerKey": "Añadir una hoja de solución para el director del juego",
+    "jb.remix": "Revolver otra vez",
+    "jb.summary": ({ n }) => (n === 1 ? "1 palabra revuelta" : `${n} palabras revueltas`),
+    "jb.tip": "Las palabras cortas y conocidas son las más fáciles de ordenar. Una pista junto a una palabra larga ayuda mucho a los niños.",
+    "jb.pagePuzzle": "Las palabras",
+    "jb.pageKey": "Solución del director del juego",
+    "problem.jb-no-answer": "Escribe una respuesta.",
+    "problem.jb-no-words": "Escribe algunas palabras.",
+    "problem.jb-many": ({ max }) => `Como mucho ${max} palabras.`,
+    "problem.jb-few": ({ need, have }) => `La respuesta tiene ${need} letras y cada una necesita una palabra. Hay ${have}.`,
+    "problem.jb-missing": ({ letters }) => `Ninguna palabra libre tiene estas letras: ${letters}. Añade una palabra que las tenga.`,
+    "problem.jb-extra": ({ n }) => (n === 1 ? "Sobra una palabra: se imprime sin círculo." : `Sobran ${n} palabras: se imprimen sin círculo.`),
+  },
 });
 
 // Printed in the words' own language.
@@ -64,5 +87,12 @@ addMessages({
     "jb.sheet.howMixed": "Unjumble each word. Each circled letter goes to the place its number gives.",
     "jb.sheet.answer": "The answer:",
     "jb.sheet.keyTitle": "Key: word jumble",
+  },
+  es: {
+    "jb.sheet.title": "Palabras revueltas",
+    "jb.sheet.how": "Ordenad cada palabra. Las letras de los círculos, de arriba abajo, forman la respuesta.",
+    "jb.sheet.howMixed": "Ordenad cada palabra. Cada letra con círculo va en el lugar que indica su número.",
+    "jb.sheet.answer": "La respuesta:",
+    "jb.sheet.keyTitle": "Solución: palabras revueltas",
   },
 });

@@ -44,3 +44,16 @@ describe("planRedFilter", () => {
     expect(planRedFilter({ message: "hello" }).rtl).toBe(false);
   });
 });
+
+describe("red filter in Spanish", () => {
+  it("reads a Spanish message left to right and fills the noise with Spanish letters", () => {
+    const plan = planRedFilter({ message: "La llave está bajo la roca", lang: "es" });
+    expect(plan.rtl).toBe(false);
+    expect(plan.lang).toBe("es");
+    expect(planRedFilter({ message: "hello" }).lang).toBe("en");
+    expect(planRedFilter({ message: "שלום", lang: "es" }).lang).toBe("he");
+    const letters = makeNoise({ width: 300, height: 300, rtl: false, lang: "es", kinds: "letters", seed: 2 }).map((i) => i.char);
+    expect(letters.every((c) => /^[A-ZÑ]$/.test(c))).toBe(true);
+    expect(letters).toContain("Ñ");
+  });
+});

@@ -190,6 +190,16 @@ export function san(board, m, all) {
   return m.piece + which + (m.capture ? "x" : "") + squareName(m.to) + mark;
 }
 
+// Piece letters in a language's notation. English is the engine's own (FEN);
+// Spanish: rey, dama, torre, alfil, caballo, peón. Hebrew sheets keep English.
+const PIECE_LETTERS = { es: { K: "R", Q: "D", R: "T", B: "A", N: "C", P: "P" } };
+
+/** A move in short algebraic notation, its piece letters in a language's own ("Qh7#" → "Dh7#" in Spanish). */
+export function sanIn(text, lang) {
+  const map = PIECE_LETTERS[lang];
+  return map ? String(text).replace(/[KQRBNP]/g, (p) => map[p]) : String(text);
+}
+
 /** What is wrong with a position as a puzzle, as problem codes. */
 export function positionProblems(board, white) {
   const out = [];

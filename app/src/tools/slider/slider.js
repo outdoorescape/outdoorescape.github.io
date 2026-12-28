@@ -3,6 +3,7 @@
 // the slider the rest; only at one position do the two complete the message.
 //
 // Coordinates are in a character box 1 wide and 2 tall.
+import { alphabetOf, foldAccents } from "../../alphabets.js";
 
 const P = {
   TL: [0, 0], TM: [0.5, 0], TR: [1, 0],
@@ -92,10 +93,15 @@ export function fontFor(text) {
   return chars.some((c) => /[א-ת]/.test(c)) ? "hebrew" : "latin";
 }
 
+// Segments draw Spanish accented letters without the accent (Á as A); Ñ has
+// no segment shape, so "auto" cuts a message with Ñ into fragments instead.
 function normalize(ch, font) {
   if (font === "hebrew") return FINALS[ch] || ch;
-  return ch.toUpperCase();
+  return foldAccents(ch).toUpperCase();
 }
+
+/** Does the message need real letters (not segments)? Hebrew, or Spanish Ñ. */
+export const needsFragments = (text) => fontFor(text) === "hebrew" || /ñ/i.test(text);
 
 /**
  * Plan the slider.
@@ -170,9 +176,12 @@ export function readGlyph(plan, segs) {
 
 const HALF_ALPHABETS = {
   digits: [..."0123456789"],
-  hebrew: [..."אבגדהוזחטיכלמנסעפצקרשת"],
-  latin: [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"],
+  hebrew: [...alphabetOf("he")],
+  latin: [...alphabetOf("en")],
 };
+// Decoys for a Spanish message (Ñ, an accent or ¿ ¡) include Ñ.
+const decoyAlphabet = (font, text) =>
+  font === "latin" && /[ñáéíóúü¿¡]/i.test(text) ? [...alphabetOf("es")] : HALF_ALPHABETS[font];
 
 export function planHalves({ message = "", extra = 6, seed = 1 }) {
   const text = message.trim().replace(/\s+/g, " ");
@@ -182,7 +191,7 @@ export function planHalves({ message = "", extra = 6, seed = 1 }) {
   const chars = [...text];
   // Decoys come from the message's own kind of characters, and never repeat
   // the character just beside them, so wrong positions stay plausible.
-  const pool = [...new Set([...HALF_ALPHABETS[font], ...chars.filter((c) => c !== " ")])];
+  const pool = [...new Set([...decoyAlphabet(font, text), ...chars.filter((c) => c !== " ")])];
   const extraSlots = Math.max(1, parseInt(extra, 10) || 0);
   const offset = Math.floor(rng() * (extraSlots + 1));
   const strip = [];
@@ -277,7 +286,7 @@ export function planFragments({ message = "", extra = 6, seed = 1, pieces = 6 })
   const split = (char) => (char === " " ? { char, card: [], slider: [] } : { char, ...dealPieces(rng, makePieces(rng, pieces)) });
   const slots = chars.map(split);
 
-  const pool = [...new Set([...HALF_ALPHABETS[font], ...chars.filter((c) => c !== " ")])];
+  const pool = [...new Set([...decoyAlphabet(font, text), ...chars.filter((c) => c !== " ")])];
   const extraSlots = Math.max(1, parseInt(extra, 10) || 0);
   const offset = Math.floor(rng() * (extraSlots + 1));
   const strip = [];

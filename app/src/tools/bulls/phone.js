@@ -15,7 +15,7 @@ export function bullsCard(s, lang) {
     seed: Math.max(1, parseInt(s.seed, 10) || 1),
   });
   if (plan.problems.some((p) => p.level === "error")) return null;
-  const l = lang === "en" ? "en" : "he";
+  const l = lang === "en" || lang === "es" ? lang : "he";
   const T = (key, params) => tIn(l, key, params);
   const len = plan.code.length;
   const pegs = s.style === "pegs";

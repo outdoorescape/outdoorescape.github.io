@@ -85,3 +85,23 @@ describe("planCrossword", () => {
     expect(planCrossword({ entries: parseEntries("camel - x") }).problems[0].code).toBe("cw-few-words");
   });
 });
+
+describe("Spanish", () => {
+  it("drops accents and keeps Ñ, as Spanish crosswords do", () => {
+    expect(answerLetters("Cañón").join("")).toBe("CAÑON");
+    expect(answerLetters("brújula").join("")).toBe("BRUJULA");
+  });
+
+  it("builds the Spanish sample with every word, its secret word and Spanish labels", async () => {
+    const { CROSSWORD_DEFAULTS } = await import("./crossword.js");
+    const { entries, secret } = CROSSWORD_DEFAULTS.es;
+    for (const seed of [1, 2, 3]) {
+      const plan = planCrossword({ entries: parseEntries(entries), secret, seed, ui: "es" });
+      expect(plan.problems).toEqual([]);
+      expect(plan.left).toEqual([]);
+      expect(plan.lang).toBe("es");
+      expect(plan.rtl).toBe(false);
+      expect(plan.marks).toHaveLength(5);
+    }
+  });
+});

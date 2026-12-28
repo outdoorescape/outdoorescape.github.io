@@ -83,3 +83,21 @@ describe("layoutStrip", () => {
     }
   });
 });
+
+describe("scytale in Spanish", () => {
+  it("reads back a Spanish message, Ñ and accents kept, with Spanish filler", () => {
+    const message = "La llave está bajo el árbol del año";
+    for (let seed = 1; seed < 6; seed++) {
+      const plan = planScytale({ ...base, message, seed });
+      expect(plan.problems.filter((p) => p.level === "error")).toEqual([]);
+      expect(plan.rtl).toBe(false);
+      expect(windAndRead(plan, base.rodD)).toBe(message.replace(/\s/g, ""));
+      for (const c of plan.strip.filter((c) => c.filler)) expect(c.char).toMatch(/^[a-zñ]$/);
+    }
+  });
+
+  it("starts with the Spanish example in Spanish", async () => {
+    const { scytaleDefaults } = await import("./defaults.js");
+    expect(scytaleDefaults("es").message).not.toMatch(/[\u0590-\u05FF]/);
+  });
+});

@@ -4,7 +4,7 @@ import "./messages.js";
 import PrintSheet from "../../components/PrintSheet.vue";
 import { useToolSettings } from "../../composables/useToolSettings.js";
 import SettingsHistory from "../../components/SettingsHistory.vue";
-import { lang, t, tIn } from "../../i18n.js";
+import { lang, sheetLang, t, tIn } from "../../i18n.js";
 import { mm, PAPER, sheetGeometry, usePageSize } from "../../print/paper.js";
 import { layoutStrip, planScytale, rodTemplate } from "./scytale.js";
 import { scytaleDefaults } from "./defaults.js";
@@ -35,7 +35,7 @@ const rod = computed(() => (ok.value ? rodTemplate(plan.value, frame.value) : nu
 
 const sheetDir = computed(() => (plan.value.rtl ? "rtl" : "ltr"));
 // Labels printed on the sheets follow the message's language.
-const sheetT = (key, params) => tIn(plan.value.rtl ? "he" : "en", key, params);
+const sheetT = (key, params) => tIn(plan.value.rtl ? "he" : sheetLang(input.message, lang.value) === "es" ? "es" : "en", key, params);
 
 const range = computed(() => {
   const p = plan.value;

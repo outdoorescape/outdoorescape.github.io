@@ -5,7 +5,7 @@ import PrintSheet from "../../components/PrintSheet.vue";
 import CodeSymbol from "./CodeSymbol.vue";
 import { useToolSettings } from "../../composables/useToolSettings.js";
 import SettingsHistory from "../../components/SettingsHistory.vue";
-import { lang, t, tIn } from "../../i18n.js";
+import { lang, sheetLang, t, tIn } from "../../i18n.js";
 import { mm, PAPER, PT_TO_MM, sheetGeometry, usePageSize } from "../../print/paper.js";
 import { joinRows, rowBreaks } from "../../print/rows.js";
 import { morseFlasher } from "../../play/morse.js";
@@ -17,10 +17,11 @@ const props = defineProps({ settingsKey: { type: String, default: "" } });
 const DEFAULTS = {
   he: { message: DEFAULT_MESSAGE.he },
   en: { message: DEFAULT_MESSAGE.en },
+  es: { message: DEFAULT_MESSAGE.es },
 };
 
 const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.codes.v1", () => ({
-  ...DEFAULTS[lang.value],
+  ...(DEFAULTS[lang.value] || DEFAULTS.en),
   code: "morse",
   title: "",
   size: "medium",
@@ -36,7 +37,8 @@ const { s, input, flush } = useToolSettings(props.settingsKey || "outdoorescape.
 
 usePageSize(() => s.paper, () => !!s.landscape);
 
-const enc = computed(() => encode(input.message, input.code));
+// The sheet's language follows the message (Spanish keeps its Ñ and, in Braille, its accents).
+const enc = computed(() => encode(input.message, input.code, sheetLang(input.message, lang.value)));
 
 // Morse: the organiser's phone flashes the message over and over (its screen,
 // and its flashlight where the phone allows), for a field game's distant signal.
@@ -61,7 +63,7 @@ const ok = computed(() => !problems.value.some((p) => p.level === "error"));
 
 const rtl = computed(() => enc.value.rtl);
 const sheetDir = computed(() => (rtl.value ? "rtl" : "ltr"));
-const sheetT = (key, params) => tIn(rtl.value ? "he" : "en", key, params);
+const sheetT = (key, params) => tIn(enc.value.script, key, params);
 // Braille reads left to right in every language; for embossing the back is
 // mirrored, so it runs right to left there.
 const codeDir = computed(() => {
@@ -281,6 +283,7 @@ function print() {
           <p v-if="input.code === 'semaphore'" class="key-note">{{ sheetT("codes.sheet.semaphoreHow") }}</p>
           <p v-if="input.code === 'binary'" class="key-note">{{ sheetT("codes.sheet.binaryHow." + enc.script) }}</p>
           <p v-if="enc.script === 'he' && ['semaphore', 'flags', 'pigpen'].includes(input.code)" class="key-note">{{ sheetT("codes.sheet.hebrewOrder") }}</p>
+          <p v-if="enc.script === 'es' && !['braille', 'tap'].includes(input.code)" class="key-note">{{ sheetT(input.code === "morse" ? "codes.sheet.spanishAccents" : "codes.sheet.spanishN") }}</p>
           </div>
         </div>
       </PrintSheet>

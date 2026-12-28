@@ -5,10 +5,14 @@
 /**
  * The page's symbols: [{ t, x, y, w, h (mm), line, c }], from a canvas of
  * the straightened page at pxPerMm pixels a millimetre. onProgress(0..1).
+ * lang: the page's language ("he", "en" or "es"), for the letters to expect
+ * (Spanish brings its accents and Ñ).
  */
-export async function readSymbols(canvas, pxPerMm, onProgress) {
+export const OCR_LANGS = { he: ["heb", "eng"], en: ["heb", "eng"], es: ["spa", "eng"] };
+
+export async function readSymbols(canvas, pxPerMm, onProgress, lang = "he") {
   const { createWorker } = await import("tesseract.js");
-  const worker = await createWorker(["heb", "eng"], 1, {
+  const worker = await createWorker(OCR_LANGS[lang] || OCR_LANGS.he, 1, {
     logger: (m) => {
       if (m.status === "recognizing text") onProgress?.(m.progress);
     },

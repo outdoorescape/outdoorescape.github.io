@@ -6,7 +6,7 @@ import RouteCard from "./RouteCard.vue";
 import PhoneOption from "../../components/PhoneOption.vue";
 import { useToolSettings } from "../../composables/useToolSettings.js";
 import SettingsHistory from "../../components/SettingsHistory.vue";
-import { lang, t, tIn } from "../../i18n.js";
+import { lang, sheetLang, t, tIn } from "../../i18n.js";
 import { mm, PAPER, PT_TO_MM, sheetGeometry, usePageSize } from "../../print/paper.js";
 import { compassPoint, formatLatLon, maskDigits, planRoute, stepsFor } from "./geo.js";
 import { blankLeg, routeDefaults } from "./defaults.js";
@@ -31,7 +31,7 @@ const ok = computed(() => !plan.value.problems.some((p) => p.level === "error"))
 
 // Printed sheets follow the language the names and notes are written in.
 const contentText = computed(() => [input.title, ...input.legs.flatMap((l) => [l.from, l.to, l.notes])].join(" "));
-const code = computed(() => (/[\u0590-\u05FF]/.test(contentText.value) ? "he" : /[A-Za-z]/.test(contentText.value) ? "en" : lang.value));
+const code = computed(() => sheetLang(contentText.value, lang.value));
 const sheetDir = computed(() => (code.value === "he" ? "rtl" : "ltr"));
 const sheetT = (key, params) => tIn(code.value, key, params);
 

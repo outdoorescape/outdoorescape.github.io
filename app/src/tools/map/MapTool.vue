@@ -6,7 +6,7 @@ import MapGrid from "./MapGrid.vue";
 import { useToolSettings } from "../../composables/useToolSettings.js";
 import SettingsHistory from "../../components/SettingsHistory.vue";
 import { fitPicture, usePicture } from "../../composables/usePicture.js";
-import { lang, t, tIn } from "../../i18n.js";
+import { lang, sheetLang, t, tIn } from "../../i18n.js";
 import { mm, PAPER, PT_TO_MM, sheetGeometry, usePageSize } from "../../print/paper.js";
 import { planMap } from "./map.js";
 import { mapDefaults } from "./defaults.js";
@@ -34,6 +34,7 @@ const plan = computed(() =>
     reuse: input.reuse,
     labels: labelKind.value,
     seed: Math.max(1, parseInt(input.seed, 10) || 1),
+    lang: sheetLang(input.message, lang.value),
   }),
 );
 const usingPicture = computed(() => input.picture && !!image.value);
@@ -48,7 +49,8 @@ const ok = computed(() => !plan.value.problems.some((p) => p.level === "error"))
 const frame = computed(() => sheetGeometry(input.paper, input.landscape));
 const rtl = computed(() => (ok.value ? plan.value.rtl : lang.value === "he"));
 const sheetDir = computed(() => (rtl.value ? "rtl" : "ltr"));
-const sheetT = (key, params) => tIn(rtl.value ? "he" : "en", key, params);
+const sheetCode = computed(() => (ok.value ? plan.value.lang : lang.value));
+const sheetT = (key, params) => tIn(sheetCode.value, key, params);
 const titleMm = computed(() => frame.value.titlePt * PT_TO_MM * 1.9);
 const textPt = computed(() => frame.value.maxPt);
 

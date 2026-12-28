@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { decode, discSizes, encode, planWheel } from "./wheel.js";
+import { decode, discSizes, encode, planWheel, wheelAlphabetFor } from "./wheel.js";
+import { wheelDefaults } from "./defaults.js";
 
 describe("cipher wheel", () => {
   it("round-trips Hebrew, mapping final letters to regular ones", () => {
@@ -42,5 +43,19 @@ describe("cipher wheel", () => {
       expect(outer + inner + gap).toBeLessThanOrEqual(frame.frameH - 2 * frame.mark + 1e-9);
       expect(outer).toBeLessThanOrEqual(frame.frameW);
     }
+  });
+
+  it("turns a Spanish wheel of 27 letters, Ñ after N, accents taken off", () => {
+    expect(wheelAlphabetFor("La montaña")).toBe("es");
+    expect(wheelAlphabetFor("Under the rock")).toBe("en");
+    expect(encode("N", 1, "es")).toBe("Ñ");
+    expect(encode("Z", 1, "es")).toBe("A");
+    expect(decode(encode("canción", 4, "es"), 4, "es")).toBe("CANCION");
+    const plan = planWheel({ ...wheelDefaults("es"), shift: 3 });
+    expect(plan.name).toBe("es");
+    expect(plan.alphabet).toHaveLength(27);
+    expect(plan.problems).toEqual([]);
+    expect(plan.plain).toBe("LA LLAVE ESTA BAJO LA ROCA DE LA SETA");
+    expect(encode(plan.clue.outer, plan.shift, "es")).toBe(plan.clue.inner);
   });
 });

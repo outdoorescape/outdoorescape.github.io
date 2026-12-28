@@ -81,5 +81,5 @@ export const TOOL_DEFAULTS = {
 /** A station's settings with what it starts with filled in under them. */
 export function withDefaults(type, settings, lang = "he") {
   const make = TOOL_DEFAULTS[type];
-  return make ? { ...make(lang === "en" ? "en" : "he"), ...(settings || {}) } : settings || {};
+  return make ? { ...make(["en", "es"].includes(lang) ? lang : "he"), ...(settings || {}) } : settings || {};
 }

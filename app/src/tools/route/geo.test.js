@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { routeDefaults } from "./defaults.js";
 import {
-  angleDiff, compassPoint, distanceM, formatLatLon, initialBearing, maskDigits,
+  angleDiff, cardPoint, compassPoint, distanceM, formatLatLon, initialBearing, maskDigits,
   normalizeDeg, parseCoordinate, parseLatLon, planRoute, stepsFor, toMagnetic,
 } from "./geo.js";
 
@@ -66,6 +67,8 @@ describe("angles", () => {
     expect(compassPoint(359)).toBe("N");
     expect(compassPoint(247.5)).toBe("WSW");
     expect(compassPoint(45, "he")).toBe("צפון-מזרח");
+    expect(compassPoint(247.5, "es")).toBe("OSO");
+    expect(compassPoint(315, "es")).toBe("NO");
     expect(compassPoint(11.2)).toBe("N");
     expect(compassPoint(11.3)).toBe("NNE");
   });
@@ -171,5 +174,19 @@ describe("planRoute", () => {
       "route-no-from:1", "route-bad-to:2", "route-bad-bearing:3", "route-bad-distance:3",
     ]);
     expect(planRoute({ legs: [] }).problems[0].code).toBe("route-no-legs");
+  });
+});
+
+describe("Spanish", () => {
+  it("names card points in Spanish with the dial's English letters when they differ", () => {
+    expect(cardPoint(270, "es")).toBe("O · W");
+    expect(cardPoint(90, "es")).toBe("E");
+    expect(cardPoint(90, "en")).toBe("E");
+  });
+
+  it("plans the Spanish sample route without errors", () => {
+    const plan = planRoute(routeDefaults("es"));
+    expect(plan.problems).toEqual([]);
+    expect(plan.legs.map((l) => l.to)).toEqual(["Roca tortuga", "La acacia", "El tesoro"]);
   });
 });

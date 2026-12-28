@@ -44,6 +44,22 @@ describe("a cover text from Wikipedia", () => {
     for (const url of asked) expect(url).not.toContain(DEFAULTS.secret);
   });
 
+  it("looks in the Spanish Wikipedia for a Spanish message", async () => {
+    const asked = [];
+    const fake = async (url) => {
+      asked.push(url);
+      return { ok: true, json: async () => ({ query: { search: [] } }) };
+    };
+    await findPassages("Timna", { ...settings, secret: "La llave está bajo la seta" }, { fetch: fake, ui: "en" });
+    expect(asked[0]).toContain("es.wikipedia.org");
+    asked.length = 0;
+    await findPassages("Timna", { ...settings, secret: "Under the rock" }, { fetch: fake, ui: "es" });
+    expect(asked[0]).toContain("es.wikipedia.org");
+    asked.length = 0;
+    await findPassages("Timna", { ...settings, secret: "Under the rock" }, { fetch: fake, ui: "en" });
+    expect(asked[0]).toContain("en.wikipedia.org");
+  });
+
   it("leaves room under the text for the source line, when it's printed", () => {
     expect(creditOf({ source: { title: "מדבר" } })).toBe("מדבר");
     expect(creditOf({ source: { title: "מדבר" }, credit: false })).toBe("");

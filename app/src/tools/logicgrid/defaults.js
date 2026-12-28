@@ -14,6 +14,12 @@ Route: Camel Ridge, Sunset Wall, Eagle Crack, Rock Bridge
 Rope colour: Red, Blue, Green, Yellow
 Start time: 7:00, 8:00, 9:00, 10:00`,
   },
+  es: {
+    categories: `Escalador: Lucía, Mateo, Sofía, Diego
+Ruta: Cresta del Cóndor, Pared del Ocaso, Grieta del Águila, Puente de Roca
+Color de cuerda: Rojo, Azul, Verde, Amarillo
+Hora de salida: 7:00, 8:00, 9:00, 10:00`,
+  },
 };
 
 export const logicGridDefaults = (lang) => ({

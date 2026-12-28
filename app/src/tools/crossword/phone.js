@@ -9,14 +9,15 @@ import { tIn } from "../../i18n.js";
 import { CROSSWORD_DEFAULTS, parseEntries, planCrossword } from "./crossword.js";
 
 export function crosswordCard(s, lang) {
-  const def = CROSSWORD_DEFAULTS[lang === "en" ? "en" : "he"];
+  const def = CROSSWORD_DEFAULTS[lang] || CROSSWORD_DEFAULTS.he;
   const plan = planCrossword({
     entries: parseEntries(String(s.entries ?? def.entries)),
     secret: String(s.secret ?? def.secret),
     seed: Math.max(1, parseInt(s.seed, 10) || 1),
+    ui: lang,
   });
   if (plan.problems.some((p) => p.level === "error")) return null;
-  const T = (key, params) => tIn(plan.rtl ? "he" : "en", key, params);
+  const T = (key, params) => tIn(plan.lang, key, params);
   const counts = s.letterCounts ?? true;
 
   // Rows in reading order (the paper mirrors a Hebrew grid, as the card does).

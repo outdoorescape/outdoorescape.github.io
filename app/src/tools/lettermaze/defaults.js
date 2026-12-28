@@ -4,6 +4,7 @@
 const SAMPLES = {
   he: { message: "חפשו מתחת לשיטה" },
   en: { message: "Look under the acacia" },
+  es: { message: "Buscad bajo la acacia" },
 };
 
 export const letterMazeDefaults = (lang) => ({

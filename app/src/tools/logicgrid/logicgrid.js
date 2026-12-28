@@ -240,6 +240,14 @@ const TEXT = {
     before: ({ a, b, o }) => (o ? `By ${o.toLowerCase()}: ${a} comes before ${b}.` : `${a} comes before ${b}.`),
     next: ({ a, b, o }) => (o ? `By ${o.toLowerCase()}: ${a} comes right after ${b}.` : `${a} comes right after ${b}.`),
   },
+  // "Va con" needs no agreement, whatever the gender or number of the items.
+  es: {
+    same: ({ a, b }) => `${a} va con ${b}.`,
+    not: ({ a, b }) => `${a} no va con ${b}.`,
+    either: ({ a, b, c }) => `${a} va con ${b} o con ${c}.`,
+    before: ({ a, b, o }) => (o ? `Por ${o.toLowerCase()}: ${a} va antes que ${b}.` : `${a} va antes que ${b}.`),
+    next: ({ a, b, o }) => (o ? `Por ${o.toLowerCase()}: ${a} va justo después de ${b}.` : `${a} va justo después de ${b}.`),
+  },
 };
 
 export function clueText(clue, cats, code, ordered = -1) {
@@ -346,7 +354,7 @@ export function planLogicGrid({
   const finalClues = shuffle(clues, rng).map((c, i) => ({
     ...c,
     number: i + 1,
-    text: { he: clueText(c, cats, "he", ordered), en: clueText(c, cats, "en", ordered) },
+    text: { he: clueText(c, cats, "he", ordered), en: clueText(c, cats, "en", ordered), es: clueText(c, cats, "es", ordered) },
   }));
 
   // Table of the solution: per subject, the item index in every category.

@@ -5,7 +5,7 @@ import PrintSheet from "../../components/PrintSheet.vue";
 import PhoneOption from "../../components/PhoneOption.vue";
 import { useToolSettings } from "../../composables/useToolSettings.js";
 import SettingsHistory from "../../components/SettingsHistory.vue";
-import { lang, t, tIn } from "../../i18n.js";
+import { lang, sheetLang, t, tIn } from "../../i18n.js";
 import { useFillCard } from "../../print/fillCard.js";
 import { mm, PAPER, PT_TO_MM, sheetGeometry, usePageSize } from "../../print/paper.js";
 import { blanks, checkGuide } from "./guidebook.js";
@@ -24,9 +24,10 @@ const ok = computed(() => check.value.ok);
 const hasFinal = computed(() => input.mode === "first" && String(input.final || "").trim() !== "");
 const codeLen = computed(() => [...String(input.message || "").replace(/[^\p{L}\p{N}]/gu, "")].length);
 
-const rtl = computed(() => /[\u0590-\u05FF]/.test(input.questions) || (!input.questions && lang.value === "he"));
+const sheetL = computed(() => sheetLang(input.questions, lang.value));
+const rtl = computed(() => sheetL.value === "he");
 const sheetDir = computed(() => (rtl.value ? "rtl" : "ltr"));
-const sheetT = (key, params) => tIn(rtl.value ? "he" : "en", key, params);
+const sheetT = (key, params) => tIn(sheetL.value, key, params);
 const title = computed(() => String(input.heading || "").trim() || sheetT("gb.sheet.title"));
 const book = computed(() => String(input.book || "").trim());
 

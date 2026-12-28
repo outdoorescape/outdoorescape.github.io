@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { logicgridCard } from "./phone.js";
 import { planLogicGrid } from "./logicgrid.js";
+import { logicGridDefaults } from "./defaults.js";
 
 const HE = `מטפסים: נועה, איתי, מאיה, עומר
 מסלול: רכס הגמל, קיר השקיעה, סדק הנשר, גשר הסלע
@@ -50,6 +51,16 @@ describe("logic grid phone card", () => {
     expect(grids[2].side).toEqual(["7:00", "8:00", "9:00"]);
     expect(grids[2].top).toEqual(["Camel Ridge", "Sunset Wall", "Eagle Crack"]);
     expect(card.b.some((b) => b.fill != null)).toBe(false);
+  });
+
+  it("speaks Spanish for the Spanish sample", () => {
+    const s = { ...logicGridDefaults("es"), seed: 1 };
+    const card = logicgridCard(s, "es");
+    const plan = planLogicGrid({ ...s, seed: 1 });
+    expect(card.d).toBe("ltr");
+    expect(card.b[0].h).toBe("Acertijo de lógica");
+    expect(card.b.find((b) => b.q).q.map((q) => q.x)).toEqual(plan.clues.map((c) => c.text.es));
+    expect(card.b.find((b) => b.fill != null).fill).toBe("Código:");
   });
 
   it("makes no card when the categories don't make a puzzle", () => {

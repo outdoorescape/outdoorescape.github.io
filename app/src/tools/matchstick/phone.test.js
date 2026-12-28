@@ -32,6 +32,13 @@ describe("matchstick phone card", () => {
     expect(card.b.at(-1).fill).toBe("הקוד:");
   });
 
+  it("speaks Spanish left to right in Spanish", () => {
+    const card = matchstickCard({ code: "47", kind: "move" }, "es");
+    expect(card.d).toBe("ltr");
+    expect(card.b[0].h).toBe("Ecuaciones con cerillas");
+    expect(card.b[2].p).toBe("1. Moved una cerilla para que la ecuación sea correcta");
+  });
+
   it("never holds the code", () => {
     const json = JSON.stringify(matchstickCard({ code: "907315" }, "en"));
     expect(json).not.toMatch(/907315|9073|7315/);

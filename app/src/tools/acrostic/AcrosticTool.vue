@@ -5,7 +5,7 @@ import PrintSheet from "../../components/PrintSheet.vue";
 import { useToolSettings } from "../../composables/useToolSettings.js";
 import PhoneOption from "../../components/PhoneOption.vue";
 import SettingsHistory from "../../components/SettingsHistory.vue";
-import { lang, t, tIn } from "../../i18n.js";
+import { lang, sheetLang, t, tIn } from "../../i18n.js";
 import { mm, PAPER, PT_TO_MM, sheetGeometry, usePageSize } from "../../print/paper.js";
 import { checkAcrostic, runs, skeleton } from "./acrostic.js";
 import { acrosticDefaults } from "./defaults.js";
@@ -19,9 +19,10 @@ usePageSize(() => s.paper);
 
 const check = computed(() => checkAcrostic({ message: input.message, text: input.text, mode: input.mode, n: input.n }));
 const ok = computed(() => check.value.ok);
-const rtl = computed(() => /[\u0590-\u05FF]/.test(input.text || input.message) || (!input.text && lang.value === "he"));
+const sheetL = computed(() => sheetLang(input.text || input.message, lang.value));
+const rtl = computed(() => sheetL.value === "he");
 const sheetDir = computed(() => (rtl.value ? "rtl" : "ltr"));
-const sheetT = (key, params) => tIn(rtl.value ? "he" : "en", key, params);
+const sheetT = (key, params) => tIn(sheetL.value, key, params);
 
 const frame = computed(() => sheetGeometry(input.paper));
 const titleMm = computed(() => frame.value.titlePt * PT_TO_MM * 1.9);

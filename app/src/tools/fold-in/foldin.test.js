@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { displayOrder, foldPrinted, planFoldIn, visualRows, wrapText } from "./foldin.js";
+import { detectScript, displayOrder, foldPrinted, planFoldIn, visualRows, wrapText } from "./foldin.js";
 
 // Fold the printed page and read it back as text, in the page's direction.
 const readFolded = (plan) =>
@@ -76,6 +76,29 @@ describe("planFoldIn", () => {
 
   it("uses a quarter of the line for each strip by default", () => {
     expect(planFoldIn({ secret: "hi", cols: 32 }).strip).toBe(8);
+  });
+});
+
+describe("Spanish", () => {
+  const COVER_ES = "Por la mañana salimos temprano, antes de que el sol asomara por encima de los montes. El camino pasaba entre campos y huertos.";
+
+  it("tells Spanish by its accents or by the studio's language", () => {
+    expect(detectScript("La canción del niño")).toBe("es");
+    expect(detectScript("La llave", "es")).toBe("es");
+    expect(detectScript("The key")).toBe("en");
+    expect(detectScript("המפתח", "es")).toBe("he");
+  });
+
+  it("folds a Spanish secret and fills with Spanish letters", () => {
+    const plan = planFoldIn({ secret: "La llave espera bajo el banco verde junto al pozo", cover: COVER_ES, cols: 30, strip: 7, lang: "es" });
+    expect(plan.script).toBe("es");
+    expect(plan.rtl).toBe(false);
+    expect(plan.problems.filter((p) => p.level === "error")).toEqual([]);
+    expect(readFolded(plan)).toBe("La llave espera bajo el banco verde junto al pozo");
+    const letters = planFoldIn({ secret: "Canción", cols: 20, strip: 4, mode: "letters", seed: 2, lang: "es" });
+    const folded = foldPrinted(visualRows(letters), letters.strip, false).join("");
+    expect(folded.startsWith("CANCIÓN")).toBe(true);
+    expect([...folded.slice(7)].every((ch) => "ABCDEFGHIJLMNÑOPRSTUVZ".includes(ch))).toBe(true);
   });
 });
 

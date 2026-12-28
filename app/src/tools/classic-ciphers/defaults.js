@@ -4,6 +4,7 @@
 const SAMPLES = {
   he: { message: "המפתח מתחת לאבן הגדולה" },
   en: { message: "The key is under the big stone" },
+  es: { message: "La llave está bajo la piedra grande" },
 };
 
 export const classicCiphersDefaults = (lang) => ({

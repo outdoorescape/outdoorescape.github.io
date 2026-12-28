@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 const r = (v) => v.map((x) => Math.round(x) + 0);
 import { fold, gluePairs, NETS, planCube, splitFour } from "./cube.js";
+import { alphabetOf } from "../../alphabets.js";
 
 const norm = (f) => f.N.map((x) => Math.round(x)).join(",");
 
@@ -57,6 +58,17 @@ describe("fold the cube", () => {
         }
         expect(p.pairs).toHaveLength(7);
       }
+  });
+
+  it("takes a Spanish message and Spanish decoy letters", () => {
+    const abc = alphabetOf("es");
+    expect(abc).toContain("Ñ");
+    const p = planCube({ message: "AÑOS", seed: 3, decoys: true, alphabet: abc });
+    expect(p.problems).toEqual([]);
+    expect([1, 2, 3, 4].map((k) => p.faces.find((f) => f.order === k).text).join("")).toBe("AÑOS");
+    const decoys = p.faces.filter((f) => f.role !== "belt").map((f) => f.text).join("");
+    expect(decoys).toHaveLength(2);
+    expect([...decoys].every((ch) => abc.includes(ch))).toBe(true);
   });
 
   it("says when the message won't fit", () => {

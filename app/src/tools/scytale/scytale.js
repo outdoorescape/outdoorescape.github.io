@@ -7,14 +7,16 @@
 // and advances p = w / cos θ along the rod. With R letters per turn, the
 // letters are L / R apart on the strip and row r of the message runs along
 // the rod, one letter per turn.
+import { alphabetOf, foldAccents } from "../../alphabets.js";
 import { PT_TO_MM } from "../../print/paper.js";
 
 export const PAPER_THICKNESS = 0.1; // the strip's own thickness adds to the rod's diameter
 export const MIN_TURNS = 3; // fewer and the strip reads almost as plain text
 const LETTER_PITCH_EM = 1.25; // closest letter spacing that stays legible
 
-const HEBREW = [..."אבגדהוזחטיכלמנסעפצקרשת"];
-const LATIN = [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"];
+const HEBREW = [...alphabetOf("he")];
+const LATIN = [...alphabetOf("en")];
+const SPANISH = [...alphabetOf("es")];
 
 function mulberry32(seed) {
   let a = seed >>> 0;
@@ -29,16 +31,22 @@ function mulberry32(seed) {
 
 export function isRtl(text) {
   const rtl = (text.match(/[֐-ࣿ]/g) || []).length;
-  const ltr = (text.match(/[A-Za-z]/g) || []).length;
+  const ltr = (text.match(/[A-Za-z\u00C0-\u024F]/g) || []).length;
   return rtl >= ltr;
 }
 
-/** Filler letters that blend in with the message. */
+/**
+ * Filler letters that blend in with the message. A Spanish message (one with
+ * Ñ, an accent or ¿ ¡) gets the Spanish alphabet, Ñ included. It follows the
+ * message alone, so the printed strip and the phone's strip stay the same.
+ */
 function fillerAlphabet(chars, rtl) {
   if (rtl) return HEBREW;
-  const letters = chars.filter((c) => /[A-Za-z]/.test(c));
+  const spanish = chars.some((c) => /[ñáéíóúü¿¡]/i.test(c));
+  const letters = chars.map(foldAccents).filter((c) => /[A-Za-zÑñ]/.test(c));
   const lower = letters.filter((c) => c === c.toLowerCase()).length;
-  return lower > letters.length / 2 ? LATIN.map((c) => c.toLowerCase()) : LATIN;
+  const abc = spanish ? SPANISH : LATIN;
+  return lower > letters.length / 2 ? abc.map((c) => c.toLowerCase()) : abc;
 }
 
 /** Strip and rod measurements for a rod diameter and strip width. */

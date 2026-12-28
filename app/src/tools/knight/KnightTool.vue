@@ -7,7 +7,7 @@ import KnightMoves from "./KnightMoves.vue";
 import PhoneOption from "../../components/PhoneOption.vue";
 import { useToolSettings } from "../../composables/useToolSettings.js";
 import SettingsHistory from "../../components/SettingsHistory.vue";
-import { lang, t, tIn } from "../../i18n.js";
+import { lang, sheetLang, t, tIn } from "../../i18n.js";
 import { mm, PAPER, PT_TO_MM, sheetGeometry, usePageSize } from "../../print/paper.js";
 import { planKnight, SIZES, squareName } from "./knight.js";
 import { knightDefaults } from "./defaults.js";
@@ -35,7 +35,9 @@ const plan = computed(() =>
 const ok = computed(() => !plan.value.problems.some((p) => p.level === "error"));
 const rtl = computed(() => (ok.value ? plan.value.rtl : lang.value === "he"));
 const sheetDir = computed(() => (rtl.value ? "rtl" : "ltr"));
-const sheetT = (key, params) => tIn(rtl.value ? "he" : "en", key, params);
+// Labels in the message's language; a Latin message is never labelled in Hebrew.
+const sheetL = computed(() => (rtl.value ? "he" : sheetLang(input.message, lang.value === "he" ? "en" : lang.value)));
+const sheetT = (key, params) => tIn(sheetL.value, key, params);
 
 const frame = computed(() => sheetGeometry(input.paper));
 const layout = computed(() => {
