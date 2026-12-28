@@ -11,6 +11,8 @@
 // prep is what it needs besides printing (print: nothing, cut: scissors,
 // extra: something more, like a transparency, red cellophane, a stick, a
 // book or a compass).
+// phone: it can also be played on the phone's screen (its version for the
+// screen, or the camera): a mark on its card in the hub.
 // page: the size its players' pages start at (paper, landscape), as its
 // editor has it before anything is changed; turns: the editor can turn it
 // (a landscape setting); fixed: the size can't be changed. None: the size
@@ -56,6 +58,7 @@ export const CHALLENGES = [
   },
   {
     id: "scytale",
+    phone: true,
     kind: ["cipher", "hands"],
     level: 2,
     gives: ["number", "word", "sentence"],
@@ -73,6 +76,7 @@ export const CHALLENGES = [
   },
   {
     id: "wheel",
+    phone: true,
     kind: ["cipher", "hands"],
     level: 2,
     gives: ["number", "word", "sentence"],
@@ -90,6 +94,7 @@ export const CHALLENGES = [
   },
   {
     id: "symbols",
+    phone: true,
     kind: ["cipher"],
     level: 1,
     gives: ["number", "word", "sentence"],
@@ -107,6 +112,7 @@ export const CHALLENGES = [
   },
   {
     id: "red-filter",
+    phone: true,
     kind: ["hands"],
     level: 1,
     gives: ["number", "word", "sentence"],
@@ -126,6 +132,7 @@ export const CHALLENGES = [
   },
   {
     id: "camera-grille",
+    phone: true,
     kind: ["hands", "words"],
     level: 1,
     gives: ["number", "word", "sentence"],
@@ -143,6 +150,7 @@ export const CHALLENGES = [
   },
   {
     id: "overlay",
+    phone: true,
     kind: ["hands"],
     level: 1,
     gives: ["number", "word", "sentence"],
@@ -160,6 +168,7 @@ export const CHALLENGES = [
   },
   {
     id: "slider",
+    phone: true,
     kind: ["cipher", "hands"],
     level: 2,
     gives: ["number", "word"],
@@ -195,6 +204,7 @@ export const CHALLENGES = [
   },
   {
     id: "word-search",
+    phone: true,
     kind: ["words"],
     level: 2,
     gives: ["word", "sentence"],
@@ -212,6 +222,7 @@ export const CHALLENGES = [
   },
   {
     id: "crossword",
+    phone: true,
     kind: ["words"],
     level: 2,
     gives: ["number", "word"],
@@ -246,6 +257,7 @@ export const CHALLENGES = [
   },
   {
     id: "map",
+    phone: true,
     kind: ["way"],
     level: 2,
     gives: ["place", "number"],
@@ -264,6 +276,7 @@ export const CHALLENGES = [
   },
   {
     id: "book-cipher",
+    phone: true,
     kind: ["cipher"],
     level: 3,
     gives: ["word", "sentence"],
@@ -281,6 +294,7 @@ export const CHALLENGES = [
   },
   {
     id: "lock-code",
+    phone: true,
     kind: ["cipher"],
     level: 1,
     gives: ["number"],
@@ -298,6 +312,7 @@ export const CHALLENGES = [
   },
   {
     id: "photo-clue",
+    phone: true,
     kind: ["way"],
     level: 2,
     gives: ["place"],
@@ -316,6 +331,7 @@ export const CHALLENGES = [
   },
   {
     id: "route-map",
+    phone: true,
     kind: ["way"],
     level: 1,
     gives: ["place"],
@@ -334,6 +350,7 @@ export const CHALLENGES = [
   },
   {
     id: "riddle-cards",
+    phone: true,
     kind: ["way", "words"],
     level: 2,
     gives: ["place"],
@@ -351,6 +368,7 @@ export const CHALLENGES = [
   },
   {
     id: "classic-ciphers",
+    phone: true,
     kind: ["cipher"],
     level: 2,
     gives: ["number", "word", "sentence"],
@@ -385,6 +403,7 @@ export const CHALLENGES = [
   },
   {
     id: "route",
+    phone: true,
     kind: ["way"],
     level: 2,
     gives: ["place", "number"],
@@ -402,6 +421,7 @@ export const CHALLENGES = [
   },
   {
     id: "sun",
+    phone: true,
     kind: ["way"],
     level: 3,
     gives: ["place"],
@@ -419,6 +439,7 @@ export const CHALLENGES = [
   },
   {
     id: "logic-grid",
+    phone: true,
     kind: ["logic"],
     level: 3,
     gives: ["word", "number"],
@@ -436,6 +457,7 @@ export const CHALLENGES = [
   },
   {
     id: "number-puzzle",
+    phone: true,
     kind: ["logic"],
     level: 2,
     gives: ["number"],
@@ -453,6 +475,7 @@ export const CHALLENGES = [
   },
   {
     id: "letter-maze",
+    phone: true,
     kind: ["words", "logic"],
     level: 1,
     gives: ["word", "sentence"],
@@ -470,6 +493,7 @@ export const CHALLENGES = [
   },
   {
     id: "acrostic",
+    phone: true,
     kind: ["words"],
     level: 2,
     gives: ["word", "sentence"],
@@ -487,6 +511,7 @@ export const CHALLENGES = [
   },
   {
     id: "guidebook",
+    phone: true,
     kind: ["words"],
     level: 2,
     gives: ["number", "word"],
@@ -504,6 +529,7 @@ export const CHALLENGES = [
   },
   {
     id: "note",
+    phone: true,
     kind: ["words"],
     level: 1,
     gives: ["sentence", "place"],
@@ -521,6 +547,7 @@ export const CHALLENGES = [
   },
   {
     id: "knight",
+    phone: true,
     kind: ["logic"],
     level: 2,
     gives: ["word", "sentence"],
@@ -538,6 +565,7 @@ export const CHALLENGES = [
   },
   {
     id: "chess",
+    phone: true,
     kind: ["logic"],
     level: 2,
     gives: ["number", "word"],
@@ -555,6 +583,7 @@ export const CHALLENGES = [
   },
   {
     id: "football",
+    phone: true,
     kind: ["logic"],
     level: 2,
     gives: ["number"],
@@ -572,6 +601,7 @@ export const CHALLENGES = [
   },
   {
     id: "bulls",
+    phone: true,
     kind: ["logic"],
     level: 2,
     gives: ["number"],
@@ -589,6 +619,7 @@ export const CHALLENGES = [
   },
   {
     id: "nonogram",
+    phone: true,
     kind: ["logic"],
     level: 3,
     gives: ["number", "word"],
@@ -606,6 +637,7 @@ export const CHALLENGES = [
   },
   {
     id: "matchstick",
+    phone: true,
     kind: ["logic"],
     level: 2,
     gives: ["number"],
@@ -623,6 +655,7 @@ export const CHALLENGES = [
   },
   {
     id: "pentomino",
+    phone: true,
     kind: ["logic", "hands"],
     level: 2,
     gives: ["number"],
@@ -640,6 +673,7 @@ export const CHALLENGES = [
   },
   {
     id: "picture-sums",
+    phone: true,
     kind: ["logic"],
     level: 1,
     gives: ["number"],
@@ -657,6 +691,7 @@ export const CHALLENGES = [
   },
   {
     id: "count",
+    phone: true,
     kind: ["logic"],
     level: 1,
     gives: ["number"],
@@ -674,6 +709,7 @@ export const CHALLENGES = [
   },
   {
     id: "picture-diff",
+    phone: true,
     kind: ["hands"],
     level: 1,
     gives: ["place"],
@@ -708,6 +744,7 @@ export const CHALLENGES = [
   },
   {
     id: "shadows",
+    phone: true,
     kind: ["hands"],
     level: 1,
     gives: ["place"],
@@ -759,6 +796,7 @@ export const CHALLENGES = [
   },
   {
     id: "letter-sums",
+    phone: true,
     kind: ["logic"],
     level: 3,
     gives: ["number"],
@@ -776,6 +814,7 @@ export const CHALLENGES = [
   },
   {
     id: "clocks",
+    phone: true,
     kind: ["logic"],
     level: 1,
     gives: ["number"],
@@ -793,6 +832,7 @@ export const CHALLENGES = [
   },
   {
     id: "pyramid",
+    phone: true,
     kind: ["logic"],
     level: 2,
     gives: ["number"],
@@ -810,6 +850,7 @@ export const CHALLENGES = [
   },
   {
     id: "jumble",
+    phone: true,
     kind: ["words"],
     level: 1,
     gives: ["word", "sentence"],

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CHALLENGES } from "./challenges.js";
+import { hasPhoneVersion } from "./tools/phoneCards.js";
 import { FILTERS, counts, filterList, found, isFiltered, matches, readFilter, sortList } from "./challengeFilter.js";
 
 const easy = { level: 1, kind: ["cipher"], gives: ["number"], prep: "print", name: { he: "סמלים", en: "Symbols" }, desc: { he: "", en: "A key page" } };
@@ -62,5 +63,12 @@ describe("challenge filters", () => {
     expect(sortList([extra, easy, cut], "easy")).toEqual([easy, cut, extra]);
     expect(sortList(all, "name", "en").map((c) => c.name.en)).toEqual(["Sun", "Symbols", "Wheel"]);
     expect(sortList(all, "studio")).toBe(all);
+  });
+});
+
+describe("the hub's phone mark", () => {
+  it("is on exactly the challenges the phone can play (a version for the screen, or the camera)", () => {
+    const camera = new Set(["red-filter", "camera-grille"]);
+    for (const c of CHALLENGES.filter((x) => x.component)) expect(!!c.phone, c.id).toBe(hasPhoneVersion(c.id) || camera.has(c.id));
   });
 });

@@ -3,7 +3,7 @@
 // game of your own), then every challenge, each with a picture of its
 // printed page, behind one bar of search and filters.
 import { computed, onBeforeUnmount, reactive, ref, watch } from "vue";
-import { ArrowLeft, ArrowRight, ChevronDown, Search, SlidersHorizontal, Sparkles, X, Zap, Puzzle } from "lucide-vue-next";
+import { ArrowLeft, ArrowRight, ChevronDown, Search, SlidersHorizontal, Smartphone, Sparkles, X, Zap, Puzzle } from "lucide-vue-next";
 import { CHALLENGES } from "./challenges.js";
 import { FILTERS, SORTS, counts, emptyFilter, filterList, isFiltered, readFilter, sortList } from "./challengeFilter.js";
 import { lang, t } from "./i18n.js";
@@ -133,6 +133,7 @@ const STARTS = [
           <span class="thumb" :class="{ empty: noThumb[c.id] }">
             <img v-if="!noThumb[c.id]" :src="thumbOf(c.id)" alt="" loading="lazy" @error="noThumb[c.id] = true" />
             <span class="badge" aria-hidden="true">{{ c.icon }}</span>
+            <span v-if="c.phone" class="phone-mark" :title="t('hub.phone')"><Smartphone :size="15" aria-hidden="true" /><span class="sr-only">{{ t("hub.phone") }}</span></span>
           </span>
           <span class="card-body">
             <span class="kinds">{{ c.kind.map((k) => t(`hub.f.kind.${k}`)).join(" · ") }}</span>
@@ -470,6 +471,28 @@ a.card:hover .thumb img {
   background: var(--bg-card);
   box-shadow: var(--shadow-sm);
   font-size: 20px;
+}
+/* Plays on the phone too: a small mark in the picture's other corner. */
+.phone-mark {
+  position: absolute;
+  top: 10px;
+  inset-inline-end: 10px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: var(--bg-card);
+  color: var(--accent-primary);
+  box-shadow: var(--shadow-sm);
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }
 .thumb.empty .badge {
   position: static;
