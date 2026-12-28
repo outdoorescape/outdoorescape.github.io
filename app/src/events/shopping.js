@@ -14,7 +14,10 @@ const NEEDS = {
   "red-filter": [(s) => (s.phone ? ["camera"] : ["cellophane"]), "colour"],
   "camera-grille": ["camera"],
   overlay: ["transparency"],
-  slider: ["scissors"],
+  // Played on the screen, the strip slides there: nothing to cut.
+  slider: [(s) => (s.phone ? null : ["scissors"])],
+  // Pieces cut from the page, unless a wooden set is used or it plays on the screen.
+  pentomino: [(s) => (s.cutout !== false && !s.phone ? ["scissors"] : null)],
   jigsaw: ["scissors"],
   "book-cipher": [(s) => (s.source && s.source !== "print" ? ["book", { name: s.bookTitle || "" }] : null)],
   route: ["compass"],

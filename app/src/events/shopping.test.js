@@ -49,3 +49,13 @@ describe("the shopping list", () => {
     expect(shoppingList({ page: {}, stations: [{ id: "x", type: "chess" }] })).toEqual([]);
   });
 });
+
+describe("what a pentomino or slider station needs", () => {
+  it("asks for scissors only when pieces or a strip are cut from the page", () => {
+    const ev = { page: {}, stations: [{ id: "p", type: "pentomino" }, { id: "s", type: "slider" }] };
+    const scissors = (set) => shoppingList(ev, (st) => set[st.id])?.find((x) => x.id === "scissors")?.stations || [];
+    expect(scissors({ p: {}, s: {} })).toEqual([1, 2]);
+    expect(scissors({ p: { cutout: false }, s: { phone: true } })).toEqual([]);
+    expect(scissors({ p: { phone: true }, s: {} })).toEqual([2]);
+  });
+});
