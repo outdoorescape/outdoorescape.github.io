@@ -76,12 +76,17 @@ const none = computed(() => !busy.value && !Object.keys(screen.value || {}).leng
 const notChosen = computed(() => !busy.value && !props.settings.phone && screen.value && !screen.value.sh && !none.value && props.type !== "camera-grille");
 
 const key = (e) => e.key === "Escape" && emit("close");
+// The page behind stays still, so a finger scrolls only the challenge.
+let overflow = "";
 onMounted(() => {
+  overflow = document.documentElement.style.overflow;
+  document.documentElement.style.overflow = "hidden";
   build();
   addEventListener("keydown", key);
 });
 onBeforeUnmount(() => {
   removeEventListener("keydown", key);
+  document.documentElement.style.overflow = overflow;
   clearStore();
 });
 </script>
@@ -98,7 +103,7 @@ onBeforeUnmount(() => {
         <button type="button" class="ghost" @click="again" :disabled="busy || none">{{ t("preview.again") }}</button>
         <button type="button" class="close" @click="emit('close')" :aria-label="t('preview.close')">✕</button>
       </header>
-      <p class="note">{{ screen?.sh ? t("preview.pages") : t("preview.note") }}</p>
+      <p class="note" :class="{ about: !screen?.sh }">{{ screen?.sh ? t("preview.pages") : t("preview.note") }}</p>
       <p v-if="notChosen" class="note">{{ t("preview.choose") }}</p>
       <div class="screen" :class="size" :dir="dir" :lang="lang">
         <p v-if="busy" class="msg">{{ t("preview.building") }}</p>
@@ -183,6 +188,7 @@ header b {
 }
 .screen {
   overflow: auto;
+  overscroll-behavior: contain;
   margin: 0 auto;
   background: #faf7f2;
   border: 1px solid #e2d9cc;
@@ -208,5 +214,43 @@ header b {
   text-align: center;
   color: #6b5f55;
   margin: 3rem 1rem;
+}
+/* On a phone the window is the whole screen: the phone itself is the frame,
+   so the challenge gets all of its width and height. */
+@media (max-width: 640px) {
+  .preview-back {
+    padding: 0;
+  }
+  .preview {
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    border-radius: 0;
+    padding: 0.5rem 0.5rem 0;
+    gap: 0.4rem;
+    box-sizing: border-box;
+  }
+  .sizes,
+  .note.about {
+    display: none;
+  }
+  .note {
+    font-size: 0.78rem;
+  }
+  .screen,
+  .screen.phone,
+  .screen.computer {
+    flex: 1;
+    min-height: 0;
+    width: auto;
+    height: auto;
+    margin: 0 -0.5rem;
+    border: 0;
+    border-top: 1px solid #e2d9cc;
+    border-radius: 0;
+    padding: 0.75rem;
+  }
 }
 </style>
