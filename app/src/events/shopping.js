@@ -18,6 +18,7 @@ const NEEDS = {
   slider: [(s) => (s.phone ? null : ["scissors"])],
   // Pieces cut from the page, unless a wooden set is used or it plays on the screen.
   pentomino: [(s) => (s.cutout !== false && !s.phone ? ["scissors"] : null)],
+  tangram: [(s) => (s.cutout !== false && !s.phone ? ["scissors"] : null)],
   jigsaw: ["scissors"],
   "book-cipher": [(s) => (s.source && s.source !== "print" ? ["book", { name: s.bookTitle || "" }] : null)],
   route: ["compass"],
