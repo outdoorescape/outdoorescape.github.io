@@ -33,7 +33,7 @@ export async function captureSheets(component, settingsKey, roles = ["puzzle"], 
     await document.fonts?.ready;
     return find().map((el) => {
       const r = el.getBoundingClientRect();
-      const sheet = { html: clean(el.outerHTML), w: Math.round(r.width), h: Math.round(r.height), ...(el.dataset.film ? { film: true } : {}) };
+      const sheet = { html: clean(printedHtml(el)), w: Math.round(r.width), h: Math.round(r.height), ...(el.dataset.film ? { film: true } : {}) };
       const figs = figuresOf(el);
       if (Object.keys(figs).length) sheet.figs = figs;
       return roles.length > 1 ? { ...sheet, role: el.dataset.role } : sheet;
@@ -42,6 +42,17 @@ export async function captureSheets(component, settingsKey, roles = ["puzzle"], 
     app.unmount();
     host.remove();
   }
+}
+
+/**
+ * A sheet's markup as it prints: without the marks the editor shows only on
+ * screen and never prints (style.css), such as the grille's highlighted or
+ * touching windows, which would show the players where the windows are.
+ */
+export function printedHtml(el) {
+  const copy = el.cloneNode(true);
+  if (el.closest(".screen-highlight-only")) copy.querySelectorAll(".hl-mark").forEach((n) => n.remove());
+  return copy.outerHTML;
 }
 
 /**
