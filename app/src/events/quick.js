@@ -12,6 +12,7 @@ import { planCiphers } from "../tools/classic-ciphers/ciphers.js";
 import { planPictureSums } from "../tools/picturesums/picturesums.js";
 import { planCount } from "../tools/count/count.js";
 import { planMatchsticks } from "../tools/matchstick/matchstick.js";
+import { planPentomino } from "../tools/pentomino/pentomino.js";
 import { planBulls } from "../tools/bulls/bulls.js";
 import { pictureById, pictureFor } from "../tools/pictures/pictures.js";
 import { storyById, storyText } from "./stories.js";
@@ -68,7 +69,8 @@ const MESSAGE_TOOLS = {
   "13+": ["classic-ciphers", "codes", "word-search", "letter-maze", "symbols"],
 };
 // The puzzle that gives the lock's code.
-const CODE_TOOL = { "5-7": "count", "7-10": "matchstick", "10-13": "matchstick", "13+": "bulls" };
+// 10–13: pentominoes to fit into a shape (cut from the page, or a wooden set).
+const CODE_TOOL = { "5-7": "count", "7-10": "matchstick", "10-13": "pentomino", "13+": "bulls" };
 const LEVEL = { "5-7": "easy", "7-10": "easy", "10-13": "medium", "13+": "hard" };
 // The picture puzzles for children who can't read yet, taking turns.
 const PICTURE_TOOLS = ["picture-diff", "shadows", "colour-reveal"];
@@ -87,6 +89,7 @@ const TEXT = {
     "count": { icon: "🔢", title: "סופרים ופותחים", teaser: "כמה יש מכל דבר? המספרים פותחים את התיבה", hints: "ספרו כל דבר וכתבו את המספר מתחת לציור שלו\nהמספרים לפי הסדר הם הקוד" },
     "picture-sums": { icon: "🍎", title: "תרגילי התמונות", teaser: "כל תמונה שווה מספר", hints: "התחילו מהשורה שיש בה רק תמונה אחת\nכל תשובה היא ספרה בקוד" },
     "matchstick": { icon: "🔥", title: "תרגילי הגפרורים", teaser: "תרגילים שגויים: משנים גפרור אחד ומתקנים", hints: "בכל תרגיל משנים גפרור אחד בלבד\nהתוצאה של כל תרגיל היא ספרה בקוד" },
+    "pentomino": { icon: "▙", title: "צללית הפנטומינו", teaser: "ממלאים צורה בחלקים, והחלקים על הריבועים המסומנים נותנים את הקוד", hints: "מותר לסובב ולהפוך את החלקים\nכדאי להתחיל מהפינות הצרות של הצורה\nהספרה של החלק שעל ① היא הספרה הראשונה בקוד" },
     "bulls": { icon: "🐂", title: "בול פגיעה", teaser: "ניחושים ורמזים: איזה קוד פותח את התיבה?", hints: "בול: ספרה נכונה במקום הנכון\nפגיעה: ספרה נכונה במקום אחר" },
     "picture-diff": { icon: "🔍", title: "מה חסר?", teaser: "שתי תמונות: מה חסר בשנייה?", hints: "הסתכלו על כל דבר בתמונה הראשונה\nחפשו אותו בתמונה השנייה" },
     "colour-reveal": { icon: "🖍️", title: "צובעים ומגלים", teaser: "צובעים את המשבצות ומגלים ציור", hints: "צובעים רק את המשבצות עם עיגול\nהסתכלו על הציור מרחוק" },
@@ -120,6 +123,7 @@ const TEXT = {
     "count": { icon: "🔢", title: "Count and open", teaser: "How many of each? The numbers open the box", hints: "Count each thing and write the number under its picture\nThe numbers in order are the code" },
     "picture-sums": { icon: "🍎", title: "Picture sums", teaser: "Each picture stands for a number", hints: "Start with the row that has only one picture\nEach answer is one digit of the code" },
     "matchstick": { icon: "🔥", title: "Matchstick sums", teaser: "Wrong sums: change one match to fix each", hints: "Change only one match in each sum\nEach sum's result is one digit of the code" },
+    "pentomino": { icon: "▙", title: "The pentomino shape", teaser: "Fill a shape with the pieces: the ones on the marked squares give the code", hints: "You may turn the pieces and flip them over\nStart with the shape's narrow corners\nThe digit of the piece on ① is the code's first digit" },
     "bulls": { icon: "🐂", title: "Bulls and cows", teaser: "Guesses and clues: which code opens the box?", hints: "A bull: a right digit in the right place\nA cow: a right digit in another place" },
     "picture-diff": { icon: "🔍", title: "What's missing?", teaser: "Two pictures: what's missing from the second?", hints: "Look at each thing in the first picture\nFind it in the second picture" },
     "colour-reveal": { icon: "🖍️", title: "Colour and reveal", teaser: "Colour the squares to find a drawing", hints: "Colour only the squares with a circle\nLook at the drawing from far away" },
@@ -153,6 +157,7 @@ const TEXT = {
     "count": { icon: "🔢", title: "Contad y abrid", teaser: "¿Cuántos hay de cada uno? Los números abren la caja", hints: "Contad cada cosa y escribid el número debajo de su dibujo\nLos números en orden son el código" },
     "picture-sums": { icon: "🍎", title: "Sumas con dibujos", teaser: "Cada dibujo vale un número", hints: "Empezad por la fila que tiene un solo dibujo\nCada respuesta es un dígito del código" },
     "matchstick": { icon: "🔥", title: "Operaciones con cerillas", teaser: "Operaciones mal hechas: moved una cerilla para corregir cada una", hints: "Cambiad solo una cerilla en cada operación\nEl resultado de cada operación es un dígito del código" },
+    "pentomino": { icon: "▙", title: "La silueta de pentominós", teaser: "Rellenad una forma con las piezas: las que cubren los cuadrados marcados dan el código", hints: "Podéis girar las piezas y darles la vuelta\nEmpezad por los rincones estrechos de la forma\nLa cifra de la pieza sobre ① es la primera cifra del código" },
     "bulls": { icon: "🐂", title: "Toros y vacas", teaser: "Intentos y pistas: ¿qué código abre la caja?", hints: "Toro: un dígito correcto en el lugar correcto\nVaca: un dígito correcto en otro lugar" },
     "picture-diff": { icon: "🔍", title: "¿Qué falta?", teaser: "Dos dibujos: ¿qué falta en el segundo?", hints: "Mirad cada cosa del primer dibujo\nBuscadla en el segundo dibujo" },
     "colour-reveal": { icon: "🖍️", title: "Coloread y descubrid", teaser: "Coloread los cuadros para descubrir un dibujo", hints: "Coloread solo los cuadros que tienen un círculo\nMirad el dibujo de lejos" },
@@ -235,8 +240,15 @@ function codeSettings(tool, digits, { age, rng, fixed = "" }) {
     if (tool === "count") s = { code, level: "easy", set: "fruit", seed };
     else if (tool === "picture-sums") s = { code, level: "easy", set: "fruit", seed };
     else if (tool === "matchstick") s = { code, kind: age === "7-10" ? "add" : "mix", ops: age === "7-10" ? "plus" : "both", seed };
+    // One more piece than digits, at least five: a shape worth fitting.
+    else if (tool === "pentomino") s = { code, pieces: Math.max(5, digits + 1), cell: 20, grid: true, cutout: true, paper: "A4", answerKey: true, seed };
     else s = { message: code, level: LEVEL[age], seed };
-    const plan = tool === "count" ? planCount(s) : tool === "picture-sums" ? planPictureSums(s) : tool === "matchstick" ? planMatchsticks(s) : planBulls({ code, level: s.level, seed });
+    const plan =
+      tool === "count" ? planCount(s)
+      : tool === "picture-sums" ? planPictureSums(s)
+      : tool === "matchstick" ? planMatchsticks(s)
+      : tool === "pentomino" ? planPentomino(s)
+      : planBulls({ code, level: s.level, seed });
     if (!hasError(plan)) return { code, settings: s };
   }
   return null;

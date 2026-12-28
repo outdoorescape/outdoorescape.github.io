@@ -181,3 +181,21 @@ describe("quick games for children who can't read yet", () => {
     }
   });
 });
+
+describe("quick games for ages 10–13", () => {
+  it("open the lock with a pentomino shape whose marked pieces give the code", async () => {
+    const { planPentomino } = await import("../tools/pentomino/pentomino.js");
+    for (const lang of ["he", "en", "es"])
+      for (const lock of ["3", "4"]) {
+        const plan = quickPlan({ lang, ages: "10-13", lock, n: 4, places: ["Under the bed", "By the door", "In the shoe"], seed: 5 });
+        const st = plan.stations.at(-1);
+        expect(st.type).toBe("pentomino");
+        expect(st.settings.code).toHaveLength(Number(lock));
+        expect(st.fields.title).toBeTruthy();
+        const p = planPentomino(st.settings);
+        expect(p.problems.filter((x) => x.level === "error")).toEqual([]);
+        const digitOf = Object.fromEntries(p.pieces.map((x) => [x.name, x.digit]));
+        expect(p.marks.map((m) => digitOf[m.piece]).join("")).toBe(st.settings.code);
+      }
+  });
+});
