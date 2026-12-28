@@ -25,6 +25,7 @@ import { nonogramCard } from "./nonogram/phone.js";
 import { noteCard } from "./note/phone.js";
 import { numberPuzzleCard } from "./numberpuzzle/phone.js";
 import { pentominoCard } from "./pentomino/phone.js";
+import { tangramCard } from "./tangram/phone.js";
 import { photoClueCard } from "./photoclue/phone.js";
 import { pictureDiffCard } from "./picturediff/phone.js";
 import { pictureSumsCard } from "./picturesums/phone.js";
@@ -66,6 +67,7 @@ export const PHONE_CARDS = {
   note: noteCard,
   "number-puzzle": numberPuzzleCard,
   pentomino: pentominoCard,
+  tangram: tangramCard,
   "photo-clue": photoClueCard,
   "picture-diff": pictureDiffCard,
   "picture-sums": pictureSumsCard,

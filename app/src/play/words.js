@@ -146,6 +146,15 @@ export const WORDS = {
       hint: "גוררים את הפס ימינה ושמאלה (או בחצים). רק במקום אחד שני החצאים מתחברים למסר.",
       aria: "פס הפענוח: חיצים ימינה ושמאלה כדי להזיז אותו",
     },
+    tangram: {
+      rules: "ממלאים את הצללית בכל שבעת החלקים, כל חלק פעם אחת. לכל חלק יש ספרה.",
+      rotate: "⟳ לסובב",
+      flip: "⇋ להפוך",
+      again: "להתחיל שוב",
+      hint: "גוררים חלק אל הצללית. נוגעים שוב בחלק שנבחר כדי לסובב אותו.",
+      done: "✨ הצללית מלאה! הספרות של החלקים על ①②③… לפי הסדר, הן הקוד.",
+      aria: "לוח טנגרם: גוררים חלקים אל הצללית. במקלדת: Tab לבחירת חלק, חיצים להזזה, R לסיבוב, F להפיכה",
+    },
     pentomino: {
       rules: "ממלאים את הצורה בכל החלקים, כל חלק פעם אחת. לכל חלק יש ספרה.",
       rotate: "⟳ לסובב",
@@ -345,6 +354,15 @@ export const WORDS = {
       hint: "Drag the strip left and right (or use the arrows). At one place only, the two halves make the message.",
       aria: "The decoder strip: left and right arrows move it",
     },
+    tangram: {
+      rules: "Fill the silhouette with all seven pieces, each once. Each piece has a digit.",
+      rotate: "⟳ Turn",
+      flip: "⇋ Flip",
+      again: "Start again",
+      hint: "Drag a piece into the silhouette. Tap the chosen piece again to turn it.",
+      done: "✨ The silhouette is full! The digits of the pieces on ①②③…, in order, are the code.",
+      aria: "Tangram board: drag pieces into the silhouette. With keys: Tab to choose a piece, arrows to move it, R to turn, F to flip",
+    },
     pentomino: {
       rules: "Fill the shape with all the pieces, each once. Each piece has a digit.",
       rotate: "⟳ Turn",
@@ -543,6 +561,15 @@ export const WORDS = {
       place: (n, of) => `Posición ${n} de ${of}`,
       hint: "Arrastrad la tira a izquierda y derecha (o usad las flechas). Solo en una posición las dos mitades forman el mensaje.",
       aria: "La tira descodificadora: las flechas izquierda y derecha la mueven",
+    },
+    tangram: {
+      rules: "Rellenad la silueta con las siete piezas, cada una una vez. Cada pieza tiene una cifra.",
+      rotate: "⟳ Girar",
+      flip: "⇋ Dar la vuelta",
+      again: "Empezar de nuevo",
+      hint: "Arrastrad una pieza a la silueta. Tocad otra vez la pieza elegida para girarla.",
+      done: "✨ ¡La silueta está llena! Las cifras de las piezas sobre ①②③…, en orden, son el código.",
+      aria: "Tablero de tangram: arrastrad las piezas a la silueta. Con el teclado: Tab para elegir una pieza, flechas para moverla, R para girarla, F para darle la vuelta",
     },
     pentomino: {
       rules: "Rellenad la forma con todas las piezas, cada una una vez. Cada pieza tiene una cifra.",

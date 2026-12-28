@@ -673,6 +673,7 @@ export const CHALLENGES = [
   },
   {
     id: "tangram",
+    phone: true,
     kind: ["logic", "hands"],
     level: 2,
     gives: ["number"],

@@ -12,6 +12,7 @@ import WheelView from "./WheelView.vue";
 import OverlayView from "./OverlayView.vue";
 import ScytaleView from "./ScytaleView.vue";
 import PentominoView from "./PentominoView.vue";
+import TangramView from "./TangramView.vue";
 import SliderView from "./SliderView.vue";
 import PhoneCard from "./PhoneCard.vue";
 import LiveBar from "./LiveBar.vue";
@@ -585,7 +586,7 @@ const mapTitles = computed(() => stations.value.map((i) => state.open[i]?.ti || 
 const review = reactive({});
 const hasPuzzle = (i) => {
   const c = state.open[i];
-  return !!c && !c.rl && !c.in && !!(c.tx || c.mo || c.cm || c.cw || c.ov || c.sc || c.pt || c.sl || c.pc || c.sh?.length);
+  return !!c && !c.rl && !c.in && !!(c.tx || c.mo || c.cm || c.cw || c.ov || c.sc || c.pt || c.tg || c.sl || c.pc || c.sh?.length);
 };
 const goTo = async (i) => {
   if (state.solved[i]?.after && hasPuzzle(i)) review[i] = true;
@@ -756,6 +757,7 @@ window.addEventListener("hashchange", async () => {
             <OverlayView v-if="state.open[i].ov" :key="`rov-${i}`" :overlay="state.open[i].ov" :words="w.overlay" />
             <ScytaleView v-if="state.open[i].sc" :key="`rsc-${i}`" :scytale="state.open[i].sc" :words="w.scytale" />
             <PentominoView v-if="state.open[i].pt" :key="`rpt-${i}`" :puzzle="state.open[i].pt" :words="w.pentomino" :store="`outdoorescape.pento.${state.meta.id}.${i}`" />
+            <TangramView v-if="state.open[i].tg" :key="`rtg-${i}`" :puzzle="state.open[i].tg" :words="w.tangram" :store="`outdoorescape.tangram.${state.meta.id}.${i}`" />
             <SliderView v-if="state.open[i].sl" :key="`rsl-${i}`" :slider="state.open[i].sl" :words="w.slider" />
             <PhoneCard v-if="state.open[i].pc" :key="`rpc-${i}`" :card="state.open[i].pc" :store="`outdoorescape.card.${state.meta.id}.${i}`" :css="css" />
             <SheetView v-if="state.open[i].sh?.length" :sheets="state.open[i].sh" :css="css" :dir="state.meta.l === 'he' ? 'rtl' : 'ltr'" :words="w.sheets" />
@@ -823,6 +825,7 @@ window.addEventListener("hashchange", async () => {
           <OverlayView v-if="state.open[i].ov" :key="`ov-${i}`" :overlay="state.open[i].ov" :words="w.overlay" />
           <ScytaleView v-if="state.open[i].sc" :key="`sc-${i}`" :scytale="state.open[i].sc" :words="w.scytale" />
           <PentominoView v-if="state.open[i].pt" :key="`pt-${i}`" :puzzle="state.open[i].pt" :words="w.pentomino" :store="`outdoorescape.pento.${state.meta.id}.${i}`" />
+          <TangramView v-if="state.open[i].tg" :key="`tg-${i}`" :puzzle="state.open[i].tg" :words="w.tangram" :store="`outdoorescape.tangram.${state.meta.id}.${i}`" />
           <SliderView v-if="state.open[i].sl" :key="`sl-${i}`" :slider="state.open[i].sl" :words="w.slider" />
           <PhoneCard v-if="state.open[i].pc" :key="`pc-${i}`" :card="state.open[i].pc" :store="`outdoorescape.card.${state.meta.id}.${i}`" :css="css" />
           <SheetView v-if="state.open[i].sh?.length" :sheets="state.open[i].sh" :css="css" :dir="state.meta.l === 'he' ? 'rtl' : 'ltr'" :words="w.sheets" />

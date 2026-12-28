@@ -4,6 +4,7 @@
 // fit into a shape, and a slider decoder's strip to slide along its card. What the phone gets is only what it needs to draw them.
 import { planScytale } from "../tools/scytale/scytale.js";
 import { planPentomino } from "../tools/pentomino/pentomino.js";
+import { planTangram } from "../tools/tangram/tangram.js";
 import { needsFragments, planFragments, planHalves, planSlider } from "../tools/slider/slider.js";
 import { halfGeometry } from "../tools/slider/halves.js";
 
@@ -123,6 +124,24 @@ export function pentominoOf(st, settingsOf) {
   const plan = planPentomino({ code: s.code, pieces: s.pieces, seed: Math.max(1, parseInt(s.seed, 10) || 1), paper: s.paper, cell: s.cell });
   if (plan.problems.some((p) => p.level === "error") || !plan.marks.length) return null;
   return { c: plan.cells, m: plan.marks.map((m) => [m.r, m.c, m.n]), p: plan.pieces.map((p) => [p.name, p.digit]) };
+}
+
+/**
+ * A tangram silhouette to fill on the screen, or null: { t: the outline's
+ * small triangles, m: the marks [x, y, n, big], p: the pieces [name, kind,
+ * digit] }. Never the filling or the code (play/TangramView.vue).
+ */
+export function tangramOf(st, settingsOf) {
+  if (st.type !== "tangram") return null;
+  const s = settingsOf(st) || {};
+  if (!s.phone) return null;
+  const plan = planTangram({ code: s.code, seed: Math.max(1, parseInt(s.seed, 10) || 1), paper: s.paper, unit: s.unit });
+  if (plan.problems.some((p) => p.level === "error") || !plan.marks.length) return null;
+  return {
+    t: plan.tris,
+    m: plan.marks.map((m) => [m.x, m.y, m.n, m.big ? 1 : 0]),
+    p: plan.pieces.map((p) => [p.name, p.kind, p.digit]),
+  };
 }
 
 /**

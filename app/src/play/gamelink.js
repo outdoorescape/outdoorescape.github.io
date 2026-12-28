@@ -17,7 +17,7 @@ import { storyText } from "../events/stories.js";
 import { DEFAULT_MESSAGE as MORSE_EXAMPLE, encode } from "../tools/codes/codes.js";
 import { DEFAULT_MESSAGE as GRID_EXAMPLE, phoneMask, planCamGrille } from "../tools/camgrille/camgrille.js";
 import { planWheel } from "../tools/wheel/wheel.js";
-import { overlayOf, pentominoOf, scytaleOf, sliderOf } from "./phonePuzzles.js";
+import { overlayOf, pentominoOf, scytaleOf, sliderOf, tangramOf } from "./phonePuzzles.js";
 import { DEFAULT_RADIUS, gridFor, parseLatLon, placeSecrets } from "../locks/geo.js";
 import { nextOnRoute, openerOf, warmUps } from "./route.js";
 export { eventLabels, keyStation, nextOnRoute, openerOf, ownerOf, stationLabels, warmUps } from "./route.js";
@@ -273,7 +273,7 @@ function reusedLock(stations, i, lock, nameOf) {
  * What a station shows on the phone's screen in place of its printed pages,
  * when its version for the screen was chosen: one of { cm } the camera's
  * filter or mask, { cw } a cipher wheel to turn, { ov } two transparencies to
- * slide, { sc } a strip to wind on a rod, { pt } pentominoes to fit, { sl } a
+ * slide, { sc } a strip to wind on a rod, { pt } pentominoes to fit, { tg } tangram pieces to fit, { sl } a
  * slider decoder's strip to slide, { pc } a
  * card; or {} for the printed pages. The phone game and the studio's "play it
  * here" both take it from here. sheets: the station's printed pages, with
@@ -293,6 +293,8 @@ export async function screenOf(st, settingsOf, { lang = "he", camLang = lang, sh
   if (sc) return { sc };
   const pt = pentominoOf(st, settingsOf);
   if (pt) return { pt };
+  const tg = tangramOf(st, settingsOf);
+  if (tg) return { tg };
   const sl = sliderOf(st, settingsOf);
   if (sl) return { sl };
   // Loaded here: tools/phoneCards.js imports this module.
