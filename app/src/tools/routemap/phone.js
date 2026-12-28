@@ -1,6 +1,9 @@
 // The map with a route as a phone card: the title, the map with its route
 // taken from the printed page, and the note under it. A route printed apart
 // for transparency film, or a map cut into pieces, only works on paper: null.
+// The page marks its map for the phone only when it has a route (the
+// organisers' own, or the sample map's), so without one the phone shows the
+// printed page instead (play/gamelink.js withFigures).
 // See play/PhoneCard.vue.
 import "./messages.js";
 import { SAMPLES as DEFAULTS } from "./defaults.js";
@@ -14,8 +17,6 @@ export function routeOnPaperOnly(s) {
 
 export function routeMapCard(s, lang) {
   if (routeOnPaperOnly(s)) return null;
-  const points = (Array.isArray(s.points) ? s.points : []).filter((p) => p && Number.isFinite(+p.x) && Number.isFinite(+p.y));
-  if (points.length < 2) return null;
   const def = DEFAULTS[lang] || DEFAULTS.en;
   const title = String(s.title ?? def.title).trim();
   const note = String(s.note ?? def.note).trim();

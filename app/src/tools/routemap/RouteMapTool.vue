@@ -263,7 +263,7 @@ function print() {
       <PrintSheet :marks="apart || (cut && input.labels === 'back')" :geo="frame" :dir="sheetDir" :title="input.title.trim()" :label="t('rm.pageMap')">
         <div class="place" :style="{ left: mm(area.x), top: mm(area.y) }">
           <RouteArt
-            data-fig="route"
+            :data-fig="points.length > 1 ? 'route' : null"
             v-bind="art" :points="apart ? [] : art.points"
             :cuts="cut ? plan.cuts : ''" :pieces="cut && input.labels === 'front' ? plan.pieces : []"
           />

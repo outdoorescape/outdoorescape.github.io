@@ -22,18 +22,19 @@ describe("route map phone card", () => {
     expect(routeMapCard({ points, title: "", note: " " }, "en").b).toEqual([{ fig: "route" }]);
   });
 
-  it("is null when the route is on its own film, the map is cut, or there is no route", () => {
+  it("is null when the route is on its own film, or the map is cut", () => {
     expect(routeMapCard({ points, apart: true }, "en")).toBeNull();
     expect(routeMapCard({ points, rows: 2, cols: 2 }, "en")).toBeNull();
     expect(routeMapCard({ points, rows: 1, cols: 3 }, "en")).toBeNull();
-    expect(routeMapCard({ points: [{ x: 0.5, y: 0.5 }] }, "en")).toBeNull();
-    expect(routeMapCard({}, "en")).toBeNull();
+    // No route of their own: the sample map's route, or none (then the page
+    // has no drawing for the phone, and the game shows the page).
+    expect(routeMapCard({}, "en").b).toContainEqual({ fig: "route" });
   });
 
   it("marks the map with its route on the puzzle page only", () => {
     const vue = readFileSync(new URL("./RouteMapTool.vue", import.meta.url), "utf8");
-    expect(vue.match(/data-fig="route"/g)).toHaveLength(1);
-    expect(vue.indexOf('data-fig="route"')).toBeLessThan(vue.indexOf("film marks"));
+    expect(vue.match(/data-fig="points.length > 1 \? 'route' : null"/g)).toHaveLength(1);
+    expect(vue.indexOf(':data-fig=')).toBeLessThan(vue.indexOf("film marks"));
   });
 
   it("falls back to the Spanish default texts, left to right", () => {
