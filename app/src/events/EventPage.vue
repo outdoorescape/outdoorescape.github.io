@@ -43,6 +43,9 @@ import { checkFlow, lockTypeOf } from "./flow.js";
 import { pageOf } from "./stationPage.js";
 import { keysIn, newReleaseCode, ownerOf, playBase, releaseLink, releaseOf, stationLabels, warmUps } from "../play/gamelink.js";
 import { canNfc, readTag, tagKey, tagLabel, writeTag } from "../play/nfc.js";
+import { newPieceCode, pieceLink } from "../play/gamelink.js";
+import { huntOk, planHunt } from "../tools/taghunt/taghunt.js";
+import { withDefaults } from "../tools/toolDefaults.js";
 import { HAS_CODE, LOCK_TYPES, PHONE_LOCKS, sameCode, symbols } from "../locks/locks.js";
 import GpsPlace from "../locks/GpsPlace.vue";
 import LockSim from "../locks/LockSim.vue";
@@ -285,6 +288,80 @@ async function readNfc(st) {
     nfcSay(st, e?.message === "unreadable" ? "nfc.unreadable" : "nfc.failed");
   }
   nfcBusy.value = "";
+}
+// A tag hunt played on the phone: a tag for each piece. Each piece gets its
+// own code from the start (kept with the station), so its tag can be written
+// at any time, and a try-out can pretend to touch it.
+function huntPlan(st) {
+  if (st.type !== "tag-hunt") return null;
+  settingsSeen.value;
+  const s = withDefaults(st.type, stationSettings(st), event.value.page?.lang || lang.value);
+  if (s.phone === false) return null;
+  const plan = planHunt(s);
+  return huntOk(plan) ? plan : null;
+}
+watch(
+  () => [settingsSeen.value, event.value?.stations.map((st) => st.type).join()],
+  () => {
+    for (const st of event.value?.stations || []) {
+      const plan = huntPlan(st);
+      if (!plan) continue;
+      const pieces = [...(st.tagHunt?.pieces || [])];
+      let changed = !st.tagHunt;
+      for (const pc of plan.pieces) {
+        if (pieces[pc.k]?.code) continue;
+        pieces[pc.k] = { ...(pieces[pc.k] || {}), code: newPieceCode() };
+        changed = true;
+      }
+      if (changed) st.tagHunt = { ...(st.tagHunt || {}), pieces };
+    }
+  },
+  { immediate: true },
+);
+const pieceOf = (st, k) => st.tagHunt?.pieces?.[k] || {};
+function pieceTagLink(st, i, k) {
+  const ev = event.value;
+  ev.play ||= {};
+  ev.play.id ||= Math.random().toString(36).slice(2, 10);
+  return pieceLink(playBase(), ev.play.id, i, k, pieceOf(st, k).code);
+}
+async function writePiece(st, i, k) {
+  nfcBusy.value = `w-${st.id}-${k}`;
+  try {
+    await writeTag(pieceTagLink(st, i, k));
+    nfcSaid[`${st.id}.${k}`] = "nfc.written";
+  } catch {
+    nfcSaid[`${st.id}.${k}`] = "nfc.failed";
+  }
+  nfcBusy.value = "";
+}
+async function copyPiece(st, i, k) {
+  await navigator.clipboard.writeText(pieceTagLink(st, i, k));
+  nfcSaid[`${st.id}.${k}`] = "nfc.copied";
+}
+async function readPieceTag(st, k) {
+  nfcBusy.value = `r-${st.id}-${k}`;
+  const at = `${st.id}.${k}`;
+  try {
+    const tag = await readTag();
+    const key = tagKey(tag.serial);
+    const pieces = [...(st.tagHunt?.pieces || [])];
+    if (!key) nfcSaid[at] = "nfc.noSerial";
+    else if (pieces.some((p) => p?.tags?.some((t) => t.key === key))) nfcSaid[at] = "nfc.already";
+    else {
+      pieces[k] = { ...(pieces[k] || {}), tags: [...(pieces[k]?.tags || []), { key, label: tagLabel(tag) }] };
+      st.tagHunt = { ...(st.tagHunt || {}), pieces };
+      nfcSaid[at] = "nfc.added";
+    }
+  } catch (e) {
+    nfcSaid[at] = e?.message === "unreadable" ? "nfc.unreadable" : "nfc.failed";
+  }
+  nfcBusy.value = "";
+}
+function dropPieceTag(st, k, j) {
+  const pieces = [...st.tagHunt.pieces];
+  pieces[k] = { ...pieces[k], tags: pieces[k].tags.filter((_, n) => n !== j) };
+  st.tagHunt = { ...st.tagHunt, pieces };
 }
 function dropTag(st, k) {
   st.nfcTags = st.nfcTags.filter((_, j) => j !== k);
@@ -809,6 +886,27 @@ const teamGames = computed(() =>
                     </div>
                   </template>
                 </div>
+                <div v-if="huntPlan(st)" class="release hunt-tags">
+                  <b>📶 {{ t("hunt.tags") }}</b>
+                  <ul class="hunt-list">
+                    <li v-for="pc in huntPlan(st).pieces" :key="pc.k">
+                      <span class="hunt-piece" dir="ltr">{{ pc.mark }} = <b>{{ pc.value }}</b></span>
+                      <button v-if="nfcOn" class="ghost small" :disabled="!!nfcBusy" @click="writePiece(st, i, pc.k)">
+                        {{ nfcBusy === `w-${st.id}-${pc.k}` ? t("nfc.hold") : t("nfc.write") }}
+                      </button>
+                      <button class="ghost small" @click="copyPiece(st, i, pc.k)">{{ t("hunt.copy") }}</button>
+                      <button v-if="nfcOn" class="ghost small" :disabled="!!nfcBusy" @click="readPieceTag(st, pc.k)">
+                        {{ nfcBusy === `r-${st.id}-${pc.k}` ? t("nfc.holdRead") : t("hunt.read") }}
+                      </button>
+                      <span v-for="(tag, j) in pieceOf(st, pc.k).tags || []" :key="tag.key" class="hunt-placed">
+                        📍 {{ tag.label }}
+                        <button class="ghost small" :aria-label="t('nfc.drop')" :title="t('nfc.drop')" @click="dropPieceTag(st, pc.k, j)"><Trash2 :size="13" /></button>
+                      </span>
+                      <span v-if="nfcSaid[`${st.id}.${pc.k}`]" class="tag-said" role="status">{{ t(nfcSaid[`${st.id}.${pc.k}`]) }}</span>
+                    </li>
+                  </ul>
+                  <p class="hint">{{ t(nfcOn ? "hunt.how" : "hunt.howCopy") }}</p>
+                </div>
                 <!-- The drawers side by side on one line; an open one takes the row below. -->
                 <div class="drawers">
                 <details class="card-places" :open="!!st.cardPlaces">
@@ -1104,6 +1202,33 @@ const teamGames = computed(() =>
 }
 .placed .hint {
   margin: 0;
+}
+.hunt-tags > b {
+  flex-basis: 100%;
+}
+.hunt-list {
+  flex-basis: 100%;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.hunt-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+.hunt-piece {
+  min-width: 64px;
+  font-size: 1.1em;
+}
+.hunt-placed {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.9em;
 }
 .tag-said {
   font-weight: 600;
