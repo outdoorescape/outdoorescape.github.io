@@ -7,6 +7,7 @@ import "./messages.js";
 import "./flowMessages.js";
 import DeleteEventDialog from "./DeleteEventDialog.vue";
 import StorageGauge from "./StorageGauge.vue";
+import MyTags from "./MyTags.vue";
 import AccountBar from "../account/AccountBar.vue";
 import QuickGame from "./QuickGame.vue";
 import { publishGame } from "./publishGame.js";
@@ -180,6 +181,7 @@ onMounted(async () => {
         </button>
       </div>
     </section>
+    <MyTags />
     <DeleteEventDialog v-if="deleting" :event="deleting" @close="deleting = null" />
   </main>
 </template>
