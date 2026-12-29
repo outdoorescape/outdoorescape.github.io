@@ -17,7 +17,7 @@ import SliderView from "./SliderView.vue";
 import PhoneCard from "./PhoneCard.vue";
 import LiveBar from "./LiveBar.vue";
 import CompassLock from "../locks/CompassLock.vue";
-import { canNfc, hashOf, listenForTags } from "./nfc.js";
+import { canNfc, hashOf, listenForTags, tagKey } from "./nfc.js";
 import { answerCheck, answerTries, arriveSalt, openerOf, ownerOf, stationLabels, normAnswer, normCode, openBox, readHash, readRelease, releaseSalt, saltFor } from "./gamelink.js";
 import { bearing, distance, fixSecrets, parseLatLon } from "../locks/geo.js";
 import { keepTry, readTry, tryGameId } from "./trymode.js";
@@ -379,13 +379,18 @@ async function tryArrive(i, fix, cancelled = () => false) {
 const releaseTyped = reactive({});
 const releaseWrong = reactive({});
 async function tryRelease(i, code = releaseTyped[i]) {
-  const st = state.open[i];
   const digits = String(code || "").replace(/\D/g, "");
-  if (!st?.rl || !digits) return false;
+  return digits ? openReleased(i, digits) : false;
+}
+// secret: the code's digits, or a tag's key (nfc.js tagKey).
+async function openReleased(i, secret, quiet = false) {
+  const st = state.open[i];
+  if (!st?.rl || !secret) return false;
   busy.value = `r${i}`;
-  const inner = await openBox(st.in, digits, releaseSalt(state.meta.id, i), state.meta.it);
+  const inner = await openBox(st.in, secret, releaseSalt(state.meta.id, i), state.meta.it);
   busy.value = "";
   if (!inner) {
+    if (quiet) return false;
     releaseWrong[i] = true;
     feedback.wrong();
     return false;
@@ -412,10 +417,26 @@ async function scanTag(i) {
   nfcAt.value = i;
   nfcSay[i] = "";
   try {
-    await listenForTags(async (links) => {
+    await listenForTags(async (links, serial) => {
       const rel = links.map((l) => readRelease(hashOf(l))).find(Boolean);
+      const ours = rel && (rel.id === state.meta.id || tryGameId(rel.id) === state.meta.id);
+      // A tag already in place (not written for the game): its serial
+      // number opens this station, or another one already reached.
+      const key = !ours && tagKey(serial);
+      if (key) {
+        const reached = [i, ...Object.keys(state.open).map(Number).filter((k) => k !== i && state.open[k]?.nt)];
+        for (const k of reached) {
+          if (state.open[k]?.nt && (await openReleased(k, key, true))) {
+            if (k === i) {
+              ctl.abort();
+              nfcAt.value = -1;
+            } else nfcSay[i] = "nfcOther";
+            return;
+          }
+        }
+      }
       // A try-out takes the real game's tags too, so they can be tried.
-      if (!rel || (rel.id !== state.meta.id && tryGameId(rel.id) !== state.meta.id)) {
+      if (!ours) {
         nfcSay[i] = "nfcNotGame";
         feedback.wrong();
       } else if (rel.i !== i) {
@@ -814,10 +835,10 @@ window.addEventListener("hashchange", async () => {
             <button v-if="nfcOn" class="go tag-scan" :class="{ on: nfcAt === i }" :disabled="nfcAt === i" @click="scanTag(i)">
               {{ nfcAt === i ? w.nfcListening : w.nfcScan }}
             </button>
-            <p v-else class="tag-how">📶 {{ w.nfcHow }}</p>
+            <p v-else class="tag-how">📶 {{ state.open[i].nt ? w.nfcPlaced : w.nfcHow }}</p>
             <p v-if="nfcSay[i]" class="nope">{{ w[nfcSay[i]] }}</p>
           </template>
-          <component :is="state.open[i].nf ? 'details' : 'div'" class="tag-code">
+          <component :is="state.open[i].nf ? 'details' : 'div'" class="tag-code" :open="state.open[i].nt && !nfcOn ? true : undefined">
             <summary v-if="state.open[i].nf">{{ w.nfcCode }}</summary>
             <form class="answer" @submit.prevent="tryRelease(i)">
               <input
