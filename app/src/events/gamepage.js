@@ -41,6 +41,7 @@ const WORDS = {
     tryCode: "לנסות קוד",
     release: "קוד הפתיחה",
     releaseNfc: "התחנה מוחבאת בתג NFC: השחקנים נוגעים בו עם הטלפון. ה־QR הזה מחזיק את אותו קישור, למקרה שהתג אבד.",
+    releaseTags: "תגים שכבר במקום ופותחים אותה (בכרום באנדרואיד)",
     releaseHow: "השחקנים מקלידים את הקוד בטלפון, או סורקים את ה־QR (אפשר מהמסך הזה). אותו QR נמצא גם בדף כרטיסי ה־QR, לתלייה במקום.",
     tryButton: "🔓 לנסות",
     opened: "🔓 נפתח!",
@@ -143,6 +144,7 @@ const WORDS = {
     tryCode: "Try a code",
     release: "Opening code",
     releaseNfc: "The station is hidden in an NFC tag: players touch it with the phone. This QR holds the same link, in case the tag goes missing.",
+    releaseTags: "Tags already in place that open it (Chrome on Android)",
     releaseHow: "Players type the code on their phone, or scan the QR (this screen will do). The same QR is on the QR cards page, to hang at the place.",
     tryButton: "🔓 Try",
     opened: "🔓 It opens!",
@@ -247,6 +249,7 @@ const WORDS = {
     tryCode: "Probar un código",
     release: "Código de apertura",
     releaseNfc: "La estación está escondida en una etiqueta NFC: los jugadores la tocan con el móvil. Este QR guarda el mismo enlace, por si la etiqueta desaparece.",
+    releaseTags: "Etiquetas que ya están en su sitio y la abren (Chrome en Android)",
     releaseHow: "Los jugadores escriben el código en su móvil o escanean el QR (sirve esta pantalla). El mismo QR está en la página de tarjetas QR, para colgarlo en el lugar.",
     tryButton: "🔓 Probar",
     opened: "🔓 ¡Se abre!",
@@ -924,7 +927,7 @@ ${event.stations
         ${places.length ? `<dt>${w.places}</dt><dd><ul class="places">${places.map((p, k) => `<li>${places.length > 1 ? `<span class="pill">${w.pageN(k + 1)}</span>` : ""}<span>${esc(p)}</span></li>`).join("")}</ul></dd>` : ""}
         ${st.answer ? `<dt>${w.answer}</dt><dd>${spoil(esc(st.answer))}</dd>` : ""}
         ${codeOf(st) ? `<dt>${w.code}</dt><dd>${spoil(`<span class="code">${esc(codeOf(st))}</span>`)}</dd>` : ""}
-        ${release ? `<dt>🔓 ${w.release}</dt><dd>${spoil(`<span class="code">${esc(release.code)}</span>`)}${release.qr ? `<br />${spoil(`<span class="rqr">${release.qr}</span>`)}` : ""}<p class="sub" style="margin:4px 0 0">${esc(st.nfc ? w.releaseNfc : w.releaseHow)}</p></dd>` : ""}
+        ${release ? `<dt>🔓 ${w.release}</dt><dd>${spoil(`<span class="code">${esc(release.code)}</span>`)}${release.qr ? `<br />${spoil(`<span class="rqr">${release.qr}</span>`)}` : ""}<p class="sub" style="margin:4px 0 0">${esc(st.nfc ? w.releaseNfc : w.releaseHow)}</p>${st.nfc && st.nfcTags?.length ? `<p class="sub" style="margin:4px 0 0">📶 ${esc(w.releaseTags)}: ${st.nfcTags.map((tg) => esc(tg.label || "?")).join(" · ")}</p>` : ""}</dd>` : ""}
         ${tested ? `<dt>${w.tryCode}</dt><dd><form class="tester" data-code="${esc(tested)}" data-lock="${esc(lock)}"><input aria-label="${esc(w.tryCode)}" autocomplete="off" /><button class="btn ghost small">${w.tryButton}</button><output data-ok="${esc(w.opened)}" data-no="${esc(w.notThis)}"></output></form></dd>` : ""}
         ${holder >= 0 ? `<dt>🔑</dt><dd>${esc(w.keyAt(stationNames[holder]))}</dd>` : ""}
         ${st.opens ? `<dt>${w.opens}</dt><dd>${esc(st.opens)}</dd>` : ""}

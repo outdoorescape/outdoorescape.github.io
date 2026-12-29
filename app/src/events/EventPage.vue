@@ -42,7 +42,7 @@ import "./publishMessages.js";
 import { checkFlow, lockTypeOf } from "./flow.js";
 import { pageOf } from "./stationPage.js";
 import { keysIn, newReleaseCode, ownerOf, playBase, releaseLink, releaseOf, stationLabels, warmUps } from "../play/gamelink.js";
-import { canNfc, writeTag } from "../play/nfc.js";
+import { canNfc, readTag, tagKey, tagLabel, writeTag } from "../play/nfc.js";
 import { HAS_CODE, LOCK_TYPES, PHONE_LOCKS, sameCode, symbols } from "../locks/locks.js";
 import GpsPlace from "../locks/GpsPlace.vue";
 import LockSim from "../locks/LockSim.vue";
@@ -267,6 +267,27 @@ async function writeNfc(st, i) {
     nfcSay(st, "nfc.failed");
   }
   nfcBusy.value = "";
+}
+// A tag that's already in place (a crag's tag, a sign's): read once here,
+// it opens the station by its serial number. Only its key is kept.
+async function readNfc(st) {
+  nfcBusy.value = `read-${st.id}`;
+  try {
+    const tag = await readTag();
+    const key = tagKey(tag.serial);
+    if (!key) nfcSay(st, "nfc.noSerial");
+    else if ((st.nfcTags || []).some((t) => t.key === key)) nfcSay(st, "nfc.already");
+    else {
+      st.nfcTags = [...(st.nfcTags || []), { key, label: tagLabel(tag), links: tag.links.slice(0, 2), texts: tag.texts.slice(0, 2) }];
+      nfcSay(st, "nfc.added");
+    }
+  } catch {
+    nfcSay(st, "nfc.failed");
+  }
+  nfcBusy.value = "";
+}
+function dropTag(st, k) {
+  st.nfcTags = st.nfcTags.filter((_, j) => j !== k);
 }
 async function copyNfc(st, i) {
   await navigator.clipboard.writeText(tagLink(st, i));
@@ -772,6 +793,20 @@ const teamGames = computed(() =>
                     <button class="ghost small" @click="copyNfc(st, i)">{{ t("nfc.copy") }}</button>
                     <span v-if="nfcSaid[st.id]" class="tag-said" role="status">{{ t(nfcSaid[st.id]) }}</span>
                     <p class="hint">{{ t("nfc.how") }}</p>
+                    <div class="placed">
+                      <b>{{ t("nfc.placed") }}</b>
+                      <ul v-if="st.nfcTags?.length">
+                        <li v-for="(tag, k) in st.nfcTags" :key="tag.key">
+                          <input v-model="tag.label" dir="auto" :aria-label="t('nfc.label')" :placeholder="t('nfc.label')" />
+                          <a v-if="tag.links?.[0]" :href="tag.links[0]" target="_blank" rel="noopener" class="tag-link" dir="ltr">{{ tag.links[0].replace(/^https?:\/\//, "") }}</a>
+                          <button class="ghost small" :aria-label="t('nfc.drop')" :title="t('nfc.drop')" @click="dropTag(st, k)"><Trash2 :size="14" /></button>
+                        </li>
+                      </ul>
+                      <button v-if="nfcOn" class="ghost small" :disabled="nfcBusy === `read-${st.id}`" @click="readNfc(st)">
+                        {{ nfcBusy === `read-${st.id}` ? t("nfc.holdRead") : t("nfc.read") }}
+                      </button>
+                      <p class="hint">{{ t(nfcOn ? "nfc.placedHow" : "nfc.placedAndroid") }}</p>
+                    </div>
                   </template>
                 </div>
                 <!-- The drawers side by side on one line; an open one takes the row below. -->
@@ -1025,6 +1060,50 @@ const teamGames = computed(() =>
   width: auto;
   margin: 0;
   accent-color: var(--rock);
+}
+.placed {
+  flex-basis: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  margin-top: 4px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--line, #ddd);
+}
+.placed ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+  width: 100%;
+}
+.placed li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+.placed li input {
+  flex: 1 1 180px;
+  min-width: 0;
+  padding: 6px 10px;
+  border: 1px solid var(--line, #d9d2c7);
+  border-radius: 8px;
+  font: inherit;
+  background: var(--paper, #fff);
+  color: inherit;
+}
+.tag-link {
+  font-size: 0.85em;
+  max-width: 260px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.placed .hint {
+  margin: 0;
 }
 .tag-said {
   font-weight: 600;
