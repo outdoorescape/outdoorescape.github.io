@@ -47,7 +47,8 @@ onMounted(async () => {
     // A station the organisers open: a card to hang at its place (or keep
     // in a pocket), whose code opens its challenge on the phone.
     const code = releaseOf(st);
-    if (code) list.push({ kind: "release", n: names[i], title, icon, code, qr: qrPath(releaseLink(base, ev.play.id, i, code)) });
+    // Hidden in an NFC tag instead: no card to give it away.
+    if (code && !st.nfc) list.push({ kind: "release", n: names[i], title, icon, code, qr: qrPath(releaseLink(base, ev.play.id, i, code)) });
   }
   short.value = !!urls;
   cards.value = list;
