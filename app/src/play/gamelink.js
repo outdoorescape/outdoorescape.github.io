@@ -117,6 +117,11 @@ export const releaseOf = (st) => (st?.release && !st.arrive ? String(st.releaseC
 export const releaseSalt = (gameId, i) => `${gameId}/${i}/open`;
 /** The link in a station's QR code: the phone opens that station with it. */
 export const releaseLink = (base, gameId, i, code) => `${base}#open=${gameId}.${i + 1}.${code}`;
+/**
+ * The tags already in place (ones we didn't write) that open a station
+ * hidden in NFC: the secrets made from their serial numbers.
+ */
+export const tagsOf = (st) => (st?.nfc ? (st.nfcTags || []).map((t) => t.key).filter(Boolean) : []);
 /** Read an #open= link: { id, i, code } or null. */
 export function readRelease(hash) {
   const m = /^#?open=([\w-]+)\.(\d+)\.(\d+)$/.exec(hash || "");
@@ -432,7 +437,7 @@ export async function buildPlay(event, { nameOf = () => "", sheets = [], setting
     const arrive = arrivalOf(st);
     const release = releaseOf(st);
     const box = release
-      ? { i, ti: content.ti, ic: content.ic, wh: content.wh, rl: 1, ...(st.nfc ? { nf: 1 } : {}), in: await lockBox(content, [release], releaseSalt(id, i)) }
+      ? { i, ti: content.ti, ic: content.ic, wh: content.wh, rl: 1, ...(st.nfc ? { nf: 1, ...(tagsOf(st).length ? { nt: 1 } : {}) } : {}), in: await lockBox(content, [release, ...tagsOf(st)], releaseSalt(id, i)) }
       : arrive
       ? {
           i,

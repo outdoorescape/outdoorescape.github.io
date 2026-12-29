@@ -110,6 +110,14 @@ describe("phone game links", () => {
     ev.stations[1].nfc = true;
     const tagged = await openBox((await buildPlay(ev)).boxes[1], "undertheacacia", saltFor("game1", 1));
     expect(tagged).toMatchObject({ rl: 1, nf: 1 });
+    expect(tagged.nt).toBeUndefined();
+    // A tag already in place opens it by its serial number, and the code still does.
+    ev.stations[1].nfcTags = [{ key: "tag:04a23b9c1180", label: "Black Widow 6b" }];
+    const placed = await openBox((await buildPlay(ev)).boxes[1], "undertheacacia", saltFor("game1", 1));
+    expect(placed).toMatchObject({ nf: 1, nt: 1 });
+    expect(await openBox(placed.in, "tag:04a23b9c1180", releaseSalt("game1", 1))).toMatchObject({ tx: "Count the palms" });
+    expect(await openBox(placed.in, "tag:04a23b9c1181", releaseSalt("game1", 1))).toBeNull();
+    expect(await openBox(placed.in, "40718", releaseSalt("game1", 1))).toMatchObject({ tx: "Count the palms" });
   }, 60000);
 
   it("tries the whole typed message, then runs of its words", async () => {
