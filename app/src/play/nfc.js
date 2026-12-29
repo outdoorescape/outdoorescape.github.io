@@ -61,12 +61,15 @@ export const hashOf = (link) => {
 /**
  * Listen for tags until the signal aborts. Each tag read calls onLinks with
  * its links (an empty list for a tag with none), its serial number and its
- * text records. Resolves once listening;
+ * text records; a tag a page can't read calls onUnreadable. Resolves once listening;
  * rejects if the person refuses, or the phone's NFC is off.
  */
-export async function listenForTags(onLinks, signal) {
+export async function listenForTags(onLinks, signal, onUnreadable = () => {}) {
   const reader = new globalThis.NDEFReader();
   reader.addEventListener("reading", (e) => onLinks(linksOf(e.message), e.serialNumber || "", textsOf(e.message)));
+  // A tag Chrome won't open to a page (not in the standard NDEF format: a
+  // bank, bus or hotel card, say).
+  reader.addEventListener("readingerror", () => onUnreadable());
   await reader.scan({ signal });
 }
 
@@ -76,14 +79,21 @@ export async function writeTag(link, signal) {
   await writer.write({ records: [{ recordType: "url", data: link }] }, { overwrite: true, signal });
 }
 
-/** Read the next tag held to the phone: { links, texts, serial }. */
+/** Read the next tag held to the phone: { links, texts, serial }. Rejects with "unreadable" for a tag a page can't read. */
 export async function readTag(signal) {
   const ctl = new AbortController();
   signal?.addEventListener("abort", () => ctl.abort());
   return new Promise((resolve, reject) => {
-    listenForTags((links, serial, texts) => {
-      ctl.abort();
-      resolve({ links, texts, serial });
-    }, ctl.signal).catch(reject);
+    listenForTags(
+      (links, serial, texts) => {
+        ctl.abort();
+        resolve({ links, texts, serial });
+      },
+      ctl.signal,
+      () => {
+        ctl.abort();
+        reject(new Error("unreadable"));
+      },
+    ).catch(reject);
   });
 }
