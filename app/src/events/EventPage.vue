@@ -41,7 +41,8 @@ import { captureSheets, sheetStyles } from "./capture.js";
 import "./publishMessages.js";
 import { checkFlow, lockTypeOf } from "./flow.js";
 import { pageOf } from "./stationPage.js";
-import { keysIn, newReleaseCode, ownerOf, stationLabels, warmUps } from "../play/gamelink.js";
+import { keysIn, newReleaseCode, ownerOf, playBase, releaseLink, releaseOf, stationLabels, warmUps } from "../play/gamelink.js";
+import { canNfc, writeTag } from "../play/nfc.js";
 import { HAS_CODE, LOCK_TYPES, PHONE_LOCKS, sameCode, symbols } from "../locks/locks.js";
 import GpsPlace from "../locks/GpsPlace.vue";
 import LockSim from "../locks/LockSim.vue";
@@ -240,6 +241,36 @@ function releaseOn(st) {
   if (!st.release) return;
   st.arrive = false;
   st.releaseCode ||= newReleaseCode();
+}
+// A station hidden in an NFC tag: the tag holds its opening link, the same
+// as its QR card. Chrome on Android writes it from here; on other phones an
+// app such as NFC Tools writes the copied link.
+const nfcOn = canNfc();
+const nfcBusy = ref("");
+const nfcSaid = reactive({});
+function tagLink(st, i) {
+  const ev = event.value;
+  ev.play ||= {};
+  ev.play.id ||= Math.random().toString(36).slice(2, 10);
+  return releaseLink(playBase(), ev.play.id, i, releaseOf(st));
+}
+function nfcSay(st, key) {
+  nfcSaid[st.id] = key;
+  setTimeout(() => nfcSaid[st.id] === key && (nfcSaid[st.id] = ""), 4000);
+}
+async function writeNfc(st, i) {
+  nfcBusy.value = st.id;
+  try {
+    await writeTag(tagLink(st, i));
+    nfcSay(st, "nfc.written");
+  } catch {
+    nfcSay(st, "nfc.failed");
+  }
+  nfcBusy.value = "";
+}
+async function copyNfc(st, i) {
+  await navigator.clipboard.writeText(tagLink(st, i));
+  nfcSay(st, "nfc.copied");
 }
 function remove(st, i) {
   if (confirm(t("ev.confirmRemove", { n: labels.value[i] }))) removeStation(event.value, st.id);
@@ -730,7 +761,18 @@ const teamGames = computed(() =>
                 <div v-if="st.release" class="release">
                   <span>{{ t("release.code") }}: <b class="release-code" dir="ltr">{{ st.releaseCode }}</b></span>
                   <button class="ghost small" @click="st.releaseCode = newReleaseCode()">{{ t("release.new") }}</button>
-                  <p class="hint">{{ t("release.how") }}</p>
+                  <p v-if="!st.nfc" class="hint">{{ t("release.how") }}</p>
+                  <label class="tag-opt">
+                    <input type="checkbox" v-model="st.nfc" /> 📶 {{ t("nfc.toggle") }}
+                  </label>
+                  <template v-if="st.nfc">
+                    <button v-if="nfcOn" class="ghost small" :disabled="nfcBusy === st.id" @click="writeNfc(st, i)">
+                      {{ nfcBusy === st.id ? t("nfc.hold") : t("nfc.write") }}
+                    </button>
+                    <button class="ghost small" @click="copyNfc(st, i)">{{ t("nfc.copy") }}</button>
+                    <span v-if="nfcSaid[st.id]" class="tag-said" role="status">{{ t(nfcSaid[st.id]) }}</span>
+                    <p class="hint">{{ t("nfc.how") }}</p>
+                  </template>
                 </div>
                 <!-- The drawers side by side on one line; an open one takes the row below. -->
                 <div class="drawers">
@@ -966,6 +1008,27 @@ const teamGames = computed(() =>
 .release .hint {
   flex-basis: 100%;
   margin: 0;
+}
+.tag-opt {
+  flex-basis: 100%;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  margin: 0;
+  font-size: inherit;
+  font-weight: 600;
+  text-align: start;
+}
+.tag-opt input {
+  width: auto;
+  margin: 0;
+  accent-color: var(--rock);
+}
+.tag-said {
+  font-weight: 600;
+  color: var(--rock);
 }
 .release-code {
   font: 700 17px ui-monospace, Menlo, monospace;
