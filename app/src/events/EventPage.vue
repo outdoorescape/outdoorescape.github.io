@@ -46,6 +46,7 @@ import { canNfc, readTag, tagKey, tagLabel, writeTag } from "../play/nfc.js";
 import { newPieceCode, pieceLink } from "../play/gamelink.js";
 import { huntOk, planHunt } from "../tools/taghunt/taghunt.js";
 import { withDefaults } from "../tools/toolDefaults.js";
+import { knownTags, rememberTag } from "./tagLibrary.js";
 import { HAS_CODE, LOCK_TYPES, PHONE_LOCKS, sameCode, symbols } from "../locks/locks.js";
 import GpsPlace from "../locks/GpsPlace.vue";
 import LockSim from "../locks/LockSim.vue";
@@ -282,6 +283,7 @@ async function readNfc(st) {
     else if ((st.nfcTags || []).some((t) => t.key === key)) nfcSay(st, "nfc.already");
     else {
       st.nfcTags = [...(st.nfcTags || []), { key, label: tagLabel(tag), links: tag.links.slice(0, 2), texts: tag.texts.slice(0, 2) }];
+      rememberTag({ key, label: tagLabel(tag), links: tag.links });
       nfcSay(st, "nfc.added");
     }
   } catch (e) {
@@ -350,6 +352,7 @@ async function readPieceTag(st, k) {
     else if (pieces.some((p) => p?.tags?.some((t) => t.key === key))) nfcSaid[at] = "nfc.already";
     else {
       pieces[k] = { ...(pieces[k] || {}), tags: [...(pieces[k]?.tags || []), { key, label: tagLabel(tag) }] };
+      rememberTag({ key, label: tagLabel(tag), links: tag.links });
       st.tagHunt = { ...(st.tagHunt || {}), pieces };
       nfcSaid[at] = "nfc.added";
     }
@@ -362,6 +365,24 @@ function dropPieceTag(st, k, j) {
   const pieces = [...st.tagHunt.pieces];
   pieces[k] = { ...pieces[k], tags: pieces[k].tags.filter((_, n) => n !== j) };
   st.tagHunt = { ...st.tagHunt, pieces };
+}
+// "My NFC tags" (events/tagLibrary.js): known tags a station can take
+// without reading them again, on any device.
+const myTags = computed(() => knownTags(allEvents));
+const usedIn = (st) => new Set([...(st.nfcTags || []), ...(st.tagHunt?.pieces || []).flatMap((p) => p?.tags || [])].map((t) => t.key));
+const tagChoices = (st) => myTags.value.filter((t) => !usedIn(st).has(t.key));
+const nameOf = (t) => t.label || `#${t.key.slice(4, 12).toUpperCase()}`;
+function pickTag(st, key) {
+  const tag = myTags.value.find((t) => t.key === key);
+  if (!tag) return;
+  st.nfcTags = [...(st.nfcTags || []), { key, label: tag.label, links: tag.links || [] }];
+}
+function pickPieceTag(st, k, key) {
+  const tag = myTags.value.find((t) => t.key === key);
+  if (!tag) return;
+  const pieces = [...(st.tagHunt?.pieces || [])];
+  pieces[k] = { ...(pieces[k] || {}), tags: [...(pieces[k]?.tags || []), { key, label: tag.label }] };
+  st.tagHunt = { ...(st.tagHunt || {}), pieces };
 }
 function dropTag(st, k) {
   st.nfcTags = st.nfcTags.filter((_, j) => j !== k);
@@ -879,6 +900,10 @@ const teamGames = computed(() =>
                           <button class="ghost small" :aria-label="t('nfc.drop')" :title="t('nfc.drop')" @click="dropTag(st, k)"><Trash2 :size="14" /></button>
                         </li>
                       </ul>
+                      <select v-if="tagChoices(st).length" class="tag-pick" :aria-label="t('nfc.pick')" @change="pickTag(st, $event.target.value); $event.target.value = ''">
+                        <option value="">{{ t("nfc.pick") }}</option>
+                        <option v-for="tag in tagChoices(st)" :key="tag.key" :value="tag.key">{{ nameOf(tag) }}</option>
+                      </select>
                       <button v-if="nfcOn" class="ghost small" :disabled="nfcBusy === `read-${st.id}`" @click="readNfc(st)">
                         {{ nfcBusy === `read-${st.id}` ? t("nfc.holdRead") : t("nfc.read") }}
                       </button>
@@ -898,6 +923,10 @@ const teamGames = computed(() =>
                       <button v-if="nfcOn" class="ghost small" :disabled="!!nfcBusy" @click="readPieceTag(st, pc.k)">
                         {{ nfcBusy === `r-${st.id}-${pc.k}` ? t("nfc.holdRead") : t("hunt.read") }}
                       </button>
+                      <select v-if="tagChoices(st).length" class="tag-pick" :aria-label="t('nfc.pick')" @change="pickPieceTag(st, pc.k, $event.target.value); $event.target.value = ''">
+                        <option value="">{{ t("nfc.pick") }}</option>
+                        <option v-for="tag in tagChoices(st)" :key="tag.key" :value="tag.key">{{ nameOf(tag) }}</option>
+                      </select>
                       <span v-for="(tag, j) in pieceOf(st, pc.k).tags || []" :key="tag.key" class="hunt-placed">
                         📍 {{ tag.label }}
                         <button class="ghost small" :aria-label="t('nfc.drop')" :title="t('nfc.drop')" @click="dropPieceTag(st, pc.k, j)"><Trash2 :size="13" /></button>
@@ -1229,6 +1258,12 @@ const teamGames = computed(() =>
   align-items: center;
   gap: 4px;
   font-size: 0.9em;
+}
+.tag-pick {
+  width: auto;
+  max-width: 240px;
+  padding: 4px 8px;
+  font-size: 14px;
 }
 .tag-said {
   font-weight: 600;
