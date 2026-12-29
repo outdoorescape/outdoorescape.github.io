@@ -13,12 +13,13 @@ import OverlayView from "./OverlayView.vue";
 import ScytaleView from "./ScytaleView.vue";
 import PentominoView from "./PentominoView.vue";
 import TangramView from "./TangramView.vue";
+import TagHuntView from "./TagHuntView.vue";
 import SliderView from "./SliderView.vue";
 import PhoneCard from "./PhoneCard.vue";
 import LiveBar from "./LiveBar.vue";
 import CompassLock from "../locks/CompassLock.vue";
 import { canNfc, hashOf, listenForTags, tagKey } from "./nfc.js";
-import { answerCheck, answerTries, arriveSalt, openerOf, ownerOf, stationLabels, normAnswer, normCode, openBox, readHash, readRelease, releaseSalt, saltFor } from "./gamelink.js";
+import { answerCheck, answerTries, arriveSalt, openerOf, ownerOf, stationLabels, normAnswer, normCode, openBox, readHash, readRelease, releaseSalt, saltFor, PIECE_ITER, pieceSalt, readPiece } from "./gamelink.js";
 import { bearing, distance, fixSecrets, parseLatLon } from "../locks/geo.js";
 import { keepTry, readTry, tryGameId } from "./trymode.js";
 import { api, hasServer } from "../account/api.js";
@@ -152,7 +153,8 @@ async function readTryOut() {
 // the game already on this phone, with the code kept until that station is
 // reached. The code leaves the address, so it isn't shared on by accident.
 function readOpenLink() {
-  const rel = readRelease(location.hash);
+  const piece = readPiece(location.hash);
+  const rel = piece || readRelease(location.hash);
   if (!rel) return false;
   history.replaceState(null, "", location.pathname + location.search);
   // The real game's code opens its try-out too, when that's what this phone plays.
@@ -162,7 +164,9 @@ function readOpenLink() {
     return true;
   }
   Object.assign(state, fresh(), saved);
-  state.rel = { ...(state.rel || {}), [rel.i]: rel.code };
+  // A tag hunt's piece (#piece=), or a station's opening code (#open=).
+  if (piece) state.pcs = { ...(state.pcs || {}), [`${piece.i}.${piece.k}`]: piece.code };
+  else state.rel = { ...(state.rel || {}), [rel.i]: rel.code };
   scrollTo.value = rel.i;
   save();
   return true;
@@ -232,6 +236,11 @@ async function openWhatWeCan() {
   }
   // Codes from the organisers' QR codes, for stations now reached.
   for (const [k, code] of Object.entries(state.rel || {})) if (state.open[k]?.rl && (await tryRelease(+k, code))) delete state.rel[k];
+  // Pieces from a tag hunt's tags, for hunts now open.
+  for (const [ik, code] of Object.entries(state.pcs || {})) {
+    const [i, k] = ik.split(".").map(Number);
+    if (state.open[i]?.th && (state.found?.[i]?.[k] != null || (await tryPiece(i, k, code)))) delete state.pcs[ik];
+  }
   save();
 }
 
@@ -404,6 +413,36 @@ async function openReleased(i, secret, quiet = false) {
   return true;
 }
 
+// A tag hunt: a piece opens with its tag's code, or with the serial number
+// of a tag already in place. Quietly: a touch tries every piece.
+const huntSaid = reactive({});
+async function tryPiece(i, k, secret) {
+  const box = state.open[i]?.th?.p?.[k];
+  if (!box || !secret) return false;
+  const got = await openBox(box, secret, pieceSalt(state.meta.id, i, k), PIECE_ITER);
+  if (!got) return false;
+  foundPiece(i, k, got.v);
+  return true;
+}
+function foundPiece(i, k, v) {
+  state.found = { ...(state.found || {}), [i]: { ...(state.found?.[i] || {}), [k]: v } };
+  huntSaid[i] = w.value.hunt.got(state.open[i].th.m[k], v);
+  save();
+  feedback.right();
+  const th = state.open[i].th;
+  if (nfcAt.value === i && th.m.every((_, j) => state.found[i][j] != null)) {
+    nfcStop?.abort();
+    nfcAt.value = -1;
+  }
+}
+// The try-out's buttons, and the studio preview's: as if the tag was touched.
+async function pretendPiece(i, k) {
+  const th = state.open[i]?.th;
+  if (th?.dm) return foundPiece(i, k, th.dm[k]);
+  const code = tester.value?.[i]?.pieces?.[k];
+  if (code) await tryPiece(i, k, code);
+}
+
 // A station hidden in an NFC tag: on Chrome for Android the page reads the
 // tag itself (other phones open the tag's link, which comes back here).
 const nfcOn = canNfc();
@@ -416,10 +455,33 @@ async function scanTag(i) {
   nfcStop = ctl;
   nfcAt.value = i;
   nfcSay[i] = "";
+  huntSaid[i] = "";
   try {
     await listenForTags(async (links, serial) => {
+      const mine = (id) => id === state.meta.id || tryGameId(id) === state.meta.id;
+      // A tag hunt's piece: this hunt's, or another one's (kept for when it opens).
+      const piece = links.map((l) => readPiece(hashOf(l))).find((p) => p && mine(p.id));
+      if (piece) {
+        if (state.found?.[piece.i]?.[piece.k] != null) huntSaid[i] = w.value.hunt.already;
+        else if (state.open[piece.i]?.th && (await tryPiece(piece.i, piece.k, piece.code))) {
+          if (piece.i !== i) nfcSay[i] = "nfcOther";
+        } else {
+          state.pcs = { ...(state.pcs || {}), [`${piece.i}.${piece.k}`]: piece.code };
+          save();
+          nfcSay[i] = "nfcOther";
+        }
+        return;
+      }
+      // A tag already in place: a piece of this hunt not found yet?
+      const th = state.open[i]?.th;
+      const placed = tagKey(serial);
+      if (th && placed) {
+        for (let k = 0; k < th.m.length; k++) {
+          if (state.found?.[i]?.[k] == null && (await tryPiece(i, k, placed))) return;
+        }
+      }
       const rel = links.map((l) => readRelease(hashOf(l))).find(Boolean);
-      const ours = rel && (rel.id === state.meta.id || tryGameId(rel.id) === state.meta.id);
+      const ours = rel && mine(rel.id);
       // A tag already in place (not written for the game): its serial
       // number opens this station, or another one already reached.
       const key = !ours && tagKey(serial);
@@ -646,7 +708,7 @@ const mapTitles = computed(() => stations.value.map((i) => state.open[i]?.ti || 
 const review = reactive({});
 const hasPuzzle = (i) => {
   const c = state.open[i];
-  return !!c && !c.rl && !c.in && !!(c.tx || c.mo || c.cm || c.cw || c.ov || c.sc || c.pt || c.tg || c.sl || c.pc || c.sh?.length);
+  return !!c && !c.rl && !c.in && !!(c.tx || c.mo || c.cm || c.cw || c.ov || c.sc || c.pt || c.tg || c.th || c.sl || c.pc || c.sh?.length);
 };
 const goTo = async (i) => {
   if (state.solved[i]?.after && hasPuzzle(i)) review[i] = true;
@@ -819,6 +881,11 @@ window.addEventListener("hashchange", async () => {
             <ScytaleView v-if="state.open[i].sc" :key="`rsc-${i}`" :scytale="state.open[i].sc" :words="w.scytale" />
             <PentominoView v-if="state.open[i].pt" :key="`rpt-${i}`" :puzzle="state.open[i].pt" :words="w.pentomino" :store="`outdoorescape.pento.${state.meta.id}.${i}`" />
             <TangramView v-if="state.open[i].tg" :key="`rtg-${i}`" :puzzle="state.open[i].tg" :words="w.tangram" :store="`outdoorescape.tangram.${state.meta.id}.${i}`" />
+            <TagHuntView
+              v-if="state.open[i].th" :key="`rtgh-${i}`" :hunt="state.open[i].th" :found="state.found?.[i] || {}" :words="w.hunt"
+              :can-scan="nfcOn" :listening="nfcAt === i" :said="nfcSay[i] ? w[nfcSay[i]] : huntSaid[i] || ''"
+              :tester="tester && showAnswers ? tester[i]?.pieces || null : null" @scan="scanTag(i)" @pretend="pretendPiece(i, $event)"
+            />
             <SliderView v-if="state.open[i].sl" :key="`rsl-${i}`" :slider="state.open[i].sl" :words="w.slider" />
             <PhoneCard v-if="state.open[i].pc" :key="`rpc-${i}`" :card="state.open[i].pc" :store="`outdoorescape.card.${state.meta.id}.${i}`" :css="css" />
             <SheetView v-if="state.open[i].sh?.length" :sheets="state.open[i].sh" :css="css" :dir="state.meta.l === 'he' ? 'rtl' : 'ltr'" :words="w.sheets" />
@@ -897,6 +964,11 @@ window.addEventListener("hashchange", async () => {
           <ScytaleView v-if="state.open[i].sc" :key="`sc-${i}`" :scytale="state.open[i].sc" :words="w.scytale" />
           <PentominoView v-if="state.open[i].pt" :key="`pt-${i}`" :puzzle="state.open[i].pt" :words="w.pentomino" :store="`outdoorescape.pento.${state.meta.id}.${i}`" />
           <TangramView v-if="state.open[i].tg" :key="`tg-${i}`" :puzzle="state.open[i].tg" :words="w.tangram" :store="`outdoorescape.tangram.${state.meta.id}.${i}`" />
+            <TagHuntView
+              v-if="state.open[i].th" :key="`tgh-${i}`" :hunt="state.open[i].th" :found="state.found?.[i] || {}" :words="w.hunt"
+              :can-scan="nfcOn" :listening="nfcAt === i" :said="nfcSay[i] ? w[nfcSay[i]] : huntSaid[i] || ''"
+              :tester="tester && showAnswers ? tester[i]?.pieces || null : null" @scan="scanTag(i)" @pretend="pretendPiece(i, $event)"
+            />
           <SliderView v-if="state.open[i].sl" :key="`sl-${i}`" :slider="state.open[i].sl" :words="w.slider" />
           <PhoneCard v-if="state.open[i].pc" :key="`pc-${i}`" :card="state.open[i].pc" :store="`outdoorescape.card.${state.meta.id}.${i}`" :css="css" />
           <SheetView v-if="state.open[i].sh?.length" :sheets="state.open[i].sh" :css="css" :dir="state.meta.l === 'he' ? 'rtl' : 'ltr'" :words="w.sheets" />

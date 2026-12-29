@@ -18,6 +18,7 @@ import ScytaleView from "../play/ScytaleView.vue";
 import CameraView from "../play/CameraView.vue";
 import PentominoView from "../play/PentominoView.vue";
 import TangramView from "../play/TangramView.vue";
+import TagHuntView from "../play/TagHuntView.vue";
 import SheetView from "../play/SheetView.vue";
 import SliderView from "../play/SliderView.vue";
 
@@ -28,6 +29,11 @@ const props = defineProps({
 const emit = defineEmits(["close"]);
 
 const STORE = "outdoorescape.preview";
+// A tag hunt here has no tags: its signs are "touched" with buttons.
+const huntFound = ref({});
+function pretend(k) {
+  huntFound.value = { ...huntFound.value, [k]: screen.value.th.dm[k] };
+}
 // Where the challenge keeps its settings (App.vue, events/StationView.vue).
 const settingsKey = inject("toolKey", "");
 const screen = shallowRef(null);
@@ -70,6 +76,7 @@ async function build() {
 }
 function again() {
   clearStore();
+  huntFound.value = {};
   round.value++;
 }
 const none = computed(() => !busy.value && !Object.keys(screen.value || {}).length);
@@ -117,6 +124,7 @@ onBeforeUnmount(() => {
           <SliderView v-if="screen.sl" :slider="screen.sl" :words="w.slider" />
           <PentominoView v-if="screen.pt" :puzzle="screen.pt" :words="w.pentomino" :store="`${STORE}.pento`" />
           <TangramView v-if="screen.tg" :puzzle="screen.tg" :words="w.tangram" :store="`${STORE}.tangram`" />
+          <TagHuntView v-if="screen.th" :hunt="screen.th" :found="huntFound" :words="w.hunt" @pretend="pretend" />
           <PhoneCard v-if="screen.pc" :card="screen.pc" :store="`${STORE}.card`" :css="css" />
           <SheetView v-if="screen.sh" :sheets="screen.sh" :css="css" :dir="dir" :words="w.sheets" />
         </div>

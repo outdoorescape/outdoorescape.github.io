@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { fixSecrets } from "../locks/geo.js";
-import { answerTries, arriveSalt, buildPlay, cameraOf, morseOf, wheelOf, gameLink, normAnswer, normCode, openBox, newReleaseCode, readHash, readRelease, releaseLink, releaseSalt, saltFor, secretsOf, stationLink, keyStation, openerOf, warmUps, stationLabels, eventLabels } from "./gamelink.js";
+import { PIECE_ITER, pieceLink, pieceSalt, readPiece, answerTries, arriveSalt, buildPlay, cameraOf, morseOf, wheelOf, gameLink, normAnswer, normCode, openBox, newReleaseCode, readHash, readRelease, releaseLink, releaseSalt, saltFor, secretsOf, stationLink, keyStation, openerOf, warmUps, stationLabels, eventLabels } from "./gamelink.js";
 
 const event = () => ({
   name: "Desert",
@@ -118,6 +118,30 @@ describe("phone game links", () => {
     expect(await openBox(placed.in, "tag:04a23b9c1180", releaseSalt("game1", 1))).toMatchObject({ tx: "Count the palms" });
     expect(await openBox(placed.in, "tag:04a23b9c1181", releaseSalt("game1", 1))).toBeNull();
     expect(await openBox(placed.in, "40718", releaseSalt("game1", 1))).toMatchObject({ tx: "Count the palms" });
+  }, 60000);
+
+  it("locks each piece of a tag hunt with its tag", async () => {
+    const ev = event();
+    ev.stations[1] = { ...ev.stations[1], type: "tag-hunt", tagHunt: { pieces: [{ code: "123456" }, { code: "654321", tags: [{ key: "tag:04a2", label: "Gate" }] }, {}] } };
+    const settings = (st) => (st.type === "tag-hunt" ? { code: "472", marks: "🌲 🪨 💧", phone: true } : {});
+    const built = await buildPlay(ev, { settingsOf: settings });
+    const outer = await openBox(built.boxes[1], "undertheacacia", saltFor("game1", 1));
+    expect(outer.th).toMatchObject({ m: ["🌲", "🪨", "💧"], nt: 1 });
+    expect(outer.th.dm).toBeUndefined();
+    expect(outer.th.p[2]).toBe(""); // no tag yet
+    const open = (k, secret) => openBox(outer.th.p[k], secret, pieceSalt("game1", 1, k), PIECE_ITER);
+    expect(await open(0, "123456")).toEqual({ v: "4" });
+    expect(await open(0, "654321")).toBeNull();
+    expect(await open(1, "tag:04a2")).toEqual({ v: "7" });
+    expect(await open(1, "654321")).toEqual({ v: "7" });
+    // The tag's link names the game, the station, the piece and its code.
+    const link = pieceLink("https://x/play.html", "game1", 1, 0, "123456");
+    expect(link).toBe("https://x/play.html#piece=game1.2.1.123456");
+    expect(readPiece(new URL(link).hash)).toEqual({ id: "game1", i: 1, k: 0, code: "123456" });
+    expect(readPiece("#open=game1.2.12345")).toBeNull();
+    // Played on paper: the printed card and cards, no hunt on the phone.
+    const paper = await buildPlay(ev, { settingsOf: (st) => ({ ...settings(st), phone: false }) });
+    expect((await openBox(paper.boxes[1], "undertheacacia", saltFor("game1", 1))).th).toBeUndefined();
   }, 60000);
 
   it("tries the whole typed message, then runs of its words", async () => {

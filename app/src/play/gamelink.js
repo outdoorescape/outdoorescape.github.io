@@ -18,6 +18,10 @@ import { DEFAULT_MESSAGE as MORSE_EXAMPLE, encode } from "../tools/codes/codes.j
 import { DEFAULT_MESSAGE as GRID_EXAMPLE, phoneMask, planCamGrille } from "../tools/camgrille/camgrille.js";
 import { planWheel } from "../tools/wheel/wheel.js";
 import { overlayOf, pentominoOf, scytaleOf, sliderOf, tangramOf } from "./phonePuzzles.js";
+import { huntOk, planHunt } from "../tools/taghunt/taghunt.js";
+import { tagHuntDefaults } from "../tools/taghunt/defaults.js";
+import "../tools/taghunt/messages.js";
+import { tIn } from "../i18n.js";
 import { DEFAULT_RADIUS, gridFor, parseLatLon, placeSecrets } from "../locks/geo.js";
 import { nextOnRoute, openerOf, warmUps } from "./route.js";
 export { eventLabels, keyStation, nextOnRoute, openerOf, ownerOf, stationLabels, warmUps } from "./route.js";
@@ -122,6 +126,57 @@ export const releaseLink = (base, gameId, i, code) => `${base}#open=${gameId}.${
  * hidden in NFC: the secrets made from their serial numbers.
  */
 export const tagsOf = (st) => (st?.nfc ? (st.nfcTags || []).map((t) => t.key).filter(Boolean) : []);
+// --- A tag hunt (tools/taghunt): each piece of the code in a tag of its own.
+/** A new code for a piece's tag: 6 digits. */
+export function newPieceCode() {
+  const n = globalThis.crypto.getRandomValues(new Uint32Array(1))[0] % 1000000;
+  return String(n).padStart(6, "0");
+}
+export const pieceSalt = (gameId, i, k) => `${gameId}/${i}/piece/${k}`;
+// A piece holds one character: quick keys are enough (and many get tried at each touch).
+export const PIECE_ITER = 4000;
+/** The link a piece's tag holds: the phone shows that piece with it. */
+export const pieceLink = (base, gameId, i, k, code) => `${base}#piece=${gameId}.${i + 1}.${k + 1}.${code}`;
+/** Read a #piece= link: { id, i, k, code } or null. */
+export function readPiece(hash) {
+  const m = /^#?piece=([\w-]+)\.(\d+)\.(\d+)\.(\d+)$/.exec(hash || "");
+  return m ? { id: m[1], i: parseInt(m[2], 10) - 1, k: parseInt(m[3], 10) - 1, code: m[4] } : null;
+}
+/** The tags of a tag hunt's pieces, by piece: { code, tags: [{ key, label }] }. */
+export const huntTagsOf = (st) => (Array.isArray(st?.tagHunt?.pieces) ? st.tagHunt.pieces : []);
+
+/**
+ * A tag hunt on the phone, or null: { r: what to do, m: the signs in the
+ * code's order, p: each piece's box (opened by its tag's code, or by the
+ * serial number of a tag already in place; "" when it has no tag yet), nt:
+ * some piece is a tag already in place }. In the studio's preview, dm: the
+ * pieces themselves, to try it without tags.
+ */
+export async function huntOf(st, settingsOf, { id = "", i = 0, lang = "he" } = {}) {
+  if (st.type !== "tag-hunt") return null;
+  const s = { ...tagHuntDefaults(lang), ...(settingsOf(st) || {}) };
+  if (s.phone === false) return null;
+  const plan = planHunt(s);
+  if (!huntOk(plan)) return null;
+  const own = huntTagsOf(st);
+  const p = await Promise.all(
+    plan.pieces.map(async (pc) => {
+      const secrets = [own[pc.k]?.code, ...(own[pc.k]?.tags || []).map((t) => t.key)].filter(Boolean);
+      return secrets.length ? lockBox({ v: pc.value }, secrets, pieceSalt(id, i, pc.k), PIECE_ITER) : "";
+    }),
+  );
+  const code = lang === "en" || lang === "es" ? lang : "he";
+  const out = {
+    t: String(s.title || "").trim() || tIn(code, "th.sheet.title"),
+    r: `${tIn(code, "th.sheet.rulesTags")} ${tIn(code, "th.sheet.order")}`,
+    m: plan.pieces.map((pc) => pc.mark),
+    p,
+  };
+  if (own.some((o) => o?.tags?.length)) out.nt = 1;
+  if (st.id === "preview") out.dm = plan.pieces.map((pc) => pc.value);
+  return out;
+}
+
 /** Read an #open= link: { id, i, code } or null. */
 export function readRelease(hash) {
   const m = /^#?open=([\w-]+)\.(\d+)\.(\d+)$/.exec(hash || "");
@@ -277,14 +332,17 @@ function reusedLock(stations, i, lock, nameOf) {
 /**
  * What a station shows on the phone's screen in place of its printed pages,
  * when its version for the screen was chosen: one of { cm } the camera's
- * filter or mask, { cw } a cipher wheel to turn, { ov } two transparencies to
+ * filter or mask, { th } a tag hunt, { cw } a cipher wheel to turn, { ov } two transparencies to
  * slide, { sc } a strip to wind on a rod, { pt } pentominoes to fit, { tg } tangram pieces to fit, { sl } a
  * slider decoder's strip to slide, { pc } a
  * card; or {} for the printed pages. The phone game and the studio's "play it
  * here" both take it from here. sheets: the station's printed pages, with
  * the drawings a card borrows (figs).
  */
-export async function screenOf(st, settingsOf, { lang = "he", camLang = lang, sheets = [], raster } = {}) {
+export async function screenOf(st, settingsOf, { lang = "he", camLang = lang, sheets = [], raster, id = "", i = 0 } = {}) {
+  // A tag hunt: the pieces come from tags, found with the phone.
+  const th = await huntOf(st, settingsOf, { id, i, lang });
+  if (th) return { th };
   const cm = cameraOf(st, settingsOf, camLang);
   if (cm) return { cm };
   // A cipher wheel: the rings turn on the phone, so no discs to cut out.
@@ -408,7 +466,7 @@ export async function buildPlay(event, { nameOf = () => "", sheets = [], setting
     };
     // Something to look at through the camera: the filter, or the mask. Its
     // page is on a wall out there, so the phone doesn't show it too.
-    const screen = await screenOf(st, settingsOf, { lang: meta.l, camLang: page.lang || "he", sheets: sheets[i], raster });
+    const screen = await screenOf(st, settingsOf, { lang: meta.l, camLang: page.lang || "he", sheets: sheets[i], raster, id, i });
     Object.assign(content, screen);
     if (!Object.keys(screen).length && sheets[i]?.length) content.sh = sheets[i].map(({ figs, ...sheet }) => sheet);
     // Played on the phone, so not printed, yet nothing to show: a card whose

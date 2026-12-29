@@ -26,6 +26,7 @@ import { noteCard } from "./note/phone.js";
 import { numberPuzzleCard } from "./numberpuzzle/phone.js";
 import { pentominoCard } from "./pentomino/phone.js";
 import { tangramCard } from "./tangram/phone.js";
+import { huntOk, planHunt } from "./taghunt/taghunt.js";
 import { photoClueCard } from "./photoclue/phone.js";
 import { pictureDiffCard } from "./picturediff/phone.js";
 import { pictureSumsCard } from "./picturesums/phone.js";
@@ -94,7 +95,7 @@ export function phoneCardOf(st, settings, lang) {
 
 // Challenges the phone plays its own way (a turning wheel, sliding sheets, a
 // strip on a rod, a slider's strip): see play/gamelink.js and play/phonePuzzles.js.
-const PHONE_VIEWS = new Set(["wheel", "overlay", "scytale", "slider"]);
+const PHONE_VIEWS = new Set(["wheel", "overlay", "scytale", "slider", "tag-hunt"]);
 
 /** Can this challenge be played on the phone's screen instead of paper? */
 export const hasPhoneVersion = (type) => !!PHONE_CARDS[type] || PHONE_VIEWS.has(type);
@@ -119,6 +120,8 @@ function playsOnPhone(st, settings, lang) {
   if (st.type === "wheel") return !!wheelOf(st, () => settings);
   if (st.type === "scytale") return !!scytaleOf(st, () => settings);
   if (st.type === "slider") return !!sliderOf(st, () => settings);
+  // A tag hunt: pieces the phone can hold, one per tag.
+  if (st.type === "tag-hunt") return huntOk(planHunt(settings));
   // Two transparencies: the phone draws the message, so there must be one.
   if (st.type === "overlay") return !!String(settings.message || "").trim();
   return true;
