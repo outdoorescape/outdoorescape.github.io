@@ -27,6 +27,7 @@ import { numberPuzzleDefaults } from "./numberpuzzle/defaults.js";
 import { overlayDefaults } from "./overlay/defaults.js";
 import { pentominoDefaults } from "./pentomino/defaults.js";
 import { tangramDefaults } from "./tangram/defaults.js";
+import { tagHuntDefaults } from "./taghunt/defaults.js";
 import { photoClueDefaults } from "./photoclue/defaults.js";
 import { pictureDiffDefaults } from "./picturediff/defaults.js";
 import { pictureSumsDefaults } from "./picturesums/defaults.js";
@@ -68,6 +69,7 @@ export const TOOL_DEFAULTS = {
   overlay: overlayDefaults,
   pentomino: pentominoDefaults,
   tangram: tangramDefaults,
+  "tag-hunt": tagHuntDefaults,
   "photo-clue": photoClueDefaults,
   "picture-diff": pictureDiffDefaults,
   "picture-sums": pictureSumsDefaults,
