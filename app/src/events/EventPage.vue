@@ -281,8 +281,8 @@ async function readNfc(st) {
       st.nfcTags = [...(st.nfcTags || []), { key, label: tagLabel(tag), links: tag.links.slice(0, 2), texts: tag.texts.slice(0, 2) }];
       nfcSay(st, "nfc.added");
     }
-  } catch {
-    nfcSay(st, "nfc.failed");
+  } catch (e) {
+    nfcSay(st, e?.message === "unreadable" ? "nfc.unreadable" : "nfc.failed");
   }
   nfcBusy.value = "";
 }
