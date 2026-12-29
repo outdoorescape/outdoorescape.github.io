@@ -432,7 +432,7 @@ export async function buildPlay(event, { nameOf = () => "", sheets = [], setting
     const arrive = arrivalOf(st);
     const release = releaseOf(st);
     const box = release
-      ? { i, ti: content.ti, ic: content.ic, wh: content.wh, rl: 1, in: await lockBox(content, [release], releaseSalt(id, i)) }
+      ? { i, ti: content.ti, ic: content.ic, wh: content.wh, rl: 1, ...(st.nfc ? { nf: 1 } : {}), in: await lockBox(content, [release], releaseSalt(id, i)) }
       : arrive
       ? {
           i,

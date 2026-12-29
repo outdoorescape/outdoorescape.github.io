@@ -105,6 +105,11 @@ describe("phone game links", () => {
     expect(readRelease(new URL(link).hash)).toEqual({ id: "game1", i: 1, code: "40718" });
     expect(readRelease("#g=abc")).toBeNull();
     expect(newReleaseCode()).toMatch(/^\d{5}$/);
+    expect(outer.nf).toBeUndefined();
+    // Hidden in an NFC tag: the phone is told to look for the tag.
+    ev.stations[1].nfc = true;
+    const tagged = await openBox((await buildPlay(ev)).boxes[1], "undertheacacia", saltFor("game1", 1));
+    expect(tagged).toMatchObject({ rl: 1, nf: 1 });
   }, 60000);
 
   it("tries the whole typed message, then runs of its words", async () => {
