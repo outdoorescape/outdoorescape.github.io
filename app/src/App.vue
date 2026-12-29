@@ -61,8 +61,9 @@ function checkBw() {
 }
 watch([theme, desertCards], () => setTimeout(checkBw, 50));
 const closeThemeMenu = (e) => {
-  if (themeMenu.value?.open && !themeMenu.value.contains(e.target)) themeMenu.value.open = false;
-  if (printMenu.value?.open && !printMenu.value.contains(e.target)) printMenu.value.open = false;
+  const path = e.composedPath();
+  if (themeMenu.value?.open && !path.includes(themeMenu.value)) themeMenu.value.open = false;
+  if (printMenu.value?.open && !path.includes(printMenu.value)) printMenu.value.open = false;
 };
 document.addEventListener("click", closeThemeMenu);
 onBeforeUnmount(() => document.removeEventListener("click", closeThemeMenu));
@@ -141,9 +142,17 @@ const menuOpen = ref(false);
 const menu = ref(null);
 const navOpen = ref(false);
 const bar = ref(null);
+// Inside, by the path the tap took: the tapped icon may already be gone
+// (☰ turns into ✕ before this runs), so contains() would say "outside".
+const tappedIn = (e, el) => !!el && e.composedPath().includes(el);
 const onDocClick = (e) => {
-  if (menuOpen.value && menu.value && !menu.value.contains(e.target)) menuOpen.value = false;
-  if (navOpen.value && bar.value && !bar.value.contains(e.target)) navOpen.value = false;
+  if (menuOpen.value && menu.value && !tappedIn(e, menu.value)) menuOpen.value = false;
+  if (navOpen.value && bar.value && !tappedIn(e, bar.value)) navOpen.value = false;
+};
+// A link in the menus closes them at once, before the next page draws (and
+// even when it's the page already open, which changes no address).
+const onBarItem = (e) => {
+  if (e.target.closest("a")) menuOpen.value = navOpen.value = false;
 };
 const onKey = (e) => {
   if (e.key === "Escape") menuOpen.value = navOpen.value = false;
@@ -179,7 +188,7 @@ onBeforeUnmount(() => {
     <button class="burger" :aria-expanded="navOpen" :aria-label="t('nav.menu')" :title="t('nav.menu')" @click="navOpen = !navOpen">
       <component :is="navOpen ? X : Menu" :size="20" aria-hidden="true" />
     </button>
-    <div class="bar-items" :class="{ open: navOpen }">
+    <div class="bar-items" :class="{ open: navOpen }" @click="onBarItem">
     <details class="print-opts" ref="printMenu" @toggle="checkBw">
       <summary><Printer :size="16" aria-hidden="true" />{{ t("nav.print") }}<ChevronDown :size="14" class="caret" aria-hidden="true" /></summary>
       <div class="print-list">
