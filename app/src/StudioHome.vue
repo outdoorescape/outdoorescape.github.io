@@ -43,7 +43,8 @@ const chosen = computed(() => Object.keys(FILTERS).flatMap((key) => filter[key].
 const openMenu = ref("");
 const bar = ref(null);
 const onDoc = (e) => {
-  if (openMenu.value && bar.value && !bar.value.contains(e.target)) openMenu.value = "";
+  // By the tap's path: what was tapped may already be redrawn, and gone.
+  if (openMenu.value && bar.value && !e.composedPath().includes(bar.value)) openMenu.value = "";
 };
 const onKey = (e) => {
   if (e.key === "Escape") openMenu.value = "";
