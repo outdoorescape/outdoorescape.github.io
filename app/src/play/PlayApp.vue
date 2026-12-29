@@ -446,7 +446,10 @@ async function scanTag(i) {
         ctl.abort();
         nfcAt.value = -1;
       }
-    }, ctl.signal);
+    }, ctl.signal, () => {
+      nfcSay[i] = "nfcUnreadable";
+      feedback.wrong();
+    });
   } catch {
     if (ctl.signal.aborted) return;
     nfcAt.value = -1;
