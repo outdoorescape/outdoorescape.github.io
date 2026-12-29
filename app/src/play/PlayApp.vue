@@ -17,9 +17,10 @@ import SliderView from "./SliderView.vue";
 import PhoneCard from "./PhoneCard.vue";
 import LiveBar from "./LiveBar.vue";
 import CompassLock from "../locks/CompassLock.vue";
+import { canNfc, hashOf, listenForTags } from "./nfc.js";
 import { answerCheck, answerTries, arriveSalt, openerOf, ownerOf, stationLabels, normAnswer, normCode, openBox, readHash, readRelease, releaseSalt, saltFor } from "./gamelink.js";
 import { bearing, distance, fixSecrets, parseLatLon } from "../locks/geo.js";
-import { keepTry, readTry } from "./trymode.js";
+import { keepTry, readTry, tryGameId } from "./trymode.js";
 import { api, hasServer } from "../account/api.js";
 import { reading, trend } from "./hotcold.js";
 import { WORDS } from "./words.js";
@@ -154,7 +155,8 @@ function readOpenLink() {
   const rel = readRelease(location.hash);
   if (!rel) return false;
   history.replaceState(null, "", location.pathname + location.search);
-  const saved = load(rel.id);
+  // The real game's code opens its try-out too, when that's what this phone plays.
+  const saved = load(rel.id) || load(tryGameId(rel.id));
   if (!saved) {
     problem.value = "openFirst";
     return true;
@@ -395,6 +397,40 @@ async function tryRelease(i, code = releaseTyped[i]) {
   save();
   feedback.right();
   return true;
+}
+
+// A station hidden in an NFC tag: on Chrome for Android the page reads the
+// tag itself (other phones open the tag's link, which comes back here).
+const nfcOn = canNfc();
+const nfcAt = ref(-1);
+const nfcSay = reactive({});
+let nfcStop = null;
+async function scanTag(i) {
+  nfcStop?.abort();
+  const ctl = new AbortController();
+  nfcStop = ctl;
+  nfcAt.value = i;
+  nfcSay[i] = "";
+  try {
+    await listenForTags(async (links) => {
+      const rel = links.map((l) => readRelease(hashOf(l))).find(Boolean);
+      // A try-out takes the real game's tags too, so they can be tried.
+      if (!rel || (rel.id !== state.meta.id && tryGameId(rel.id) !== state.meta.id)) {
+        nfcSay[i] = "nfcNotGame";
+        feedback.wrong();
+      } else if (rel.i !== i) {
+        nfcSay[i] = "nfcOther";
+        await liveRelease(rel.i, rel.code);
+      } else if (await tryRelease(i, rel.code)) {
+        ctl.abort();
+        nfcAt.value = -1;
+      }
+    }, ctl.signal);
+  } catch {
+    if (ctl.signal.aborted) return;
+    nfcAt.value = -1;
+    nfcSay[i] = "nfcOff";
+  }
 }
 
 // The organisers opened a station in a live game: now, or once it's reached.
@@ -658,6 +694,7 @@ onMounted(async () => {
   keepPhotos();
   if (scrollTo.value != null) setTimeout(() => document.getElementById(`st-${scrollTo.value}`)?.scrollIntoView({ block: "start" }), 300);
 });
+onBeforeUnmount(() => nfcStop?.abort());
 window.addEventListener("hashchange", async () => {
   await readAddress();
   await openWhatWeCan();
@@ -769,18 +806,28 @@ window.addEventListener("hashchange", async () => {
         <template v-else-if="state.open[i]?.rl">
           <h2><span class="num">{{ labels[i] }}</span> {{ state.open[i].ic }} {{ state.open[i].ti }}<small v-if="isWarm(i)" class="warm-tag">🔸 {{ w.warmUp }}</small></h2>
           <p v-if="state.open[i].wh" class="where">📍 {{ state.open[i].wh }}</p>
-          <p class="ask">🔒 {{ w.releaseText }}</p>
+          <p class="ask">🔒 {{ state.open[i].nf ? w.nfcText : w.releaseText }}</p>
           <p v-if="tester && showAnswers && tester[i]?.release" class="notes">
             <span>🔓 {{ w.releaseTry }}: <b dir="ltr">{{ tester[i].release }}</b></span>
           </p>
-          <form class="answer" @submit.prevent="tryRelease(i)">
-            <input
-              v-model="releaseTyped[i]" inputmode="numeric" autocomplete="off" dir="ltr"
-              :placeholder="w.releaseCode" :aria-label="w.releaseCode" @input="releaseWrong[i] = false"
-            />
-            <button class="go" :disabled="busy === `r${i}`">{{ w.releaseOpen }}</button>
-          </form>
-          <p v-if="releaseWrong[i]" class="nope">{{ w.releaseWrong }}</p>
+          <template v-if="state.open[i].nf">
+            <button v-if="nfcOn" class="go tag-scan" :class="{ on: nfcAt === i }" :disabled="nfcAt === i" @click="scanTag(i)">
+              {{ nfcAt === i ? w.nfcListening : w.nfcScan }}
+            </button>
+            <p v-else class="tag-how">📶 {{ w.nfcHow }}</p>
+            <p v-if="nfcSay[i]" class="nope">{{ w[nfcSay[i]] }}</p>
+          </template>
+          <component :is="state.open[i].nf ? 'details' : 'div'" class="tag-code">
+            <summary v-if="state.open[i].nf">{{ w.nfcCode }}</summary>
+            <form class="answer" @submit.prevent="tryRelease(i)">
+              <input
+                v-model="releaseTyped[i]" inputmode="numeric" autocomplete="off" dir="ltr"
+                :placeholder="w.releaseCode" :aria-label="w.releaseCode" @input="releaseWrong[i] = false"
+              />
+              <button class="go" :disabled="busy === `r${i}`">{{ w.releaseOpen }}</button>
+            </form>
+            <p v-if="releaseWrong[i]" class="nope">{{ w.releaseWrong }}</p>
+          </component>
         </template>
 
         <template v-else-if="state.open[i]?.in">
@@ -1301,6 +1348,30 @@ button {
   font-weight: 600;
   color: var(--muted, #777);
   white-space: nowrap;
+}
+.tag-scan {
+  display: block;
+  width: 100%;
+  margin: 4px 0 10px;
+}
+.tag-scan.on {
+  animation: tag-pulse 1.4s ease-in-out infinite;
+}
+@keyframes tag-pulse {
+  50% { opacity: 0.65; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tag-scan.on { animation: none; }
+}
+.tag-how {
+  margin: 4px 0 10px;
+  font-weight: 600;
+}
+details.tag-code summary {
+  cursor: pointer;
+  font-size: 0.92em;
+  opacity: 0.8;
+  margin-bottom: 6px;
 }
 .nope {
   color: #c62828;
